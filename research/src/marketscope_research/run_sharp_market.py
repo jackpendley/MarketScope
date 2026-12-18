@@ -51,13 +51,14 @@ def pct(x: float) -> str:
     return "–" if x is None or np.isnan(x) else f"{100 * x:.1f}%"
 
 
-def verdict(e, gate: bool, claim: str, threshold: float = 0.0) -> str:
+def verdict(e, gate: bool, claim: str, threshold: float = 0.0, phase: str = "discovery") -> str:
+    tag = " (discovery result; needs confirmation on weeks 7–14)" if phase == "discovery" else " (confirmation)"
     if not gate or e is None:
         return "inconclusive (gate not met)"
     if e.low > threshold:
-        return f"**{claim}** (discovery result; needs confirmation on weeks 7–14)"
+        return f"**{claim}**{tag}"
     if e.high < threshold:
-        return "**the opposite direction** (discovery result; needs confirmation)"
+        return f"**the opposite direction**{tag}"
     return "not distinguishable: no claim"
 
 
@@ -189,7 +190,7 @@ def main() -> None:
         f"pairs ({'met' if r1['gate'] else 'not met'}).", "",
         table(s1_rows, ["Reference book", "Pairs with retail", "Same-second ties", "Share where the reference moved first"]),
         "",
-        f"**Primary result:** {verdict(pin['share'], r1['gate'], 'Pinnacle leads retail', 0.5)}.", "",
+        f"**Primary result:** {verdict(pin['share'], r1['gate'], 'Pinnacle leads retail', 0.5, args.phase)}.", "",
         "Exploratory, Pinnacle's share by time to kickoff: "
         + ", ".join(f"{k} {pct(v)}" for k, v in r1["by_hours"].items())
         + "; by size: " + ", ".join(f"{k} pt {pct(v)}" for k, v in r1["by_size"].items()) + ".", "",
@@ -201,7 +202,7 @@ def main() -> None:
         f"Pinnacle moved toward, at −125 or better. {r2['events']} events in {r2['games']} games. Gate: "
         f"{sm.S2_MIN_EVENTS} events in {sm.S2_MIN_GAMES} games ({'met' if r2['gate'] else 'not met'}).", "",
         f"Mean CLV: {ci(r2['clv'])} points. **Primary result:** "
-        f"{verdict(r2['clv'], r2['gate'], 'stale retail lines carry positive CLV')}.", "",
+        f"{verdict(r2['clv'], r2['gate'], 'stale retail lines carry positive CLV', phase=args.phase)}.", "",
         "Exploratory:", "",
         f"- Decision 5 minutes after Pinnacle's move: {len(ev5)} events, mean CLV {mean_ci(ev5, 'clv')}.",
         f"- Moves crossing or landing on 3 or 7: {int(ev['key'].sum()) if len(ev) else 0} events, mean CLV "
@@ -225,8 +226,7 @@ def main() -> None:
         (f"Events at −110 or better: {r2b['events']}. Mean CLV {ci(r2b['clv'])} points; mean hypothetical "
          f"(cover − break-even) per decided bet {ci(r2b['edge'], 3)}. "
          + ("**Primary (confirmation):** "
-            + verdict(r2b["clv"], True, "standard-price stale lines carry positive CLV").replace(
-                " (discovery result; needs confirmation on weeks 7–14)", "")
+            + verdict(r2b["clv"], True, "standard-price stale lines carry positive CLV", phase=args.phase)
             if args.phase == "confirmation" else
             "Discovery numbers motivated this hypothesis, so they are not evidence for it.")), "",
         "## S3: steam (primary: does Pinnacle keep moving to the close?)", "",
@@ -234,7 +234,7 @@ def main() -> None:
         f"{r3['episodes']} with Pinnacle on the board at the decision time and a usable close. Gate: "
         f"{sm.S3_MIN_EPISODES} ({'met' if r3['gate'] else 'not met'}).", "",
         f"Continuation from 60 s after the third move to the close: {ci(r3['continuation'])} points in the steam "
-        f"direction. **Primary result:** {verdict(r3['continuation'], r3['gate'], 'steam continues to the close')}.", "",
+        f"direction. **Primary result:** {verdict(r3['continuation'], r3['gate'], 'steam continues to the close', phase=args.phase)}.", "",
         "Exploratory:", "",
         f"- CLV at the best line among retail books that had not moved (−125 or better): "
         f"{mean_ci(out3.dropna(subset=['retail_clv']), 'retail_clv')} points "
