@@ -12,6 +12,32 @@
     "dataset": "lake-2d40bfbafd04b8f2",
     "report": "reports/alt-ladders-discovery.md"
   },
+  "A1-confirmation": {
+    "value": 0.036032,
+    "low": 0.026015,
+    "high": 0.045572,
+    "digits": 3,
+    "positions": 7651,
+    "games": 115,
+    "weeks": 8,
+    "commit": "8625561",
+    "dirty": false,
+    "dataset": "lake-587e825f59f93bd9",
+    "report": "reports/alt-ladders-confirmation.md"
+  },
+  "A1-confirmation-direct": {
+    "value": -0.062115,
+    "low": -0.074797,
+    "high": -0.048459,
+    "digits": 3,
+    "positions": 1786,
+    "games": 114,
+    "weeks": 8,
+    "commit": "8625561",
+    "dirty": false,
+    "dataset": "lake-587e825f59f93bd9",
+    "report": "reports/alt-ladders-confirmation.md"
+  },
   "C1": {
     "value": -0.048705,
     "low": -0.062936,
@@ -25,6 +51,19 @@
     "dataset": "lake-2d40bfbafd04b8f2",
     "report": "reports/cross-market-discovery.md"
   },
+  "C1-confirmation": {
+    "value": -0.031899,
+    "low": -0.0541,
+    "high": -0.010799,
+    "digits": 3,
+    "positions": 40,
+    "games": 21,
+    "weeks": 7,
+    "commit": "8625561",
+    "dirty": false,
+    "dataset": "lake-587e825f59f93bd9",
+    "report": "reports/cross-market-confirmation.md"
+  },
   "C2": {
     "value": 0.035643,
     "low": 0.022801,
@@ -37,6 +76,32 @@
     "dirty": false,
     "dataset": "lake-2d40bfbafd04b8f2",
     "report": "reports/cross-market-discovery.md"
+  },
+  "C2-confirmation": {
+    "value": 0.003122,
+    "low": -0.010247,
+    "high": 0.03155,
+    "digits": 3,
+    "positions": 30,
+    "games": 16,
+    "weeks": 6,
+    "commit": "8625561",
+    "dirty": false,
+    "dataset": "lake-587e825f59f93bd9",
+    "report": "reports/cross-market-confirmation.md"
+  },
+  "C2-confirmation-direct": {
+    "value": -0.054087,
+    "low": -0.082732,
+    "high": 0.03732,
+    "digits": 3,
+    "positions": 16,
+    "games": 7,
+    "weeks": 4,
+    "commit": "8625561",
+    "dirty": false,
+    "dataset": "lake-587e825f59f93bd9",
+    "report": "reports/cross-market-confirmation.md"
   },
   "F1": {
     "value": -0.05446,

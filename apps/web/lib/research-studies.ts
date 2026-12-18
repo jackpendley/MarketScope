@@ -631,9 +631,18 @@ export const MARKET_STUDIES: Study[] = [
     status: "no claim",
     primary: generatedPrimary("C1", "Mean value per unit at the sharp-consensus close"),
     finding:
-      "No, the opposite. When a book's moneyline and spread disagreed, the sharp books sided with the moneyline's price, not the spread's: the spread was the number out of line. Every retail book was below zero.",
+      "No, the opposite, in discovery and again on the held-out weeks. When a book's moneyline and spread disagreed, the sharp books sided with the moneyline's price, not the spread's: the spread was the number out of line. Every retail book was below zero.",
     exploratory: [],
     report: `${REPO}/research/reports/cross-market-discovery.md`,
+    confirmations: [
+      confirmed(
+        "C1-confirmation",
+        "MS-054 A",
+        "Mean value per unit at the sharp-consensus close (dead markets removed)",
+        "The opposite again: below zero.",
+      ),
+    ],
+    confirmationReport: `${REPO}/research/reports/cross-market-confirmation.md`,
   },
   {
     id: "C2",
@@ -641,17 +650,33 @@ export const MARKET_STUDIES: Study[] = [
     question:
       "When a retail book's spread, total or moneyline is worth more than the sharp-consensus fair price at the same line (Pinnacle, Circa, Bookmaker.eu, Novig), is it still worth more at the close?",
     window: "2026 weeks 1–6, 131 positions",
-    status: "inconclusive",
+    status: "no claim",
     primary: generatedPrimary(
       "C2",
       "Mean value per unit at the sharp-consensus close (as registered)",
     ),
     finding:
-      "Positive as registered, but checks after the run weakened it. The odds feed sometimes shows a dead sportsbook market as live: a Caesars −10 last updated on 1 September was still listed at kickoff on 18 October, when the real line was −7. The strongest positions sat on prices unchanged for days. With dead markets removed and prices scored against the sharp books' own numbers at the same line, the value is +2.2% (−0.1% to +4.3%). The held-out weeks decide, counting only prices our own collector also saw.",
+      "Positive as registered, but checks after the run weakened it. The odds feed sometimes shows a dead sportsbook market as live: a Caesars −10 last updated on 1 September was still listed at kickoff on 18 October, when the real line was −7. The strongest positions sat on prices unchanged for days. With dead markets removed and prices scored against the sharp books' own numbers at the same line, the value was +2.2% (−0.1% to +4.3%). On the held-out weeks, counting only prices our own collector also saw, it did not hold: about break-even on the fair-value engine, and below zero against the sharp books' own prices. The claim needed both above zero.",
     exploratory: [
       "Hard Rock +3.1% (+0.6% to +5.1%) on 16 positions scored against the sharp books' own prices; seen after the run, so not evidence.",
+      "Only 30 of 61 checkable positions on the held-out weeks were also seen by our collector, fewer than the 70% the pre-registration assumed.",
     ],
     report: `${REPO}/research/reports/cross-market-discovery.md`,
+    confirmations: [
+      confirmed(
+        "C2-confirmation",
+        "MS-054 B",
+        "Corroborated positions, scored with the fair-value engine",
+        "No claim: about break-even.",
+      ),
+      confirmed(
+        "C2-confirmation-direct",
+        "MS-054 B",
+        "The same positions against the sharp books' own prices at that line",
+        "No claim: below zero, though the interval is wide (16 positions).",
+      ),
+    ],
+    confirmationReport: `${REPO}/research/reports/cross-market-confirmation.md`,
   },
   {
     id: "A1",
@@ -665,12 +690,28 @@ export const MARKET_STUDIES: Study[] = [
       "Mean value per unit at the sharp-consensus close (as registered)",
     ),
     finding:
-      "Withdrawn: a measurement artifact. Our fair-value engine moves a sharp price to another line by adding the same probability shift at every line, which overstates the chances far from the main line, so the same model found the same value at the close. Scored against Pinnacle's, Circa's and Bookmaker.eu's own prices at the same alternate line, these candidates are worth −3.6% (−4.9% to −2.3%), and −5.1% beyond 3 points from the main line.",
+      "Withdrawn: a measurement artifact. Our fair-value engine moves a sharp price to another line by adding the same probability shift at every line, which overstates the chances far from the main line, so the same model found the same value at the close. Scored against Pinnacle's, Circa's and Bookmaker.eu's own prices at the same alternate line, these candidates are worth −3.6% (−4.9% to −2.3%), and −5.1% beyond 3 points from the main line. The held-out weeks showed the same split.",
     exploratory: [
       "Within 1 point of the main line: +1.6% (+0.4% to +2.8%) against the sharp books' own prices, 115 alternates; registered for the held-out weeks only.",
       "With engine v3, whose line conversion is fitted to the sharp books' own alternate prices (post hoc): 3,049 candidates, +2.3% engine-scored and −1.1% (−2.7% to +0.6%) against the sharp books' own prices. The gap narrows from 7.9 to 3.4 points.",
+      "Held-out weeks, within 1 point of the main line (registered secondary): −2.7% (−5.2% to +0.5%) against the sharp books' own prices.",
     ],
     report: `${REPO}/research/reports/alt-ladders-discovery.md`,
+    confirmations: [
+      confirmed(
+        "A1-confirmation",
+        "MS-055b alternates",
+        "Mean value per unit, scored with the fair-value engine",
+        "Positive again: the same engine artifact as in discovery.",
+      ),
+      confirmed(
+        "A1-confirmation-direct",
+        "MS-055b alternates",
+        "Against the sharp books' own prices at the same alternate line",
+        "No claim: below zero. The claim needed both above zero.",
+      ),
+    ],
+    confirmationReport: `${REPO}/research/reports/alt-ladders-confirmation.md`,
   },
   {
     id: "F1",

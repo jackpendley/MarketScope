@@ -369,25 +369,26 @@ The phase is NFL only and free first. A criteria-based gate decides whether paid
 
 - [x] **MS-052** Research data lake (ADR-061, ADR-064): full spread, total and moneyline ladders for 10 books and exchanges as Parquet (DuckDB), streamed with no size limit, rebuilt on demand from free history. 93 games and 37.3 million entries in 151 MB; matches `line_moves` at 100% (Kalshi 99.93%).
 - [x] **MS-053** Fair-value engine v2 (ADR-062): kernel margin model (−0.13 log loss; the total turned out not to help), kernel total model (−0.09), Shin devig; frozen parameters in `fair_value_params.json`.
-- [ ] **MS-054** Cross-market value: moneyline against the book's own spread; same-line retail prices against the consensus fair price.
+- [x] **MS-054** Cross-market value: moneyline against the book's own spread; same-line retail prices against the consensus fair price.
   - [x] Discovery (ADR-064):
     - A: −4.9%, the opposite of the hypothesis.
     - B: +3.6% as registered, but weakened by ghost markets and engine tails. After corrections it is +2.2% (−0.1 to +4.3) direct-scored, so inconclusive.
-  - [ ] Confirmation on weeks 7–14, counting only prices our own collector also saw (Addendum S).
-- [ ] **MS-055** Alternate lines and model-based teasers ("Wong 2.0").
+  - [x] Confirmation on weeks 7–14 (ADR-078): A −3.2% (−5.4 to −1.1), the opposite again. B corroborated (30 positions): engine +0.3% (−1.0 to +3.2), direct −5.4%: no claim.
+- [x] **MS-055** Alternate lines and model-based teasers ("Wong 2.0").
   - [x] MS-055a model-priced teaser legs (ADR-063): 74.5% on 2023–25, break-even, no claim; `wong-model` paper strategy.
-  - [x] MS-055b alternate ladders (ADR-064): +4.3% as registered, withdrawn as an engine-tail artifact. Against the sharp books' own same-line prices it is −3.6%. Confirmation on weeks 7–14 under Addendum R.
+  - [x] MS-055b alternate ladders (ADR-064): +4.3% as registered, withdrawn as an engine-tail artifact. Against the sharp books' own same-line prices it is −3.6%.
+  - [x] MS-055b confirmation (ADR-078): engine +3.6%, direct −6.2% (−7.5 to −4.8): no claim, the same artifact. Within 1 point of the main line: −2.7%.
 - [ ] **MS-056** Information timing (Addendum U, ADR-068): weather-forecast revisions from archived Open-Meteo runs, as event studies.
   - [x] Discovery: inconclusive (2 games with events); Pinnacle shows no detectable reaction to ECMWF wind revisions (908 runs).
   - [ ] Confirmation on weeks 7–18 (after week 18).
   - Injury half not registered: no free source with minute-level publication times (a paid-data case).
-- [ ] **MS-057** Does the market move toward the MarketScope model from the open?
+- [x] **MS-057** Does the market move toward the MarketScope model from the open?
   - [x] Discovery (ADR-063): slope +0.116 (+0.048 to +0.189), a discovery claim; early-line value −1.0%, no claim.
-  - [ ] Confirmation on weeks 7–14; then the paid-data decision.
+  - [x] Confirmation (ADR-078): slope +0.122 (−0.003 to +0.229), not confirmed; early-line value −0.1%.
 - [x] **MS-058** Ghost markets in the collector (ADR-065): near-even and flat-pair rules checked against our own The Odds API snapshots; corrections in `line_move_fixes` (backfilled), shown on the replay page; `line_moves` unchanged for the registered studies.
 - [ ] **Future pre-registrations confirm on weeks 7–18** (plus playoffs where the question allows): about 55% more games than weeks 7–14, at no cost. Registered confirmations keep weeks 7–14.
 - [x] **MS-059** Fair-value engine v3 (ADR-066): logit-scale line conversion fitted to the sharp books' own alternate prices (outcome-free); adopted for spreads (KL −19%) and totals (−46%), moneylines stay v2; v3 secondaries in the MS-054/055b/057 confirmation reports.
-- [ ] **Paid-data gate:** buy The Odds API history ($119, one month) only if MS-057 or MS-054 B shows a positive estimate too uncertain to decide on one season.
+- [x] **Paid-data gate:** buy The Odds API history ($119, one month) only if MS-057 or MS-054 B shows a positive estimate too uncertain to decide on one season. Not triggered (ADR-078): the MS-057 slope didn't confirm (ADR-063's condition) and MS-054 B's direct-scored mean is negative. Buying to test the slope at scale remains Jack's option.
 
 ## Phase 14 — Evidence, reproducibility and operations (ADR-067+)
 

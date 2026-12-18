@@ -1,8 +1,32 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-18 (session 2: MS-060 ratings-v1.1; confirmation runbook started)._
+_Rewrite this file at the end of every session. Last updated: 2026-12-18 (session 3: confirmation on weeks 7–14, ADR-078)._
 
 ## Current milestone
+
+**Confirmation on the held-out weeks 7–14 (ADR-078, `research/reports/confirmation-summary.md`).** 17 of 18 registered primaries ran (MS-056 waits for week 18).
+
+- **Four claims, all surviving Holm (informational, not value):**
+  - S1: Pinnacle moves first, 0.741.
+  - S2 and S2b: stale retail numbers beat the close in points, +0.47 and +0.51.
+  - S3: steam continues, +0.17.
+- **What the four claims don't give:** priced in, the stale retail number is worth −0.8% (S2c, no claim), so no signal is built.
+- **Everything else is no claim, inconclusive or the opposite:**
+  - G1 (the opposite), G2, I1;
+  - I2: 33 cases against a gate of 50, inconclusive;
+  - J1, J2 (the opposite), K1 (the opposite), K1n.
+- **MS-057:** the slope was +0.122 (−0.003 to +0.229), the same size as in discovery but not confirmed.
+- **MS-054:**
+  - A: −3.2%, the opposite.
+  - B, corroborated: engine +0.3%, direct −5.4%; no claim.
+- **MS-055b:** engine +3.6%, direct −6.2%; no claim, the discovery artifact again.
+- **The paid-data gate is not triggered.** It remains Jack's option for testing the MS-057 slope at scale.
+- **Where it's recorded:**
+  - every runner records the Addendum V sensitivities (week-block interval, frozen-first subset) and a run record;
+  - two-interval primaries record both intervals;
+  - `/research` shows each confirmation under its discovery result.
+
+**Phase 15:** see below.
 
 **Phase 15 (ROADMAP): who plays (MS-060, ADR-077).** Jack saw wrong expected QBs on `/matchups`: Lawrence (week 15, ruled out after our last run), Penix (week 14, on injured reserve), Winston (week 7, after McCarthy took over). The audit (`apps/football/reports/starter-audit.md`) found:
 
@@ -17,7 +41,7 @@ ratings-v1.1 (pre-registered in #97 as `b0377c1`, then fitted):
 - is adopted under non-inferiority: 2023–24 Δ MAE −0.031 (−0.081 to +0.017), and −0.50 in the 44 games where the QBs differ;
 - starter accuracy 93.5% vs 92.5% (2016–22) and 98.3% vs 91.4% (2026).
 
-Every affected evaluation was rerun with the originals kept: 2025 (seen), 2026 (retrospective), season simulation, R2h and R6 (conclusions unchanged). R7 waits for the starter backfill. ratings-v1 is byte-identical and keeps its forward test; both versions write estimates; the site shows v1.1, with v1 standing in, labelled, for earlier games. Estimates now run at 07:37, 12:37 and 17:37 UTC, after nflverse's refreshes.
+Every affected evaluation was rerun with the originals kept: 2025 (seen), 2026 (retrospective), season simulation, R2h, R6 and R7 (play-by-play starters; conclusions unchanged). Starters are backfilled 2016–2026 in `nfl_games`. ratings-v1 is byte-identical and keeps its forward test; both versions write estimates; the site shows v1.1, with v1 standing in, labelled, for earlier games. Estimates now run at 07:37, 12:37 and 17:37 UTC, after nflverse's refreshes.
 
 **Phase 14 (ROADMAP): evidence, reproducibility and operations**, from an external review reconciled against the local state. Done:
 
@@ -52,7 +76,7 @@ Phase 14 is complete except the first `lake push`, which waits for `SUPABASE_STO
     - OddsPapi keeps some dead sportsbook markets "active" (ghost markets), and the main-line rule picks them.
   - **Alternates:** withdrawn. Against the sharp books' own same-line prices they are −3.6%.
   - **B:** after corrections +2.2% (−0.1 to +4.3), inconclusive. Confirmation counts only prices our own collector also saw (Addenda R and S, registered before week 7).
-- **Phase 13 remaining:** confirmation runs only (after 2026-12-16; MS-056 after week 18).
+- **Phase 13 remaining:** MS-056 confirmation after week 18 (about 2027-01-12). The other confirmations ran on 2026-12-18 (ADR-078).
 
 - **Site:** live at https://marketscope-delta.vercel.app behind invite-only accounts (ADR-049). Jack's account is `jackpendley` / jackpendley9@gmail.com.
 
@@ -316,13 +340,18 @@ Phase 14 is complete except the first `lake push`, which waits for `SUPABASE_STO
   - **MS-055b:** +4.3% as registered; −3.6% against the sharp books' own same-line prices. Withdrawn. Within 1 point of the main line: +1.6%, confirmation only.
   - `/research` adds C1, C2 and A1 (24 studies); `docs/PROVIDER_COVERAGE.md` documents ghost markets.
 
+- **Confirmation runbook (this PR, merge commit for run records; ADR-078).**
+  - Addendum V sensitivities and run records in every confirmation runner; `run_confirmation_summary` writes the Holm table and `apps/web/lib/generated/confirmation-family.json`.
+  - Lake rebuilt through week 15: `lake-587e825f59f93bd9`, 209 fixtures, `lake verify` ok.
+  - Reports: `*-confirmation.md` (sharp-market, market-ml, injury-windows, openers-totals, exchanges, model-open, cross-market, alt-ladders), `fair-value-v3-stability.md` (no flag), `confirmation-summary.md`, `r7-play-caller-pbp-starters.md`.
+  - `/research`: confirmation blocks on 14 cards with Holm verdicts; `/api/model?version=`.
 - **MS-060 (#97 pre-registration, rebase-merged; #98 fit, reruns and live): ratings-v1.1 (ADR-077).** See "Current milestone". Reports: `apps/football/reports/starter-audit.md`, `ratings-v1.1.md`; research `r2h-injuries-priced-v1.1.md`, `r6-model-market-blend-v1.1.md`. Migration 0022 adds `nfl_games.home_starter_qb_id`/`away_starter_qb_id`.
 
 ## Tests
 
-- **Football pytest:** 125 (unit tests, plus integration against the migrated test DB; includes validation of the committed coaching CSV and the 2016–24 seeding reproduction).
-- **Research pytest:** 223.
-- **TS:** db 59, shared 192, collector 92, web 149 (unit + integration), e2e 63.
+- **Football pytest:** 141 (unit tests, plus integration against the migrated test DB; includes validation of the committed coaching CSV and the 2016–24 seeding reproduction).
+- **Research pytest:** 229.
+- **TS:** db 60, shared 192, collector 92, web 150 (unit + integration), e2e 63.
 
 ## Quotas
 
@@ -333,7 +362,7 @@ Phase 14 is complete except the first `lake push`, which waits for `SUPABASE_STO
 
 - **Size:** 186 MB of Supabase's 500 MB (2026-10-22: `line_moves` 69 MB, `odds_observations` 57 MB); earlier breakdown: 181 MB: `line_moves` 69 MB (books 23 MB, exchanges about 46 MB), the other odds tables ≈ 75 MB, football tables ≈ 20 MB, auth and the rest small.
 - **Migrations:** 0000–0022 (0020 adds the `partial` ingestion status; 0021 adds prediction provenance; 0022 adds play-by-play starters to `nfl_games`).
-- **Research lake (local):** dataset `lake-2d40bfbafd04b8f2`, 93 fixtures, 37.3M rows, 154 MB; `lake verify` checks every file hash.
+- **Research lake (local):** dataset `lake-587e825f59f93bd9`, 209 fixtures (weeks 1–15); `lake verify` checks every file hash. Discovery cards cite `lake-2d40bfbafd04b8f2` (93 fixtures).
 
 ## Waiting on Jack
 
@@ -359,25 +388,14 @@ Nothing blocking. The bucket exists (approved 2026-10-22); the first push needs 
 
 ## Next task
 
-1. **After #98 merges:**
-   - confirm migration 0022 applied (`migrate-production.yml`);
-   - dispatch `football-data.yml` once and check that both versions wrote estimates and that v1.1 has rating snapshots and projections;
-   - backfill play-by-play starters: `cd apps/football && PYTHONPATH=src DATABASE_URL=… .venv/bin/python -m marketscope_football.ingest team-stats --seasons 2016-2025`;
-   - rerun R7 with `--starters play-by-play` → `research/reports/r7-play-caller-pbp-starters.md`;
-   - regenerate `starter_audit` once v1.1 has stored estimates.
-2. **Confirmation runbook (due since 2026-12-16; Jack asked for it on 2026-12-18):**
-   - `lake build` (started 2026-12-18), then `lake verify`;
-   - add Addendum V's frozen-first subset, week-block interval and Holm summary (`evaluation.py`), plus `results.record_result` and a run record, to every confirmation runner;
-   - then `--phase confirmation` for `run_sharp_market`, `run_market_ml`, `run_injury_windows`, `run_openers_totals`, `run_exchanges` (Phase 12) and `run_model_open` (MS-057), `run_cross_market` (MS-054, Addendum S primary), `run_alt_ladders` (MS-055b), each with the v3 secondary (Addendum T);
-   - `run_ladder_fit --phase stability` (informational).
-
-   PRs with run records are merged with a merge commit (ADR-070). The paid-data gate then looks at MS-057 and MS-054 B. MS-056 confirms after week 18 (about 2027-01-12).
-
-3. **`lake push`** once Jack has put `SUPABASE_STORAGE_KEY` in `research/.env.local` (never in chat), then `lake pull --dataset <id> --to /tmp/x` to prove the restore.
+1. **`lake push`** once Jack has put `SUPABASE_STORAGE_KEY` in `research/.env.local` (never in chat), then `lake pull --dataset <id> --to /tmp/x` to prove the restore. Push the current dataset (`lake-587e825f59f93bd9`), which the confirmation run records cite.
+2. **MS-056 confirmation after week 18** (about 2027-01-12): `lake build`, then `run_weather_timing --phase confirmation`, then `run_confirmation_summary` (the last primary; the Holm summary becomes final). Add the confirmation to card F1.
+3. **Next.js security upgrade:** the local build warns that Next.js 16.4.2 has a known vulnerability. Recommended: `pnpm --filter web exec next upgrade` on its own branch, with the full web and e2e suites. Not done yet; dependency changes wait for Jack.
 4. **Model cards:** re-run `ratings.model_card` (read-only) as forward-test games accumulate. A v1.1 card follows once it has 30 scored games.
+5. **Optional (Jack):** buy The Odds API 2020–25 history ($119) to test the MS-057 slope over about 1,400 games. ADR-078 explains why the gate wasn't triggered.
 
 **Pre-registration default:** confirm on weeks 7–18 (plus playoffs where the question allows), not 7–14.
 
 **On hold (Jack, 2026-10-21):** the OddsPapi email (`docs/DATA_SOURCES.md`).
 
-**Waiting on Jack (optional):** a Sportradar quote or SharpAPI terms; data purchases (gate in ADRs 063 and 064).
+**Waiting on Jack (optional):** a Sportradar quote or SharpAPI terms; data purchases (gate in ADRs 063, 064 and 078).

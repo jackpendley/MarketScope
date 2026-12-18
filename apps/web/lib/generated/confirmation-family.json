@@ -70,13 +70,19 @@
     "p": 0.0548
   },
   "MS-054 A": {
-    "pending": true
+    "claimed": false,
+    "holm": false,
+    "p": 0.0044
   },
   "MS-054 B": {
-    "pending": true
+    "claimed": false,
+    "holm": false,
+    "p": 0.7348
   },
   "MS-055b alternates": {
-    "pending": true
+    "claimed": false,
+    "holm": false,
+    "p": 0.0
   },
   "MS-056 wind": {
     "pending": true

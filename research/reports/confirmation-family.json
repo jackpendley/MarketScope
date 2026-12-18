@@ -168,6 +168,57 @@
     "weeks": 8,
     "report": "reports/exchanges-confirmation.md"
   },
+  "MS-054 A": {
+    "study": "MS-054",
+    "primary": "A moneyline versus own spread",
+    "addendum": "P (R)",
+    "p": 0.0044,
+    "value": -0.031899,
+    "low": -0.0541,
+    "high": -0.010799,
+    "claimed": false,
+    "games": 21,
+    "weeks": 7,
+    "report": "reports/cross-market-confirmation.md"
+  },
+  "MS-054 B": {
+    "study": "MS-054",
+    "primary": "B corroborated, engine and direct",
+    "addendum": "S",
+    "p": 0.7348,
+    "value": 0.003122,
+    "low": -0.010247,
+    "high": 0.03155,
+    "claimed": false,
+    "games": 16,
+    "weeks": 6,
+    "report": "reports/cross-market-confirmation.md",
+    "direct": {
+      "value": -0.054087,
+      "low": -0.082732,
+      "high": 0.03732,
+      "n": 16
+    }
+  },
+  "MS-055b alternates": {
+    "study": "MS-055b",
+    "primary": "alternates, engine and direct",
+    "addendum": "Q (R)",
+    "p": 0.0,
+    "value": 0.036032,
+    "low": 0.026015,
+    "high": 0.045572,
+    "claimed": false,
+    "games": 115,
+    "weeks": 8,
+    "report": "reports/alt-ladders-confirmation.md",
+    "direct": {
+      "value": -0.062115,
+      "low": -0.074797,
+      "high": -0.048459,
+      "n": 1786
+    }
+  },
   "MS-057 slope": {
     "study": "MS-057",
     "primary": "slope of the move to the close on the disagreement",

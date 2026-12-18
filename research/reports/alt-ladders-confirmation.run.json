@@ -1,0 +1,42 @@
+{
+  "corrections": [
+    "coherence rule (Addendum R)",
+    "direct scoring (Addendum R)",
+    "engine v2 registered; v3 secondary (Addendum T)"
+  ],
+  "generated_at": "2026-12-18T23:00:06+00:00",
+  "git_commit": "86255611425f796312f2f6569b3ff7ab28de1555",
+  "git_dirty": false,
+  "inputs": [
+    {
+      "books_missing": {
+        "id1400003171492556": "bookmaker.eu",
+        "id1400003171515932": "circasports",
+        "id1400003171515968": "circasports",
+        "id1400003171516004": "circasports",
+        "id1400003171516044": "circasports",
+        "id1400003171516082": "circasports"
+      },
+      "catalogs": ["f65e3f16b4e77359908455725ea1d6ec7e41c7a98b8ea97bdc0d2b53f559c823"],
+      "dataset_id": "lake-587e825f59f93bd9",
+      "fixtures": 115,
+      "kind": "lake",
+      "rows": 61559597,
+      "transform_versions": [2]
+    }
+  ],
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {
+    "fair_value_params.json": "801d8878f1ec9bb8b5f9ccdb1a10403f45d0d329ec16359e9b0190294c0dc709"
+  },
+  "phase": "confirmation",
+  "python": "3.11.6",
+  "study": "MS-055b alternate ladders"
+}
