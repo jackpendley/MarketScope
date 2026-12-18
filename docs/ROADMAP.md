@@ -405,6 +405,10 @@ Prompted by an external review (of commit `7a62f87`), reconciled against the loc
 - [x] **Data and service gap analysis** in `docs/DATA_SOURCES.md` (no purchases).
 - [x] **Reviewer documentation:** README, case study and architecture around three stories, plus a synthetic walkthrough.
 
+## Phase 15 — Who plays (MS-060, ADR-077)
+
+- [ ] **MS-060 ratings-v1.1:** audit of expected starters and availability (`reports/starter-audit.md`); design pre-registered (`ratings/design_v1_1.py`); refit and adoption check; every affected evaluation rerun (2023–24 validation, 2025 labelled re-run, 2026 retrospective, season simulation, studies that read the schedule's QB field); v1.1 live beside v1; estimates timed after nflverse updates.
+
 ## Out of scope until the core works
 
 Props, alternate lines, live betting, bet placement, other leagues, betting splits, CLV tracking, and alerts. (Sharp-book references are done: Pinnacle is a reference book since MS-022.) See spec §5 "Future releases".

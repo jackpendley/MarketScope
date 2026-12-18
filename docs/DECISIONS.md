@@ -1569,3 +1569,36 @@ OddsPapi's terms need checking for private storage of history before any upload.
 **Alternative rejected.** Asking OddsPapi for narrower time windows: the history endpoint has no time filter. A larger `--max-old-space-size` would not help, because the limit is the string, not the heap.
 
 **Follow-up (done 2026-10-22).** `import:line-moves --profile exchanges --retry-partial` re-imported all 5 partial games: 14,940 exchange moves, 1 billable request, and 0 partial imports left. Peak memory was 2.7 GB. The busiest exchange games' main-market entries (millions) are held in memory to derive the lines, so reducing state per entry is the next step if more books are added.
+
+## ADR-077 — ratings-v1.1: correct who plays (starters, reserve lists, departures) (2026-12-18)
+
+**Context.** The Matchups page named the wrong starting QB in several 2026 games: Penix in week 14 while he was on injured reserve, Winston in week 7 after McCarthy had taken over, and Lawrence in week 15 after he was ruled out. The audit (`apps/football/reports/starter-audit.md`, `ratings/starter_audit.py`) found three defects in ratings-v1's inputs:
+
+- **The expected-starter rule R5 (ADR-036) reads only the injury report.** Players on a reserve list (IR, PUP, suspended) and players released or traded aren't on it, so R5 kept naming them: 62 of its misses (2016–26) were starters already on a reserve list, and 11 had left the team.
+- **R5's "previous starter" comes from nflverse's schedule QB field.** That field holds a projected starter before the game and isn't always corrected afterwards. It names a QB who didn't take his team's first dropback in 0.2–0.6% of team-games in 2016–21, 6.5% in 2024 and 2.9% in 2026, and ratings-v1 treats the projection for an upcoming game as a game already played.
+- **Non-QB availability (ADR-037) has the same blind spot:** a recent starter who was released or traded counted as playing. That is about 6% of absence weight.
+
+A fourth problem is timing, not the model. nflverse refreshes its files at about 07:00 and 17:00 UTC; the official Friday report reaches them overnight. Our one daily estimate came from a cron that GitHub delayed by 3–11 hours, so a late ruling such as Lawrence's reached the page a day late.
+
+**Decision.**
+
+- **A new version, ratings-v1.1, pre-registered** in `ratings/design_v1_1.py` before any fit. ratings-v1 is frozen (ADR-039): its parameters, code path and forward-test rows don't change, and a byte-for-byte comparison of its estimates confirmed that this change leaves it untouched. v1.1 differs only in its inputs:
+  - **actual starters from play-by-play** (the QB who took his team's first dropback);
+  - **starter rule R6:** R5 plus reserve lists and departures from the weekly roster. From 2025 it also follows the timestamped depth chart's QB1, if he practised when no game status is out yet. The game-day inactive list is never read: it would leak the answer.
+  - **departed players counted as absent.**
+- **Refit with ratings-v1's procedure on 2016–22:** the QB settings and game layers, and the margin scale with v1's key-number shape kept.
+- **Adoption is non-inferiority:** on 2023–24, Δ margin MAE ≤ +0.02 and Δ log loss ≤ +0.001 against frozen v1, with R6 at least as accurate on starters in 2016–22. The ≤ 0 rule for new factors doesn't apply: this corrects an input that is visibly wrong, so it only has to do no harm.
+- **Starter accuracy** (play-by-play truth; later seasons were seen while choosing R6):
+
+  | Rule      | 2016–22 | 2023–24 | 2025  | 2026  |
+  | --------- | ------- | ------- | ----- | ----- |
+  | R5 (v1)   | 92.5%   | 89.6%   | 92.6% | 91.4% |
+  | R6 (v1.1) | 93.5%   | 92.5%   | 97.0% | 98.3% |
+
+- **Validation of the roster signals:** of 4,011 player-games flagged as departed, 9 players played for the team anyway; of 188 QBs flagged unavailable, 4 started.
+
+**Alternatives rejected.**
+
+- **Editing ratings-v1 in place:** it would silently change a pre-registered forward test.
+- **Following the weekly depth charts before 2025:** they make the rule worse (93.5% → 92.9% on 2016–22, 92.5% → 91.0% on 2023–24).
+- **News sources for rulings between reports** (paid APIs; ESPN's undocumented endpoints, rejected in DATA_SOURCES.md): the official report, picked up promptly, is the free signal.

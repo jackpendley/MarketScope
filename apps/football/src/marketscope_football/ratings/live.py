@@ -11,29 +11,32 @@ import pandas as pd
 
 from .availability_adj import AvailabilityAdjuster
 from .design import BURN_IN_FROM
-from .engine import PARAMS_PATH, UNIT_CHANNELS, KalmanRatings, load_params
+from .engine import UNIT_CHANNELS, KalmanRatings, load_params
 from .fit import load_inputs
 from .margin_dist import MarginDistribution
 from .outputs import complete_slots
 from .qb import QBAdjuster, QBParams
 from .qb_fit import availability_inputs, qb_inputs
+from .version import V1, ModelSpec
 
 RATING_FEATURES = (*UNIT_CHANNELS, "st")
 
 
-def build_model(games: pd.DataFrame, sigma: float, refresh: bool | set[int] = False, name: str = "ratings-v1") -> tuple:
-    """A fresh ratings-v1 KalmanRatings plus its expected-starter table. `refresh` re-reads the
-    nflverse depth charts, injury reports, snaps and rosters for those seasons."""
+def build_model(games: pd.DataFrame, sigma: float, refresh: bool | set[int] = False, name: str | None = None,
+                spec: ModelSpec = V1) -> tuple:
+    """A fresh KalmanRatings for a frozen version (ratings-v1 by default) plus its expected-starter
+    table. `refresh` re-reads the nflverse depth charts, injury reports, snaps and rosters for those
+    seasons."""
     _, obs, teams, sf, wf = load_inputs("model", refresh=bool(refresh))
-    units, st, layer = load_params("model")
-    p = json.loads(PARAMS_PATH.read_text())["model"]
+    units, st, layer = load_params("model", spec.params_path)
+    p = json.loads(spec.params_path.read_text())["model"]
     last = int(games["season"].max())
-    starters, qbg = qb_inputs(games, last, refresh)
+    starters, qbg = qb_inputs(games, last, refresh, spec)
     md = p["margin_dist"]
     dist = MarginDistribution(md["scale"], md["weights"]) if md["adopted"] else None
-    model = KalmanRatings(name, teams, (units, st, layer), obs, sf, wf, sigma,
+    model = KalmanRatings(name or spec.version, teams, (units, st, layer), obs, sf, wf, sigma,
                           qb=QBAdjuster(QBParams(**p["qb"]), starters, qbg, layer.n_pass),
-                          avail=AvailabilityAdjuster(availability_inputs(games, last, refresh)), dist=dist)
+                          avail=AvailabilityAdjuster(availability_inputs(games, last, refresh, spec)), dist=dist)
     return model, starters, obs
 
 
