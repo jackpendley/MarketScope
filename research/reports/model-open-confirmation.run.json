@@ -1,0 +1,34 @@
+{
+  "corrections": ["sorted before the seeded bootstrap (ADR-066)", "Addenda V and W sensitivities"],
+  "generated_at": "2026-12-18T19:38:52+00:00",
+  "git_commit": "6fe75acdc7a2013700528ac0cb1eefc84e64eb24",
+  "git_dirty": false,
+  "inputs": [
+    {
+      "kind": "db",
+      "rows": 13952,
+      "sha256": "cc69fbad66c5449a8047c99071d717aff736a8e714caae796bde5121a5d319cf",
+      "table": "line_moves (pinnacle spreads)"
+    },
+    {
+      "kind": "db",
+      "rows": 512,
+      "sha256": "f5eaa4631d129a7794342b023f52deded4ffbb4e16d58112848a2aa1a2fc099e",
+      "table": "rating_snapshots"
+    }
+  ],
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {
+    "fair_value_params.json": "801d8878f1ec9bb8b5f9ccdb1a10403f45d0d329ec16359e9b0190294c0dc709"
+  },
+  "phase": "confirmation",
+  "python": "3.11.6",
+  "study": "MS-057 model and the open"
+}
