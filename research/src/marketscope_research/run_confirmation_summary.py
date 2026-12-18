@@ -16,7 +16,10 @@ from datetime import datetime, timezone
 
 from . import evaluation as evl
 from . import provenance
+from .lake import store
 from .run_football_studies import table
+
+WEB_JSON = store.REPO / "apps/web/lib/generated/confirmation-family.json"
 
 # Addendum V's table: key -> (study, primary, addendum). S4 and S5 are registered as descriptive (no test).
 FAMILY = {
@@ -86,6 +89,10 @@ def main() -> None:
         parts += [f"**Not run yet:** {', '.join(pending)}. This summary is provisional until they are.", ""]
     with open(args.out, "w") as fh:
         fh.write("\n".join(parts))
+    # For /research: each primary's registered verdict and whether it survives Holm (pending = not run).
+    web = {k: ({"claimed": recorded[k]["claimed"], "holm": bool(recorded[k]["claimed"] and survives[k]),
+                "p": recorded[k]["p"]} if k in recorded else {"pending": True}) for k in FAMILY}
+    WEB_JSON.write_text(json.dumps(web, indent=2) + "\n")
     print("\n".join(parts[6:9]))
 
 

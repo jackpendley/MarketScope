@@ -3,6 +3,7 @@
 // results (ADR-072) read their numbers from generated/study-results.json; the rest are still copied
 // from the committed reports by hand.
 
+import family from "./generated/confirmation-family.json";
 import results from "./generated/study-results.json";
 
 export const REPO = "https://github.com/jackpendley/MarketScope/blob/main";
@@ -11,6 +12,21 @@ export const PREREGISTRATION = `${REPO}/research/PREREGISTRATION.md`;
 /** "discovery claim": met on the discovery sample, not yet confirmed on the held-out weeks. */
 export type StudyStatus =
   "claim" | "discovery claim" | "no claim" | "inconclusive" | "waiting for data";
+
+/** One registered primary scored on the held-out weeks (Addendum V), from the runner's own output. */
+export type Confirmation = {
+  /** Key in generated/study-results.json, e.g. "S2b-confirmation". */
+  key: string;
+  label: string;
+  estimate: string;
+  interval: string;
+  /** The registered rule's verdict on the held-out weeks, in words. */
+  verdict: string;
+  /** Whether a registered claim survives Holm across the confirmation family; null when nothing was claimed. */
+  holm: boolean | null;
+  /** The report that computed it (S2c, for example, comes from the market-ML runner). */
+  report: string | null;
+};
 
 export type Study = {
   id: string;
@@ -24,6 +40,9 @@ export type Study = {
   /** Exploratory results: labelled as such on the page. */
   exploratory: string[];
   report: string | null;
+  /** Weeks 7–14 (Addendum V): the registered primaries re-scored once on held-out games. */
+  confirmations?: Confirmation[];
+  confirmationReport?: string;
 };
 
 type GeneratedResult = {
@@ -53,6 +72,35 @@ export function generatedPrimary(id: string, label: string): NonNullable<Study["
     label,
     estimate: signed(r.value, r.digits),
     interval: `${signed(r.low, r.digits)} to ${signed(r.high, r.digits)}`,
+  };
+}
+
+type FamilyEntry = { claimed?: boolean; holm?: boolean; p?: number; pending?: boolean };
+/** Registered verdicts and the Holm sensitivity (research/.../run_confirmation_summary.py). */
+export const CONFIRMATION_FAMILY = family as Record<string, FamilyEntry>;
+
+/** A confirmation result read from the runner's output; `familyKey` names its Addendum V primary. */
+export function confirmed(
+  key: string,
+  familyKey: string,
+  label: string,
+  verdict: string,
+  unsigned = false,
+): Confirmation {
+  const r = GENERATED_RESULTS[key];
+  const f = CONFIRMATION_FAMILY[familyKey];
+  if (!r) throw new Error(`No generated result for ${key}`);
+  if (!f || f.pending) throw new Error(`No confirmation-family entry for ${familyKey}`);
+  return {
+    key,
+    label,
+    estimate: unsigned ? r.value.toFixed(r.digits) : signed(r.value, r.digits),
+    interval: unsigned
+      ? `${r.low.toFixed(r.digits)} to ${r.high.toFixed(r.digits)}`
+      : `${signed(r.low, r.digits)} to ${signed(r.high, r.digits)}`,
+    verdict,
+    holm: f.claimed ? Boolean(f.holm) : null,
+    report: r.report ? `${REPO}/research/${r.report}` : null,
   };
 }
 
@@ -230,7 +278,7 @@ export const MARKET_STUDIES: Study[] = [
     question:
       "When Pinnacle and a US retail book make the same spread change within an hour, which one changes first?",
     window: "2026 weeks 1–6, 91 games, 216 matched Pinnacle–retail changes",
-    status: "discovery claim",
+    status: "claim",
     primary: {
       label: "Share of matched changes where Pinnacle moved first (claim if above 0.5)",
       estimate: "0.741",
@@ -244,6 +292,16 @@ export const MARKET_STUDIES: Study[] = [
       "Bookmaker.eu led retail in 0.637 of its matched changes (0.525 to 0.744).",
     ],
     report: `${REPO}/research/reports/sharp-market-discovery.md`,
+    confirmations: [
+      confirmed(
+        "S1-confirmation",
+        "MS-043 S1",
+        "Share where Pinnacle moved first (claim if above 0.5)",
+        "Confirmed: Pinnacle led retail again.",
+        true,
+      ),
+    ],
+    confirmationReport: `${REPO}/research/reports/sharp-market-confirmation.md`,
   },
   {
     id: "S2",
@@ -251,14 +309,14 @@ export const MARKET_STUDIES: Study[] = [
     question:
       "A minute after Pinnacle moves, a retail book still shows the old number on the side Pinnacle moved toward. Does taking it beat Pinnacle's close?",
     window: "2026 weeks 1–6, 1,450 cases in 89 games",
-    status: "discovery claim",
+    status: "claim",
     primary: {
       label: "Mean closing-line value (points)",
       estimate: "+0.44",
       interval: "+0.36 to +0.52",
     },
     finding:
-      "Yes, in points, but mostly by construction: the old number starts half a point ahead of Pinnacle's new one (+0.54), and Pinnacle then gives back a little of its move (−0.10). Points ignore what the retail book charged for the old number, so whether it was worth taking depends on price.",
+      "Confirmed in points, and only in points. The old number starts half a point ahead of Pinnacle's new one, so its closing-line value in points is positive by construction; counted at the price the book charged, it is worth about nothing (S2c). The books keep the old number up and charge for it.",
     exploratory: [
       "Hypothetical cover rate 53.7% against a 52.9% break-even at the posted prices: not distinguishable from break-even over one season.",
       "Counting the price (MS-046): −2.0% per unit against Pinnacle's no-vig close (−2.7% to −1.3%). The books keep the old number but charge for it, so the points overstate it.",
@@ -266,6 +324,27 @@ export const MARKET_STUDIES: Study[] = [
       "Totals, same rule: +0.55 points (+0.43 to +0.68).",
     ],
     report: `${REPO}/research/reports/sharp-market-discovery.md`,
+    confirmations: [
+      confirmed(
+        "S2-confirmation",
+        "MS-043 S2",
+        "Mean closing-line value (points)",
+        "Confirmed in points.",
+      ),
+      confirmed(
+        "S2b-confirmation",
+        "MS-043 S2b",
+        "At −110 or better, mean closing-line value (points; Addendum D)",
+        "Confirmed in points.",
+      ),
+      confirmed(
+        "S2c-confirmation",
+        "MS-043 S2c",
+        "At −110 or better, price-aware value per unit (Addendum H)",
+        "No claim: at their price the old numbers are not worth taking.",
+      ),
+    ],
+    confirmationReport: `${REPO}/research/reports/sharp-market-confirmation.md`,
   },
   {
     id: "S3",
@@ -273,7 +352,7 @@ export const MARKET_STUDIES: Study[] = [
     question:
       "When three of seven books move the spread the same way within ten minutes, does Pinnacle keep moving that way until kickoff?",
     window: "2026 weeks 1–6, 120 episodes",
-    status: "discovery claim",
+    status: "claim",
     primary: {
       label: "Pinnacle's further move to the close, in the steam direction (points)",
       estimate: "+0.17",
@@ -287,6 +366,15 @@ export const MARKET_STUDIES: Study[] = [
       "Limits and key numbers (S4, S5): Pinnacle changes at higher limits reversed more often (45% vs 37%); key-number changes reversed less (33% vs 41%). Descriptive only.",
     ],
     report: `${REPO}/research/reports/sharp-market-discovery.md`,
+    confirmations: [
+      confirmed(
+        "S3-confirmation",
+        "MS-043 S3",
+        "Pinnacle's further move to the close (points)",
+        "Confirmed: steam kept going.",
+      ),
+    ],
+    confirmationReport: `${REPO}/research/reports/sharp-market-confirmation.md`,
   },
   {
     id: "M1",
@@ -307,6 +395,15 @@ export const MARKET_STUDIES: Study[] = [
       "Pinnacle's line did not change at all from the decision time to the close in 52% of cases.",
     ],
     report: `${REPO}/research/reports/market-ml-discovery.md`,
+    confirmations: [
+      confirmed(
+        "M1-confirmation",
+        "MS-046 G1",
+        "Log loss, model minus baseline (negative = better)",
+        "The opposite: the model was worse than the baseline again.",
+      ),
+    ],
+    confirmationReport: `${REPO}/research/reports/market-ml-confirmation.md`,
   },
   {
     id: "M2",
@@ -324,6 +421,15 @@ export const MARKET_STUDIES: Study[] = [
       "The model found numbers worth about break-even, not more. Every retail number averaged −4.6% (the books' margin); a simple rule, a better number than Pinnacle's at −125 or better, averaged −2.0%. Selecting by model closed that gap but did not open a positive one.",
     exploratory: ["Value rose with the number's head start over Pinnacle and with a better price."],
     report: `${REPO}/research/reports/market-ml-discovery.md`,
+    confirmations: [
+      confirmed(
+        "M2-confirmation",
+        "MS-046 G2",
+        "Value per unit of the model's selections",
+        "No claim.",
+      ),
+    ],
+    confirmationReport: `${REPO}/research/reports/market-ml-confirmation.md`,
   },
   {
     id: "I1",
@@ -343,6 +449,15 @@ export const MARKET_STUDIES: Study[] = [
       "The move toward the healthier side reached +0.24 points four days out and +0.36 at the close (29 games with net news; noisy).",
     ],
     report: `${REPO}/research/reports/injury-windows-discovery.md`,
+    confirmations: [
+      confirmed(
+        "I1-confirmation",
+        "MS-047 I1",
+        "Move inside the report window per net newly-out starter (points)",
+        "No claim.",
+      ),
+    ],
+    confirmationReport: `${REPO}/research/reports/injury-windows-confirmation.md`,
   },
   {
     id: "I2",
@@ -362,6 +477,15 @@ export const MARKET_STUDIES: Study[] = [
       "Those 18 numbers stayed up for a median of about 32 hours, against about 5 hours for other stale numbers.",
     ],
     report: `${REPO}/research/reports/injury-windows-discovery.md`,
+    confirmations: [
+      confirmed(
+        "I2-confirmation",
+        "MS-047 I2",
+        "Price-aware value per unit of the lagging numbers",
+        "Inconclusive: 33 cases in 11 games, against a gate of 50 cases.",
+      ),
+    ],
+    confirmationReport: `${REPO}/research/reports/injury-windows-confirmation.md`,
   },
   {
     id: "O1",
@@ -381,6 +505,10 @@ export const MARKET_STUDIES: Study[] = [
       "Openers more than a week before kickoff: −5.7% (8 cases); 2–7 days out: −0.2% (13 cases).",
     ],
     report: `${REPO}/research/reports/openers-totals-discovery.md`,
+    confirmations: [
+      confirmed("O1-confirmation", "MS-050 J1", "Value per unit of retail openers", "No claim."),
+    ],
+    confirmationReport: `${REPO}/research/reports/openers-totals-confirmation.md`,
   },
   {
     id: "T1",
@@ -400,6 +528,15 @@ export const MARKET_STUDIES: Study[] = [
       "At −110 or better: −1.0% (−1.8% to −0.1%). Retail totals better than Pinnacle's at fixed times before kickoff: −3.0%.",
     ],
     report: `${REPO}/research/reports/openers-totals-discovery.md`,
+    confirmations: [
+      confirmed(
+        "T1-confirmation",
+        "MS-050 J2",
+        "Value per unit of stale totals",
+        "The opposite: below zero again.",
+      ),
+    ],
+    confirmationReport: `${REPO}/research/reports/openers-totals-confirmation.md`,
   },
   {
     id: "X1",
@@ -420,6 +557,21 @@ export const MARKET_STUDIES: Study[] = [
       "Exchange prices better than Pinnacle's at fixed times before kickoff: −3.0%.",
     ],
     report: `${REPO}/research/reports/exchanges-discovery.md`,
+    confirmations: [
+      confirmed(
+        "X1-confirmation",
+        "MS-051 K1",
+        "Value per unit after fees, all exchanges",
+        "The opposite: below zero again.",
+      ),
+      confirmed(
+        "X1n-confirmation",
+        "MS-051 K1n",
+        "Novig only (Addendum L)",
+        "No claim: break-even.",
+      ),
+    ],
+    confirmationReport: `${REPO}/research/reports/exchanges-confirmation.md`,
   },
   {
     id: "M3",
@@ -427,19 +579,28 @@ export const MARKET_STUDIES: Study[] = [
     question:
       "Six days before kickoff, when MarketScope's ratings disagree with Pinnacle's line, does Pinnacle move toward the ratings by the close?",
     window: "2026 weeks 1–6, 66 games",
-    status: "discovery claim",
+    status: "no claim",
     primary: generatedPrimary(
       "M3",
       "Pinnacle's move to the close per point of disagreement (points)",
     ),
     finding:
-      "Yes: for each point the ratings disagreed, Pinnacle's line moved about an eighth of a point their way by kickoff. The ratings hold information early-week lines have not yet absorbed. Not enough to pay yet: taking the model's side at Pinnacle's early line averaged −1.0% (−2.8% to +0.8%) against its close.",
+      "Not confirmed. On the held-out weeks the slope was about the same size as in discovery, an eighth of a point per point of disagreement, but its interval just reaches zero, so under the registered rule there is no claim. Taking the model's side early was worth −0.1% (−3.2% to +3.0%) against the close.",
     exploratory: [
       "No clear pattern by size of disagreement (9–15 positions per group).",
       "Is it the model or the early line? Both are measured from Pinnacle's line 6 days out, so noise in that line alone would give a positive slope. Shuffling model lines within weeks gives +0.020 (−0.006 to +0.046), far below +0.116. Against the market's own earlier closes, the model's coefficient is +0.100 (−0.008 to +0.238, 50 games): suggestive, not yet established (Addenda V and W).",
       "If weeks 7–14 confirm the slope, this is the case for buying earlier seasons of history to test it at scale.",
     ],
     report: `${REPO}/research/reports/model-open-discovery.md`,
+    confirmations: [
+      confirmed(
+        "M3-confirmation",
+        "MS-057 slope",
+        "Pinnacle's move to the close per point of disagreement (points)",
+        "Not confirmed: the interval just includes zero.",
+      ),
+    ],
+    confirmationReport: `${REPO}/research/reports/model-open-confirmation.md`,
   },
   {
     id: "W2",

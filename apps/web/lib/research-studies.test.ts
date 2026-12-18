@@ -56,8 +56,25 @@ describe("research studies", () => {
     }
   });
 
+  it("shows every confirmation result exactly once, with the runner's numbers and report", () => {
+    const shown = MARKET_STUDIES.flatMap((s) => (s.confirmations ?? []).map((c) => ({ s, c })));
+    const keys = Object.keys(GENERATED_RESULTS).filter((k) => k.endsWith("-confirmation"));
+    expect(shown.map(({ c }) => c.key).sort()).toEqual(keys.sort());
+    for (const { s, c } of shown) {
+      const r = GENERATED_RESULTS[c.key]!;
+      const [lo = NaN, hi = NaN] = c.interval.split(" to ").map(num);
+      expect(lo, c.key).toBeCloseTo(r.low, r.digits);
+      expect(hi, c.key).toBeCloseTo(r.high, r.digits);
+      expect(c.report, c.key).toContain(r.report!.replace(/^reports\//, "research/reports/"));
+      expect(r.dirty, c.key).toBe(false);
+      // A card marked "claim" after confirmation has its first confirmed primary claimed.
+      if (s.status === "claim" && s.confirmations![0] === c) expect(c.holm, c.key).not.toBeNull();
+    }
+  });
+
   it("takes every runner-recorded result onto its card, linked to the same report", () => {
     for (const [id, r] of Object.entries(GENERATED_RESULTS)) {
+      if (id.endsWith("-confirmation")) continue; // checked above
       const card = MARKET_STUDIES.find((s) => s.id === id);
       expect(card, id).toBeDefined();
       expect(card!.primary).toEqual(generatedPrimary(id, card!.primary!.label));

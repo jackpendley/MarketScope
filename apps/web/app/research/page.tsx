@@ -42,6 +42,45 @@ function StudyCard({ s }: { s: Study }) {
           </span>
         </div>
       )}
+      {s.confirmations && s.confirmations.length > 0 && (
+        <div className="space-y-2 rounded border border-accent/30 bg-accent/5 px-3 py-2 text-sm">
+          <span className="block text-xs font-medium uppercase tracking-wide text-muted">
+            Confirmation · weeks 7–14, held out
+          </span>
+          {s.confirmations.map((c) => (
+            <div key={c.key}>
+              <span className="block text-xs text-muted">{c.label}</span>
+              <span className="tabular-nums">
+                {c.estimate} <span className="text-muted">(95% CI {c.interval})</span>
+              </span>
+              <span className="block text-xs">
+                {c.verdict}
+                {c.report && c.report !== s.confirmationReport && (
+                  <>
+                    {" "}
+                    <a href={c.report} className="text-accent hover:underline">
+                      (report)
+                    </a>
+                  </>
+                )}
+                {c.holm !== null && (
+                  <span className="text-muted">
+                    {c.holm ? " · survives Holm" : " · does not survive Holm"}
+                  </span>
+                )}
+              </span>
+            </div>
+          ))}
+          {s.confirmationReport && (
+            <a
+              href={s.confirmationReport}
+              className="inline-block text-xs text-accent hover:underline"
+            >
+              Confirmation report
+            </a>
+          )}
+        </div>
+      )}
       <p className="text-sm text-fg/90">{s.finding}</p>
       {s.exploratory.length > 0 && (
         <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
