@@ -17,6 +17,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from . import evaluation as evl
 from . import provenance
 from . import results
 from . import cross_market as cm
@@ -44,7 +45,7 @@ def main() -> None:
               AND nflverse_close_home_spread IS NOT NULL AND nflverse_close_total IS NOT NULL""")
     engine = fv.load_engine(history)
     con = store.connect()
-    manifest = con.execute("SELECT fixture_id, kickoff FROM manifest").df()
+    manifest = con.execute("SELECT fixture_id, event_id, kickoff FROM manifest").df()
     manifest["kickoff"] = pd.to_datetime(manifest["kickoff"], utc=True)
     lo, hi = ((pd.Timestamp("2026-09-01", tz="UTC"), sm.DISCOVERY_END) if args.phase == "discovery"
               else (sm.DISCOVERY_END, sm.CONFIRMATION_END))
@@ -145,14 +146,49 @@ def main() -> None:
     ]
     with open(args.out, "w") as fh:
         fh.write("\n".join(parts))
-    if e is not None:
+    did = provenance.lake_dataset(manifest["fixture_id"])["dataset_id"]
+    if e is not None and args.phase == "discovery":  # the discovery card; confirmation records its own
         results.record_result("A1", e.value, e.low, e.high, positions=len(alt), games=int(alt["event_id"].nunique()),
-                              dataset=provenance.lake_dataset(manifest["fixture_id"])["dataset_id"], report=args.out)
+                              dataset=did, report=args.out)
+    if args.phase == "confirmation":
+        with connect(dsn) as conn:
+            weeks = _frame(conn, "SELECT event_id::text, week FROM nfl_games WHERE event_id = ANY(%s::uuid[])",
+                           (list(manifest["event_id"].dropna()),))
+        m = manifest.set_index("fixture_id")
+        extra = addendum_v(calt, m["kickoff"], m["event_id"].map(weeks.set_index("event_id")["week"]), did, args.out)
+        with open(args.out, "a") as fh:
+            fh.write("\n" + "\n".join(extra))
     provenance.write_run_record(args.out, provenance.run_record(
         "MS-055b alternate ladders", [provenance.lake_dataset(manifest["fixture_id"])],
         [Path(fv.__file__).with_name("fair_value_params.json")], ["coherence rule (Addendum R)", "direct scoring (Addendum R)", "engine v2 registered; v3 secondary (Addendum T)"], {"phase": getattr(args, "phase", None)}))
     print("\n".join(p for p in parts if ("result" in p.lower() and "**" in p) or p.startswith("**Sample")
                     or p.startswith("Engine-scored")))
+
+
+def addendum_v(calt: pd.DataFrame, kickoff: pd.Series, week: pd.Series, dataset: str | None, report: str) -> list[str]:
+    """Confirmation sensitivities (Addendum V) for the alternates primary (coherence rule; engine- and
+    direct-scored intervals, Addendum R). The registered results above decide."""
+    lines = ["## Addendum V sensitivities (confirmation)", "",
+             "Beside the registered results: resampling weeks (shared weekly shocks) and the frozen-first subset "
+             "(positions decided after Addenda Q and R landed on `main`).", ""]
+    if not len(calt):
+        return lines + ["No alternate candidates.", ""]
+    d = calt.assign(week=calt["event_id"].map(week),
+                    decided_at=calt["event_id"].map(kickoff) - pd.to_timedelta(calt["h"], unit="h"))
+    se = evl.mean_sensitivity(d.dropna(subset=["value"]), "value", addendum="R", decision_col="decided_at")
+    lines += evl.sensitivity_lines("Alternates, engine-scored (coherence rule)", se)
+    direct = d.dropna(subset=["value_direct"])
+    sd = evl.mean_sensitivity(direct, "value_direct", addendum="R", decision_col="decided_at") if len(direct) else None
+    if sd is not None:
+        lines += evl.sensitivity_lines("Alternates, direct-scored", sd)
+    both = sd is not None and se.game.low > 0 and sd.game.low > 0
+    evl.record_family("MS-055b alternates", study="MS-055b", primary="alternates, engine and direct", addendum="Q (R)",
+                      p=max(se.game.p, sd.game.p) if sd is not None else 1.0, value=se.game.value, low=se.game.low,
+                      high=se.game.high, claimed=bool(both), report=report, games=se.game.clusters,
+                      weeks=se.week.clusters)
+    results.record_result("A1-confirmation", se.game.value, se.game.low, se.game.high, positions=se.game.n,
+                          games=se.game.clusters, weeks=se.week.clusters, dataset=dataset, report=report)
+    return lines
 
 
 if __name__ == "__main__":

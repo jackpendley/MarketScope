@@ -17,7 +17,9 @@ from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
 
+from . import evaluation as evl
 from . import market_ml as ml
+from . import provenance, results
 from . import sharp_market as sm
 from .data import _frame, connect
 from .run_football_studies import ci, table
@@ -184,9 +186,48 @@ def main() -> None:
         "Value is closing-line value (expected profit at Pinnacle's no-vig close), not results. The margin model "
         "is an empirical table by spread bucket, oriented to the favourite, calibrated to Pinnacle's close.", "",
     ]
+    if args.phase == "confirmation":
+        parts += addendum_v(delta, sel, s2ev, kicks, games.set_index("event_id")["week"], args.out)
     with open(args.out, "w") as f:
         f.write("\n".join(parts))
+    provenance.write_run_record(args.out, provenance.run_record(
+        "MS-046 market ML", [{"kind": "db", "table": "line_moves (spreads)", "rows": len(moves),
+                              "sha256": provenance.frame_sha256(moves)},
+                             {"kind": "db", "table": "nfl_games 2016-2025 closes (margin tables)", "rows": len(history),
+                              "sha256": provenance.frame_sha256(history)}],
+        extra={"phase": args.phase, "models": {"G1": choice1, "G2": choice2}}))
     print("\n".join(p for p in parts if "Primary result" in p or p.startswith("**Sample")))
+
+
+def addendum_v(delta: pd.DataFrame, sel: pd.DataFrame, s2ev: pd.DataFrame, kicks: pd.Series, week: pd.Series,
+               report: str) -> list[str]:
+    """Confirmation sensitivities (Addendum V) for G1, G2 and S2c (Addendum H). The registered results decide."""
+    at = lambda d: d["event_id"].map(kicks) - pd.to_timedelta(d["h"], unit="h")  # noqa: E731
+    g1 = delta.assign(decided_at=at(delta))
+    g2 = sel.assign(decided_at=at(sel))
+    s2c = s2ev[s2ev["price"] >= -110]
+    s2c = s2c.assign(week=s2c["event_id"].map(week), decided_at=s2c["pin_t"] + sm.DECISION_DELAY)
+    lines = ["## Addendum V sensitivities (confirmation)", "",
+             "The registered game-bootstrap results above decide. Beside them: resampling weeks (shared weekly "
+             "shocks) and the frozen-first subset (units decided after the rule's addendum landed on `main`).", ""]
+    for key, label, df, col, add, claim_below, card, digits in (
+            ("G1", "G1 log loss, model minus baseline", g1, "d", "G", True, "M1-confirmation", 3),
+            ("G2", "G2 value of model-selected positions (per unit)", g2, "value", "G", False, "M2-confirmation", 3),
+            ("S2c", "S2c price-aware value of stale numbers at −110 or better (per unit)", s2c, "value", "H", False,
+             "S2c-confirmation", 3)):
+        if df.empty:
+            lines += [f"**{label}:** no cases.", ""]
+            continue
+        s = evl.mean_sensitivity(df, col, addendum=add, decision_col="decided_at")
+        lines += evl.sensitivity_lines(label, s)
+        claimed = s.game.high < 0 if claim_below else s.game.low > 0
+        study = "MS-043" if key == "S2c" else "MS-046"
+        evl.record_family(f"{study} {key}", study=study, primary=label, addendum=add, p=s.game.p, value=s.game.value,
+                          low=s.game.low, high=s.game.high, claimed=bool(claimed), report=report,
+                          games=s.game.clusters, weeks=s.week.clusters)
+        results.record_result(card, s.game.value, s.game.low, s.game.high, digits=digits, positions=s.game.n,
+                              games=s.game.clusters, weeks=s.week.clusters, report=report)
+    return lines
 
 
 if __name__ == "__main__":

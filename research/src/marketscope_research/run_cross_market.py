@@ -17,6 +17,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from . import evaluation as evl
 from . import provenance
 from . import results
 from . import cross_market as cm
@@ -97,6 +98,8 @@ def main() -> None:
                    american_price, observed_at
             FROM odds_observations WHERE source = 'the-odds-api' AND event_id = ANY(%s::uuid[])
               AND bookmaker_key IN ('draftkings', 'fanduel', 'hardrockbet')""", (list(manifest["event_id"]),))
+        weeks = _frame(conn, "SELECT event_id::text, week FROM nfl_games WHERE event_id = ANY(%s::uuid[])",
+                       (list(manifest["event_id"].dropna()),))
     obs["observed_at"] = pd.to_datetime(obs["observed_at"], utc=True)
     ev = manifest.set_index("fixture_id")["event_id"]
 
@@ -186,17 +189,64 @@ def main() -> None:
     with open(args.out, "w") as fh:
         fh.write("\n".join(parts))
     did = provenance.lake_dataset(manifest["fixture_id"])["dataset_id"]
-    if ea is not None:
-        results.record_result("C1", ea.value, ea.low, ea.high, positions=len(a), games=int(a["event_id"].nunique()),
-                              dataset=did, report=args.out)
-    if eb is not None:
-        results.record_result("C2", eb.value, eb.low, eb.high, positions=len(b), games=int(b["event_id"].nunique()),
-                              dataset=did, report=args.out)
+    if args.phase == "discovery":  # the discovery cards; confirmation records its own (addendum_v)
+        if ea is not None:
+            results.record_result("C1", ea.value, ea.low, ea.high, positions=len(a),
+                                  games=int(a["event_id"].nunique()), dataset=did, report=args.out)
+        if eb is not None:
+            results.record_result("C2", eb.value, eb.low, eb.high, positions=len(b),
+                                  games=int(b["event_id"].nunique()), dataset=did, report=args.out)
+    else:
+        week = manifest.set_index("fixture_id")["event_id"].map(weeks.set_index("event_id")["week"])
+        extra = addendum_v(ca, seen, manifest.set_index("fixture_id")["kickoff"], week, did, args.out)
+        with open(args.out, "a") as fh:
+            fh.write("\n" + "\n".join(extra))
     provenance.write_run_record(args.out, provenance.run_record(
         "MS-054 cross-market value", [provenance.lake_dataset(manifest["fixture_id"]), {"kind": "db", "table": "odds_observations (the-odds-api)", "rows": len(obs), "sha256": provenance.frame_sha256(obs)}],
         [Path(fv.__file__).with_name("fair_value_params.json")], ["coherence rule (Addendum R)", "corroboration (Addendum S)", "engine v2 registered; v3 secondary (Addendum T)"], {"phase": getattr(args, "phase", None)}))
     print("\n".join(p for p in parts if ("result" in p.lower() and "**" in p) or p.startswith("**Sample")
                     or p.startswith("A: ")))
+
+
+def addendum_v(ca: pd.DataFrame, seen: pd.DataFrame, kickoff: pd.Series, week: pd.Series, dataset: str | None,
+               report: str) -> list[str]:
+    """Confirmation sensitivities (Addendum V) for A (coherence rule, Addendum R) and B (corroborated, engine and
+    direct, Addendum S). Positions' event_id is the lake fixture. The registered results above decide."""
+    def prep(d):
+        return d.assign(week=d["event_id"].map(week),
+                        decided_at=d["event_id"].map(kickoff) - pd.to_timedelta(d["h"], unit="h"))
+    lines = ["## Addendum V sensitivities (confirmation)", "",
+             "Beside the registered results: resampling weeks (shared weekly shocks) and the frozen-first subset "
+             "(positions decided after Addenda P–S landed on `main`). Values per unit at the sharp-consensus close.", ""]
+    if len(ca):
+        s = evl.mean_sensitivity(prep(ca.dropna(subset=["value"])), "value", addendum="R", decision_col="decided_at")
+        lines += evl.sensitivity_lines("A: moneylines better than their own spread (coherence rule)", s)
+        evl.record_family("MS-054 A", study="MS-054", primary="A moneyline versus own spread", addendum="P (R)",
+                          p=s.game.p, value=s.game.value, low=s.game.low, high=s.game.high,
+                          claimed=bool(s.game.low > 0), report=report, games=s.game.clusters, weeks=s.week.clusters)
+        results.record_result("C1-confirmation", s.game.value, s.game.low, s.game.high, positions=s.game.n,
+                              games=s.game.clusters, weeks=s.week.clusters, dataset=dataset, report=report)
+    else:
+        lines += ["**A:** no positions.", ""]
+    se = sd = None
+    if len(seen):
+        se = evl.mean_sensitivity(prep(seen.dropna(subset=["value"])), "value", addendum="S", decision_col="decided_at")
+        lines += evl.sensitivity_lines("B corroborated, engine-scored", se)
+        direct = seen.dropna(subset=["value_direct"])
+        if len(direct):
+            sd = evl.mean_sensitivity(prep(direct), "value_direct", addendum="S", decision_col="decided_at")
+            lines += evl.sensitivity_lines("B corroborated, direct-scored", sd)
+    if se is not None:
+        both = sd is not None and se.game.low > 0 and sd.game.low > 0
+        p = max(se.game.p, sd.game.p) if sd is not None else 1.0  # two intervals: the larger p (Addendum V)
+        evl.record_family("MS-054 B", study="MS-054", primary="B corroborated, engine and direct", addendum="S", p=p,
+                          value=se.game.value, low=se.game.low, high=se.game.high, claimed=bool(both), report=report,
+                          games=se.game.clusters, weeks=se.week.clusters)
+        results.record_result("C2-confirmation", se.game.value, se.game.low, se.game.high, positions=se.game.n,
+                              games=se.game.clusters, weeks=se.week.clusters, dataset=dataset, report=report)
+    else:
+        lines += ["**B:** no corroborated positions.", ""]
+    return lines
 
 
 if __name__ == "__main__":

@@ -346,8 +346,9 @@ def s3_outcomes(episodes: pd.DataFrame, tl: dict[str, dict[str, Book]], closes: 
             v = clv(side, rq.point, close)
             best = v if best is None else max(best, v)
         rows.append({"event_id": e.event_id, "continuation": continuation, "retail_clv": best,
-                     "reference_in_first_three": any(b in REFERENCE for b in e.first_three)})
-    return pd.DataFrame(rows, columns=["event_id", "continuation", "retail_clv", "reference_in_first_three"])
+                     "reference_in_first_three": any(b in REFERENCE for b in e.first_three), "decided_at": d})
+    return pd.DataFrame(rows, columns=["event_id", "continuation", "retail_clv", "reference_in_first_three",
+                                       "decided_at"])
 
 
 def s3(outcomes: pd.DataFrame, resamples: int = RESAMPLES) -> dict:

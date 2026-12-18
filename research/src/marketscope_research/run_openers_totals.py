@@ -17,6 +17,8 @@ import pandas as pd
 
 from . import market_ml as ml
 from . import openers_totals as ot
+from . import evaluation as evl
+from . import provenance, results
 from . import sharp_market as sm
 from .data import _frame, connect
 from .run_football_studies import ci, table
@@ -26,7 +28,7 @@ NAMES = {"draftkings": "DraftKings", "fanduel": "FanDuel", "williamhill_us": "Ca
 
 def load(conn, start: pd.Timestamp, end: pd.Timestamp):
     games = _frame(conn, """
-        SELECT e.id::text AS event_id, e.commence_time_utc AS kickoff
+        SELECT e.id::text AS event_id, e.commence_time_utc AS kickoff, g.week
         FROM nfl_games g JOIN events e ON e.id = g.event_id
         WHERE g.season = 2026 AND g.game_type = 'REG' AND g.home_score IS NOT NULL
           AND e.commence_time_utc >= %s AND e.commence_time_utc < %s""", (start, end))
@@ -133,9 +135,40 @@ def main() -> None:
         "Openers more than 14 days before kickoff appear as the line in effect 14 days out; exchange totals; who bet.",
         "",
     ]
+    if args.phase == "confirmation":
+        parts += addendum_v(games, op, st, args.out)
     with open(args.out, "w") as f:
         f.write("\n".join(parts))
+    provenance.write_run_record(args.out, provenance.run_record(
+        "MS-050 openers and totals",
+        [{"kind": "db", "table": t, "rows": len(d), "sha256": provenance.frame_sha256(d)} for t, d in
+         (("line_moves (spreads, totals)", moves), ("nfl_games 2016-2025 closes", history))],
+        extra={"phase": args.phase}))
     print("\n".join(p for p in parts if "result" in p.lower() and "**" in p or p.startswith("**Sample")))
+
+
+def addendum_v(games: pd.DataFrame, op: pd.DataFrame, st: pd.DataFrame, report: str) -> list[str]:
+    """Confirmation sensitivities (Addendum V) for J1 and J2. The registered results above decide."""
+    g = games.set_index("event_id")
+    j1 = op.assign(week=op["event_id"].map(g["week"]),
+                   decided_at=op["event_id"].map(g["kickoff"]) - pd.to_timedelta(op["hours_out"], unit="h"))
+    j2 = st.assign(week=st["event_id"].map(g["week"]), decided_at=st["pin_t"] + sm.DECISION_DELAY)
+    lines = ["## Addendum V sensitivities (confirmation)", "",
+             "Beside the registered results: resampling weeks (shared weekly shocks) and the frozen-first subset "
+             "(positions decided after Addendum J landed on `main`).", ""]
+    for key, label, df, card in (("J1", "J1 retail openers better than Pinnacle (value per unit)", j1, "O1-confirmation"),
+                                 ("J2", "J2 stale totals (value per unit)", j2, "T1-confirmation")):
+        if df.empty:
+            lines += [f"**{label}:** no cases.", ""]
+            continue
+        s = evl.mean_sensitivity(df, "value", addendum="J", decision_col="decided_at")
+        lines += evl.sensitivity_lines(label, s)
+        evl.record_family(f"MS-050 {key}", study="MS-050", primary=label, addendum="J", p=s.game.p,
+                          value=s.game.value, low=s.game.low, high=s.game.high, claimed=bool(s.game.low > 0),
+                          report=report, games=s.game.clusters, weeks=s.week.clusters)
+        results.record_result(card, s.game.value, s.game.low, s.game.high, positions=s.game.n,
+                              games=s.game.clusters, weeks=s.week.clusters, report=report)
+    return lines
 
 
 if __name__ == "__main__":
