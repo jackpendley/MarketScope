@@ -185,9 +185,13 @@ def addendum_v(calt: pd.DataFrame, kickoff: pd.Series, week: pd.Series, dataset:
     evl.record_family("MS-055b alternates", study="MS-055b", primary="alternates, engine and direct", addendum="Q (R)",
                       p=max(se.game.p, sd.game.p) if sd is not None else 1.0, value=se.game.value, low=se.game.low,
                       high=se.game.high, claimed=bool(both), report=report, games=se.game.clusters,
-                      weeks=se.week.clusters)
+                      weeks=se.week.clusters, direct=sd.game if sd is not None else None)
     results.record_result("A1-confirmation", se.game.value, se.game.low, se.game.high, positions=se.game.n,
                           games=se.game.clusters, weeks=se.week.clusters, dataset=dataset, report=report)
+    if sd is not None:
+        results.record_result("A1-confirmation-direct", sd.game.value, sd.game.low, sd.game.high,
+                              positions=sd.game.n, games=sd.game.clusters, weeks=sd.week.clusters, dataset=dataset,
+                              report=report)
     return lines
 
 

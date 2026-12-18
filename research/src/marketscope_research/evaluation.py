@@ -173,12 +173,16 @@ def sensitivity_lines(label: str, s: Sensitivity, digits: int = 3) -> list[str]:
 
 def record_family(key: str, *, study: str, primary: str, addendum: str, p: float, value: float, low: float,
                   high: float, claimed: bool, report: str, games: int | None = None, weeks: int | None = None,
-                  path: Path = FAMILY) -> dict:
+                  direct: Boot | None = None, path: Path = FAMILY) -> dict:
     """Upsert one confirmation primary's result for the Holm summary. `claimed` is the registered rule's
-    verdict; p is the two-sided p-value Addendum V uses (for a two-interval primary, the larger one)."""
+    verdict; p is the two-sided p-value Addendum V uses (for a two-interval primary, the larger one).
+    `direct` is a two-interval primary's second interval (Addendum R's direct-scored mean)."""
     entry = {"study": study, "primary": primary, "addendum": addendum, "p": round(float(p), 6),
              "value": round(float(value), 6), "low": round(float(low), 6), "high": round(float(high), 6),
              "claimed": bool(claimed), "games": games, "weeks": weeks, "report": report}
+    if direct is not None:
+        entry["direct"] = {"value": round(float(direct.value), 6), "low": round(float(direct.low), 6),
+                           "high": round(float(direct.high), 6), "n": int(direct.n)}
     data = json.loads(path.read_text()) if path.exists() else {}
     data[key] = entry
     path.parent.mkdir(parents=True, exist_ok=True)

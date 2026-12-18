@@ -55,8 +55,11 @@ def summarise(recorded: dict, alpha: float = 0.05) -> tuple[list[list], dict[str
             continue
         claim = "claim" if r["claimed"] else "no claim"
         holm = ("survives" if survives[k] else "does not survive") if r["claimed"] else "–"
-        rows.append([study, primary, add, f"{r['value']:+.4f} ({r['low']:+.4f} to {r['high']:+.4f})",
-                     f"{r['p']:.4f}", claim, holm])
+        est = f"{r['value']:+.4f} ({r['low']:+.4f} to {r['high']:+.4f})"
+        if "direct" in r:  # two-interval primary (Addendum R): engine-scored, then direct-scored
+            d = r["direct"]
+            est = f"engine {est}; direct {d['value']:+.4f} ({d['low']:+.4f} to {d['high']:+.4f})"
+        rows.append([study, primary, add, est, f"{r['p']:.4f}", claim, holm])
     return rows, survives
 
 

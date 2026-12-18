@@ -300,26 +300,26 @@ The goal is to study the market for moves that indicate sharp betting, learn fro
 
 - [x] **MS-041** Data-source evaluation (`docs/DATA_SOURCES.md`). OddsPapi's free history has Pinnacle, Circa, Bookmaker.eu and the exchanges at minute level, with limits (tested). Paid options are costed; licensed splits come from Sportradar (quote) or SharpAPI (terms to confirm).
 - [x] **MS-042** Line-move event store (`line_moves`), minute-level for sharp and retail books, every 2026 game, with a nightly job. Storage is measured first.
-- [ ] **MS-043** Sharp-market study, pre-registered: lead-lag, steam, stale retail lines, limits and key numbers, each scored by CLV. New versioned signals.
+- [x] **MS-043** Sharp-market study, pre-registered: lead-lag, steam, stale retail lines, limits and key numbers, each scored by CLV. New versioned signals.
   - [x] Pre-registration (Addenda C, D), study code, discovery run on weeks 1–6 (ADR-053): S1, S2 and S3 met as discovery claims.
-  - [ ] Confirmation run on weeks 7–14 (after 2026-12-16), then signals only for what holds.
+  - [x] Confirmation on weeks 7–14 (ADR-078): S1 0.741 (0.691–0.789), S2 +0.47 points (+0.38 to +0.57), S2b +0.51 and S3 +0.17 confirmed, all surviving Holm; S2c price-aware value −0.8% (−1.7 to +0.2), no claim. Pinnacle leads and stale retail numbers beat the close in points, but not once the price is counted, so no signal is built.
 - [x] **MS-044** System backtester and Wong teasers (2016–25 nflverse closes, plus 2026 from our lines). Primary: no claim at −125 (ADR-054); `/systems`.
 - [x] **MS-045a** System catalogue F1–F10 (pre-registered; 0 of 10 supported; ADR-055).
 - [x] **MS-045** Paper portfolio (immutable pre-kickoff paper positions, graded, with CLV; `/portfolio`; ADR-056).
-- [ ] **MS-046** Machine learning on minute-level market state (pre-registered, Addenda G and H).
+- [x] **MS-046** Machine learning on minute-level market state (pre-registered, Addenda G and H).
   - [x] Discovery, walk-forward on weeks 3–6 (ADR-057): G1 Pinnacle direction, no claim (worse than baseline); G2 retail value, no claim (break-even). Price-aware re-score of S2: −2.0%.
-  - [ ] Confirmation on weeks 7–14, with MS-043's (after 2026-12-16).
-- [ ] **MS-047** Injury news and the line (pre-registered, Addendum I).
+  - [x] Confirmation (ADR-078): G1 the opposite (log loss +0.407 worse than the baseline); G2 +1.7% (−1.7 to +5.7), no claim.
+- [x] **MS-047** Injury news and the line (pre-registered, Addendum I).
   - [x] Discovery, weeks 2–6 (ADR-058): I1 no claim (the official report window holds almost none of the move; about two-thirds is priced four days out); I2 inconclusive (18 cases, gate 50).
-  - [ ] Confirmation on weeks 7–14 (after 2026-12-16).
+  - [x] Confirmation (ADR-078): I1 +0.06 points per event (−0.03 to +0.16), no claim; I2 +5.1% (−0.1 to +9.8) on 33 cases, inconclusive (gate 50).
 - [ ] **MS-048** (needs a near-real-time feed: OddsPapi permission or a paid plan) Live collector and alerts; live paper positions for market-signal strategies.
 - [ ] **MS-049** (needs licensed splits) Reverse line movement.
-- [ ] **MS-050** Openers and totals, price-aware (pre-registered, Addendum J).
+- [x] **MS-050** Openers and totals, price-aware (pre-registered, Addendum J).
   - [x] Discovery, weeks 1–6 (ADR-059): J1 openers no claim (21 cases); J2 stale totals −1.8% (below 0); J3 better-than-Pinnacle totals −3.0%.
-  - [ ] Confirmation on weeks 7–14 (after 2026-12-16).
-- [ ] **MS-051** Exchanges, price-aware with fees (pre-registered, Addenda K and L).
+  - [x] Confirmation (ADR-078): J1 −1.8% (−4.5 to +1.2), no claim; J2 −1.2% (−2.0 to −0.3), the opposite.
+- [x] **MS-051** Exchanges, price-aware with fees (pre-registered, Addenda K and L).
   - [x] Exchange import (Novig, ProphetX, Kalshi spreads and totals; 217k rows, about 46 MB) and discovery, weeks 1–6 (ADR-060): K1 stale exchange prices −1.2% after fees (below 0); K2 −3.0%. Novig +0.4% (exploratory), registered as K1n.
-  - [ ] Confirmation on weeks 7–14 (after 2026-12-16).
+  - [x] Confirmation (ADR-078): K1 −1.4% (−1.9 to −0.9), the opposite; K1n Novig +0.1% (−0.5 to +0.6), no claim.
 - [x] **Phase 12 write-up:** `docs/CASE_STUDY.md` and the README updated with the market findings; screenshots refreshed.
 
 ---
@@ -410,7 +410,7 @@ Prompted by an external review (of commit `7a62f87`), reconciled against the loc
 - [x] **MS-060 audit and design:** expected starters and availability audited (`reports/starter-audit.md`); ratings-v1.1 pre-registered (`ratings/design_v1_1.py`).
 - [x] **MS-060 fit and reruns:** adopted on non-inferiority; 2023–24 validation, 2025 labelled re-run, 2026 retrospective, season simulation, R2h and R6 sensitivity reruns (ADR-077).
 - [x] **MS-060 live:** v1.1 estimates beside v1; site shows v1.1 with v1 standing in for earlier games; estimates timed after nflverse refreshes; starters from play-by-play stored on `nfl_games`.
-- [ ] **R7 sensitivity rerun** with play-by-play starters (after the first team-stats backfill fills `nfl_games.*_starter_qb_id`).
+- [x] **R7 sensitivity rerun** with play-by-play starters (`research/reports/r7-play-caller-pbp-starters.md`): primary +0.02 (−0.23 to +0.25), unchanged; no claim.
 
 ## Out of scope until the core works
 

@@ -241,9 +241,13 @@ def addendum_v(ca: pd.DataFrame, seen: pd.DataFrame, kickoff: pd.Series, week: p
         p = max(se.game.p, sd.game.p) if sd is not None else 1.0  # two intervals: the larger p (Addendum V)
         evl.record_family("MS-054 B", study="MS-054", primary="B corroborated, engine and direct", addendum="S", p=p,
                           value=se.game.value, low=se.game.low, high=se.game.high, claimed=bool(both), report=report,
-                          games=se.game.clusters, weeks=se.week.clusters)
+                          games=se.game.clusters, weeks=se.week.clusters, direct=sd.game if sd is not None else None)
         results.record_result("C2-confirmation", se.game.value, se.game.low, se.game.high, positions=se.game.n,
                               games=se.game.clusters, weeks=se.week.clusters, dataset=dataset, report=report)
+        if sd is not None:
+            results.record_result("C2-confirmation-direct", sd.game.value, sd.game.low, sd.game.high,
+                                  positions=sd.game.n, games=sd.game.clusters, weeks=sd.week.clusters,
+                                  dataset=dataset, report=report)
     else:
         lines += ["**B:** no corroborated positions.", ""]
     return lines

@@ -141,10 +141,12 @@ export default function ResearchPage() {
           <a href={PREREGISTRATION} className="text-accent underline">
             pre-registered
           </a>{" "}
-          (Addenda C, D, G–L, N and O). These are <strong className="text-fg">discovery</strong>{" "}
-          results from weeks 1–6; the same code re-runs on weeks 7–14, and a result counts only if
-          it holds there too. Timing describes which book changed first, not who placed wagers.
-          Analysis, not betting advice.
+          (Addenda C, D, G–L, N–S). Each card shows the <strong className="text-fg">discovery</strong>{" "}
+          result from weeks 1–6 and, below it, the <strong className="text-fg">confirmation</strong>{" "}
+          on the held-out weeks 7–14 with the same code; a result counts only if it holds there too.
+          Holm&apos;s adjustment across the 18 registered confirmation primaries is shown as a
+          sensitivity. Timing describes which book changed first, not who placed wagers. Analysis,
+          not betting advice.
         </p>
         <div className="grid gap-4 lg:grid-cols-2">
           {MARKET_STUDIES.map((s) => (

@@ -134,3 +134,19 @@ def test_the_summary_counts_unrun_primaries_with_p_one():
     assert survives["MS-043 S1"]  # 0.0001 < 0.05 / 18
     assert not survives["MS-050 J2"]  # 0.02 > 0.05 / 17: unrun primaries still count
     assert sum("not run yet" in r[5] for r in rows) == 16
+
+
+def test_a_two_interval_primary_shows_both_intervals(tmp_path):
+    from marketscope_research import run_confirmation_summary as cs
+
+    path = tmp_path / "family.json"
+    ev.record_family("MS-055b alternates", study="MS-055b", primary="alternates", addendum="Q (R)", p=0.0,
+                     value=0.036, low=0.026, high=0.046, claimed=False, report="r.md",
+                     direct=ev.Boot(-0.062, -0.075, -0.048, 1786, 114, 0.0), path=path)
+    import json
+    recorded = json.loads(path.read_text())
+    assert recorded["MS-055b alternates"]["direct"] == {"value": -0.062, "low": -0.075, "high": -0.048, "n": 1786}
+    rows, _ = cs.summarise(recorded)
+    row = next(r for r in rows if r[1].startswith("alternates"))
+    assert row[3].startswith("engine +0.0360") and "direct −0.0620".replace("−", "-") in row[3]
+    assert row[5] == "no claim" and row[6] == "–"
