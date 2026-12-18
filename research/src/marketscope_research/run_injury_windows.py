@@ -16,8 +16,10 @@ from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
 
+from . import evaluation as evl
 from . import football_studies as fs
 from . import injury_windows as iw
+from . import provenance, results
 from . import market_ml as ml
 from . import sharp_market as sm
 from .data import _frame, connect
@@ -160,9 +162,50 @@ def main() -> None:
         "The minute each designation became public (only the deadline is known); practice-report news earlier in the "
         "week; Questionable and Doubtful designations.", "",
     ]
+    if args.phase == "confirmation":
+        parts += addendum_v(games, wm, nw, gate1, gate2, args.out)
     with open(args.out, "w") as f:
         f.write("\n".join(parts))
+    provenance.write_run_record(args.out, provenance.run_record(
+        "MS-047 injury-report windows",
+        [{"kind": "db", "table": t, "rows": len(d), "sha256": provenance.frame_sha256(d)} for t, d in
+         (("line_moves (spreads)", moves), ("nfl_injury_reports (final)", final), ("nfl_player_game_snaps", snaps),
+          ("nfl_games 2016-2025 closes", history))], extra={"phase": args.phase}))
     print("\n".join(p for p in parts if "Primary result" in p or p.startswith("**Sample") or "Secondary" in p))
+
+
+def addendum_v(games: pd.DataFrame, wm: pd.DataFrame, nw: pd.DataFrame, gate1: bool, gate2: bool,
+               report: str) -> list[str]:
+    """Confirmation sensitivities (Addendum V) for I1 and I2. The registered results above decide; for I1's
+    regression the game row recomputes the bootstrap with clustered draws."""
+    g = games.set_index("event_id")
+    window_start = g["kickoff"].map(iw.report_deadline) - iw.BEFORE
+    i1 = wm.assign(week=wm["event_id"].map(g["week"]), decided_at=wm["event_id"].map(window_start))
+    i2 = nw.assign(week=nw["event_id"].map(g["week"]), decided_at=nw["pin_t"] + sm.DECISION_DELAY)
+    lines = ["## Addendum V sensitivities (confirmation)", "",
+             "Beside the registered results: resampling weeks (shared weekly shocks) and the frozen-first subset "
+             "(games whose window opened, or cases decided, after Addendum I landed on `main`).", ""]
+    if len(i1) > 2:
+        s = evl.slope_sensitivity(i1, "window_move", "n", addendum="I", decision_col="decided_at")
+        lines += evl.sensitivity_lines("I1 slope of the window move on net news (points per event)", s)
+        evl.record_family("MS-047 I1", study="MS-047", primary="I1 window move per net newly-out starter",
+                          addendum="I", p=s.game.p, value=s.game.value, low=s.game.low, high=s.game.high,
+                          claimed=bool(gate1 and s.game.low > 0), report=report, games=s.game.clusters,
+                          weeks=s.week.clusters)
+        results.record_result("I1-confirmation", s.game.value, s.game.low, s.game.high, digits=2,
+                              games=s.game.clusters, weeks=s.week.clusters, report=report)
+    if len(i2):
+        s = evl.mean_sensitivity(i2, "value", addendum="I", decision_col="decided_at")
+        lines += evl.sensitivity_lines("I2 value of retail numbers lagging injury news (per unit)", s)
+        evl.record_family("MS-047 I2", study="MS-047", primary="I2 retail lag value", addendum="I", p=s.game.p,
+                          value=s.game.value, low=s.game.low, high=s.game.high,
+                          claimed=bool(gate2 and s.game.low > 0), report=report, games=s.game.clusters,
+                          weeks=s.week.clusters)
+        results.record_result("I2-confirmation", s.game.value, s.game.low, s.game.high, positions=s.game.n,
+                              games=s.game.clusters, weeks=s.week.clusters, report=report)
+    else:
+        lines += ["**I2:** no news-window cases.", ""]
+    return lines
 
 
 if __name__ == "__main__":

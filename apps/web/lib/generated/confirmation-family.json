@@ -1,0 +1,90 @@
+{
+  "MS-043 S1": {
+    "claimed": true,
+    "holm": true,
+    "p": 0.0
+  },
+  "MS-043 S2": {
+    "claimed": true,
+    "holm": true,
+    "p": 0.0
+  },
+  "MS-043 S3": {
+    "claimed": true,
+    "holm": true,
+    "p": 0.0
+  },
+  "MS-043 S2b": {
+    "claimed": true,
+    "holm": true,
+    "p": 0.0
+  },
+  "MS-043 S2c": {
+    "claimed": false,
+    "holm": false,
+    "p": 0.108
+  },
+  "MS-046 G1": {
+    "claimed": false,
+    "holm": false,
+    "p": 0.0
+  },
+  "MS-046 G2": {
+    "claimed": false,
+    "holm": false,
+    "p": 0.3852
+  },
+  "MS-047 I1": {
+    "claimed": false,
+    "holm": false,
+    "p": 0.2648
+  },
+  "MS-047 I2": {
+    "claimed": false,
+    "holm": false,
+    "p": 0.0532
+  },
+  "MS-050 J1": {
+    "claimed": false,
+    "holm": false,
+    "p": 0.24
+  },
+  "MS-050 J2": {
+    "claimed": false,
+    "holm": false,
+    "p": 0.0072
+  },
+  "MS-051 K1": {
+    "claimed": false,
+    "holm": false,
+    "p": 0.0
+  },
+  "MS-051 K1n": {
+    "claimed": false,
+    "holm": false,
+    "p": 0.8164
+  },
+  "MS-057 slope": {
+    "claimed": false,
+    "holm": false,
+    "p": 0.0548
+  },
+  "MS-054 A": {
+    "claimed": false,
+    "holm": false,
+    "p": 0.0044
+  },
+  "MS-054 B": {
+    "claimed": false,
+    "holm": false,
+    "p": 0.7348
+  },
+  "MS-055b alternates": {
+    "claimed": false,
+    "holm": false,
+    "p": 0.0
+  },
+  "MS-056 wind": {
+    "pending": true
+  }
+}

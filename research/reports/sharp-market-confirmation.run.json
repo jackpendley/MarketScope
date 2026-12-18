@@ -1,0 +1,32 @@
+{
+  "corrections": [],
+  "generated_at": "2026-12-18T19:42:31+00:00",
+  "git_commit": "2a45a21902cfb1e296af7ffa6543457def728b07",
+  "git_dirty": false,
+  "inputs": [
+    {
+      "kind": "db",
+      "rows": 769710,
+      "sha256": "bb749e3010dee03f7313eecb0f4caf290cd115e40f1d6e35166925fb2c19012b",
+      "table": "line_moves (spreads, totals)"
+    },
+    {
+      "kind": "db",
+      "rows": 115,
+      "sha256": "0dd203e2564da4487d8e00cdb8fa1dd7948bb07b1120e4e666e17b3820f9f556",
+      "table": "nfl_games"
+    }
+  ],
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "phase": "confirmation",
+  "python": "3.11.6",
+  "study": "MS-043 sharp-market study"
+}

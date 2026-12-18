@@ -1,0 +1,36 @@
+{
+  "corrections": [],
+  "generated_at": "2026-12-18T19:37:06+00:00",
+  "git_commit": "6fe75acdc7a2013700528ac0cb1eefc84e64eb24",
+  "git_dirty": false,
+  "inputs": [
+    {
+      "kind": "db",
+      "rows": 527113,
+      "sha256": "f11561a388791e78a04adaccd0fa55ce507c53da02369ee998b15bd043f5e611",
+      "table": "line_moves (spreads)"
+    },
+    {
+      "kind": "db",
+      "rows": 2639,
+      "sha256": "3b6e8a4ade2e91b67c4b0448c0d780951758e7769ac38c19685aa6bbb94f6f23",
+      "table": "nfl_games 2016-2025 closes (margin tables)"
+    }
+  ],
+  "models": {
+    "G1": "gbm",
+    "G2": "gbm"
+  },
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "phase": "confirmation",
+  "python": "3.11.6",
+  "study": "MS-046 market ML"
+}

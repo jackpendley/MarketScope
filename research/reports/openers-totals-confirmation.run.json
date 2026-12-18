@@ -1,0 +1,32 @@
+{
+  "corrections": [],
+  "generated_at": "2026-12-18T19:38:12+00:00",
+  "git_commit": "6fe75acdc7a2013700528ac0cb1eefc84e64eb24",
+  "git_dirty": false,
+  "inputs": [
+    {
+      "kind": "db",
+      "rows": 691685,
+      "sha256": "0276e3fda1b1430e68afe4af5ba84968ed756a834ab9ebb54016f458e6575ab4",
+      "table": "line_moves (spreads, totals)"
+    },
+    {
+      "kind": "db",
+      "rows": 2639,
+      "sha256": "88687fb04b0dcc386dfe7aa62e1a05e441d5e2da7fc225260e5453ff43d1f613",
+      "table": "nfl_games 2016-2025 closes"
+    }
+  ],
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "phase": "confirmation",
+  "python": "3.11.6",
+  "study": "MS-050 openers and totals"
+}

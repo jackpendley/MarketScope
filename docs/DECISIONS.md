@@ -1624,3 +1624,65 @@ A fourth problem is timing, not the model. nflverse refreshes its files at about
 - **Editing ratings-v1 in place:** it would silently change a pre-registered forward test.
 - **Following the weekly depth charts before 2025:** they make the rule worse (93.5% → 92.9% on 2016–22, 92.5% → 91.0% on 2023–24).
 - **News sources for rulings between reports** (paid APIs; ESPN's undocumented endpoints, rejected in DATA_SOURCES.md): the official report, picked up promptly, is the free signal.
+
+## ADR-078 — Confirmation on the held-out weeks 7–14: what held (2026-12-18)
+
+**Context.** Phases 12 and 13 registered 17 confirmation primaries on weeks 7–14 (kickoffs 2026-10-22 to 2026-12-15, 115 games), each with its own claim rule, plus MS-056 on weeks 7–18. Addendum V (ADR-069) added three things every confirmation report shows beside the registered game-bootstrap interval, which decides:
+
+- an interval that resamples weeks;
+- the frozen-first subset;
+- a Holm sensitivity across the 18 primaries, counting any not yet run at p = 1.
+
+The runs used the research lake rebuilt through week 15 (dataset `lake-587e825f59f93bd9`, 209 fixtures, `lake verify` passed) and `line_moves` as it stands. Run records sit beside each report.
+
+**Decision.** Each primary's registered rule decides; Holm is reported, not used to overturn. Results (`research/reports/confirmation-summary.md`):
+
+| Primary                             | Weeks 7–14 (95% CI)                                      | Registered rule        | Holm     |
+| ----------------------------------- | -------------------------------------------------------- | ---------------------- | -------- |
+| MS-043 S1 Pinnacle lead share       | 0.741 (0.691 to 0.788)                                   | claim                  | survives |
+| MS-043 S2 stale-retail CLV (points) | +0.47 (+0.38 to +0.57)                                   | claim                  | survives |
+| MS-043 S2b CLV at −110 or better    | +0.51 (+0.38 to +0.65)                                   | claim                  | survives |
+| MS-043 S3 steam continuation        | +0.17 (+0.08 to +0.27)                                   | claim                  | survives |
+| MS-043 S2c price-aware value        | −0.8% (−1.7 to +0.2)                                     | no claim               | –        |
+| MS-046 G1 log loss vs baseline      | +0.407 (+0.239 to +0.576)                                | the opposite           | –        |
+| MS-046 G2 predicted-positive value  | +1.7% (−1.7 to +5.7)                                     | no claim               | –        |
+| MS-047 I1 news priced in the window | +0.06 (−0.03 to +0.16)                                   | no claim               | –        |
+| MS-047 I2 retail lag value          | +5.1% (−0.1 to +9.8), 33 cases                           | inconclusive (gate 50) | –        |
+| MS-050 J1 openers                   | −1.8% (−4.5 to +1.2)                                     | no claim               | –        |
+| MS-050 J2 stale totals              | −1.2% (−2.0 to −0.3)                                     | the opposite           | –        |
+| MS-051 K1 stale exchange prices     | −1.4% (−1.9 to −0.9)                                     | the opposite           | –        |
+| MS-051 K1n Novig                    | +0.1% (−0.5 to +0.6)                                     | no claim               | –        |
+| MS-057 slope toward the ratings     | +0.122 (−0.003 to +0.229)                                | no claim               | –        |
+| MS-054 A moneyline vs own spread    | −3.2% (−5.4 to −1.1)                                     | the opposite           | –        |
+| MS-054 B corroborated (Addendum S)  | engine +0.3% (−1.0 to +3.2); direct −5.4% (−8.3 to +3.7) | no claim               | –        |
+| MS-055b alternates (Addendum R)     | engine +3.6% (+2.6 to +4.6); direct −6.2% (−7.5 to −4.8) | no claim               | –        |
+| MS-056 wind revisions               | after week 18                                            | not run (p = 1)        | –        |
+
+- **What held is informational, not value.**
+  - Pinnacle changes its number before the retail books (S1).
+  - A retail number left behind beats the close in points (S2, S2b).
+  - Steam keeps going (S3).
+  - Counted at the price, the stale retail number is worth −0.8% (S2c). The books charge for the lag, as discovery found. No versioned signal is built from S1–S3 (MS-043's "signals only for what holds" needs value, which S2c denies).
+- **Sensitivities agree.** For all four claims, the week-block interval and the frozen-first subset exclude zero. No primary's verdict changes under either.
+- **MS-057 is not confirmed.** The slope repeated its discovery size (+0.116 → +0.122), but the registered interval reaches zero. Sensitivities:
+  - frozen-first: +0.146 (+0.012 to +0.260);
+  - against the market's own earlier closes: +0.107 (−0.067 to +0.268).
+    Taking the model's side early was worth −0.1% again.
+- **MS-054 B and MS-055b repeat their discovery artifacts.** The engine-scored means are positive. Against the sharp books' own prices at the same line, they are negative:
+  - B's corroborated positions (30, 16 with a direct price): −5.4%;
+  - alternates (1,786 with a direct price): −6.2%.
+    The registered within-1-point alternates secondary is −2.7% (−5.2 to +0.5). Addendum S's corroboration share was lower than the power statement assumed: 30 of 61 checkable positions (49%, against 70%).
+- **Ghost markets (Addendum R).** `line_moves` was not re-derived with the coherence rule: MS-058 put its corrections in `line_move_fixes` and left the registered input unchanged. So the Phase 12 confirmations ran on `line_moves` as it stands, as Addendum R specified. The lake studies applied the coherence rule themselves.
+- **Engine v3 stability** (`fair-value-v3-stability.md`, informational). On weeks 7–14, re-scored with the frozen choice, v3 beat v2 for spreads (KL −0.08 ×10⁻³, −0.12 to −0.04) and totals (−0.37, −0.47 to −0.28). No flag.
+
+**Consequences.**
+
+- `/research` shows each confirmation under its discovery result, generated from the runners (ADR-072), with its Holm verdict. Only the S1, S2 and S3 cards carry a claim.
+- **Paid-data gate (ADR-063, ADR-064): not triggered.** ADR-063 made buying The Odds API history conditional on the MS-057 slope confirming, and it did not. MS-054 B has no positive estimate to test: its direct-scored mean is negative. The MS-057 slope is positive but unsettled on one season. Buying the history to test it remains Jack's call ($119); the case is weaker than ADR-063 anticipated, because the early-line value was null twice.
+- **Phase 12 and 13 close** except MS-056 (weeks 7–18, after week 18, about 2027-01-12).
+- **Two-interval primaries** (MS-054 B, MS-055b) now record their direct-scored interval as well: in the family file, the Holm summary and the cards. One number no longer hides why there is no claim.
+
+**Alternatives rejected.**
+
+- **Holm as the decision rule:** Addendum V registered it as a sensitivity. Here it changes nothing anyway.
+- **Pooling discovery and confirmation for MS-057:** discovery chose the design, so pooling would count the same evidence twice.

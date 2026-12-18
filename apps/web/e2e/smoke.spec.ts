@@ -259,9 +259,9 @@ test.describe("research", () => {
       .click();
     await expect(page.getByRole("heading", { name: "Research", level: 1 })).toBeVisible();
     await expect(page.locator("article[aria-labelledby^='study-']")).toHaveCount(25);
-    await expect(page.getByRole("article", { name: /S1 Who moves first/ })).toContainText(
-      "discovery claim",
-    );
+    const s1 = page.getByRole("article", { name: /S1 Who moves first/ });
+    await expect(s1).toContainText("Confirmation · weeks 7–14, held out");
+    await expect(s1).toContainText("Confirmed: Pinnacle led retail again.");
     await expect(page.getByRole("link", { name: "pre-registered" }).first()).toHaveAttribute(
       "href",
       /PREREGISTRATION\.md$/,

@@ -70,7 +70,7 @@ test("the matchups and model APIs return model estimates in the standard envelop
   expect(m.ok()).toBe(true);
   const body = await m.json();
   expect(body.meta).toMatchObject({ count: 4, modelVersion: "synthetic-demo", week: 4 });
-  expect(body.data[0].estimate).toMatchObject({ homeQbP: 1 });
+  expect(body.data[0].estimate).toMatchObject({ homeQbP: 1, version: "synthetic-demo" });
 
   const s = await request.get("/api/model");
   expect(s.ok()).toBe(true);
@@ -78,4 +78,7 @@ test("the matchups and model APIs return model estimates in the standard envelop
   expect(model.data.scorecard.games).toBe(12);
   expect(model.data.pending).toBe(4);
   expect(model.data.runs[0].runKind).toBe("test");
+  expect(model.meta.versions).toEqual(["synthetic-demo"]);
+  const unknown = await request.get("/api/model?version=ratings-v9");
+  expect(unknown.status()).toBe(400);
 });

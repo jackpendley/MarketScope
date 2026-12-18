@@ -8,6 +8,9 @@ Sensitivities only: no registered primary, sample or decision rule changes.
 - mean_bootstrap: a mean with a 95% interval from resampling a cluster column (games by default, weeks
   for the shared-shock sensitivity), plus the draws for a two-sided bootstrap p-value.
 - holm: Holm's step-down adjustment across the confirmation family.
+- mean_sensitivity / slope_sensitivity: one confirmation primary with its registered game interval, the
+  week-block interval and the frozen-first subset; sensitivity_lines renders them; record_family stores
+  the primary's p-value for the Holm summary (run_confirmation_summary.py).
 """
 
 from __future__ import annotations
@@ -17,7 +20,13 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
+import json
+from pathlib import Path
+
 from .football_studies import RESAMPLES, SEED
+from .lake import store
+
+FAMILY = store.REPO / "research/reports/confirmation-family.json"
 
 FROZEN_AT = {
     "C": "2026-10-20T03:26:37Z", "D": "2026-10-20T03:26:37Z",
@@ -103,3 +112,80 @@ def ols_ci(df: pd.DataFrame, y: str, xs: list[str], cluster: str = "event_id",
         lo, hi = np.nanquantile(draws[:, j], [0.025, 0.975])
         out.append(Boot(float(est[j]), float(lo), float(hi), len(df), len(groups), boot_p(draws[:, j])))
     return out
+
+
+@dataclass(frozen=True)
+class Sensitivity:
+    """A confirmation primary (Addendum V): `game` is the registered interval and decides; `week` resamples
+    weeks (shared shocks); `frozen` is the frozen-first subset (None when it is empty)."""
+
+    game: Boot
+    week: Boot
+    frozen: Boot | None
+    addendum: str
+    null: float = 0.0
+
+
+def _shift(b: Boot, null: float) -> Boot:
+    return Boot(b.value + null, b.low + null, b.high + null, b.n, b.clusters, b.p)
+
+
+def mean_sensitivity(df: pd.DataFrame, col: str, *, addendum: str, decision_col: str, week_col: str = "week",
+                     cluster: str = "event_id", null: float = 0.0) -> Sensitivity:
+    """A mean (or share) primary. `null` is the value the claim is tested against (0.5 for a lead share):
+    p-values test the mean minus `null`."""
+    d = df.assign(_v=df[col].astype(float) - null)
+    game = mean_bootstrap(d, "_v", cluster)
+    week = mean_bootstrap(d, "_v", week_col)
+    ff = frozen_first(d, decision_col, addendum)
+    frozen = mean_bootstrap(ff, "_v", cluster) if len(ff) else None
+    return Sensitivity(_shift(game, null), _shift(week, null), _shift(frozen, null) if frozen else None, addendum, null)
+
+
+def slope_sensitivity(df: pd.DataFrame, y: str, x: str, *, addendum: str, decision_col: str,
+                      week_col: str = "week", cluster: str = "event_id") -> Sensitivity:
+    """A regression-slope primary (OLS of y on x with an intercept)."""
+    game = ols_ci(df, y, [x], cluster)[0]
+    week = ols_ci(df, y, [x], week_col)[0]
+    ff = frozen_first(df, decision_col, addendum)
+    frozen = ols_ci(ff, y, [x], cluster)[0] if ff[cluster].nunique() >= 3 else None
+    return Sensitivity(game, week, frozen, addendum)
+
+
+def _fmt(b: Boot | None, digits: int) -> str:
+    if b is None:
+        return "–"
+    return f"{b.value:+.{digits}f} ({b.low:+.{digits}f} to {b.high:+.{digits}f})"
+
+
+def sensitivity_lines(label: str, s: Sensitivity, digits: int = 3) -> list[str]:
+    """Markdown table: the registered interval, the week-block interval and the frozen-first subset."""
+    def row(name, b, weeks):
+        return (f"| {name} | {_fmt(b, digits)} | {'–' if b is None else b.n} | "
+                f"{'–' if b is None else (weeks if weeks is not None else b.clusters)} | {'–' if b is None else f'{b.p:.3f}'} |")
+    return [f"**{label}**", "",
+            "| Interval | Estimate (95% CI) | Rows | Clusters | Two-sided p |", "|---|---|---|---|---|",
+            row("Games resampled (registered; decides)", s.game, None),
+            row("Weeks resampled (shared weekly shocks)", s.week, None),
+            row(f"Frozen first: decided after {frozen_at(s.addendum):%Y-%m-%d %H:%M} UTC (Addendum {s.addendum})",
+                s.frozen, None), ""]
+
+
+def record_family(key: str, *, study: str, primary: str, addendum: str, p: float, value: float, low: float,
+                  high: float, claimed: bool, report: str, games: int | None = None, weeks: int | None = None,
+                  direct: Boot | None = None, path: Path = FAMILY) -> dict:
+    """Upsert one confirmation primary's result for the Holm summary. `claimed` is the registered rule's
+    verdict; p is the two-sided p-value Addendum V uses (for a two-interval primary, the larger one).
+    `direct` is a two-interval primary's second interval (Addendum R's direct-scored mean)."""
+    entry = {"study": study, "primary": primary, "addendum": addendum, "p": round(float(p), 6),
+             "value": round(float(value), 6), "low": round(float(low), 6), "high": round(float(high), 6),
+             "claimed": bool(claimed), "games": games, "weeks": weeks, "report": report}
+    if direct is not None:
+        entry["direct"] = {"value": round(float(direct.value), 6), "low": round(float(direct.low), 6),
+                           "high": round(float(direct.high), 6), "n": int(direct.n)}
+    data = json.loads(path.read_text()) if path.exists() else {}
+    data[key] = entry
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(dict(sorted(data.items())), indent=2) + "\n")
+    return entry
+

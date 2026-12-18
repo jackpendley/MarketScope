@@ -42,6 +42,45 @@ function StudyCard({ s }: { s: Study }) {
           </span>
         </div>
       )}
+      {s.confirmations && s.confirmations.length > 0 && (
+        <div className="space-y-2 rounded border border-accent/30 bg-accent/5 px-3 py-2 text-sm">
+          <span className="block text-xs font-medium uppercase tracking-wide text-muted">
+            Confirmation · weeks 7–14, held out
+          </span>
+          {s.confirmations.map((c) => (
+            <div key={c.key}>
+              <span className="block text-xs text-muted">{c.label}</span>
+              <span className="tabular-nums">
+                {c.estimate} <span className="text-muted">(95% CI {c.interval})</span>
+              </span>
+              <span className="block text-xs">
+                {c.verdict}
+                {c.report && c.report !== s.confirmationReport && (
+                  <>
+                    {" "}
+                    <a href={c.report} className="text-accent underline">
+                      (report)
+                    </a>
+                  </>
+                )}
+                {c.holm !== null && (
+                  <span className="text-muted">
+                    {c.holm ? " · survives Holm" : " · does not survive Holm"}
+                  </span>
+                )}
+              </span>
+            </div>
+          ))}
+          {s.confirmationReport && (
+            <a
+              href={s.confirmationReport}
+              className="inline-block text-xs text-accent hover:underline"
+            >
+              Confirmation report
+            </a>
+          )}
+        </div>
+      )}
       <p className="text-sm text-fg/90">{s.finding}</p>
       {s.exploratory.length > 0 && (
         <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
@@ -102,10 +141,12 @@ export default function ResearchPage() {
           <a href={PREREGISTRATION} className="text-accent underline">
             pre-registered
           </a>{" "}
-          (Addenda C, D, G–L, N and O). These are <strong className="text-fg">discovery</strong>{" "}
-          results from weeks 1–6; the same code re-runs on weeks 7–14, and a result counts only if
-          it holds there too. Timing describes which book changed first, not who placed wagers.
-          Analysis, not betting advice.
+          (Addenda C, D, G–L, N–S). Each card shows the{" "}
+          <strong className="text-fg">discovery</strong> result from weeks 1–6 and, below it, the{" "}
+          <strong className="text-fg">confirmation</strong> on the held-out weeks 7–14 with the same
+          code; a result counts only if it holds there too. Holm&apos;s adjustment across the 18
+          registered confirmation primaries is shown as a sensitivity. Timing describes which book
+          changed first, not who placed wagers. Analysis, not betting advice.
         </p>
         <div className="grid gap-4 lg:grid-cols-2">
           {MARKET_STUDIES.map((s) => (
@@ -113,14 +154,17 @@ export default function ResearchPage() {
           ))}
         </div>
         <p className="max-w-3xl text-sm text-muted">
-          What the market studies say together: information flows from the market makers to the
-          retail books (S1), but the retail books charge for the lag. Numbers that look half a point
-          better are worth less than Pinnacle&apos;s close once the price is counted, for spreads
-          (S2) and totals (T1) alike, and neither a model of Pinnacle&apos;s next move (M1) nor a
-          model of which retail numbers to take (M2) found value, and exchanges, where traders set
-          the price, behave the same way after fees (X1). Injury news is priced days before the
-          official report (I1). One lead points the other way: early in the week the market moves
-          toward MarketScope&apos;s own ratings (M3), though not yet by enough to pay.
+          What the market studies say together, now checked on the held-out weeks: information flows
+          from the market makers to the retail books (S1, S3), and retail numbers left behind beat
+          Pinnacle&apos;s close in points (S2), but the retail books charge for the lag. Counted at
+          the price, those numbers are worth no more than the close (S2c), for spreads and totals
+          (T1) alike. Neither a model of Pinnacle&apos;s next move (M1) nor a model of which retail
+          numbers to take (M2) found value; exchanges, where traders set the price, behave the same
+          way after fees (X1); and the apparent value in cross-market and alternate prices
+          disappears when scored against the sharp books&apos; own numbers (C2, A1). Injury news is
+          priced days before the official report (I1). The one lead pointing the other way, the
+          market moving toward MarketScope&apos;s own ratings early in the week (M3), was the same
+          size on the held-out weeks but its interval reached zero, so it is not confirmed.
         </p>
       </section>
       <section className="space-y-3" aria-labelledby="football">
