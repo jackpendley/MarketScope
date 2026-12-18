@@ -58,7 +58,7 @@ function StudyCard({ s }: { s: Study }) {
                 {c.report && c.report !== s.confirmationReport && (
                   <>
                     {" "}
-                    <a href={c.report} className="text-accent hover:underline">
+                    <a href={c.report} className="text-accent underline">
                       (report)
                     </a>
                   </>
