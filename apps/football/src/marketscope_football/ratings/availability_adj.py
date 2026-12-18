@@ -22,6 +22,7 @@ import polars as pl
 from ..availability import POSITION_GROUPS
 from ..schedules import FRANCHISE
 from .observations import per_season
+from .rosters import RosterStatus
 
 RECENT_GAMES = 3
 P_MISS = {"Out": 1.0, "Doubtful": 0.991, "Questionable": 0.323}
@@ -63,11 +64,15 @@ def load_reserve(seasons: list[int], refresh: bool | set[int] = False) -> pd.Dat
 
 
 def absences(games: pd.DataFrame, snaps: pd.DataFrame, injuries: pd.DataFrame, reserve: pd.DataFrame,
-             recent: int = RECENT_GAMES) -> pd.DataFrame:
+             recent: int = RECENT_GAMES, rosters: pd.DataFrame | None = None) -> pd.DataFrame:
     """One row per (game_id, team) with avail_<group> expected absences (starter-equivalents).
-    Uses only snaps from the team's earlier games and this week's pre-game report/roster status."""
+    Uses only snaps from the team's earlier games and this week's pre-game report/roster status.
+    With `rosters` (ratings-v1.1, MS-060), a recent starter who has left the team (released,
+    traded, or off a roster the team has that week) also misses with probability 1; ratings-v1
+    counted him as playing because no injury report lists him."""
     status = injuries.set_index(["season", "week", "team", "gsis_id"])["report_status"].to_dict()
     res = set(map(tuple, reserve[["season", "week", "team", "gsis_id"]].to_numpy()))
+    roster = RosterStatus(rosters) if rosters is not None else None
     by_game = {k: g for k, g in snaps.groupby(["game_id", "team"])}
     rows = []
     hist: dict[str, deque] = defaultdict(lambda: deque(maxlen=recent))  # team -> recent games' (season, snaps)
@@ -82,6 +87,9 @@ def absences(games: pd.DataFrame, snaps: pd.DataFrame, injuries: pd.DataFrame, r
             share = pd.concat(past).groupby(["player", "group"])["share"].sum() / len(past)
             for (player, group), sh in share.items():
                 if (r.season, r.week, r.team, player) in res:
+                    p = 1.0
+                elif roster is not None and (roster.departed(r.season, r.week, r.team, player)
+                                             or roster.lookup(r.season, r.week, r.team, player) in RESERVE):
                     p = 1.0
                 else:
                     p = P_MISS.get(status.get((r.season, r.week, r.team, player)), 0.0)

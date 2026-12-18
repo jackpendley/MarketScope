@@ -17,12 +17,15 @@ import numpy as np
 import pandas as pd
 
 from .design import BURN_IN_FROM, LIKELIHOOD_SEASONS, QB_BASELINE_HALF_LIFE_GRID, QB_HALF_LIFE_GRID, QB_PRIOR_GRID
-from .engine import FEATURES, PARAMS_PATH, Engine, GameLayer, load_params
+from .engine import FEATURES, PARAMS_PATH, UNIT_CHANNELS, Engine, GameLayer
+from .kalman import PaceParams, STParams, UnitParams
 from .availability_adj import FEATURES as AVAIL_FEATURES, SNAPS_FROM, AvailabilityAdjuster, absences, load_reserve, \
     load_snaps
 from .fit import load_inputs
-from .qb import QBAdjuster, QBParams, expected_starters, load_depth, load_injury_status, load_qb_games, \
-    replacement_level, team_games
+from .qb import QBAdjuster, QBParams, expected_starters, load_depth, load_injury_status, load_pbp_starters, \
+    load_qb_games, replacement_level, team_games
+from .rosters import load_roster_status
+from .version import V1, ModelSpec
 
 
 UNIT_ONLY = "unit ratings only"
@@ -31,31 +34,47 @@ NO_AVAIL = "no availability adjustment"
 ORACLE = "oracle starter (actual QB, hindsight)"
 
 
-def availability_inputs(games: pd.DataFrame, last_season: int, refresh: bool | set[int] = False) -> pd.DataFrame:
+def availability_inputs(games: pd.DataFrame, last_season: int, refresh: bool | set[int] = False,
+                        spec: ModelSpec = V1) -> pd.DataFrame:
     """Point-in-time expected absences per team-game (availability_adj.py)."""
     seasons = list(range(SNAPS_FROM, last_season + 1))
     g = games[games["season"] >= SNAPS_FROM]
+    rosters = load_roster_status(seasons, refresh) if spec.count_departed else None
     return absences(g, load_snaps(seasons, refresh), load_injury_status(list(range(BURN_IN_FROM, last_season + 1)), refresh),
-                    load_reserve(seasons, refresh))
+                    load_reserve(seasons, refresh), rosters=rosters)
 
 
-def qb_inputs(games: pd.DataFrame, last_season: int, refresh: bool | set[int] = False):
-    """Expected starters for every team-game since BURN_IN_FROM, and QB dropbacks per game.
-    `refresh` re-reads the nflverse depth charts, injury reports and play-by-play aggregates."""
+def qb_inputs(games: pd.DataFrame, last_season: int, refresh: bool | set[int] = False, spec: ModelSpec = V1):
+    """Expected starters for every team-game since BURN_IN_FROM (the version's starter rule), and QB
+    dropbacks per game. `refresh` re-reads the nflverse depth charts, injury reports, rosters and
+    play-by-play aggregates."""
     seasons = list(range(BURN_IN_FROM, last_season + 1))
     g = games[games["season"] >= BURN_IN_FROM]
-    starters = expected_starters(team_games(g), load_depth(seasons, refresh), load_injury_status(seasons, refresh))
+    if spec.starter_rule == "R6":  # play-by-play starters and roster statuses (ratings-v1.1)
+        tg, rosters = team_games(g, load_pbp_starters(seasons, refresh)), load_roster_status(seasons, refresh)
+    else:
+        tg, rosters = team_games(g), None
+    starters = expected_starters(tg, load_depth(seasons, refresh), load_injury_status(seasons, refresh),
+                                 rule=spec.starter_rule, rosters=rosters)
     return starters, load_qb_games(seasons, refresh)
 
 
-def main() -> None:
+def fit(spec: ModelSpec, model: dict) -> tuple[dict, pd.DataFrame]:
+    """The QB layer and game layers for `spec`'s inputs on 2016-22, starting from `model` (a version's
+    params["model"]: unit filters, special teams, game layer). Returns the updated params (a copy)
+    and the in-sample design frame (unit features, qb, avail_*, home, margin) by game_id."""
+    import copy
+
+    m = copy.deepcopy(model)
     games, obs, teams, sf, wf = load_inputs("model")
-    units, st, layer0 = load_params("model")
-    alts0 = json.loads(PARAMS_PATH.read_text())["model"]["game_alternatives"]
-    if UNIT_ONLY in alts0:  # a re-run: start from the unit-ratings-only layer written by ratings.fit
-        layer0 = GameLayer(**alts0[UNIT_ONLY])
+    units = {ch: UnitParams(**m[ch]) for ch in UNIT_CHANNELS if ch in m}
+    if "pace" in m:
+        units["pace"] = PaceParams(**m["pace"])
+    st, layer0 = STParams(**m["st"]), GameLayer(**m["game"])
+    if UNIT_ONLY in m["game_alternatives"]:  # a re-run: start from the unit-ratings-only layer written by ratings.fit
+        layer0 = GameLayer(**m["game_alternatives"][UNIT_ONLY])
     last = int(games["season"].max())
-    starters, qbg = qb_inputs(games, last)
+    starters, qbg = qb_inputs(games, last, spec=spec)
     r = replacement_level(qbg, games, range(BURN_IN_FROM + 1, max(LIKELIHOOD_SEASONS) + 1))
 
     done = games[games["margin"].notna() & games["season"].between(BURN_IN_FROM, max(LIKELIHOOD_SEASONS))]
@@ -109,7 +128,7 @@ def main() -> None:
         return GameLayer(layer0.n_pass, layer0.n_rush, layer0.n_drives, {c: float(v) for c, v in zip(cols, beta[:-1])},
                          float(beta[-1]), layer0.total_a, layer0.total_b), mae
 
-    av = AvailabilityAdjuster(availability_inputs(games, last))
+    av = AvailabilityAdjuster(availability_inputs(games, last, spec=spec))
     av_rows = pd.DataFrame({gid: av.features(g) for (season, _), slot in slots if season in LIKELIHOOD_SEASONS
                             for gid, g in zip(slot["game_id"], slot.itertuples(index=False))}).T
     Xe = X.assign(qb=qb_features(p, "expected")).join(av_rows)
@@ -120,8 +139,6 @@ def main() -> None:
     lay_a, mae_a = layer(feats + avf, Xe)
     lay_o, mae_o = layer(feats + ["qb"] + avf, Xo)
 
-    params = json.loads(PARAMS_PATH.read_text())
-    m = params["model"]
     m["game_alternatives"].update({UNIT_ONLY: asdict(layer0), NO_QB: asdict(lay_a), NO_AVAIL: asdict(lay_q),
                                    ORACLE: asdict(lay_o)})
     m["game"] = asdict(lay_m)
@@ -129,10 +146,16 @@ def main() -> None:
     m["meta"]["qb"] = {"replacement": r, "in_sample_mae": {UNIT_ONLY: mae_none, NO_QB: mae_a, NO_AVAIL: mae_q,
                                                           "model": mae_m, ORACLE: mae_o},
                        "grid": grid.to_dict(orient="records")}
-    PARAMS_PATH.write_text(json.dumps(params, indent=2))
     print(f"replacement {r:+.3f}; best {asdict(p)}")
     print(f"in-sample MAE: unit only {mae_none:.3f}, +QB {mae_q:.3f}, +avail {mae_a:.3f}, model {mae_m:.3f}, oracle {mae_o:.3f}")
     print("weights:", {k: round(v, 3) for k, v in lay_m.w.items()})
+    return m, Xe
+
+
+def main() -> None:
+    params = json.loads(PARAMS_PATH.read_text())
+    params["model"], _ = fit(V1, params["model"])
+    PARAMS_PATH.write_text(json.dumps(params, indent=2))
 
 
 if __name__ == "__main__":

@@ -66,3 +66,27 @@ def test_adjuster_is_home_minus_away():
                        "avail_front7": 0.0, "avail_db": 0.0}])
     f = AvailabilityAdjuster(t).features(pd.Series({"game_id": "g", "home": "KC", "away": "NE"}))
     assert f["avail_ol"] == pytest.approx(0.75) and f["avail_db"] == pytest.approx(0.5)
+
+
+def rosters(rows):
+    return pd.DataFrame(rows, columns=["season", "week", "team", "gsis_id", "status"])
+
+
+def test_departed_starters_count_as_absent_only_with_rosters():
+    """ratings-v1.1: a recent starter who was released, traded or is off the team's roster misses; INA
+    (the game-day inactive list) is never read as an absence, and players without a gsis_id are unknown."""
+    g = games(3)
+    s = snaps([(f"2020_{i}", "KC", p, "ol", 1.0) for i in range(2) for p in ("CUT1", "GONE", "INA1", "pfr:X", "STAY")])
+    ros = rosters([(2020, 3, "KC", "CUT1", "CUT"), (2020, 3, "KC", "INA1", "INA"), (2020, 3, "KC", "STAY", "ACT")])
+    v1 = absences(g, s, report([]), reserve([]))
+    v11 = absences(g, s, report([]), reserve([]), rosters=ros)
+    assert kc(v1, 3)["avail_ol"] == 0
+    assert kc(v11, 3)["avail_ol"] == pytest.approx(2.0)  # CUT1 and GONE (absent from the roster)
+
+
+def test_a_game_ahead_uses_the_latest_roster():
+    g = games(3)
+    s = snaps([(f"2020_{i}", "KC", "R1", "db", 1.0) for i in range(2)])
+    ros = rosters([(2020, 1, "KC", "R1", "ACT"), (2020, 2, "KC", "R1", "RES")])  # no week-3 roster yet
+    assert kc(absences(g, s, report([]), reserve([]), rosters=ros), 3)["avail_db"] == pytest.approx(1.0)
+    assert kc(absences(g, s, report([]), reserve([])), 3)["avail_db"] == 0  # v1: exact week only
