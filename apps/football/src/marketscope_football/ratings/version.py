@@ -34,6 +34,7 @@ class ModelSpec:
 V1 = ModelSpec(MODEL_VERSION, PARAMS_PATH, PARAMS_PATH.with_name("simulation.json"), "R5", False)
 V1_1 = ModelSpec("ratings-v1.1", PARAMS_PATH.with_name("params_v1_1.json"),
                  PARAMS_PATH.with_name("simulation_v1_1.json"), "R6", True)
+FROZEN_PARAMS_V1_1_SHA256 = "2a7020841d55a57f8348a8cd1cf0353b89645eb0df382faeaa02d83c99338574"  # adopted 2026-12-18 (reports/ratings-v1.1.md)
 
 
 def params_sha256(path: Path = PARAMS_PATH) -> str:

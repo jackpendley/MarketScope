@@ -59,7 +59,15 @@ function Score({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
-function MatchupCard({ m, consensus }: { m: Matchup; consensus: ConsensusResult | undefined }) {
+function MatchupCard({
+  m,
+  consensus,
+  version,
+}: {
+  m: Matchup;
+  consensus: ConsensusResult | undefined;
+  version: string;
+}) {
   const e = m.estimate;
   const quality = gameQuality(m.homeRank, m.awayRank, m.teams);
   const thrill = excitement(quality, e?.pHome ?? null);
@@ -134,7 +142,13 @@ function MatchupCard({ m, consensus }: { m: Matchup; consensus: ConsensusResult 
           <ContributionBars estimate={e} home={m.homeTeam} away={m.awayTeam} />
           <ExpectedQbs estimate={e} home={m.homeTeam} away={m.awayTeam} />
           <p className="text-xs text-subtle">
-            Last model estimate before kickoff, made {formatTimestamp(e.predictedAt)}.
+            Last model estimate before kickoff ({e.version}), made {formatTimestamp(e.predictedAt)}.
+            {e.version !== version && (
+              <>
+                {" "}
+                {version} went live after this estimate, so the one shown is from {e.version}.
+              </>
+            )}
             {m.eventId && (
               <>
                 {" "}
@@ -285,6 +299,7 @@ export default async function MatchupsPage(props: PageProps<"/matchups">) {
             key={m.gameId}
             m={m}
             consensus={m.eventId ? consensus.get(m.eventId) : undefined}
+            version={version}
           />
         ))}
       </div>

@@ -1597,6 +1597,28 @@ A fourth problem is timing, not the model. nflverse refreshes its files at about
 
 - **Validation of the roster signals:** of 4,011 player-games flagged as departed, 9 players played for the team anyway; of 188 QBs flagged unavailable, 4 started.
 
+**Consequences** (fit and reruns, 2026-12-18; `apps/football/reports/ratings-v1.1.md`):
+
+- **Adopted.** 2023–24 against frozen v1: Δ margin MAE −0.031 (−0.081 to +0.017), Δ log loss −0.0013 (−0.0038 to +0.0012). In the 44 games where the two expect a different QB: −0.50 (−1.05 to +0.03).
+- **Attribution.** Against ratings-v1's own inputs refitted on today's data, the corrected inputs alone are worth −0.035 (−0.083 to +0.008). The pass and rush weights halve in both refits: frozen v1 predates the ADR-045 coaching corrections, which change the filters' continuity flags. The QB weight rises from 0.48 to 0.54.
+- **Every affected evaluation rerun, originals kept:**
+  - 2025 (seen; Δ −0.010) and 2026 to date (retrospective; Δ −0.016);
+  - season simulation 2016–24: playoff Brier −0.0006 (−0.0011 to −0.0001);
+  - R2h (`research/reports/r2h-injuries-priced-v1.1.md`): slope +0.17 (−0.18 to +0.52), still no claim;
+  - R6 (`r6-model-market-blend-v1.1.md`): the blend is still worse than the close;
+  - R7 reads the schedule QB field: rerun with play-by-play starters once `nfl_games.*_starter_qb_id` is filled (`--starters play-by-play`).
+- **Not affected:**
+  - ratings-v2 (MS-039): no team-season's main QB differs before 2024, and its verdict rests on 2016–22;
+  - MS-057 (ratings-only line);
+  - R2w, MS-047 and the market ML (events and features from snap counts and Out designations).
+- **Live and site:**
+  - both versions write estimates, and ratings snapshots are written per version;
+  - season projections follow the shown version;
+  - `/matchups` shows v1.1, and a game v1.1 never estimated shows v1's estimate, labelled;
+  - `/model` switches between the two forward tests.
+- **Timing:** full runs at 07:37, 12:37 and 17:37 UTC (after nflverse's refreshes, off the busy top of the hour), and injury reports again at 23:17.
+- **Data:** migration 0022 adds `nfl_games.home_starter_qb_id`/`away_starter_qb_id`, written by the team-stats job.
+
 **Alternatives rejected.**
 
 - **Editing ratings-v1 in place:** it would silently change a pre-registered forward test.

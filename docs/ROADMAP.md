@@ -407,7 +407,10 @@ Prompted by an external review (of commit `7a62f87`), reconciled against the loc
 
 ## Phase 15 — Who plays (MS-060, ADR-077)
 
-- [ ] **MS-060 ratings-v1.1:** audit of expected starters and availability (`reports/starter-audit.md`); design pre-registered (`ratings/design_v1_1.py`); refit and adoption check; every affected evaluation rerun (2023–24 validation, 2025 labelled re-run, 2026 retrospective, season simulation, studies that read the schedule's QB field); v1.1 live beside v1; estimates timed after nflverse updates.
+- [x] **MS-060 audit and design:** expected starters and availability audited (`reports/starter-audit.md`); ratings-v1.1 pre-registered (`ratings/design_v1_1.py`).
+- [x] **MS-060 fit and reruns:** adopted on non-inferiority; 2023–24 validation, 2025 labelled re-run, 2026 retrospective, season simulation, R2h and R6 sensitivity reruns (ADR-077).
+- [x] **MS-060 live:** v1.1 estimates beside v1; site shows v1.1 with v1 standing in for earlier games; estimates timed after nflverse refreshes; starters from play-by-play stored on `nfl_games`.
+- [ ] **R7 sensitivity rerun** with play-by-play starters (after the first team-stats backfill fills `nfl_games.*_starter_qb_id`).
 
 ## Out of scope until the core works
 

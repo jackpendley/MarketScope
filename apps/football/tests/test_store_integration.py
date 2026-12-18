@@ -265,3 +265,17 @@ def test_season_projections_replace_one_model_version_and_check_probabilities(co
     with pytest.raises(psycopg.errors.CheckViolation):
         replace_season_projections(conn, frame.assign(sb_p=1.5), "ratings-v1")
     conn.rollback()
+
+
+def test_play_by_play_starters_fill_both_sides_by_franchise_and_only_change_what_differs(conn):
+    from marketscope_football.store import update_game_starters
+
+    upsert_teams(conn, TEAMS)
+    upsert_games(conn, [game(home_qb_id="PROJECTED", away_qb_id="SFQB")])
+    rows = [{"game_id": "2026_01_SF_LA", "team": "LA", "starter_id": "LAQB"},
+            {"game_id": "2026_01_SF_LA", "team": "SF", "starter_id": "SFQB"},
+            {"game_id": "2026_99_XX_YY", "team": "LA", "starter_id": "NOGAME"}]
+    assert update_game_starters(conn, rows) == 2
+    assert update_game_starters(conn, rows) == 0  # nothing changed
+    got = conn.execute("SELECT home_qb_id, home_starter_qb_id, away_starter_qb_id FROM nfl_games").fetchone()
+    assert got == ("PROJECTED", "LAQB", "SFQB")  # the schedule field is kept as published

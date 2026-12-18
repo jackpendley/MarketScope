@@ -31,18 +31,19 @@ from .project import rating_error_variance, season_projections
 from .run_sim_eval import SEASONS as SIM_SEASONS, TARGETS, outcomes, paired, score
 from .selection import BASE
 from .starter_audit import starter_tables
-from .version import V1, V1_1, params_sha256
+from .version import V1, V1_1, ModelSpec, params_sha256
 
 ROOT = Path(__file__).resolve().parents[3]
 REPORT = ROOT / "reports" / "ratings-v1.1.md"
 RECORDS = ROOT / "reports" / "model_runs"
 
 
-def fit_params() -> dict:
-    """Design steps 1-4: v1's filters and luck; v1.1's QB settings and layers; v1's final feature set
-    refitted; v1's key-number shape with the scale refitted."""
+def fit_params(spec: ModelSpec = V1_1) -> dict:
+    """Design steps 1-4: v1's filters and luck; the QB settings and layers for `spec`'s inputs; v1's
+    final feature set refitted; v1's key-number shape with the scale refitted. With spec=V1 it refits
+    ratings-v1's own inputs on today's data (the attribution baseline, never saved as a version)."""
     v1 = json.loads(PARAMS_PATH.read_text())
-    m, X = qb_fit.fit(V1_1, v1["model"])
+    m, X = qb_fit.fit(spec, v1["model"])
     m["game_alternatives"][BASE] = m["game"]  # the full MS-031 layer, as selection.py records it
     cols = list(v1["model"]["game"]["w"])
     A = X[cols + ["home"]].to_numpy(float)
@@ -90,6 +91,39 @@ def disagreement_games(games: pd.DataFrame) -> set[str]:
     return set(j.loc[j["exp_qb_v1"].fillna("") != j["exp_qb_v11"].fillna(""), "game_id"])
 
 
+def attribution_lines(games: pd.DataFrame, sigma: float, disagree: set[str]) -> list[str]:
+    """v1.1 against ratings-v1's own inputs refitted on today's data by the same procedure, so the
+    difference is the corrected inputs alone (frozen v1 also predates data corrections such as ADR-045's
+    coaching fixes, which change the rating filters' continuity flags)."""
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "params_v1_refit.json"
+        path.write_text(json.dumps(fit_params(V1), default=lambda o: o.item()))
+        refit = ModelSpec("ratings-v1 refitted today", path, V1.sim_path, V1.starter_rule, V1.count_departed)
+        preds = run_models(games, {refit.version: lambda: build_model(games, sigma, spec=refit)[0],
+                                   VERSION: lambda: build_model(games, sigma, spec=V1_1)[0]}, list(VALIDATION_SEASONS))
+        w = json.loads(path.read_text())["model"]["game"]["w"]
+    sc = score_table(preds, refit.version).set_index("model")
+    r = sc.loc[VERSION]
+    out = ["## Attribution: the corrected inputs alone (2023–24)", "",
+           "Frozen ratings-v1 was fitted in October, before later data corrections (ADR-045's coaching fixes change "
+           "the rating filters' continuity flags). Refitting ratings-v1's own inputs on today's data by the same "
+           "procedure separates the two: the pass and rush weights move the same way there "
+           f"(pass {w['pass']:+.3f}, rush {w['rush']:+.3f}), so that shift is the data, not the starters. Against that "
+           "refit, the only difference is who plays:", "",
+           f"| Model | Margin MAE | Log loss |", "|---|---|---|",
+           *[f"| {m} | {sc.loc[m, 'margin_mae']:.3f} | {sc.loc[m, 'log_loss']:.4f} |" for m in (refit.version, VERSION)], "",
+           f"v1.1 minus the refit: Δ margin MAE {fmt(r, 'margin_mae', 3)}; Δ log loss {fmt(r, 'log_loss', 4)}; "
+           f"QB weight {w['qb']:+.3f} → v1.1's."]
+    sub = preds[preds["game_id"].isin(disagree)]
+    if sub["game_id"].nunique() >= 5:
+        d = score_table(sub, refit.version).set_index("model").loc[VERSION]
+        out += ["", f"Games where the two expect a different QB ({int(d['games'])}): Δ margin MAE {fmt(d, 'margin_mae', 3)}; "
+                    f"Δ log loss {fmt(d, 'log_loss', 4)}."]
+    return out + [""]
+
+
 def fmt(r: pd.Series, k: str, dg: int) -> str:
     return f"{r['d_' + k]:+.{dg}f} ({r['d_' + k + '_lo']:+.{dg}f} to {r['d_' + k + '_hi']:+.{dg}f})"
 
@@ -129,8 +163,20 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--sims", type=int, default=2000)
     ap.add_argument("--report", default=str(REPORT))
+    ap.add_argument("--attribution-only", action="store_true",
+                    help="add the attribution section to an existing report (no refit of v1.1)")
     args = ap.parse_args()
     t0 = time.time()
+    if args.attribution_only:
+        games, sigma, _ = prepare()
+        text = Path(args.report).read_text()
+        head, sep, tail = text.partition("## Validation, 2023–24")
+        if "## Attribution" in head:
+            raise SystemExit("the report already has an attribution section")
+        section = "\n".join(attribution_lines(games, sigma, disagreement_games(games)))
+        Path(args.report).write_text(head + section + "\n" + sep + tail)
+        print(section)
+        return
     if V1_1.params_path.exists():
         raise SystemExit(f"{V1_1.params_path.name} exists: ratings-v1.1 has been fitted. It is never refitted.")
     games, sigma, _ = prepare()
@@ -188,6 +234,7 @@ def main() -> None:
          "| Game-layer weight | ratings-v1 | ratings-v1.1 |", "|---|---|---|", *w_rows, "",
          f"In-sample margin MAE: v1.1 {m['meta']['selection']['in_sample_mae']:.3f}; with the actual starter in hindsight "
          f"{m['meta']['qb']['in_sample_mae']['oracle starter (actual QB, hindsight)']:.3f}.", "",
+         *attribution_lines(games, sigma, disagree),
          "## Validation, 2023–24 (walk-forward, paired by game; the adoption rule)", "",
          *metric_lines(val, "2023–24", disagree), "",
          f"## {SEEN_SEASON} (seen: ratings-v1's one-time test season, so a labelled re-run, never a test for v1.1)", "",

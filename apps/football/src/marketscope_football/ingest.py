@@ -34,7 +34,8 @@ from .schedules import game_rows, team_rows
 from .store import (apply_injury_plan, apply_links, final_game_ids, latest_injury_rows, load_games_frame,
                     load_link_inputs, replace_coaching_staff, replace_game_context, replace_rating_snapshots, replace_snaps,
                     insert_predictions, replace_season_projections, upsert_model_run,
-                    replace_team_game_stats, team_kickoffs, upsert_games, upsert_teams, upsert_weather)
+                    replace_team_game_stats, team_kickoffs, update_game_starters, upsert_games, upsert_teams,
+                    upsert_weather)
 from .team_stats import team_game_stats
 
 
@@ -108,8 +109,17 @@ def ingest_schedules(seasons: list[int], dry_run: bool, job_key: str | None) -> 
 def ingest_team_stats(seasons: list[int], refresh: bool, dry_run: bool, job_key: str | None) -> None:
     """Aggregate cached play-by-play into nfl_team_game_stats for games final in nfl_games.
     `refresh` re-downloads play-by-play (use for the current season; past seasons are stable)."""
-    frames = {s: team_game_stats(pbp.load_season(s, refresh=refresh)) for s in seasons}
-    print(f"play-by-play: {sum(f.height for f in frames.values())} team-games, seasons {_span(seasons)}")
+    from .ratings.qb import qb_ids, starters_from_dropbacks
+
+    frames, starters, qbs = {}, [], qb_ids(refresh=refresh)
+    for s in seasons:
+        p = pbp.load_season(s, refresh=refresh)
+        frames[s] = team_game_stats(p)
+        drops = p.filter((p["qb_dropback"] == 1) & p["passer_id"].is_not_null()) \
+            .select("game_id", "play_id", "posteam", "passer_id").to_pandas()
+        starters += starters_from_dropbacks(drops, qbs).to_dict("records")  # the starting QB (ADR-077)
+    print(f"play-by-play: {sum(f.height for f in frames.values())} team-games, {len(starters)} starting QBs, "
+          f"seasons {_span(seasons)}")
     if dry_run:
         return
     manifest = pbp.read_manifest()
@@ -124,7 +134,9 @@ def ingest_team_stats(seasons: list[int], refresh: bool, dry_run: bool, job_key:
             final = frame.filter(frame["game_id"].is_in(list(finals)))
             skipped += frame.height - final.height
             n += replace_team_game_stats(conn, season, final.to_dicts(), STATS_VERSION)
-        return n, f"wrote {n} team-games" + (f"; skipped {skipped} not final in nfl_games" if skipped else "")
+        changed = update_game_starters(conn, starters)
+        return n, (f"wrote {n} team-games; {changed} starting QBs changed"
+                   + (f"; skipped {skipped} not final in nfl_games" if skipped else ""))
 
     run_job(job_key or f"team-stats:{_span(seasons)}:{_today()}:{data}", "team-stats",
             f"{STATS_VERSION}; {pbp.source_version(seasons)}", work)

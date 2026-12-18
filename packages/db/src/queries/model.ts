@@ -4,12 +4,14 @@
 
 import { sql, type SQL } from "drizzle-orm";
 import type { Database } from "../client";
-import type { RatingWeek } from "./ratings";
+import { estimateVersionList, type RatingWeek } from "./ratings";
 
 const iso = (col: string) =>
   sql.raw(`to_char(${col} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`);
 
 export type ModelEstimate = {
+  /** The version that made this estimate: the shown one, or an older one standing in (ADR-077). */
+  version: string;
   predictedAt: string;
   /** Expected home margin (points); positive = home team favored. */
   expectedMargin: number;
@@ -57,6 +59,7 @@ export type Matchup = {
 };
 
 type MatchupSqlRow = Omit<Matchup, "estimate"> & {
+  estimateVersion: string | null;
   predictedAt: string | null;
   expectedMargin: number | null;
   expectedTotal: number | null;
@@ -88,6 +91,7 @@ function matchupSql(version: string, where: SQL): SQL {
            g.nflverse_close_total::float8 AS "closeTotal",
            hr.adj_em AS "homeAdjEm", hr.adj_em_rank AS "homeRank",
            ar.adj_em AS "awayAdjEm", ar.adj_em_rank AS "awayRank", rw.teams,
+           p.model_version AS "estimateVersion",
            ${iso("p.predicted_at")} AS "predictedAt", p.expected_margin AS "expectedMargin",
            p.expected_total AS "expectedTotal", p.home_score AS "homeScore", p.away_score AS "awayScore",
            p.p_home AS "pHome", ${qbName("p.home_qb")} AS "homeQb", ${qbName("p.away_qb")} AS "awayQb",
@@ -106,8 +110,9 @@ function matchupSql(version: string, where: SQL): SQL {
       AND ar.week = rw.week AND ar.team = aw.franchise
     LEFT JOIN LATERAL (
       SELECT * FROM model_predictions mp
-      WHERE mp.model_version = ${version} AND mp.game_id = g.game_id AND mp.predicted_at < mp.kickoff_utc
-      ORDER BY mp.predicted_at DESC LIMIT 1
+      WHERE mp.model_version IN (${estimateVersionList(version)}) AND mp.game_id = g.game_id
+        AND mp.predicted_at < mp.kickoff_utc
+      ORDER BY (mp.model_version = ${version}) DESC, mp.predicted_at DESC LIMIT 1
     ) p ON true
     WHERE ${where}
     ORDER BY g.kickoff_utc, g.game_id
@@ -116,6 +121,7 @@ function matchupSql(version: string, where: SQL): SQL {
 
 function toMatchup(r: MatchupSqlRow): Matchup {
   const {
+    estimateVersion,
     predictedAt,
     expectedMargin,
     expectedTotal,
@@ -132,8 +138,9 @@ function toMatchup(r: MatchupSqlRow): Matchup {
   return {
     ...game,
     estimate:
-      predictedAt !== null && expectedMargin !== null && pHome !== null
+      estimateVersion !== null && predictedAt !== null && expectedMargin !== null && pHome !== null
         ? {
+            version: estimateVersion,
             predictedAt,
             expectedMargin,
             expectedTotal,
@@ -159,7 +166,7 @@ export async function matchupWeeks(db: Database, version: string): Promise<Ratin
     SELECT DISTINCT season, week FROM nfl_games
     WHERE season >= COALESCE(
       (SELECT min(g.season) FROM model_predictions mp JOIN nfl_games g USING (game_id)
-        WHERE mp.model_version = ${version}),
+        WHERE mp.model_version IN (${estimateVersionList(version)})),
       (SELECT max(season) FROM nfl_games))
     ORDER BY season, week
   `);
@@ -234,6 +241,7 @@ export async function forwardTest(db: Database, version: string): Promise<Forwar
     SELECT g.game_id AS "gameId", g.season, g.week, ${iso("g.kickoff_utc")} AS "kickoffUtc",
            ht.franchise AS "homeTeam", aw.franchise AS "awayTeam",
            g.home_score AS "homeFinal", g.away_score AS "awayFinal",
+           p.model_version AS "estimateVersion",
            ${iso("p.predicted_at")} AS "predictedAt", p.expected_margin AS "expectedMargin",
            p.expected_total AS "expectedTotal", p.p_home AS "pHome",
            g.nflverse_close_home_spread::float8 AS "closeHomeSpread",
@@ -254,6 +262,14 @@ export async function forwardTest(db: Database, version: string): Promise<Forwar
     WHERE mp.model_version = ${version}
   `);
   return { scored, pending: meta?.pending ?? 0, firstPredictedAt: meta?.first ?? null };
+}
+
+/** Versions with stored estimates, newest first estimate last (e.g. ratings-v1, then ratings-v1.1). */
+export async function estimateModelVersions(db: Database): Promise<string[]> {
+  const rows = await db.execute<{ model_version: string }>(sql`
+    SELECT model_version FROM model_predictions GROUP BY model_version ORDER BY min(predicted_at)
+  `);
+  return rows.map((r) => r.model_version);
 }
 
 export type ModelRunRecord = {

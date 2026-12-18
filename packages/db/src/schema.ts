@@ -444,9 +444,14 @@ export const nflGames = pgTable(
     referee: text(),
     homeCoach: text(),
     awayCoach: text(),
-    /** Starting QBs as played (post-hoc: used only for the oracle-vs-expected-starter study). */
+    /** nflverse's schedule QB fields: a projected starter before the game, not always corrected after it
+     *  (6.5% of 2024 team-games name a QB who didn't start; ADR-077). Prefer the *StarterQbId columns. */
     homeQbId: text(),
     awayQbId: text(),
+    /** The QB who took his team's first dropback (play-by-play; filled by the team-stats job, ADR-077).
+     *  Post-hoc: null until the game's play-by-play is in. */
+    homeStarterQbId: text(),
+    awayStarterQbId: text(),
     /** nflverse closing line, converted to OUR home orientation (negative = home favored).
      *  A labeled benchmark: never copied into odds_observations (no observation timestamp). */
     nflverseCloseHomeSpread: numeric({ precision: 4, scale: 1, mode: "number" }),

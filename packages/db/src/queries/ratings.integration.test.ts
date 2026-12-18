@@ -180,6 +180,9 @@ describe("ratings queries", () => {
       { season: 2019, week: 0 },
       { season: 2019, week: 1 },
     ]);
+    // Once ratings-v1.1 has snapshots, it is the shown version (ADR-077).
+    await db.insert(ratingSnapshots).values(snapshot("ratings-v1.1", 2019, 1, "KC", 1));
+    expect(await ratingVersion(db)).toBe("ratings-v1.1");
   });
 
   it("returns a week's table ranked, with team names", async () => {
