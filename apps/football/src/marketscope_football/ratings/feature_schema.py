@@ -15,8 +15,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from .engine import PARAMS_PATH
-from .version import MODEL_VERSION, params_sha256
+from .version import V1, ModelSpec, live_specs, params_sha256
 
 SCHEMA_PATH = Path(__file__).with_name("feature_schema.json")
 
@@ -41,15 +40,15 @@ DESCRIPTIONS = {
 }
 
 
-def feature_schema() -> dict:
-    """The schema, generated from the frozen parameters. Raises if a weighted feature has no description."""
-    layer = json.loads(PARAMS_PATH.read_text())["model"]["game"]
+def feature_schema(spec: ModelSpec = V1) -> dict:
+    """The schema, generated from a version's frozen parameters. Raises if a weighted feature has no description."""
+    layer = json.loads(spec.params_path.read_text())["model"]["game"]
     missing = set(layer["w"]) - set(DESCRIPTIONS)
     if missing:
         raise ValueError(f"features without a description: {sorted(missing)}")
     return {
-        "model_version": MODEL_VERSION,
-        "params_sha256": params_sha256(),
+        "model_version": spec.version,
+        "params_sha256": params_sha256(spec.params_path),
         "target": "home margin of victory (points), full game including overtime",
         "outputs": {
             "expected_margin": "sum of weight x feature, plus home_field when the site is not neutral",
@@ -72,10 +71,16 @@ def schema_sha256(schema: dict | None = None) -> str:
     return hashlib.sha256(canonical(schema or feature_schema()).encode()).hexdigest()
 
 
-def write(path: Path = SCHEMA_PATH) -> Path:
-    path.write_text(json.dumps(feature_schema(), indent=2) + "\n")
+def schema_path(spec: ModelSpec = V1) -> Path:
+    return SCHEMA_PATH if spec == V1 else SCHEMA_PATH.with_name(f"feature_schema_{spec.params_path.stem.removeprefix('params_')}.json")
+
+
+def write(spec: ModelSpec = V1) -> Path:
+    path = schema_path(spec)
+    path.write_text(json.dumps(feature_schema(spec), indent=2) + "\n")
     return path
 
 
 if __name__ == "__main__":
-    print(write(), schema_sha256())
+    for spec in live_specs():
+        print(write(spec), schema_sha256(feature_schema(spec)))

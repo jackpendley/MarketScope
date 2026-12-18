@@ -39,3 +39,15 @@ V1_1 = ModelSpec("ratings-v1.1", PARAMS_PATH.with_name("params_v1_1.json"),
 def params_sha256(path: Path = PARAMS_PATH) -> str:
     canonical = json.dumps(json.loads(path.read_text()), sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+def live_specs() -> list[ModelSpec]:
+    """Versions in the live forward test: ratings-v1 always (pre-registered, ADR-039), ratings-v1.1 once
+    adopted (its params file exists only then, design_v1_1.py)."""
+    return [s for s in (V1, V1_1) if s.params_path.exists()]
+
+
+def shown_spec() -> ModelSpec:
+    """The version the site shows: the newest live one (ratings-v1.1 once adopted)."""
+    return live_specs()[-1]
+

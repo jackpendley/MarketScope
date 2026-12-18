@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from .feature_schema import schema_sha256
-from .version import params_sha256
+from .feature_schema import feature_schema, schema_sha256
+from .version import V1, ModelSpec, params_sha256
 
 
 def frame_sha256(df: pd.DataFrame) -> str:
@@ -36,6 +36,6 @@ def code_sha() -> str | None:
         return None
 
 
-def prediction_provenance(*inputs: pd.DataFrame) -> dict:
-    return {"params_sha256": params_sha256(), "feature_schema_sha256": schema_sha256(), "code_sha": code_sha(),
-            "input_sha256": input_sha256(*inputs)}
+def prediction_provenance(*inputs: pd.DataFrame, spec: ModelSpec = V1) -> dict:
+    return {"params_sha256": params_sha256(spec.params_path), "feature_schema_sha256": schema_sha256(feature_schema(spec)),
+            "code_sha": code_sha(), "input_sha256": input_sha256(*inputs)}
