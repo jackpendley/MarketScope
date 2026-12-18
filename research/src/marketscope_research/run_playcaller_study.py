@@ -20,7 +20,11 @@ from .run_football_studies import ci, table
 TRAITS = {"proe": "Pass rate over expected (share of plays)", "neutral_seconds_per_play": "Neutral seconds per play"}
 
 
-def load(conn):
+def load(conn, starters: str = "schedule"):
+    """starters "schedule": nflverse's schedule QB fields (as registered); "play-by-play": the QB who
+    took the team's first dropback (nfl_games.*_starter_qb_id, ADR-077), for the sensitivity re-run."""
+    home, away = (("home_qb_id", "away_qb_id") if starters == "schedule" else
+                  ("COALESCE(home_starter_qb_id, home_qb_id)", "COALESCE(away_starter_qb_id, away_qb_id)"))
     franchise = "(SELECT franchise FROM nfl_teams WHERE abbr = {})"
     team_games = _frame(conn, f"""
         SELECT s.season, {franchise.format('s.team')} AS team, {franchise.format('s.opponent')} AS opponent,
@@ -32,10 +36,10 @@ def load(conn):
                offense_playcaller, defense_playcaller
         FROM nfl_coaching_staff WHERE season BETWEEN 2016 AND 2024""")
     starts = _frame(conn, f"""
-        SELECT season, week, {franchise.format('home_team')} AS team, home_qb_id AS qb_id FROM nfl_games
+        SELECT season, week, {franchise.format('home_team')} AS team, {home} AS qb_id FROM nfl_games
         WHERE game_type = 'REG' AND season BETWEEN 2016 AND 2024 AND home_score IS NOT NULL
         UNION ALL
-        SELECT season, week, {franchise.format('away_team')}, away_qb_id FROM nfl_games
+        SELECT season, week, {franchise.format('away_team')}, {away} FROM nfl_games
         WHERE game_type = 'REG' AND season BETWEEN 2016 AND 2024 AND home_score IS NOT NULL""")
     return team_games, staff, starts
 
@@ -55,12 +59,14 @@ def traits(team_games: pd.DataFrame) -> pd.DataFrame:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
+    ap.add_argument("--starters", choices=["schedule", "play-by-play"], default="schedule",
+                    help="play-by-play: sensitivity re-run with corrected starting QBs (ADR-077)")
     args = ap.parse_args()
     dsn = os.environ.get("STUDY_DATABASE_URL")
     if not dsn:
         raise SystemExit("Set STUDY_DATABASE_URL (read-only use).")
     with connect(dsn) as conn:
-        team_games, staff, starts = load(conn)
+        team_games, staff, starts = load(conn, args.starters)
     units = fs.season_units(team_games)
     pairs = fs.r7_pairs(units, staff, starts)
     r = fs.r7_carryover(pairs)
@@ -80,6 +86,9 @@ def main() -> None:
         "# R7: play-caller impact, 2016–24 (MS-035b)", "",
         f"_Generated {now} · commit `{commit}` · reproduce with "
         "`research/src/marketscope_research/run_playcaller_study.py`._", "",
+        *([("_Sensitivity re-run: main QBs from play-by-play starters (the QB who took the first dropback) instead "
+            "of nflverse's schedule QB fields, which are wrong for some 2024 games (ADR-077). The registered result is "
+            "`r7-play-caller.md` and stands._"), ""] if args.starters == "play-by-play" else []),
         "Design pre-registered in `research/PREREGISTRATION.md` (R7 and addendum A, committed before this code). "
         "Measure: observed offensive points per drive for the regular season, centred on the league mean "
         "(not the filtered ratings, whose between-season reversion already depends on play-caller continuity). "

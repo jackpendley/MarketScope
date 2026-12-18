@@ -173,11 +173,11 @@ def schedule_strength(r: pd.DataFrame, played: pd.DataFrame, remaining: pd.DataF
 
 
 def snapshot_frame(r: pd.DataFrame, std: pd.DataFrame, sos: pd.DataFrame, prior_var: dict, season: int,
-                   week: int) -> pd.DataFrame:
+                   week: int, version: str = MODEL_VERSION) -> pd.DataFrame:
     df = r.merge(std, on="team", how="left").merge(sos, on="team", how="left")
     df.insert(0, "week", week)
     df.insert(0, "season", season)
-    df.insert(0, "model_version", MODEL_VERSION)
+    df.insert(0, "model_version", version)
     for c in ("games", "wins", "losses", "ties", "points_for", "points_against", "remaining_games", "return_td_diff"):
         if c not in df:
             df[c] = 0
@@ -208,7 +208,7 @@ def complete_slots(done: pd.DataFrame, obs: pd.DataFrame) -> pd.DataFrame:
 
 
 def snapshots(games: pd.DataFrame, obs: pd.DataFrame, engine: Engine, layer: GameLayer, luck_params: dict,
-              from_season: int, burn_in_from: int) -> pd.DataFrame:
+              from_season: int, burn_in_from: int, version: str = MODEL_VERSION) -> pd.DataFrame:
     """Every weekly snapshot from `from_season` on (the engine is replayed from `burn_in_from`)."""
     tg = team_games(games, obs, luck_params)
     sched = pd.concat([
@@ -235,7 +235,7 @@ def snapshots(games: pd.DataFrame, obs: pd.DataFrame, engine: Engine, layer: Gam
         played = played[played.set_index(["team", "week"]).index.isin(played_games.set_index(["team", "week"]).index)]
         remaining = s[(s["week"] > week) & (s["game_type"] == "REG")]
         sos = schedule_strength(r, played, remaining, hfa)
-        frames.append(snapshot_frame(r, std, sos, prior_var, season, week))
+        frames.append(snapshot_frame(r, std, sos, prior_var, season, week, version))
 
     for (season, week), slot in done.groupby(["season", "week"], sort=True):
         new_season = engine.slot is None or engine.slot[0] != season

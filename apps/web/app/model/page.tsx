@@ -3,9 +3,11 @@ import Link from "next/link";
 import { connection } from "next/server";
 import {
   DEFAULT_MODEL_VERSION,
+  estimateModelVersions,
   forwardTest,
   modelRunRecords,
   ratingVersion,
+  type ModelRunRecord,
 } from "@marketscope/db";
 import { DataUnavailable, Notice } from "@/components/data-states";
 import {
@@ -88,14 +90,85 @@ function MetricRow({
   );
 }
 
-export default async function ModelPage() {
+/** A version's own evaluation records when it has no one-time test (ratings-v1.1: ADR-077). */
+function ValidationRecords({ runs, version }: { runs: ModelRunRecord[]; version: string }) {
+  const rows = runs.filter((r) => r.runKind === "validation");
+  if (rows.length === 0) return null;
+  const metric = (r: ModelRunRecord, model: string, key: string) => {
+    const m = r.metrics[model] as Record<string, number | null> | undefined;
+    return m?.[key] ?? null;
+  };
+  return (
+    <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+      <table className="w-full min-w-[40rem] text-sm" aria-label={`${version} evaluation records`}>
+        <thead className="text-xs text-muted">
+          <tr>
+            <th scope="col" className="px-4 py-2 text-left font-medium">
+              Seasons
+            </th>
+            <th scope="col" className="px-3 py-2 text-right font-medium">
+              Games
+            </th>
+            <th scope="col" className="px-3 py-2 text-right font-medium">
+              Margin MAE
+            </th>
+            <th scope="col" className="px-3 py-2 text-right font-medium">
+              vs ratings-v1 (95% CI)
+            </th>
+            <th scope="col" className="px-3 py-2 text-left font-medium">
+              What it is
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => {
+            const mae = metric(r, version, "margin_mae");
+            const d = metric(r, version, "d_margin_mae");
+            const interval = ci(
+              metric(r, version, "d_margin_mae_lo"),
+              metric(r, version, "d_margin_mae_hi"),
+              2,
+              true,
+            );
+            return (
+              <tr key={`${r.seasons}-${r.ranAt}`} className="border-t border-line/60">
+                <th scope="row" className="whitespace-nowrap px-4 py-1.5 text-left font-normal">
+                  {r.seasons}
+                </th>
+                <td className="px-3 py-1.5 text-right tabular-nums">{r.games}</td>
+                <td className="px-3 py-1.5 text-right tabular-nums">
+                  {mae === null ? "–" : mae.toFixed(2)}
+                </td>
+                <td className="whitespace-nowrap px-3 py-1.5 text-right tabular-nums">
+                  {d === null ? "–" : signed(d, 2)}{" "}
+                  {interval && <span className="text-xs text-subtle">({interval})</span>}
+                </td>
+                <td className="px-3 py-1.5 text-muted">{r.notes}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export default async function ModelPage(props: PageProps<"/model">) {
   await connection();
+  const requested = (await props.searchParams).version;
   let data;
   try {
     const db = getDb();
-    const version = await ratingVersion(db);
+    const [shown, versions] = await Promise.all([ratingVersion(db), estimateModelVersions(db)]);
+    const version =
+      typeof requested === "string" && versions.includes(requested) ? requested : shown;
     data = version
-      ? { version, ft: await forwardTest(db, version), runs: await modelRunRecords(db, version) }
+      ? {
+          version,
+          versions,
+          ft: await forwardTest(db, version),
+          runs: await modelRunRecords(db, version),
+        }
       : null;
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
@@ -114,7 +187,7 @@ export default async function ModelPage() {
     );
   }
 
-  const { version, ft, runs } = data;
+  const { version, versions, ft, runs } = data;
   const s = scorecard(ft.scored);
   const test = runs.find((r) => r.runKind === "test");
   const recent = [...ft.scored].reverse().slice(0, 20);
@@ -131,6 +204,33 @@ export default async function ModelPage() {
           betting advice.
         </p>
       </div>
+
+      {versions.length > 1 && (
+        <nav aria-label="Model version" className="flex flex-wrap gap-2 text-sm">
+          {[...versions].reverse().map((v) => (
+            <Link
+              key={v}
+              href={`/model?version=${encodeURIComponent(v)}`}
+              aria-current={v === version ? "page" : undefined}
+              className={`rounded border px-2 py-1 ${
+                v === version ? "border-accent text-fg" : "border-line text-muted hover:text-accent"
+              }`}
+            >
+              {v}
+              {v === "ratings-v1" && " (pre-registered forward test)"}
+            </Link>
+          ))}
+        </nav>
+      )}
+
+      {version === "ratings-v1.1" && (
+        <p className="max-w-3xl text-sm text-muted">
+          ratings-v1.1 is ratings-v1 with corrected inputs for who plays: starting quarterbacks from
+          play-by-play, injured-reserve and released players treated as unavailable, and the
+          timestamped depth chart. Its live estimates start on 2026-12-18; ratings-v1&apos;s forward
+          test continues unchanged beside it.
+        </p>
+      )}
 
       {isSyntheticVersion(version) && (
         <Notice tone="warn" title="Synthetic scorecard: demo data, not real model output.">
@@ -356,7 +456,16 @@ export default async function ModelPage() {
         <h2 id="test" className="text-sm font-medium uppercase tracking-wide text-muted">
           One-time test{test ? `: ${test.seasons} season` : ""}
         </h2>
-        {!test ? (
+        {!test && runs.some((r) => r.runKind === "validation") ? (
+          <>
+            <p className="max-w-3xl text-sm text-muted">
+              {version} has no one-time test of its own: 2025 was ratings-v1&apos;s test season, so
+              for {version} it is a labelled re-run. Its evaluation records, paired by game against
+              ratings-v1 (negative favors {version}):
+            </p>
+            <ValidationRecords runs={runs} version={version} />
+          </>
+        ) : !test ? (
           <Notice title="No test record loaded.">
             The one-time test record has not been loaded into this database.
           </Notice>

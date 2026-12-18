@@ -34,8 +34,21 @@ class ModelSpec:
 V1 = ModelSpec(MODEL_VERSION, PARAMS_PATH, PARAMS_PATH.with_name("simulation.json"), "R5", False)
 V1_1 = ModelSpec("ratings-v1.1", PARAMS_PATH.with_name("params_v1_1.json"),
                  PARAMS_PATH.with_name("simulation_v1_1.json"), "R6", True)
+FROZEN_PARAMS_V1_1_SHA256 = "2a7020841d55a57f8348a8cd1cf0353b89645eb0df382faeaa02d83c99338574"  # adopted 2026-12-18 (reports/ratings-v1.1.md)
 
 
 def params_sha256(path: Path = PARAMS_PATH) -> str:
     canonical = json.dumps(json.loads(path.read_text()), sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+def live_specs() -> list[ModelSpec]:
+    """Versions in the live forward test: ratings-v1 always (pre-registered, ADR-039), ratings-v1.1 once
+    adopted (its params file exists only then, design_v1_1.py)."""
+    return [s for s in (V1, V1_1) if s.params_path.exists()]
+
+
+def shown_spec() -> ModelSpec:
+    """The version the site shows: the newest live one (ratings-v1.1 once adopted)."""
+    return live_specs()[-1]
+

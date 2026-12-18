@@ -98,6 +98,27 @@ def replace_team_game_stats(conn: psycopg.Connection, season: int, rows: list[di
     return len(rows)
 
 
+def update_game_starters(conn: psycopg.Connection, rows: list[dict]) -> int:
+    """Play-by-play starters (game_id, team as franchise, starter_id) -> nfl_games.home/away_starter_qb_id
+    (ADR-077). Only changed values are written; games not in nfl_games are ignored."""
+    if not rows:
+        return 0
+    n = 0
+    with conn.cursor() as cur:
+        cur.execute("DROP TABLE IF EXISTS starters_in")
+        cur.execute("CREATE TEMP TABLE starters_in (game_id text, team text, starter_id text) ON COMMIT DROP")
+        with cur.copy("COPY starters_in (game_id, team, starter_id) FROM STDIN") as copy:
+            for r in rows:
+                copy.write_row([r["game_id"], r["team"], r["starter_id"]])
+        for side in ("home", "away"):
+            cur.execute(f"""UPDATE nfl_games g SET {side}_starter_qb_id = s.starter_id
+                            FROM starters_in s, nfl_teams t
+                            WHERE s.game_id = g.game_id AND t.abbr = g.{side}_team AND t.franchise = s.team
+                              AND g.{side}_starter_qb_id IS DISTINCT FROM s.starter_id""")
+            n += cur.rowcount
+    return n
+
+
 def replace_snaps(conn: psycopg.Connection, season: int, rows: list[dict]) -> int:
     """Replace one season's snap counts (only games present in nfl_games)."""
     if not rows:

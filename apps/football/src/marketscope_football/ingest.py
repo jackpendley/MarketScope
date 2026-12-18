@@ -34,7 +34,8 @@ from .schedules import game_rows, team_rows
 from .store import (apply_injury_plan, apply_links, final_game_ids, latest_injury_rows, load_games_frame,
                     load_link_inputs, replace_coaching_staff, replace_game_context, replace_rating_snapshots, replace_snaps,
                     insert_predictions, replace_season_projections, upsert_model_run,
-                    replace_team_game_stats, team_kickoffs, upsert_games, upsert_teams, upsert_weather)
+                    replace_team_game_stats, team_kickoffs, update_game_starters, upsert_games, upsert_teams,
+                    upsert_weather)
 from .team_stats import team_game_stats
 
 
@@ -108,8 +109,17 @@ def ingest_schedules(seasons: list[int], dry_run: bool, job_key: str | None) -> 
 def ingest_team_stats(seasons: list[int], refresh: bool, dry_run: bool, job_key: str | None) -> None:
     """Aggregate cached play-by-play into nfl_team_game_stats for games final in nfl_games.
     `refresh` re-downloads play-by-play (use for the current season; past seasons are stable)."""
-    frames = {s: team_game_stats(pbp.load_season(s, refresh=refresh)) for s in seasons}
-    print(f"play-by-play: {sum(f.height for f in frames.values())} team-games, seasons {_span(seasons)}")
+    from .ratings.qb import qb_ids, starters_from_dropbacks
+
+    frames, starters, qbs = {}, [], qb_ids(refresh=refresh)
+    for s in seasons:
+        p = pbp.load_season(s, refresh=refresh)
+        frames[s] = team_game_stats(p)
+        drops = p.filter((p["qb_dropback"] == 1) & p["passer_id"].is_not_null()) \
+            .select("game_id", "play_id", "posteam", "passer_id").to_pandas()
+        starters += starters_from_dropbacks(drops, qbs).to_dict("records")  # the starting QB (ADR-077)
+    print(f"play-by-play: {sum(f.height for f in frames.values())} team-games, {len(starters)} starting QBs, "
+          f"seasons {_span(seasons)}")
     if dry_run:
         return
     manifest = pbp.read_manifest()
@@ -124,7 +134,9 @@ def ingest_team_stats(seasons: list[int], refresh: bool, dry_run: bool, job_key:
             final = frame.filter(frame["game_id"].is_in(list(finals)))
             skipped += frame.height - final.height
             n += replace_team_game_stats(conn, season, final.to_dicts(), STATS_VERSION)
-        return n, f"wrote {n} team-games" + (f"; skipped {skipped} not final in nfl_games" if skipped else "")
+        changed = update_game_starters(conn, starters)
+        return n, (f"wrote {n} team-games; {changed} starting QBs changed"
+                   + (f"; skipped {skipped} not final in nfl_games" if skipped else ""))
 
     run_job(job_key or f"team-stats:{_span(seasons)}:{_today()}:{data}", "team-stats",
             f"{STATS_VERSION}; {pbp.source_version(seasons)}", work)
@@ -260,69 +272,79 @@ def ingest_ratings(dry_run: bool, job_key: str | None) -> None:
 
     from .eval.data import games_frame, load_schedules
     from .ratings.design import BURN_IN_FROM, LIKELIHOOD_SEASONS
-    from .ratings.engine import PARAMS_PATH, Engine, continuity, load_params
+    from .ratings.engine import Engine, continuity, load_params
     from .ratings.observations import load_observations, playcallers
-    from .ratings.outputs import MODEL_VERSION, snapshots
+    from .ratings.outputs import snapshots
+    from .ratings.version import live_specs
 
     last = current_season()
     games = games_frame(load_schedules(last, refresh=True))
     obs = load_observations(list(range(BURN_IN_FROM, last + 1)), "model", refresh=True)
     teams = sorted(set(games.loc[games["season"] >= BURN_IN_FROM, "home"]))
     sf, wf = continuity(games[games["season"] >= BURN_IN_FROM], playcallers())
-    units, st, layer = load_params("model")
-    luck = json.loads(PARAMS_PATH.read_text())["luck"]
-    frame = snapshots(games, obs, Engine(teams, units, st, obs, sf, wf), layer, luck, min(LIKELIHOOD_SEASONS), BURN_IN_FROM)
-    latest = frame[["season", "week"]].drop_duplicates().iloc[-1]
-    print(f"ratings: {len(frame)} snapshots, latest {latest['season']} week {latest['week']}")
-    if dry_run:
-        return
-    digest = hashlib.sha256(pd.util.hash_pandas_object(frame.round(9).astype(str), index=False).values.tobytes()).hexdigest()[:12]
-    run_job(job_key or f"ratings:{_today()}:{digest}", "ratings", f"{MODEL_VERSION} sha:{digest}",
-            lambda conn: (replace_rating_snapshots(conn, frame, MODEL_VERSION), f"wrote {len(frame)} snapshots"))
+    for spec in live_specs():  # each version's game layer weights the channels (ratings-v1.1: ADR-077)
+        units, st, layer = load_params("model", spec.params_path)
+        luck = json.loads(spec.params_path.read_text())["luck"]
+        frame = snapshots(games, obs, Engine(teams, units, st, obs, sf, wf), layer, luck, min(LIKELIHOOD_SEASONS),
+                          BURN_IN_FROM, spec.version)
+        latest = frame[["season", "week"]].drop_duplicates().iloc[-1]
+        print(f"ratings {spec.version}: {len(frame)} snapshots, latest {latest['season']} week {latest['week']}")
+        if dry_run:
+            continue
+        digest = hashlib.sha256(pd.util.hash_pandas_object(frame.round(9).astype(str), index=False).values.tobytes()).hexdigest()[:12]
+        suffix = "" if spec.version == "ratings-v1" else f":{spec.version}"
+        run_job((job_key + suffix if job_key else None) or f"ratings:{_today()}:{digest}{suffix}", "ratings",
+                f"{spec.version} sha:{digest}",
+                lambda conn, frame=frame, v=spec.version: (replace_rating_snapshots(conn, frame, v),
+                                                           f"wrote {len(frame)} snapshots"))
 
 
 def ingest_predictions(dry_run: bool, job_key: str | None, horizon_days: int = 8) -> None:
-    """Live forward test: append ratings-v1 estimates for games kicking off in the next `horizon_days`
-    (append-only; the scorecard uses each game's last estimate before kickoff)."""
+    """Live forward test: append estimates from every live version for games kicking off in the next
+    `horizon_days` (append-only; the scorecard uses each game's last estimate before kickoff)."""
     from .eval.run_benchmarks import prepare
     from .ratings.live import build_model, estimates, replay
-    from .ratings.version import MODEL_VERSION
+    from .ratings.provenance import prediction_provenance
+    from .ratings.version import live_specs
 
     now = datetime.now(timezone.utc)
     last = current_season()
     games, sigma, _ = prepare(refresh=True)
-    model, starters, obs = build_model(games, sigma, refresh={last})
-    through = replay(model, games, obs)
     k = games["kickoff_utc"]
     upcoming = games[games["margin"].isna() & (k > now) & (k <= now + pd.Timedelta(days=horizon_days))]
-    from .ratings.provenance import prediction_provenance
-
-    rows = estimates(model, upcoming, starters).to_dict("records") if len(upcoming) else []
-    # What produced these estimates (ADR-074): results known now, play-by-play channels, expected starters.
     known = games.loc[games["margin"].notna(), ["game_id", "margin"]]
-    prov = prediction_provenance(known, obs, starters)
-    print(f"predictions: {len(rows)} upcoming games (state through {through[0]} week {through[1]}); "
-          f"inputs {prov['input_sha256'][:12]}, schema {prov['feature_schema_sha256'][:12]}")
-    if dry_run or not rows:
-        return
-    run_job(job_key or f"predictions:{now:%Y-%m-%dT%H}", "predictions", MODEL_VERSION,
-            lambda conn: (insert_predictions(conn, rows, MODEL_VERSION, now, prov), f"appended {len(rows)} estimates"))
+    # Every live version (ratings-v1's pre-registered forward test, and ratings-v1.1 once adopted: ADR-077).
+    for spec in live_specs():
+        model, starters, obs = build_model(games, sigma, refresh={last}, spec=spec)
+        through = replay(model, games, obs)
+        rows = estimates(model, upcoming, starters).to_dict("records") if len(upcoming) else []
+        # What produced these estimates (ADR-074): results known now, play-by-play channels, expected starters.
+        prov = prediction_provenance(known, obs, starters, spec=spec)
+        print(f"predictions {spec.version}: {len(rows)} upcoming games (state through {through[0]} week {through[1]}); "
+              f"inputs {prov['input_sha256'][:12]}, schema {prov['feature_schema_sha256'][:12]}")
+        if dry_run or not rows:
+            continue
+        suffix = "" if spec.version == "ratings-v1" else f":{spec.version}"
+        run_job((job_key + suffix if job_key else None) or f"predictions:{now:%Y-%m-%dT%H}{suffix}", "predictions",
+                spec.version, lambda conn, rows=rows, v=spec.version, prov=prov: (
+                    insert_predictions(conn, rows, v, now, prov), f"appended {len(rows)} estimates"))
 
 
 def ingest_projections(dry_run: bool, job_key: str | None, history_sims: int = 2000) -> None:
-    """Season projections (MS-034): replay ratings-v1 and simulate every season from 2016 before week 1
-    and after each completed regular-season week (10,000 seasons for the current one, 2,000 for history),
-    then replace season_projections for the model version."""
+    """Season projections (MS-034): replay the shown version (ratings-v1.1 once adopted, ADR-077) and
+    simulate every season from 2016 before week 1 and after each completed regular-season week (10,000
+    seasons for the current one, 2,000 for history), then replace season_projections for that version."""
     from .eval.run_benchmarks import prepare
     from .ratings.design import LIKELIHOOD_SEASONS
     from .ratings.live import build_model
     from .ratings.project import LIVE_SIMS, load_sim_params, season_projections
-    from .ratings.version import MODEL_VERSION
+    from .ratings.version import shown_spec
 
     last = current_season()
+    spec = shown_spec()  # the version the site shows (ADR-077)
     games, sigma, _ = prepare(refresh=True)
-    model, _, obs = build_model(games, sigma, refresh={last})
-    scale = load_sim_params()["game_scale"]
+    model, _, obs = build_model(games, sigma, refresh={last}, spec=spec)
+    scale = load_sim_params(spec)["game_scale"]
     seasons = set(range(min(LIKELIHOOD_SEASONS), last + 1))
     frame = season_projections(model, games, obs, seasons, history_sims, scale, include_unobserved_finals=True,
                                latest_sims=LIVE_SIMS)
@@ -332,8 +354,8 @@ def ingest_projections(dry_run: bool, job_key: str | None, history_sims: int = 2
         return
     digest = hashlib.sha256(pd.util.hash_pandas_object(
         frame.drop(columns=["win_dist"]).round(9).astype(str), index=False).values.tobytes()).hexdigest()[:12]
-    run_job(job_key or f"projections:{_today()}:{digest}", "projections", f"{MODEL_VERSION} sha:{digest}",
-            lambda conn: (replace_season_projections(conn, frame, MODEL_VERSION), f"wrote {len(frame)} projections"))
+    run_job(job_key or f"projections:{_today()}:{digest}", "projections", f"{spec.version} sha:{digest}",
+            lambda conn: (replace_season_projections(conn, frame, spec.version), f"wrote {len(frame)} projections"))
 
 
 def ingest_model_runs(dry_run: bool, job_key: str | None) -> None:

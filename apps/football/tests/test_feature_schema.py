@@ -57,3 +57,15 @@ def test_reloaded_model_computes_exactly_what_the_schema_describes():
         f = {x["name"]: float(rng.normal()) for x in s["features"]}
         by_schema = sum(x["weight"] * f[x["name"]] for x in s["features"]) + (0 if neutral else s["home_field"]["weight"])
         assert layer.margin(f, neutral) == pytest.approx(by_schema)
+
+
+def test_each_live_version_has_its_own_committed_schema_and_provenance():
+    from marketscope_football.ratings.version import FROZEN_PARAMS_V1_1_SHA256, V1_1
+
+    committed = json.loads(fs.schema_path(V1_1).read_text())
+    assert committed == fs.feature_schema(V1_1) and committed["model_version"] == "ratings-v1.1"
+    assert committed["params_sha256"] == FROZEN_PARAMS_V1_1_SHA256
+    a = pd.DataFrame({"game_id": ["g1"], "margin": [3.0]})
+    p = provenance.prediction_provenance(a, spec=V1_1)
+    assert p["params_sha256"] == FROZEN_PARAMS_V1_1_SHA256
+    assert p["feature_schema_sha256"] == fs.schema_sha256(fs.feature_schema(V1_1)) != fs.schema_sha256()

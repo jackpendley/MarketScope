@@ -1,8 +1,23 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-10-22 (session 1, continued; MS-058, MS-059, MS-056 discovery, Phase 14 complete)._
+_Rewrite this file at the end of every session. Last updated: 2026-12-18 (session 2: MS-060 ratings-v1.1; confirmation runbook started)._
 
 ## Current milestone
+
+**Phase 15 (ROADMAP): who plays (MS-060, ADR-077).** Jack saw wrong expected QBs on `/matchups`: Lawrence (week 15, ruled out after our last run), Penix (week 14, on injured reserve), Winston (week 7, after McCarthy took over). The audit (`apps/football/reports/starter-audit.md`) found:
+
+- ratings-v1's starter rule R5 reads only the injury report, so reserve-list and released QBs kept being named;
+- its "previous starter" is nflverse's schedule QB field, a projection that isn't always corrected (6.5% wrong in 2024), and for upcoming games it is treated as played;
+- non-QB availability missed departed players (about 6% of absence weight);
+- one daily estimate, from a cron GitHub delayed 3–11 hours, so late rulings reached the page a day late.
+
+ratings-v1.1 (pre-registered in #97 as `b0377c1`, then fitted):
+
+- uses play-by-play starters, rule R6 (reserve lists, departures, timestamped depth chart) and departed players as absent;
+- is adopted under non-inferiority: 2023–24 Δ MAE −0.031 (−0.081 to +0.017), and −0.50 in the 44 games where the QBs differ;
+- starter accuracy 93.5% vs 92.5% (2016–22) and 98.3% vs 91.4% (2026).
+
+Every affected evaluation was rerun with the originals kept: 2025 (seen), 2026 (retrospective), season simulation, R2h and R6 (conclusions unchanged). R7 waits for the starter backfill. ratings-v1 is byte-identical and keeps its forward test; both versions write estimates; the site shows v1.1, with v1 standing in, labelled, for earlier games. Estimates now run at 07:37, 12:37 and 17:37 UTC, after nflverse's refreshes.
 
 **Phase 14 (ROADMAP): evidence, reproducibility and operations**, from an external review reconciled against the local state. Done:
 
@@ -301,6 +316,8 @@ Phase 14 is complete except the first `lake push`, which waits for `SUPABASE_STO
   - **MS-055b:** +4.3% as registered; −3.6% against the sharp books' own same-line prices. Withdrawn. Within 1 point of the main line: +1.6%, confirmation only.
   - `/research` adds C1, C2 and A1 (24 studies); `docs/PROVIDER_COVERAGE.md` documents ghost markets.
 
+- **MS-060 (#97 pre-registration, rebase-merged; #98 fit, reruns and live): ratings-v1.1 (ADR-077).** See "Current milestone". Reports: `apps/football/reports/starter-audit.md`, `ratings-v1.1.md`; research `r2h-injuries-priced-v1.1.md`, `r6-model-market-blend-v1.1.md`. Migration 0022 adds `nfl_games.home_starter_qb_id`/`away_starter_qb_id`.
+
 ## Tests
 
 - **Football pytest:** 125 (unit tests, plus integration against the migrated test DB; includes validation of the committed coaching CSV and the 2016–24 seeding reproduction).
@@ -315,7 +332,7 @@ Phase 14 is complete except the first `lake push`, which waits for `SUPABASE_STO
 ## Data (production, Supabase)
 
 - **Size:** 186 MB of Supabase's 500 MB (2026-10-22: `line_moves` 69 MB, `odds_observations` 57 MB); earlier breakdown: 181 MB: `line_moves` 69 MB (books 23 MB, exchanges about 46 MB), the other odds tables ≈ 75 MB, football tables ≈ 20 MB, auth and the rest small.
-- **Migrations:** 0000–0021 (0020 adds the `partial` ingestion status; 0021 adds prediction provenance; both applied 2026-10-22).
+- **Migrations:** 0000–0022 (0020 adds the `partial` ingestion status; 0021 adds prediction provenance; 0022 adds play-by-play starters to `nfl_games`).
 - **Research lake (local):** dataset `lake-2d40bfbafd04b8f2`, 93 fixtures, 37.3M rows, 154 MB; `lake verify` checks every file hash.
 
 ## Waiting on Jack
@@ -325,51 +342,41 @@ Nothing blocking. The bucket exists (approved 2026-10-22); the first push needs 
 ## Known issues / open decisions
 
 - **nflverse quirks found:**
+  - schedule QB fields are projected starters, not always corrected after the game (ADR-077; use `*_starter_qb_id`)
   - stale head coaches for 2024+ interims and the 2026 season
   - 2025 international venues labelled with the home team's stadium
   - typos (e.g. "Jay Rosburg")
 
-  The pipeline works around all three (ADR-031/032).
+  The pipeline works around all four (ADR-031/032/077).
 
 - **Defensive play-callers** are mostly the coordinator default (90% of team-weeks), so treat defensive-caller findings as provisional. This includes R7's defence result.
 - **Research page upkeep:** `/research` is static; update `apps/web/lib/research-studies.ts` whenever a study is re-run (R2, R3).
 - **Live injury history** begins 2026-10-18 (Week 6). Earlier weeks are final reports only.
 - **Market model v2:** re-run once the live forward check has ≥ 15 games.
 - **Generated reports:** run `pnpm exec prettier --write research/reports apps/football/reports apps/football/src/marketscope_football/ratings/params.json` after regenerating.
-- `docs/PERFORMANCE.md` thresholds still apply. GitHub disables crons after 60 days without repo activity.
+- `docs/PERFORMANCE.md` thresholds still apply. GitHub disables scheduled workflows after 60 days without repo activity: the last gap (2026-10-22 to 2026-12-18) came within 3 days of it.
+- **News between official reports** (a ruling reported before Friday's injury report) reaches the model only when the report reaches nflverse. Paid news APIs and ESPN's undocumented endpoints stay rejected (DATA_SOURCES.md).
 
 ## Next task
 
-1. **When `SUPABASE_STORAGE_KEY` is in `research/.env.local`:**
+1. **After #98 merges:**
+   - confirm migration 0022 applied (`migrate-production.yml`);
+   - dispatch `football-data.yml` once and check that both versions wrote estimates and that v1.1 has rating snapshots and projections;
+   - backfill play-by-play starters: `cd apps/football && PYTHONPATH=src DATABASE_URL=… .venv/bin/python -m marketscope_football.ingest team-stats --seasons 2016-2025`;
+   - rerun R7 with `--starters play-by-play` → `research/reports/r7-play-caller-pbp-starters.md`;
+   - regenerate `starter_audit` once v1.1 has stored estimates.
+2. **Confirmation runbook (due since 2026-12-16; Jack asked for it on 2026-12-18):**
+   - `lake build` (started 2026-12-18), then `lake verify`;
+   - add Addendum V's frozen-first subset, week-block interval and Holm summary (`evaluation.py`), plus `results.record_result` and a run record, to every confirmation runner;
+   - then `--phase confirmation` for `run_sharp_market`, `run_market_ml`, `run_injury_windows`, `run_openers_totals`, `run_exchanges` (Phase 12) and `run_model_open` (MS-057), `run_cross_market` (MS-054, Addendum S primary), `run_alt_ladders` (MS-055b), each with the v3 secondary (Addendum T);
+   - `run_ladder_fit --phase stability` (informational).
 
-   ```sh
-   cd research && SUPABASE_URL=$(grep '^SUPABASE_URL=' .env.local | cut -d= -f2-) \
-     SUPABASE_STORAGE_KEY=$(grep '^SUPABASE_STORAGE_KEY=' .env.local | cut -d= -f2-) \
-     PYTHONPATH=src .venv/bin/python -m marketscope_research.lake push
-   ```
+   PRs with run records are merged with a merge commit (ADR-070). The paid-data gate then looks at MS-057 and MS-054 B. MS-056 confirms after week 18 (about 2027-01-12).
 
-   Then `lake pull --dataset lake-2d40bfbafd04b8f2 --to /tmp/x` to prove the restore.
+3. **`lake push`** once Jack has put `SUPABASE_STORAGE_KEY` in `research/.env.local` (never in chat), then `lake pull --dataset <id> --to /tmp/x` to prove the restore.
+4. **Model cards:** re-run `ratings.model_card` (read-only) as forward-test games accumulate. A v1.1 card follows once it has 30 scored games.
 
-2. **Lake upkeep:** `lake build` for weeks 7–14 (before 2026-12-16), then `lake verify` and `lake push`.
-3. **Before the confirmation runbook (2026-12-16),** every confirmation runner adds:
-   - Addendum V's frozen-first subset, week-block interval and Holm summary (`evaluation.py`);
-   - `results.record_result` and a run record.
-
-   PRs with run records are merged with a merge commit (ADR-070).
-
-4. **Model card:** re-run `ratings.model_card` (read-only) as forward-test games accumulate.
-
-**Pre-registration default from now on:** confirm on weeks 7–18 (plus playoffs where the question allows), not 7–14.
-
-**Lake upkeep:** `lake build` appends new finals (about 1.5 min a game). Confirmation needs weeks 7–14 in the lake before 2026-12-16.
-
-**Confirmation runbook (after 2026-12-16).** `--phase confirmation` for:
-
-- `run_sharp_market`, `run_market_ml`, `run_injury_windows`, `run_openers_totals`, `run_exchanges` (Phase 12);
-- `run_model_open` (MS-057), `run_cross_market` (MS-054, Addendum S primary), `run_alt_ladders` (MS-055b); each now adds the v3 secondary (Addendum T);
-- `run_ladder_fit --phase stability` (MS-059 weeks 7–14 check, informational).
-
-The paid-data gate then looks at MS-057 and MS-054 B.
+**Pre-registration default:** confirm on weeks 7–18 (plus playoffs where the question allows), not 7–14.
 
 **On hold (Jack, 2026-10-21):** the OddsPapi email (`docs/DATA_SOURCES.md`).
 

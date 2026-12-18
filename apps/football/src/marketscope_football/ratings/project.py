@@ -57,8 +57,9 @@ def strength_state(engine: Engine, layer: GameLayer) -> tuple[np.ndarray, np.nda
     return e[order], cov[np.ix_(order, order)], q
 
 
-def load_sim_params() -> dict:
-    return json.loads(SIM_PARAMS_PATH.read_text())
+def load_sim_params(spec=None) -> dict:
+    """A version's simulation.json (ratings-v1's by default)."""
+    return json.loads((spec.sim_path if spec is not None else SIM_PARAMS_PATH).read_text())
 
 
 def outcome_table(model: KalmanRatings, game_scale: float | None) -> OutcomeTable:

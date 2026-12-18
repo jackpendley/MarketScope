@@ -13,6 +13,7 @@ import {
 import { resetDatabase, TEST_DATABASE_URL } from "../testing";
 import {
   currentWeek,
+  estimateModelVersions,
   forwardTest,
   matchupForEvent,
   matchupsForWeek,
@@ -195,6 +196,30 @@ describe("model queries", () => {
       awayQb: "Rookie Quarterback", // falls back to the injury report
       contributions: { ratings: -4.3, home: 0.3, qb: 0, absences: 0 },
     });
+  });
+
+  it("lets an older version's estimate stand in where the shown version has none, labelled", async () => {
+    await seed();
+    await db.insert(ratingSnapshots).values([
+      { ...snapshot(0, "KC", 3, 1), modelVersion: "ratings-v1.1" },
+      { ...snapshot(0, "LV", -3, 2), modelVersion: "ratings-v1.1" },
+    ]);
+    // ratings-v1.1 went live before week 2 only; its estimate wins there even though v1's is later.
+    await db.insert(modelPredictions).values({
+      ...estimate("2026_02_LV_KC", "2026-09-18T13:00:00Z", "2026-09-20T17:00:00Z", 6),
+      modelVersion: "ratings-v1.1",
+      homeQb: "00-0099999",
+    });
+    const [w1] = await matchupsForWeek(db, { version: "ratings-v1.1", season: 2026, week: 1 });
+    expect(w1!.estimate).toMatchObject({ version: "ratings-v1", expectedMargin: -4 });
+    expect(w1).toMatchObject({ homeAdjEm: -3, teams: 2 }); // ratings from the shown version
+    const [w2] = await matchupsForWeek(db, { version: "ratings-v1.1", season: 2026, week: 2 });
+    expect(w2!.estimate).toMatchObject({ version: "ratings-v1.1", expectedMargin: 6 });
+    expect(await matchupWeeks(db, "ratings-v1.1")).toHaveLength(2);
+    // ratings-v1 itself never borrows from a newer version.
+    const [v1] = await matchupsForWeek(db, { version: "ratings-v1", season: 2026, week: 2 });
+    expect(v1!.estimate).toMatchObject({ version: "ratings-v1", expectedMargin: 5 });
+    expect(await estimateModelVersions(db)).toEqual(["ratings-v1", "ratings-v1.1"]);
   });
 
   it("finds the matchup for a linked odds event, using the latest earlier snapshot", async () => {
