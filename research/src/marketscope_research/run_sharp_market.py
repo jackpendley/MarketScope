@@ -16,6 +16,8 @@ from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
 
+from . import evaluation as evl
+from . import provenance, results
 from . import sharp_market as sm
 from .data import _frame, connect
 from .run_football_studies import ci, table
@@ -31,7 +33,7 @@ NAMES = {"pinnacle": "Pinnacle", "circa": "Circa", "bookmaker_eu": "Bookmaker.eu
 
 def load(conn, start: pd.Timestamp, end: pd.Timestamp):
     games = _frame(conn, """
-        SELECT e.id::text AS event_id, e.commence_time_utc AS kickoff,
+        SELECT e.id::text AS event_id, e.commence_time_utc AS kickoff, g.week,
                (g.home_score - g.away_score)::float8 AS margin
         FROM events e JOIN nfl_games g ON g.event_id = e.id
         WHERE g.season = 2026 AND g.game_type = 'REG' AND g.home_score IS NOT NULL
@@ -49,14 +51,51 @@ def pct(x: float) -> str:
     return "–" if x is None or np.isnan(x) else f"{100 * x:.1f}%"
 
 
-def verdict(e, gate: bool, claim: str, threshold: float = 0.0) -> str:
+def verdict(e, gate: bool, claim: str, threshold: float = 0.0, phase: str = "discovery") -> str:
+    tag = " (discovery result; needs confirmation on weeks 7–14)" if phase == "discovery" else " (confirmation)"
     if not gate or e is None:
         return "inconclusive (gate not met)"
     if e.low > threshold:
-        return f"**{claim}** (discovery result; needs confirmation on weeks 7–14)"
+        return f"**{claim}**{tag}"
     if e.high < threshold:
-        return "**the opposite direction** (discovery result; needs confirmation)"
+        return f"**the opposite direction**{tag}"
     return "not distinguishable: no claim"
+
+
+def addendum_v(games: pd.DataFrame, pairs: pd.DataFrame, ev: pd.DataFrame, out3: pd.DataFrame,
+               r1: dict, r2: dict, r2b: dict, r3: dict, report: str) -> list[str]:
+    """Confirmation sensitivities (Addendum V): week-block intervals, the frozen-first subset, the family
+    p-values for the Holm summary, and the generated card results. The registered results above decide."""
+    week = games.set_index("event_id")["week"]
+    kick = games.set_index("event_id")["kickoff"]
+    pin = pairs[(pairs["ref"] == "pinnacle") & (pairs["lead"] != "tie")]
+    s1 = pin.assign(first=(pin["lead"] == "ref").astype(float), week=pin["event_id"].map(week),
+                    decided_at=pin["event_id"].map(kick) - pd.to_timedelta(pin["hours_out"], unit="h"))
+    s2 = ev.assign(week=ev["event_id"].map(week), decided_at=ev["pin_t"] + sm.DECISION_DELAY)
+    s3 = out3.assign(week=out3["event_id"].map(week))
+    specs = [("S1", "S1 Pinnacle lead share", s1, "first", "C", 0.5, r1["gate"]),
+             ("S2", "S2 stale-retail CLV (points)", s2, "clv", "C", 0.0, r2["gate"]),
+             ("S2b", "S2b CLV at −110 or better (points)", s2[s2["price"] >= -110], "clv", "D", 0.0, True),
+             ("S3", "S3 steam continuation (points)", s3, "continuation", "C", 0.0, r3["gate"])]
+    lines = ["## Addendum V sensitivities (confirmation)", "",
+             "The registered game-bootstrap results above decide. Beside them: an interval from resampling weeks "
+             "(shared weekly shocks) and the frozen-first subset, the cases decided after the addendum that fixed "
+             "the rule landed on `main`. Retrospective reconstructions from provider history, not real-time "
+             "observations.", ""]
+    for key, label, df, col, add, null, gate in specs:
+        if df.empty:
+            lines += [f"**{label}:** no cases.", ""]
+            continue
+        s = evl.mean_sensitivity(df, col, addendum=add, decision_col="decided_at", null=null)
+        lines += evl.sensitivity_lines(label, s)
+        evl.record_family(f"MS-043 {key}", study="MS-043", primary=label, addendum=add, p=s.game.p,
+                          value=s.game.value, low=s.game.low, high=s.game.high,
+                          claimed=bool(gate and s.game.low > null), report=report,
+                          games=s.game.clusters, weeks=s.week.clusters)
+        results.record_result(f"{key}-confirmation", s.game.value, s.game.low, s.game.high,
+                              digits=3 if key == "S1" else 2, positions=s.game.n, games=s.game.clusters,
+                              weeks=s.week.clusters, report=report)
+    return lines
 
 
 def main() -> None:
@@ -151,7 +190,7 @@ def main() -> None:
         f"pairs ({'met' if r1['gate'] else 'not met'}).", "",
         table(s1_rows, ["Reference book", "Pairs with retail", "Same-second ties", "Share where the reference moved first"]),
         "",
-        f"**Primary result:** {verdict(pin['share'], r1['gate'], 'Pinnacle leads retail', 0.5)}.", "",
+        f"**Primary result:** {verdict(pin['share'], r1['gate'], 'Pinnacle leads retail', 0.5, args.phase)}.", "",
         "Exploratory, Pinnacle's share by time to kickoff: "
         + ", ".join(f"{k} {pct(v)}" for k, v in r1["by_hours"].items())
         + "; by size: " + ", ".join(f"{k} pt {pct(v)}" for k, v in r1["by_size"].items()) + ".", "",
@@ -163,7 +202,7 @@ def main() -> None:
         f"Pinnacle moved toward, at −125 or better. {r2['events']} events in {r2['games']} games. Gate: "
         f"{sm.S2_MIN_EVENTS} events in {sm.S2_MIN_GAMES} games ({'met' if r2['gate'] else 'not met'}).", "",
         f"Mean CLV: {ci(r2['clv'])} points. **Primary result:** "
-        f"{verdict(r2['clv'], r2['gate'], 'stale retail lines carry positive CLV')}.", "",
+        f"{verdict(r2['clv'], r2['gate'], 'stale retail lines carry positive CLV', phase=args.phase)}.", "",
         "Exploratory:", "",
         f"- Decision 5 minutes after Pinnacle's move: {len(ev5)} events, mean CLV {mean_ci(ev5, 'clv')}.",
         f"- Moves crossing or landing on 3 or 7: {int(ev['key'].sum()) if len(ev) else 0} events, mean CLV "
@@ -187,8 +226,7 @@ def main() -> None:
         (f"Events at −110 or better: {r2b['events']}. Mean CLV {ci(r2b['clv'])} points; mean hypothetical "
          f"(cover − break-even) per decided bet {ci(r2b['edge'], 3)}. "
          + ("**Primary (confirmation):** "
-            + verdict(r2b["clv"], True, "standard-price stale lines carry positive CLV").replace(
-                " (discovery result; needs confirmation on weeks 7–14)", "")
+            + verdict(r2b["clv"], True, "standard-price stale lines carry positive CLV", phase=args.phase)
             if args.phase == "confirmation" else
             "Discovery numbers motivated this hypothesis, so they are not evidence for it.")), "",
         "## S3: steam (primary: does Pinnacle keep moving to the close?)", "",
@@ -196,7 +234,7 @@ def main() -> None:
         f"{r3['episodes']} with Pinnacle on the board at the decision time and a usable close. Gate: "
         f"{sm.S3_MIN_EPISODES} ({'met' if r3['gate'] else 'not met'}).", "",
         f"Continuation from 60 s after the third move to the close: {ci(r3['continuation'])} points in the steam "
-        f"direction. **Primary result:** {verdict(r3['continuation'], r3['gate'], 'steam continues to the close')}.", "",
+        f"direction. **Primary result:** {verdict(r3['continuation'], r3['gate'], 'steam continues to the close', phase=args.phase)}.", "",
         "Exploratory:", "",
         f"- CLV at the best line among retail books that had not moved (−125 or better): "
         f"{mean_ci(out3.dropna(subset=['retail_clv']), 'retail_clv')} points "
@@ -220,8 +258,16 @@ def main() -> None:
         "Who bet or why; Circa's limits (not reported); exchange order books; moves more than 14 days before "
         "kickoff. Points-based CLV ignores price beyond the −125 bound. One season of history.", "",
     ]
+    if args.phase == "confirmation":
+        parts += addendum_v(games, pairs, ev, out3, r1, r2, r2b, r3, args.out)
     with open(args.out, "w") as f:
         f.write("\n".join(parts))
+    provenance.write_run_record(args.out, provenance.run_record(
+        "MS-043 sharp-market study", [{"kind": "db", "table": "line_moves (spreads, totals)", "rows": len(moves),
+                                       "sha256": provenance.frame_sha256(moves)},
+                                      {"kind": "db", "table": "nfl_games", "rows": len(games),
+                                       "sha256": provenance.frame_sha256(games)}],
+        extra={"phase": args.phase}))
     print("\n".join(p for p in parts if "Primary result" in p or p.startswith("**Sample")))
 
 

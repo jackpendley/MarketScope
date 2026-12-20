@@ -171,8 +171,15 @@ def main() -> None:
     with open(args.out, "w") as fh:
         fh.write("\n".join(parts))
     if e1 is not None:
-        results.record_result("M3", e1.value, e1.low, e1.high, positions=len(frame), games=len(frame),
+        card = "M3" if args.phase == "discovery" else "M3-confirmation"  # never overwrite the discovery card
+        results.record_result(card, e1.value, e1.low, e1.high, positions=len(frame), games=len(frame),
                               weeks=int(frame["week"].nunique()), report=args.out)
+        if args.phase == "confirmation":  # Addendum V family: p from the game bootstrap of the same slope
+            p = ev.ols_ci(frame, "y", ["x"])[0].p
+            ev.record_family("MS-057 slope", study="MS-057", primary="slope of the move to the close on the "
+                             "disagreement", addendum="O", p=p, value=e1.value, low=e1.low, high=e1.high,
+                             claimed=bool(e1.low > 0), report=args.out, games=len(frame),
+                             weeks=int(frame["week"].nunique()))
     provenance.write_run_record(args.out, provenance.run_record(
         "MS-057 model and the open", [{"kind": "db", "table": "line_moves (pinnacle spreads)", "rows": len(moves), "sha256": provenance.frame_sha256(moves)}, {"kind": "db", "table": "rating_snapshots", "rows": len(ratings), "sha256": provenance.frame_sha256(ratings)}],
         [Path(fv.__file__).with_name("fair_value_params.json")], ["sorted before the seeded bootstrap (ADR-066)", "Addenda V and W sensitivities"], {"phase": getattr(args, "phase", None)}))

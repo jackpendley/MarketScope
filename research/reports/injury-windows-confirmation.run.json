@@ -1,0 +1,44 @@
+{
+  "corrections": [],
+  "generated_at": "2026-12-18T19:37:27+00:00",
+  "git_commit": "6fe75acdc7a2013700528ac0cb1eefc84e64eb24",
+  "git_dirty": false,
+  "inputs": [
+    {
+      "kind": "db",
+      "rows": 368249,
+      "sha256": "cf04b396a9462e525887ee03c289f615043e8602348a7cd19f7c9af24bd4caf6",
+      "table": "line_moves (spreads)"
+    },
+    {
+      "kind": "db",
+      "rows": 4844,
+      "sha256": "256bae999108b7e57370e691b62c7ba8b70113d7f4e1a8d7b068422a5c3b1b5d",
+      "table": "nfl_injury_reports (final)"
+    },
+    {
+      "kind": "db",
+      "rows": 19509,
+      "sha256": "918a7d9e197b018aaea34b41752f48c1d43ea4348b07fd8805afec0dec973093",
+      "table": "nfl_player_game_snaps"
+    },
+    {
+      "kind": "db",
+      "rows": 2639,
+      "sha256": "3b6e8a4ade2e91b67c4b0448c0d780951758e7769ac38c19685aa6bbb94f6f23",
+      "table": "nfl_games 2016-2025 closes"
+    }
+  ],
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "phase": "confirmation",
+  "python": "3.11.6",
+  "study": "MS-047 injury-report windows"
+}

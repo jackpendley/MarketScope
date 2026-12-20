@@ -19,6 +19,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from . import evaluation as evl
 from . import provenance
 from . import results
 from . import cross_market as cm
@@ -174,17 +175,37 @@ def main() -> None:
         "Forecasts the market saw before Open-Meteo's archive did; runs other than 00, 06, 12 and 18 UTC; whether a "
         "retail price would have been accepted at size; wind inside the stadium bowl.", "",
     ]
+    dataset = provenance.lake_dataset([fixture_of[e] for e in in_lake["event_id"]])["dataset_id"]
+    if args.phase == "confirmation":
+        parts += addendum_v(pos, args.out, dataset)
     with open(args.out, "w") as fh:
         fh.write("\n".join(parts))
-    if e1 is not None:
+    if e1 is not None and args.phase == "discovery":  # the discovery card is never overwritten
         results.record_result("F1", e1.value, e1.low, e1.high, positions=len(pos),
                               games=int(pos["event_id"].nunique()), weeks=int(pos["week"].nunique()),
-                              dataset=provenance.lake_dataset([fixture_of[e] for e in in_lake["event_id"]])["dataset_id"],
-                              report=args.out)
+                              dataset=dataset, report=args.out)
     provenance.write_run_record(args.out, provenance.run_record(
         "MS-056 weather timing", [provenance.lake_dataset([fixture_of[e] for e in in_lake["event_id"]]), {"kind": "open-meteo single runs", "models": sorted(runs), "rows": {m: len(r) for m, r in runs.items()}, "sha256": {m: provenance.frame_sha256(r) for m, r in runs.items()}}],
         [Path(fv.__file__).with_name("fair_value_params.json")], ["MS-058 ghost rule", "engine v3 totals conversion (ADR-066)"], {"phase": getattr(args, "phase", None)}))
     print("\n".join(p for p in parts if p.startswith("**") or p.startswith("Placebo") or p.startswith("Reaction")))
+
+
+def addendum_v(pos: pd.DataFrame, report: str, dataset: str) -> list[str]:
+    """Confirmation sensitivities (Addendum V) for the primary. The registered result above decides."""
+    lines = ["## Addendum V sensitivities (confirmation)", "",
+             "Beside the registered result: resampling weeks (shared weekly shocks) and the frozen-first subset "
+             "(positions decided after Addendum U landed on `main`).", ""]
+    if pos.empty:
+        return lines + ["**Primary:** no positions.", ""]
+    d = pos.assign(decided_at=pd.to_datetime(pos["run"], utc=True) + wt.AVAILABLE + wt.DECISION_DELAY)
+    s = evl.mean_sensitivity(d, "value", addendum="U", decision_col="decided_at")
+    lines += evl.sensitivity_lines("Wind-revision positions (value per unit)", s)
+    evl.record_family("MS-056 wind", study="MS-056", primary="wind-revision positions", addendum="U", p=s.game.p,
+                      value=s.game.value, low=s.game.low, high=s.game.high, claimed=bool(s.game.low > 0),
+                      report=report, games=s.game.clusters, weeks=s.week.clusters)
+    results.record_result("F1-confirmation", s.game.value, s.game.low, s.game.high, positions=s.game.n,
+                          games=s.game.clusters, weeks=s.week.clusters, dataset=dataset, report=report)
+    return lines
 
 
 if __name__ == "__main__":

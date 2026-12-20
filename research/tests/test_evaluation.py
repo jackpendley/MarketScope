@@ -88,3 +88,65 @@ def test_market_ratings_recover_planted_teams_point_in_time():
     assert np.corrcoef(est, [true[t] for t in teams])[0, 1] > 0.95
     assert hfa == pytest.approx(1.6, abs=0.5)
     assert mo.market_ratings(closes, k0) is None  # nothing final before the first kickoff
+
+
+def test_mean_sensitivity_shifts_the_null_and_keeps_the_frozen_subset_apart():
+    rng = np.random.default_rng(1)
+    n = 300
+    df = pd.DataFrame({"event_id": [f"g{i // 3}" for i in range(n)], "week": (np.arange(n) // 30) + 7,
+                       "first": (rng.random(n) < 0.7).astype(float),
+                       "decided_at": pd.date_range("2026-10-19T00:00Z", periods=n, freq="h")})
+    s = ev.mean_sensitivity(df, "first", addendum="C", decision_col="decided_at", null=0.5)
+    assert s.game.value == pytest.approx(df["first"].mean())
+    assert s.game.low > 0.5 and s.game.p < 0.01  # tested against 0.5, not 0
+    assert s.week.clusters == df["week"].nunique() and s.game.clusters == df["event_id"].nunique()
+    late = df[df["decided_at"] > ev.frozen_at("C")]
+    assert s.frozen.n == len(late) and s.frozen.value == pytest.approx(late["first"].mean())
+
+
+def test_slope_sensitivity_and_lines():
+    f = planted()
+    f["decided_at"] = pd.Timestamp("2026-11-01", tz="UTC")
+    s = ev.slope_sensitivity(f, "y", "x", addendum="O", decision_col="decided_at")
+    assert s.game.value == pytest.approx(ev.ols_ci(f, "y", ["x"])[0].value)
+    assert s.frozen is not None and s.frozen.n == len(f)
+    lines = ev.sensitivity_lines("MS-057 slope", s)
+    assert any("Weeks resampled" in line for line in lines) and any("Addendum O" in line for line in lines)
+
+
+def test_record_family_upserts(tmp_path):
+    path = tmp_path / "family.json"
+    for p in (0.2, 0.01):
+        ev.record_family("S1", study="MS-043", primary="S1 lead share", addendum="C", p=p, value=0.7, low=0.6,
+                         high=0.8, claimed=True, report="r.md", games=50, weeks=8, path=path)
+    import json
+    data = json.loads(path.read_text())
+    assert list(data) == ["S1"] and data["S1"]["p"] == 0.01
+
+
+def test_the_summary_counts_unrun_primaries_with_p_one():
+    from marketscope_research import run_confirmation_summary as cs
+
+    recorded = {"MS-043 S1": {"p": 0.0001, "value": 0.7, "low": 0.6, "high": 0.8, "claimed": True},
+                "MS-050 J2": {"p": 0.02, "value": 0.01, "low": 0.001, "high": 0.02, "claimed": True}}
+    rows, survives = cs.summarise(recorded)
+    assert len(rows) == len(cs.FAMILY) == 18
+    assert survives["MS-043 S1"]  # 0.0001 < 0.05 / 18
+    assert not survives["MS-050 J2"]  # 0.02 > 0.05 / 17: unrun primaries still count
+    assert sum("not run yet" in r[5] for r in rows) == 16
+
+
+def test_a_two_interval_primary_shows_both_intervals(tmp_path):
+    from marketscope_research import run_confirmation_summary as cs
+
+    path = tmp_path / "family.json"
+    ev.record_family("MS-055b alternates", study="MS-055b", primary="alternates", addendum="Q (R)", p=0.0,
+                     value=0.036, low=0.026, high=0.046, claimed=False, report="r.md",
+                     direct=ev.Boot(-0.062, -0.075, -0.048, 1786, 114, 0.0), path=path)
+    import json
+    recorded = json.loads(path.read_text())
+    assert recorded["MS-055b alternates"]["direct"] == {"value": -0.062, "low": -0.075, "high": -0.048, "n": 1786}
+    rows, _ = cs.summarise(recorded)
+    row = next(r for r in rows if r[1].startswith("alternates"))
+    assert row[3].startswith("engine +0.0360") and "direct −0.0620".replace("−", "-") in row[3]
+    assert row[5] == "no claim" and row[6] == "–"

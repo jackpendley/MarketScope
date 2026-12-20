@@ -133,3 +133,19 @@ def test_reaction_measures_pinnacle_moves_after_availability():
     assert row["move_6h"] == -1.0 and row["move_close"] == -1.0
     first = wt.minutes_to_first_move(lad, KICK, event_revs())
     assert first.loc[first["event"], "minutes"].item() == pytest.approx(180)
+
+
+def test_confirmation_records_the_family_entry_and_a_confirmation_card(monkeypatch):
+    from marketscope_research import run_weather_timing as rwt
+
+    calls = {}
+    monkeypatch.setattr(rwt.evl, "record_family", lambda key, **kw: calls.setdefault("family", (key, kw)))
+    monkeypatch.setattr(rwt.results, "record_result", lambda card, *a, **kw: calls.setdefault("card", card))
+    runs = pd.to_datetime(["2026-11-01 00:00", "2026-11-08 06:00", "2026-11-15 12:00"], utc=True)
+    pos = pd.DataFrame({"run": list(runs) * 2, "value": [0.02, -0.01, 0.03, 0.01, 0.0, 0.02],
+                        "event_id": [1, 2, 3, 1, 2, 3], "week": [9, 10, 11, 9, 10, 11]})
+    lines = rwt.addendum_v(pos, "reports/weather-timing-confirmation.md", "lake-x")
+    assert any("Addendum U" in line for line in lines)
+    key, kw = calls["family"]
+    assert key == "MS-056 wind" and kw["addendum"] == "U" and kw["games"] == 3
+    assert calls["card"] == "F1-confirmation"  # never the discovery card

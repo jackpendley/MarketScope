@@ -1,6 +1,6 @@
 # Expected starters and availability: audit (MS-060)
 
-_Generated 2026-12-18 19:01 UTC · code `0b20739`. Starters: nflverse schedules (actual), depth charts, final injury reports and weekly rosters. Regular season and playoffs, every team-game with a known starter._
+_Generated 2026-12-18 19:47 UTC · code `c07c9f8`. Starters: nflverse schedules (actual), depth charts, final injury reports and weekly rosters. Regular season and playoffs, every team-game with a known starter._
 
 ## Who actually started
 
