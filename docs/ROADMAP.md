@@ -413,7 +413,7 @@ Prompted by an external review (of commit `7a62f87`), reconciled against the loc
 - [x] **MS-060 live:** v1.1 estimates beside v1; site shows v1.1 with v1 standing in for earlier games; estimates timed after nflverse refreshes; starters from play-by-play stored on `nfl_games`.
 - [x] **R7 sensitivity rerun** with play-by-play starters (`research/reports/r7-play-caller-pbp-starters.md`): primary +0.02 (−0.23 to +0.25), unchanged; no claim.
 
-## Phase 16 — Injuries and news (MS-061–063, ADR-079+)
+## Phase 16 — Injuries and news (MS-061–064, ADR-079+)
 
 Jack's request (2026-12-20): injuries on every matchup, news into the model as fast as it breaks, and whether QBs and missing starters deserve more weight.
 
@@ -424,6 +424,7 @@ Jack's request (2026-12-20): injuries on every matchup, news into the model as f
   - [ ] measure Sleeper's free player feed (non-commercial terms, at most daily) against nflverse, logged forward;
   - [ ] the paid option: X API pay-per-use for reporters' posts (Schefter is not active on Bluesky), with automatic extraction. Needs Jack's approval.
 - [ ] **MS-063 QBs and missing starters, pre-registered:** do the model and the close under-adjust when the starting QB is out or many starters are missing (count and nonlinearity)? Do QB–head coach and QB–play-caller continuity add anything? Select on 2016–22, validate on 2023–24, using the ≤ 0 rule for new factors.
+- [ ] **MS-064 Long absences and returns, pre-registered** (`ratings/design_ms064.py`): the availability layer stops counting a starter after three missed games and never credits a return (Nacua and Sewell showed 0). Candidate: count each absence against how much of it the ratings have already learned (a half-life in games), with a return credit; v1.1's residuals by absence length; how often players on IR play once eligible.
 
 ## Out of scope until the core works
 
