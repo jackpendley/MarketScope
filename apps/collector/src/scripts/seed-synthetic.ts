@@ -72,7 +72,7 @@ try {
   jsonLogger.info("seed.line_moves", { moves: await seedSyntheticLineMoves(db) });
 
   // Synthetic MarketScope Ratings (model_version "synthetic-demo"): replaced on every run.
-  await sql`TRUNCATE model_predictions, model_runs, season_projections, rating_snapshots, nfl_player_game_snaps, nfl_coaching_staff, nfl_games RESTART IDENTITY CASCADE`;
+  await sql`TRUNCATE model_predictions, model_runs, season_projections, rating_snapshots, nfl_player_game_snaps, nfl_coaching_staff, nfl_news_status, nfl_news_polls, nfl_games RESTART IDENTITY CASCADE`;
   const ratings = await seedSyntheticRatings(db, new Date());
   jsonLogger.info("seed.ratings", { snapshots: ratings });
   jsonLogger.info("seed.paper", { positions: await seedSyntheticPaper(db) });

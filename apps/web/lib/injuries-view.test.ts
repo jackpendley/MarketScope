@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
-import type { AvailabilityRow } from "@marketscope/db";
+import type { AvailabilityRow, NewsRow } from "@marketscope/db";
 import {
   cardText,
   effectText,
+  espnFor,
+  espnText,
+  newsSince,
   qbChangeText,
   returnText,
+  sleeperQb1,
   statusText,
   teamAvailability,
+  valueText,
 } from "./injuries-view";
 
 const row = (over: Partial<AvailabilityRow>): AvailabilityRow => ({
@@ -34,7 +39,27 @@ const row = (over: Partial<AvailabilityRow>): AvailabilityRow => ({
   qbRole: null,
   qbRating: null,
   significant: false,
+  valueWhenPlaying: null,
+  returnRate: null,
+  returnRateN: null,
   predictedAt: "2026-12-20T13:42:00.000Z",
+  ...over,
+});
+
+const news = (over: Partial<NewsRow>): NewsRow => ({
+  source: "espn",
+  gsisId: "x",
+  playerName: "Player",
+  team: "MIA",
+  position: "T",
+  status: "Injured Reserve",
+  depthOrder: null,
+  injury: "Knee",
+  returnDate: null,
+  note: null,
+  sourceUpdatedAt: "2026-12-12T23:12:00.000Z",
+  firstSeenAt: "2026-12-12T23:30:00.000Z",
+  polledAt: "2026-12-20T21:00:00.000Z",
   ...over,
 });
 
@@ -55,8 +80,26 @@ describe("injuries view", () => {
       returnText(row({ gamesMissed: 1, gamesUntilEligible: 3, pastRegularSeason: true })),
     ).toBe("Missed 1 game; eligible after 3 more games, not before the playoffs");
     expect(returnText(row({ gamesMissed: 5, gamesUntilEligible: 0, rosterCode: "R48" }))).toBe(
-      "Missed 5 games; eligible to return (practising)",
+      "Missed 5 games; eligible, designated to return (practising)",
     );
+    expect(
+      returnText(
+        row({
+          gamesMissed: 4,
+          gamesUntilEligible: 0,
+          rosterCode: "R01",
+          starterShare: 0.9,
+          returnRate: 0.137,
+          returnRateN: 608,
+        }),
+      ),
+    ).toBe(
+      "Missed 4 games; eligible, not designated to return · 14% of starters in that spot played the next game",
+    );
+    // Too few cases behind a rate: no percentage.
+    expect(
+      returnText(row({ gamesMissed: 4, gamesUntilEligible: 0, returnRate: 0.2, returnRateN: 5 })),
+    ).toBe("Missed 4 games; eligible, not designated to return");
     expect(returnText(row({ gamesMissed: 2 }))).toBe("Out 2 games");
     expect(returnText(row({}))).toBeNull();
   });
@@ -101,6 +144,48 @@ describe("injuries view", () => {
       "QB Malik Willis (Questionable, 64% to start) for Kyle McCord · T Left Tackle · 1 more",
     );
     expect(cardText(teamAvailability(rows, "NE"))).toBeNull();
+  });
+
+  it("sorts significant absences by value when playing and says what each is worth", () => {
+    const rows = [
+      row({ playerName: "Guard", significant: true, pMiss: 1, valueWhenPlaying: 0.4 }),
+      row({
+        playerName: "Receiver",
+        unit: "skill",
+        significant: true,
+        pMiss: 1,
+        valueWhenPlaying: 0.8,
+      }),
+      row({ playerName: "Back", unit: "rb", significant: true, pMiss: 1, impact: 0 }),
+    ];
+    const t = teamAvailability(rows, "MIA");
+    expect(t.startersOut.map((r) => r.playerName)).toEqual(["Receiver", "Guard", "Back"]);
+    expect(valueText(t.startersOut[0]!)).toBe("worth 0.8 pts when he plays");
+    expect(valueText(rows[2]!)).toBeNull();
+  });
+
+  it("attributes ESPN's status and estimated return, and flags news after the estimate", () => {
+    const feed = [
+      news({ returnDate: "2027-01-10" }),
+      news({
+        gsisId: "qb2",
+        playerName: "Backup",
+        status: "Active",
+        sourceUpdatedAt: "2026-12-20T16:46:00.000Z",
+        firstSeenAt: "2026-12-20T17:00:00.000Z",
+      }),
+      news({ source: "sleeper", gsisId: "qb3", playerName: "Third", depthOrder: 3 }),
+      news({ source: "sleeper", gsisId: "qb2", playerName: "Backup", depthOrder: 1 }),
+    ];
+    expect(espnText(espnFor(feed, row({}))!)).toBe(
+      "ESPN: Injured Reserve, estimated return Jan 10 (Dec 12)",
+    );
+    expect(espnFor(feed, row({ playerId: "nobody" }))).toBeNull();
+    expect(newsSince(feed, "2026-12-20T13:42:00.000Z", "MIA").map((n) => n.playerName)).toEqual([
+      "Backup",
+    ]);
+    expect(sleeperQb1(feed, "MIA")?.playerName).toBe("Backup");
+    expect(sleeperQb1(feed, "GB")).toBeNull();
   });
 
   it("doesn't call an unchanged, certain starter a QB change", () => {

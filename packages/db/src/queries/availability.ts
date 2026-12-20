@@ -36,7 +36,33 @@ export type AvailabilityRow = {
   qbRole: string | null;
   qbRating: number | null;
   significant: boolean;
+  /** Points he is worth when he plays (group weight x role); null for QBs and unmodelled groups. */
+  valueWhenPlaying: number | null;
+  /** Injured reserve: share of players in his situation (2022 on) who played the next game, and n. */
+  returnRate: number | null;
+  returnRateN: number | null;
   predictedAt: string;
+};
+
+/** A player's entry in a free news feed (MS-062, ADR-081), as of that source's latest poll. */
+export type NewsRow = {
+  source: "espn" | "sleeper";
+  gsisId: string | null;
+  playerName: string;
+  team: string;
+  position: string | null;
+  status: string | null;
+  /** Sleeper's QB depth-chart order. */
+  depthOrder: number | null;
+  injury: string | null;
+  /** ESPN's estimated return date (YYYY-MM-DD): the source's estimate. */
+  returnDate: string | null;
+  note: string | null;
+  sourceUpdatedAt: string | null;
+  /** When we first saw this state of the entry. */
+  firstSeenAt: string;
+  /** The source's latest poll. */
+  polledAt: string;
 };
 
 const columns = sql`
@@ -47,6 +73,7 @@ const columns = sql`
   a.games_until_eligible AS "gamesUntilEligible", a.past_regular_season AS "pastRegularSeason",
   a.recent_share AS "recentShare", a.starter_share AS "starterShare", a.p_miss AS "pMiss", a.impact,
   a.in_model AS "inModel", a.source, a.qb_role AS "qbRole", a.qb_rating AS "qbRating", a.significant,
+  a.value_when_playing AS "valueWhenPlaying", a.return_rate AS "returnRate", a.return_rate_n AS "returnRateN",
   ${iso("a.predicted_at")} AS "predictedAt"`;
 
 const injury = sql`
@@ -69,7 +96,7 @@ export async function gameAvailability(
     JOIN nfl_games g ON g.game_id = a.game_id
     ${injury}
     WHERE a.game_id = ${gameId} AND a.model_version = ${version}
-    ORDER BY a.team, a.significant DESC, abs(a.impact) DESC, a.player_name`);
+    ORDER BY a.team, a.significant DESC, coalesce(a.value_when_playing, abs(a.impact)) DESC, a.player_name`);
 }
 
 /** The significant absences for several games (matchup cards), keyed by game id. A game with a stored
@@ -94,7 +121,28 @@ export async function significantAbsences(
     JOIN nfl_games g ON g.game_id = a.game_id
     ${injury}
     WHERE (a.game_id, a.model_version) IN (${keys}) AND a.significant
-    ORDER BY a.game_id, a.team, (a.qb_role IS NULL), abs(a.impact) DESC, a.player_name`);
+    ORDER BY a.game_id, a.team, (a.qb_role IS NULL), coalesce(a.value_when_playing, abs(a.impact)) DESC,
+      a.player_name`);
   for (const { gameId, ...r } of rows) out.get(gameId)!.push(r);
   return out;
+}
+
+/** Each news source's current entries (its latest poll) for the given teams: ESPN's injury list and
+ *  Sleeper's rostered QBs and injured players. */
+export async function teamNews(db: Database, teams: string[]): Promise<NewsRow[]> {
+  if (teams.length === 0) return [];
+  const list = sql.join(
+    teams.map((t) => sql`${t}`),
+    sql`, `,
+  );
+  return db.execute<NewsRow>(sql`
+    WITH polls AS (SELECT source, max(polled_at) AS at FROM nfl_news_polls GROUP BY source)
+    SELECT n.source, n.gsis_id AS "gsisId", n.player_name AS "playerName", n.team, n.position, n.status,
+      n.depth_order AS "depthOrder", n.injury, n.return_date::text AS "returnDate", n.note,
+      ${iso("n.source_updated_at")} AS "sourceUpdatedAt", ${iso("n.first_seen_at")} AS "firstSeenAt",
+      ${iso("p.at")} AS "polledAt"
+    FROM nfl_news_status n
+    JOIN polls p ON p.source = n.source AND n.last_seen_at = p.at
+    WHERE n.team IN (${list})
+    ORDER BY n.team, n.source, n.source_updated_at DESC NULLS LAST, n.player_name`);
 }

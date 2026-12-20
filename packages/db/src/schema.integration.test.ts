@@ -168,6 +168,8 @@ describe("Data API lock-down (ADR-018)", () => {
       "nfl_games",
       "nfl_ingest_runs",
       "nfl_injury_reports",
+      "nfl_news_polls",
+      "nfl_news_status",
       "nfl_player_game_snaps",
       "nfl_team_game_stats",
       "nfl_teams",

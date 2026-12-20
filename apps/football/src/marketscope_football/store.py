@@ -122,7 +122,8 @@ def update_game_starters(conn: psycopg.Connection, rows: list[dict]) -> int:
 AVAILABILITY_COLS = ("game_id", "team", "player_id", "player_name", "position", "unit", "report_status",
                      "practice_status", "roster_status", "roster_code", "reserve_label", "reserve_since_week",
                      "games_missed", "games_until_eligible", "past_regular_season", "recent_share", "starter_share",
-                     "p_miss", "impact", "in_model", "source", "qb_role", "qb_rating", "significant")
+                     "p_miss", "impact", "in_model", "source", "qb_role", "qb_rating", "significant",
+                     "value_when_playing", "return_rate", "return_rate_n")
 
 
 def replace_game_availability(conn: psycopg.Connection, version: str, game_ids: list[str], rows: list[dict],
@@ -364,3 +365,25 @@ def upsert_model_run(conn: psycopg.Connection, run: dict) -> int:
             {**run, "metrics": _json.dumps(run["metrics"])},
         )
         return cur.rowcount
+
+
+def log_news(conn: psycopg.Connection, source: str, rows: list[dict], polled_at: datetime) -> tuple[int, int]:
+    """Append each new state of a news entry and move last_seen_at on unchanged ones (MS-062). Returns
+    (new states, unchanged)."""
+    from .news import COLUMNS, content_hash
+
+    new = 0
+    with conn.cursor() as cur:
+        for r in rows:
+            cur.execute(
+                f"""INSERT INTO nfl_news_status ({', '.join(COLUMNS)}, content_hash, first_seen_at, last_seen_at)
+                    VALUES ({', '.join(['%s'] * len(COLUMNS))}, %s, %s, %s)
+                    ON CONFLICT (source, player_key, content_hash) DO UPDATE
+                      SET last_seen_at = EXCLUDED.last_seen_at,
+                          gsis_id = coalesce(nfl_news_status.gsis_id, EXCLUDED.gsis_id)
+                    RETURNING (xmax = 0)""",
+                (*[r[c] for c in COLUMNS], content_hash(r), polled_at, polled_at))
+            new += bool(cur.fetchone()[0])
+        cur.execute("INSERT INTO nfl_news_polls (source, polled_at, entries) VALUES (%s, %s, %s)",
+                    (source, polled_at, len(rows)))
+    return new, len(rows) - new

@@ -19,6 +19,9 @@ many games a player on injured reserve has missed, and when the four-game minimu
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import nflreadpy as nfl
 import pandas as pd
 
@@ -47,6 +50,8 @@ RESERVE_CODES = {
     "R40": "Suspended",
 }
 IR_CODES = frozenset({"R01", "R48"})
+# How often players on IR played the next game, by eligibility, designation and role (MS-064 Part C).
+RETURN_RATES = Path(__file__).with_name("ir_return_rates.json")
 
 
 def unit(position: str | None) -> str:
@@ -98,6 +103,19 @@ def ir_return(games_missed: int, games_left: int) -> dict:
     return {"games_until_eligible": remaining, "past_regular_season": remaining >= games_left}
 
 
+def return_rate(games_missed: int, designated: bool, starter: bool, rates: dict | None = None) -> dict | None:
+    """Share of players in the same situation (2022 on) who played the next game: {rate, n}, or None.
+    Eligibility is games missed against the four-game minimum, as in MS-064 Part C."""
+    rates = rates if rates is not None else json.loads(RETURN_RATES.read_text())
+    rel = games_missed - IR_MIN_GAMES
+    bucket = ("not yet eligible" if rel < 0 else "first eligible game" if rel == 0
+              else "1–2 games past" if rel <= 2 else "3+ games past")
+    for r in rates["rates"]:
+        if r["eligibility"] == bucket and r["designated"] == designated and r["starter"] == starter:
+            return {"rate": r["rate"], "n": r["n"]}
+    return None
+
+
 def starter_shares(snaps: pd.DataFrame, games: pd.DataFrame) -> dict[tuple[str, str], list[tuple]]:
     """(team, player) -> [(kickoff, share), ...] over the season's games he played (share > 0)."""
     k = games.set_index("game_id")["kickoff_utc"]
@@ -131,15 +149,14 @@ def view_rows(model, games: pd.DataFrame, upcoming: pd.DataFrame, starters: pd.D
     hist = starter_shares(snaps, g)
     st = starters.set_index(["game_id", "team"])
     report = inj.set_index(["season", "week", "team", "gsis_id"])
-    played = g[g["margin"].notna()]
     reported: dict[tuple, list[str]] = {k: list(v["gsis_id"]) for k, v in inj.groupby(["season", "week", "team"])}
+    rates = json.loads(RETURN_RATES.read_text())
     rows = []
     for game in upcoming.itertuples(index=False):
         for team in (game.home, game.away):
             rweek = roster.roster_week(game.season, game.week, team)
             on_roster = (detail[(detail["season"] == game.season) & (detail["week"] == rweek) & (detail["team"] == team)]
                          .set_index("gsis_id") if rweek is not None else detail.iloc[:0].set_index("gsis_id"))
-            team_games = played[(played["home"] == team) | (played["away"] == team)]
             mine = g[(g["home"] == team) | (g["away"] == team)]
             left = int(((mine["kickoff_utc"] >= game.kickoff_utc) & (mine["game_type"] == "REG")).sum())
             by_player: dict[str, dict] = {}
@@ -169,6 +186,7 @@ def view_rows(model, games: pd.DataFrame, upcoming: pd.DataFrame, starters: pd.D
                         "recent_share": None, "starter_share": starter_share(hist, team, pid, game.kickoff_utc),
                         "p_miss": 0.0, "impact": 0.0, "in_model": False, "source": None,
                         "qb_role": None, "qb_rating": None, "significant": False,
+                        "value_when_playing": None, "return_rate": None, "return_rate_n": None,
                     }
                     if info is None and roster.departed(game.season, game.week, team, pid):
                         r["roster_status"] = "ABSENT"
@@ -194,10 +212,16 @@ def view_rows(model, games: pd.DataFrame, upcoming: pd.DataFrame, starters: pd.D
                 since = stint_weeks(detail, game.season, rweek, team, pid)
                 r["reserve_since_week"] = since
                 if since is not None:
-                    missed = int((team_games["week"] >= since).sum())
+                    # Every team game since the stint began and before this one, played or not: on a
+                    # reserve list he misses the games in between too.
+                    missed = int(((mine["week"] >= since) & (mine["kickoff_utc"] < game.kickoff_utc)).sum())
                     r["games_missed"] = missed
                     if info["code"] in IR_CODES:
                         r.update(ir_return(missed, left))
+                        rr = return_rate(missed, info["code"] == "R48", (r["starter_share"] or 0.0) >= STARTER_SHARE,
+                                         rates)
+                        if rr is not None:
+                            r["return_rate"], r["return_rate_n"] = rr["rate"], rr["n"]
             # 4. The quarterbacks.
             if (game.game_id, team) in st.index:
                 s = st.loc[(game.game_id, team)]
@@ -226,6 +250,9 @@ def view_rows(model, games: pd.DataFrame, upcoming: pd.DataFrame, starters: pd.D
                 if r["qb_role"] is None and r["unit"] != "qb":
                     sh = r["starter_share"] or 0.0
                     r["significant"] = bool(sh >= STARTER_SHARE and r["p_miss"] >= 0.5)
+                    # What he is worth to the estimate when he plays: the group's weight x his role.
+                    if f"avail_{r['unit']}" in w and r["starter_share"] is not None:
+                        r["value_when_playing"] = float(abs(w[f"avail_{r['unit']}"]) * r["starter_share"])
                 elif r["qb_role"] == "previous starter":
                     r["significant"] = False
             rows.extend(by_player.values())

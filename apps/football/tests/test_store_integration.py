@@ -22,7 +22,7 @@ def conn():
         c = psycopg.connect(URL, connect_timeout=5)
     except psycopg.OperationalError:
         pytest.skip("test database unavailable")
-    c.execute("TRUNCATE model_predictions, model_runs, rating_snapshots, nfl_game_context, nfl_weather_forecasts, nfl_coaching_staff, nfl_injury_reports, nfl_player_game_snaps, nfl_team_game_stats, nfl_games, nfl_teams, nfl_ingest_runs, events RESTART IDENTITY CASCADE")
+    c.execute("TRUNCATE model_predictions, model_runs, rating_snapshots, nfl_game_context, nfl_weather_forecasts, nfl_coaching_staff, nfl_injury_reports, nfl_player_game_snaps, nfl_team_game_stats, nfl_games, nfl_teams, nfl_ingest_runs, nfl_news_status, nfl_news_polls, events RESTART IDENTITY CASCADE")
     c.commit()
     yield c
     c.rollback()
@@ -301,3 +301,19 @@ def test_game_availability_replaces_one_versions_rows_for_the_games_it_estimates
     with pytest.raises(psycopg.errors.CheckViolation):
         replace_game_availability(conn, "ratings-v1.1", ["2026_01_SF_LA"], [{**row, "p_miss": 1.5}], t2)
     conn.rollback()
+
+
+def test_news_logs_each_new_state_once_and_moves_last_seen(conn):
+    from marketscope_football.news import COLUMNS
+    from marketscope_football.store import log_news
+
+    r = dict.fromkeys(COLUMNS)
+    r.update({"source": "espn", "player_key": "111", "player_name": "Able Passer", "team": "MIA", "status": "Questionable"})
+    t1, t2, t3 = (datetime(2026, 12, 18, h, tzinfo=timezone.utc) for h in (10, 11, 12))
+    assert log_news(conn, "espn", [r], t1) == (1, 0)
+    assert log_news(conn, "espn", [{**r, "gsis_id": "00-1"}], t2) == (0, 1)  # same state: last_seen moves, id filled
+    assert log_news(conn, "espn", [{**r, "status": "Active"}], t3) == (1, 0)
+    got = conn.execute("""SELECT status, gsis_id, first_seen_at, last_seen_at FROM nfl_news_status
+                          ORDER BY first_seen_at""").fetchall()
+    assert got == [("Questionable", "00-1", t1, t2), ("Active", None, t3, t3)]
+    assert conn.execute("SELECT count(*) FROM nfl_news_polls").fetchone()[0] == 3

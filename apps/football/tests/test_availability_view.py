@@ -24,8 +24,9 @@ def season():
     return g
 
 
-def setup(monkeypatch):
+def setup(monkeypatch, unplayed_from=5):
     g = season()
+    g.loc[g["week"] >= unplayed_from, "margin"] = None
     played = g["game_id"][:4]
     snaps = pd.DataFrame(
         [(gid, "KC", p, grp, sh) for i, gid in enumerate(played)
@@ -109,3 +110,25 @@ def test_codes_without_a_documented_meaning_are_shown_as_codes():
     assert av.reserve_label("R59") == "Reserve list (R59)"
     assert av.reserve_label(None) is None
     assert av.unit("LT") == "other" and av.unit("T") == "ol" and av.unit("QB") == "qb" and av.unit("K") == "st"
+
+
+def test_value_when_playing_is_the_group_weight_times_his_role(monkeypatch):
+    *_, rows = setup(monkeypatch)
+    assert rows.loc[("KC", "C1"), "value_when_playing"] == pytest.approx(0.5 * 0.9)
+    assert rows.loc[("KC", "W1"), "value_when_playing"] == pytest.approx(0.9 * 0.7)  # long out, still worth it
+    assert pd.isna(rows.loc[("KC", "QB2"), "value_when_playing"])
+
+
+def test_games_missed_counts_unplayed_games_before_this_one(monkeypatch):
+    *_, rows = setup(monkeypatch, unplayed_from=4)  # week 4 not played yet when week 5 is estimated
+    assert rows.loc[("KC", "C1"), "games_missed"] == 1 and rows.loc[("KC", "W1"), "games_missed"] == 3
+
+
+def test_return_rates_by_eligibility_designation_and_role():
+    rates = {"rates": [{"eligibility": "first eligible game", "designated": False, "starter": True, "n": 600,
+                        "rate": 0.14},
+                       {"eligibility": "3+ games past", "designated": True, "starter": True, "n": 178, "rate": 0.33}]}
+    assert av.return_rate(4, False, True, rates) == {"rate": 0.14, "n": 600}
+    assert av.return_rate(8, True, True, rates) == {"rate": 0.33, "n": 178}
+    assert av.return_rate(2, False, True, rates) is None
+    assert av.return_rate(4, False, True)["n"] > 0  # the committed MS-064 rates
