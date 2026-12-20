@@ -33,7 +33,7 @@ from .linker import match_events
 from .schedules import game_rows, team_rows
 from .store import (apply_injury_plan, apply_links, final_game_ids, latest_injury_rows, load_games_frame,
                     load_link_inputs, replace_coaching_staff, replace_game_context, replace_rating_snapshots, replace_snaps,
-                    insert_predictions, replace_season_projections, upsert_model_run,
+                    insert_predictions, replace_game_availability, replace_season_projections, upsert_model_run,
                     replace_team_game_stats, team_kickoffs, update_game_starters, upsert_games, upsert_teams,
                     upsert_weather)
 from .team_stats import team_game_stats
@@ -303,6 +303,7 @@ def ingest_predictions(dry_run: bool, job_key: str | None, horizon_days: int = 8
     """Live forward test: append estimates from every live version for games kicking off in the next
     `horizon_days` (append-only; the scorecard uses each game's last estimate before kickoff)."""
     from .eval.run_benchmarks import prepare
+    from .ratings.availability_view import view_rows
     from .ratings.live import build_model, estimates, replay
     from .ratings.provenance import prediction_provenance
     from .ratings.version import live_specs
@@ -322,12 +323,20 @@ def ingest_predictions(dry_run: bool, job_key: str | None, horizon_days: int = 8
         prov = prediction_provenance(known, obs, starters, spec=spec)
         print(f"predictions {spec.version}: {len(rows)} upcoming games (state through {through[0]} week {through[1]}); "
               f"inputs {prov['input_sha256'][:12]}, schema {prov['feature_schema_sha256'][:12]}")
+        # Who is missing and what each absence adds to the estimate (MS-061): the terms of "absences" and "qb".
+        view = view_rows(model, games, upcoming, starters, spec, refresh={last}) if rows else []
+        print(f"availability view {spec.version}: {len(view)} players, {sum(r['significant'] for r in view)} significant")
         if dry_run or not rows:
             continue
         suffix = "" if spec.version == "ratings-v1" else f":{spec.version}"
+        ids = [r["game_id"] for r in rows]
+
+        def write(conn, rows=rows, v=spec.version, prov=prov, view=view, ids=ids):
+            n = insert_predictions(conn, rows, v, now, prov)
+            m = replace_game_availability(conn, v, ids, view, now)
+            return n, f"appended {len(rows)} estimates; {m} availability rows"
         run_job((job_key + suffix if job_key else None) or f"predictions:{now:%Y-%m-%dT%H}{suffix}", "predictions",
-                spec.version, lambda conn, rows=rows, v=spec.version, prov=prov: (
-                    insert_predictions(conn, rows, v, now, prov), f"appended {len(rows)} estimates"))
+                spec.version, write)
 
 
 def ingest_projections(dry_run: bool, job_key: str | None, history_sims: int = 2000) -> None:

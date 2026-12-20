@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { syntheticGameId } from "./synthetic-season";
 
 // The e2e database holds SYNTHETIC games, ratings and estimates (model_version "synthetic-demo",
 // apps/collector/src/synthetic-ratings.ts): weeks 1-3 final, week 4 upcoming. Week 4's MIA@BUF and
@@ -20,6 +21,58 @@ test.describe("matchups and model scorecard", () => {
     await expect(buf.getByRole("table", { name: /contributions, BUF vs MIA/ })).toBeVisible();
     await expect(buf.getByText("Synthetic QB BUF")).toBeVisible();
     await expect(page.getByText("64% to play")).toBeVisible();
+  });
+
+  test("a card lists significant absences and links to the matchup's injuries", async ({
+    page,
+  }) => {
+    await page.goto("/matchups");
+    const card = page.getByRole("article", { name: "LV at LAC" });
+    await expect(card.getByText("Significant absences")).toBeVisible();
+    await expect(
+      card.getByText(
+        "QB Synthetic QB LV (Questionable, 64% to start) · T Synthetic Tackle LV · CB Synthetic Corner LV",
+      ),
+    ).toBeVisible();
+    await expect(page.getByRole("article", { name: "MIA at BUF" })).toContainText(
+      "No injury breakdown stored for this game.",
+    );
+    await card.getByRole("link", { name: "Injuries →" }).click();
+    await expect(page).toHaveURL(
+      new RegExp(`/matchups/${syntheticGameId(4, "LV", "LAC")}/injuries$`),
+    );
+
+    await expect(page.getByRole("heading", { name: /^Injuries: .* at .*/ })).toBeVisible();
+    await expect(
+      page.getByText("Synthetic injuries: demo data, not real players or model output."),
+    ).toBeVisible();
+    const lv = page.getByRole("region", { name: /Las Vegas Raiders significant absences/ });
+    await expect(lv).toContainText("Synthetic QB LV (Questionable, 64% to start)");
+    await expect(lv).toContainText("QB effect −0.8 pts");
+    await expect(lv).toContainText("Missed 2 games; eligible after 2 more games");
+    await expect(lv).toContainText("2 starters out");
+    await expect(
+      page.getByRole("region", { name: /Los Angeles Chargers significant absences/ }),
+    ).toContainText("No regular starter missing.");
+    // LAC: QB +0.3, receiver -0.2; LV: QB -0.8, tackle -0.67, corner -0.28. Net 0.1 + 1.75 = 1.85.
+    await expect(page.getByText(/move the model estimate 1\.9 points toward LAC/)).toBeVisible();
+
+    const report = page.getByRole("region", { name: "Las Vegas Raiders injury report" });
+    const tackle = report.getByRole("row", { name: /Synthetic Tackle LV/ });
+    await expect(tackle).toContainText("Out");
+    await expect(tackle).toContainText("98%");
+    await expect(tackle).toContainText("−0.7 pts");
+    await expect(report.getByRole("row", { name: /Synthetic Backup LV/ })).toContainText(
+      "(alternate)",
+    );
+    await expect(page.getByText(/Free data has no .out for the season. flag/)).toBeVisible();
+  });
+
+  test("a matchup without a breakdown says so, and an unknown game is a 404", async ({ page }) => {
+    await page.goto(`/matchups/${syntheticGameId(4, "MIA", "BUF")}/injuries`);
+    await expect(page.getByText("No injury breakdown stored for this game.")).toBeVisible();
+    const res = await page.goto("/matchups/1999_01_XXX_YYY/injuries");
+    expect(res?.status()).toBe(404);
   });
 
   test("an earlier week shows finals against the estimate and the close", async ({ page }) => {

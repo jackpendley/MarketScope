@@ -194,6 +194,15 @@ export async function matchupsForWeek(
   return rows.map(toMatchup);
 }
 
+/** One game's matchup by nflverse game id (the matchup injuries page). */
+export async function matchupForGame(
+  db: Database,
+  { version, gameId }: { version: string; gameId: string },
+): Promise<Matchup | null> {
+  const [row] = await db.execute<MatchupSqlRow>(matchupSql(version, sql`g.game_id = ${gameId}`));
+  return row ? toMatchup(row) : null;
+}
+
 /** The matchup for the football game linked to an odds event (game page panel). */
 export async function matchupForEvent(
   db: Database,

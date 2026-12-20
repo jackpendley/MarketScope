@@ -966,6 +966,65 @@ export const modelPredictions = pgTable(
   ],
 ).enableRLS();
 
+/**
+ * The matchup injuries view (MS-061, ADR-079): every listed player behind a game's latest estimate per
+ * model version, with the inputs the estimate used and his term in it. `impact` is points of his own
+ * team's margin; the non-QB terms add up to the estimate's "absences" contribution and the expected
+ * QB's to "qb". Replaced on every run until kickoff (the estimate itself is in model_predictions).
+ */
+export const nflGameAvailability = pgTable(
+  "nfl_game_availability",
+  {
+    modelVersion: text().notNull(),
+    gameId: text()
+      .notNull()
+      .references(() => nflGames.gameId, { onDelete: "cascade" }),
+    team: text()
+      .notNull()
+      .references(() => nflTeams.abbr),
+    /** gsis id, or "pfr:<id>" for a player without one. */
+    playerId: text().notNull(),
+    playerName: text().notNull(),
+    position: text(),
+    /** qb, ol, skill, rb, front7, db, st or other. */
+    unit: text().notNull(),
+    /** Final injury report: Out, Doubtful, Questionable, or NULL; practice participation. */
+    reportStatus: text(),
+    practiceStatus: text(),
+    /** nflverse weekly roster status (ACT, RES, ...; ABSENT = no longer on the team's roster) and NFL code. */
+    rosterStatus: text(),
+    rosterCode: text(),
+    reserveLabel: text(),
+    reserveSinceWeek: integer(),
+    gamesMissed: integer(),
+    /** Injured reserve only: games he must still miss under the four-game minimum, and whether that
+     *  covers the rest of the regular season. Rules, not a prediction. */
+    gamesUntilEligible: integer(),
+    pastRegularSeason: boolean(),
+    /** Share of snaps over the team's last three games (the availability layer's), and over his own
+     *  last three games played (who counts as a starter). */
+    recentShare: doublePrecision(),
+    starterShare: doublePrecision(),
+    /** Probability he misses the game (for a QB: that he doesn't start). */
+    pMiss: doublePrecision().notNull(),
+    impact: doublePrecision().notNull(),
+    inModel: boolean().notNull(),
+    /** report, reserve or departed: why the availability layer counted him. */
+    source: text(),
+    /** expected, previous starter or alternate. */
+    qbRole: text(),
+    qbRating: doublePrecision(),
+    significant: boolean().notNull(),
+    /** The estimate this explains (model_predictions.predicted_at). */
+    predictedAt: tstz().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.modelVersion, t.gameId, t.team, t.playerId] }),
+    index("nfl_game_availability_game_idx").on(t.gameId),
+    check("nfl_game_availability_p_range", sql`${t.pMiss} >= 0 AND ${t.pMiss} <= 1`),
+  ],
+).enableRLS();
+
 // ---- Site accounts (MS-038, ADR-049) ------------------------------------------------------------
 // Better Auth's core tables (user, session, account, verification) plus its username plugin fields
 // and database-backed rate limiting. Invite-only: there is no sign-up endpoint; accounts are

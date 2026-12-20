@@ -279,3 +279,25 @@ def test_play_by_play_starters_fill_both_sides_by_franchise_and_only_change_what
     assert update_game_starters(conn, rows) == 0  # nothing changed
     got = conn.execute("SELECT home_qb_id, home_starter_qb_id, away_starter_qb_id FROM nfl_games").fetchone()
     assert got == ("PROJECTED", "LAQB", "SFQB")  # the schedule field is kept as published
+
+
+def test_game_availability_replaces_one_versions_rows_for_the_games_it_estimates(conn):
+    from marketscope_football.store import AVAILABILITY_COLS, replace_game_availability
+
+    upsert_teams(conn, TEAMS)
+    upsert_games(conn, [game(home_score=None, away_score=None)])
+    row = dict.fromkeys(AVAILABILITY_COLS)
+    row.update({"game_id": "2026_01_SF_LA", "team": "LA", "player_id": "00-1", "player_name": "A Player", "unit": "ol",
+                "p_miss": 1.0, "impact": -0.7, "in_model": True, "significant": True, "recent_share": float("nan")})
+    t1, t2 = datetime(2026, 9, 9, 13, tzinfo=timezone.utc), datetime(2026, 9, 10, 13, tzinfo=timezone.utc)
+    assert replace_game_availability(conn, "ratings-v1.1", ["2026_01_SF_LA"], [row], t1) == 1
+    replace_game_availability(conn, "ratings-v1", ["2026_01_SF_LA"], [row], t1)
+    replace_game_availability(conn, "ratings-v1.1", ["2026_01_SF_LA"], [{**row, "impact": -0.5}], t2)
+    got = conn.execute("""SELECT model_version, impact, predicted_at, recent_share FROM nfl_game_availability
+                          ORDER BY model_version""").fetchall()
+    assert got == [("ratings-v1", -0.7, t1, None), ("ratings-v1.1", -0.5, t2, None)]  # NaN stored as NULL
+    assert replace_game_availability(conn, "ratings-v1.1", ["2026_01_SF_LA"], [], t2) == 0  # nobody listed now
+    assert conn.execute("SELECT count(*) FROM nfl_game_availability").fetchone()[0] == 1
+    with pytest.raises(psycopg.errors.CheckViolation):
+        replace_game_availability(conn, "ratings-v1.1", ["2026_01_SF_LA"], [{**row, "p_miss": 1.5}], t2)
+    conn.rollback()

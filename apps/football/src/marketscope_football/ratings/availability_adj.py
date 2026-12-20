@@ -64,12 +64,15 @@ def load_reserve(seasons: list[int], refresh: bool | set[int] = False) -> pd.Dat
 
 
 def absences(games: pd.DataFrame, snaps: pd.DataFrame, injuries: pd.DataFrame, reserve: pd.DataFrame,
-             recent: int = RECENT_GAMES, rosters: pd.DataFrame | None = None) -> pd.DataFrame:
+             recent: int = RECENT_GAMES, rosters: pd.DataFrame | None = None,
+             detail: list[dict] | None = None) -> pd.DataFrame:
     """One row per (game_id, team) with avail_<group> expected absences (starter-equivalents).
     Uses only snaps from the team's earlier games and this week's pre-game report/roster status.
     With `rosters` (ratings-v1.1, MS-060), a recent starter who has left the team (released,
     traded, or off a roster the team has that week) also misses with probability 1; ratings-v1
-    counted him as playing because no injury report lists him."""
+    counted him as playing because no injury report lists him. `detail`, if given, collects one
+    dict per counted player (game_id, team, player, group, share, p_miss, source): the terms of
+    each sum, for the matchup injuries view (MS-061)."""
     status = injuries.set_index(["season", "week", "team", "gsis_id"])["report_status"].to_dict()
     res = set(map(tuple, reserve[["season", "week", "team", "gsis_id"]].to_numpy()))
     roster = RosterStatus(rosters) if rosters is not None else None
@@ -87,14 +90,18 @@ def absences(games: pd.DataFrame, snaps: pd.DataFrame, injuries: pd.DataFrame, r
             share = pd.concat(past).groupby(["player", "group"])["share"].sum() / len(past)
             for (player, group), sh in share.items():
                 if (r.season, r.week, r.team, player) in res:
-                    p = 1.0
-                elif roster is not None and (roster.departed(r.season, r.week, r.team, player)
-                                             or roster.lookup(r.season, r.week, r.team, player) in RESERVE):
-                    p = 1.0
+                    p, source = 1.0, "reserve"
+                elif roster is not None and roster.departed(r.season, r.week, r.team, player):
+                    p, source = 1.0, "departed"
+                elif roster is not None and roster.lookup(r.season, r.week, r.team, player) in RESERVE:
+                    p, source = 1.0, "reserve"
                 else:
-                    p = P_MISS.get(status.get((r.season, r.week, r.team, player)), 0.0)
+                    p, source = P_MISS.get(status.get((r.season, r.week, r.team, player)), 0.0), "report"
                 if p:
                     out[f"avail_{group}"] += p * sh
+                    if detail is not None:
+                        detail.append({"game_id": r.game_id, "team": r.team, "player": player, "group": group,
+                                       "share": float(sh), "p_miss": p, "source": source})
         rows.append({"game_id": r.game_id, "team": r.team, "has_history": bool(past), **out})
         # Every game enters the window (a game without snap rows counts as one where nobody played).
         hist[r.team].append((r.season, by_game.get((r.game_id, r.team), snaps.iloc[:0])))

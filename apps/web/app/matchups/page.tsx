@@ -6,11 +6,14 @@ import {
   matchupsForWeek,
   matchupWeeks,
   ratingVersion,
+  significantAbsences,
+  type AvailabilityRow,
   type Matchup,
 } from "@marketscope/db";
 import type { ConsensusResult } from "@marketscope/shared";
 import { DataUnavailable, Notice } from "@/components/data-states";
 import { ConsensusValue, ContributionBars, ExpectedQbs } from "@/components/model-estimate";
+import { cardText, teamAvailability } from "@/lib/injuries-view";
 import {
   excitement,
   favoriteText,
@@ -59,14 +62,50 @@ function Score({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
+function Absences({ m, rows }: { m: Matchup; rows: AvailabilityRow[] }) {
+  const lines = [m.awayTeam, m.homeTeam]
+    .map((t) => [t, cardText(teamAvailability(rows, t))] as const)
+    .filter(([, text]) => text !== null);
+  return (
+    <div className="text-sm">
+      <p className="text-xs uppercase tracking-wide text-muted">
+        Significant absences{" "}
+        <Link
+          href={`/matchups/${m.gameId}/injuries`}
+          className="normal-case tracking-normal text-accent hover:underline"
+        >
+          Injuries →
+        </Link>
+      </p>
+      {lines.length ? (
+        <ul className="mt-0.5 space-y-0.5">
+          {lines.map(([t, text]) => (
+            <li key={t}>
+              <span className="font-medium">{t}</span> <span className="text-muted">{text}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-0.5 text-muted">
+          {rows === NO_BREAKDOWN ? "No injury breakdown stored for this game." : "None."}
+        </p>
+      )}
+    </div>
+  );
+}
+
+const NO_BREAKDOWN: AvailabilityRow[] = [];
+
 function MatchupCard({
   m,
   consensus,
   version,
+  absences,
 }: {
   m: Matchup;
   consensus: ConsensusResult | undefined;
   version: string;
+  absences: AvailabilityRow[] | undefined;
 }) {
   const e = m.estimate;
   const quality = gameQuality(m.homeRank, m.awayRank, m.teams);
@@ -141,6 +180,7 @@ function MatchupCard({
         <>
           <ContributionBars estimate={e} home={m.homeTeam} away={m.awayTeam} />
           <ExpectedQbs estimate={e} home={m.homeTeam} away={m.awayTeam} />
+          <Absences m={m} rows={absences ?? NO_BREAKDOWN} />
           <p className="text-xs text-subtle">
             Last model estimate before kickoff ({e.version}), made {formatTimestamp(e.predictedAt)}.
             {e.version !== version && (
@@ -185,11 +225,20 @@ export default async function MatchupsPage(props: PageProps<"/matchups">) {
       ]);
       const at = resolveMatchupWeek(weeks, q, current);
       const games = at ? await matchupsForWeek(db, { version, ...at }) : [];
-      const consensus = await loadConsensus(
-        db,
-        games.filter((g) => g.eventId && g.homeFinal === null).map((g) => g.eventId!),
-      );
-      data = { version, weeks, at, games, consensus };
+      const [consensus, absences] = await Promise.all([
+        loadConsensus(
+          db,
+          games.filter((g) => g.eventId && g.homeFinal === null).map((g) => g.eventId!),
+        ),
+        // Each card's breakdown comes from the version its estimate is from (ADR-077 stand-ins).
+        significantAbsences(
+          db,
+          games.flatMap((g) =>
+            g.estimate ? [{ gameId: g.gameId, version: g.estimate.version }] : [],
+          ),
+        ),
+      ]);
+      data = { version, weeks, at, games, consensus, absences };
     }
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
@@ -208,7 +257,7 @@ export default async function MatchupsPage(props: PageProps<"/matchups">) {
     );
   }
 
-  const { version, weeks, at, games, consensus } = data;
+  const { version, weeks, at, games, consensus, absences } = data;
   const seasons = [...new Set(weeks.map((w) => w.season))].reverse();
   const seasonWeeks = weeks.filter((w) => w.season === at.season);
   const byExcitement = [...games].sort(
@@ -300,6 +349,7 @@ export default async function MatchupsPage(props: PageProps<"/matchups">) {
             m={m}
             consensus={m.eventId ? consensus.get(m.eventId) : undefined}
             version={version}
+            absences={absences.get(m.gameId)}
           />
         ))}
       </div>
