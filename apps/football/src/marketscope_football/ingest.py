@@ -7,6 +7,7 @@
     DATABASE_URL=... .venv/bin/python -m marketscope_football.ingest coaching   [--dry-run]   (data/coaching_staff.csv)
     DATABASE_URL=... .venv/bin/python -m marketscope_football.ingest context    [--dry-run]   (all seasons in nfl_games)
     DATABASE_URL=... .venv/bin/python -m marketscope_football.ingest weather    --seasons 2024-2026 [--recent] [--dry-run]
+    DATABASE_URL=... .venv/bin/python -m marketscope_football.ingest news       [--sources espn,sleeper] [--dry-run]
 
 `--seasons` accepts `2016-2026`, `2025,2026` or `current`. Every run claims a job key first
 (see db.py), so a repeated or overlapping run is harmless.
@@ -31,7 +32,7 @@ from .db import claim_run, connect, fail_run, finish_run
 from .design import STATS_VERSION
 from .linker import match_events
 from .schedules import game_rows, team_rows
-from .store import (apply_injury_plan, apply_links, final_game_ids, latest_injury_rows, load_games_frame,
+from .store import (apply_injury_plan, log_news, apply_links, final_game_ids, latest_injury_rows, load_games_frame,
                     load_link_inputs, replace_coaching_staff, replace_game_context, replace_rating_snapshots, replace_snaps,
                     insert_predictions, replace_game_availability, replace_season_projections, upsert_model_run,
                     replace_team_game_stats, team_kickoffs, update_game_starters, upsert_games, upsert_teams,
@@ -179,6 +180,46 @@ def ingest_injuries(seasons: list[int], dry_run: bool, job_key: str | None) -> N
                    f"{len(plan.backfill_updates)} backfill corrections")
 
     run_job(job_key or f"injuries:{_span(seasons)}:{now:%Y-%m-%dT%H}", "injuries", f"nflreadpy {nfl.__version__}", work)
+
+
+def news_maps(season: int) -> tuple[dict[str, str], dict[tuple[str, str], str]]:
+    """ESPN id -> gsis id (nflverse players) and (team, name) -> gsis id (this season's weekly rosters)."""
+    from .news import _norm
+    from .ratings.availability_view import load_roster_detail
+
+    players = nfl.load_players().select("espn_id", "gsis_id").drop_nulls().to_pandas()
+    espn = dict(zip(players["espn_id"].astype(str), players["gsis_id"]))
+    det = load_roster_detail([season], refresh={season}).sort_values("week")
+    names = {(t, _norm(n)): g for t, n, g in zip(det["team"], det["name"], det["gsis_id"])}
+    return espn, names
+
+
+def ingest_news(sources: list[str], dry_run: bool, job_key: str | None) -> None:
+    """Poll the free news feeds (MS-062, ADR-081) and log each new state of a player's entry."""
+    from . import news
+
+    now = datetime.now(timezone.utc)
+    espn_ids, names = news_maps(current_season(now))
+    fetched = {}
+    if "espn" in sources:
+        fetched["espn"] = news.espn_rows(news.fetch_json(news.ESPN_INJURIES), espn_ids, names)
+    if "sleeper" in sources:
+        fetched["sleeper"] = news.sleeper_rows(news.fetch_json(news.SLEEPER_PLAYERS), names)
+    for src, rows in fetched.items():
+        matched = sum(r["gsis_id"] is not None for r in rows)
+        print(f"news {src}: {len(rows)} entries, {matched} matched to a gsis id")
+    if dry_run:
+        return
+
+    def work(conn: psycopg.Connection) -> tuple[int, str]:
+        out, total = [], 0
+        for src, rows in fetched.items():
+            new, same = log_news(conn, src, rows, now)
+            total += new
+            out.append(f"{src}: {new} new states, {same} unchanged")
+        return total, "; ".join(out)
+
+    run_job(job_key or f"news:{'+'.join(sorted(fetched))}:{now:%Y-%m-%dT%H}", "news", "espn/sleeper public feeds", work)
 
 
 def ingest_coaching(dry_run: bool, job_key: str | None) -> None:
@@ -386,13 +427,15 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="dataset", required=True)
     for name in ("schedules", "team-stats", "snaps", "injuries", "coaching", "context", "weather", "ratings",
-                 "predictions", "model-runs", "projections"):
+                 "predictions", "model-runs", "projections", "news"):
         p = sub.add_parser(name)
         p.add_argument("--seasons", default="current")
         p.add_argument("--dry-run", action="store_true")
         p.add_argument("--job-key")
         if name == "team-stats":
             p.add_argument("--refresh", action="store_true", help="re-download play-by-play before aggregating")
+        if name == "news":
+            p.add_argument("--sources", default="espn", help="espn, sleeper or espn,sleeper (Sleeper: once a day)")
         if name == "weather":
             p.add_argument("--recent", action="store_true", help="only games from 10 days ago to 8 days ahead")
     args = parser.parse_args()
@@ -415,6 +458,8 @@ def main() -> None:
         ingest_projections(args.dry_run, args.job_key)
     elif args.dataset == "model-runs":
         ingest_model_runs(args.dry_run, args.job_key)
+    elif args.dataset == "news":
+        ingest_news(args.sources.split(","), args.dry_run, args.job_key)
     elif args.dataset == "weather":
         ingest_weather(seasons, args.recent, args.dry_run, args.job_key)
     else:

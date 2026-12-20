@@ -1,0 +1,55 @@
+name: News feeds
+
+# Free player-status feeds between the official reports (MS-062, ADR-081), logged forward with
+# first-seen times into nfl_news_status. Display only: no model reads them yet.
+# 11:53 UTC: Sleeper's documented public player feed (Sleeper asks for at most one read a day).
+# Hourly at :23: ESPN's public injuries feed (one request for the league), ONLY when the repository
+#   variable NEWS_ESPN is "on". ESPN's endpoints are undocumented and its site terms restrict automated
+#   access, so turning it on is Jack's decision (ADR-081): `gh variable set NEWS_ESPN --body on`
+#   (and `gh variable delete NEWS_ESPN` to stop).
+# Each poll is a job keyed by source and hour, so a delayed or repeated run is harmless.
+on:
+  schedule:
+    - cron: "23 * * * *"
+    - cron: "53 11 * * *"
+  workflow_dispatch:
+    inputs:
+      sources:
+        description: "espn, sleeper or espn,sleeper"
+        default: espn
+
+permissions:
+  contents: read
+
+concurrency:
+  group: news-feeds
+  cancel-in-progress: false
+
+jobs:
+  poll:
+    # An hourly run without the ESPN opt-in has nothing to do: skip the job.
+    if: github.event.schedule != '23 * * * *' || vars.NEWS_ESPN == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      SOURCES: ${{ inputs.sources || (github.event.schedule == '53 11 * * *' && (vars.NEWS_ESPN == 'on' && 'espn,sleeper' || 'sleeper')) || 'espn' }}
+    defaults:
+      run:
+        working-directory: apps/football
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check secret is configured
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Repository secret DATABASE_URL is required."
+            exit 1
+          fi
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: apps/football/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Poll
+        run: PYTHONPATH=src python -m marketscope_football.ingest news --sources "$SOURCES"

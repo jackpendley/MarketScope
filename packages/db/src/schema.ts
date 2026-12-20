@@ -16,6 +16,7 @@ import {
   bigint,
   boolean,
   check,
+  date,
   doublePrecision,
   index,
   integer,
@@ -1015,6 +1016,13 @@ export const nflGameAvailability = pgTable(
     qbRole: text(),
     qbRating: doublePrecision(),
     significant: boolean().notNull(),
+    /** Points of margin he is worth when he plays: the availability weight of his group x his role
+     *  (starter share). Non-QBs in a modelled group only (ADR-080). */
+    valueWhenPlaying: doublePrecision(),
+    /** Injured reserve only: share of players in his situation (eligibility, designation, role; 2022 on)
+     *  who played the next game, and how many player-weeks that rests on (MS-064 Part C). */
+    returnRate: doublePrecision(),
+    returnRateN: integer(),
     /** The estimate this explains (model_predictions.predicted_at). */
     predictedAt: tstz().notNull(),
   },
@@ -1023,6 +1031,59 @@ export const nflGameAvailability = pgTable(
     index("nfl_game_availability_game_idx").on(t.gameId),
     check("nfl_game_availability_p_range", sql`${t.pMiss} >= 0 AND ${t.pMiss} <= 1`),
   ],
+).enableRLS();
+
+/** Free news feeds between the official reports (MS-062, ADR-081): ESPN's public injuries feed (hourly)
+ *  and Sleeper's player feed (daily), logged forward. One row per distinct state of a player's entry;
+ *  an unchanged entry only moves last_seen_at. A source's current view is the rows seen in its latest
+ *  poll (nfl_news_polls). Display only: no model reads these until a version that does is
+ *  pre-registered. */
+export const nflNewsStatus = pgTable(
+  "nfl_news_status",
+  {
+    id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    /** espn or sleeper. */
+    source: text().notNull(),
+    /** The source's player id. */
+    playerKey: text().notNull(),
+    contentHash: text().notNull(),
+    /** Matched by ESPN id (nflverse players) or team and name (nflverse rosters); NULL if unmatched. */
+    gsisId: text(),
+    playerName: text().notNull(),
+    team: text().notNull(),
+    position: text(),
+    /** ESPN: Out, Questionable, Doubtful, Injured Reserve, Suspension, Active... Sleeper: injury status
+     *  (Out, IR, Questionable...) or roster status. */
+    status: text(),
+    /** Sleeper's QB depth-chart order (1 = starter). */
+    depthOrder: integer(),
+    injury: text(),
+    /** ESPN's estimated return date: the source's estimate, not ours. */
+    returnDate: date({ mode: "string" }),
+    /** ESPN's short note (at most 280 characters), which usually names the reporter. */
+    note: text(),
+    /** When the source dated the entry (ESPN). */
+    sourceUpdatedAt: tstz(),
+    firstSeenAt: tstz().notNull(),
+    lastSeenAt: tstz().notNull(),
+  },
+  (t) => [
+    unique("nfl_news_status_state_key").on(t.source, t.playerKey, t.contentHash),
+    index("nfl_news_status_player_idx").on(t.gsisId, t.source, t.lastSeenAt),
+    index("nfl_news_status_seen_idx").on(t.source, t.lastSeenAt),
+    check("nfl_news_status_source", sql`${t.source} IN ('espn', 'sleeper')`),
+  ],
+).enableRLS();
+
+/** One row per poll of a news feed: its time and how many entries it returned. */
+export const nflNewsPolls = pgTable(
+  "nfl_news_polls",
+  {
+    source: text().notNull(),
+    polledAt: tstz().notNull(),
+    entries: integer().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.source, t.polledAt] })],
 ).enableRLS();
 
 // ---- Site accounts (MS-038, ADR-049) ------------------------------------------------------------

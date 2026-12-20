@@ -13,6 +13,8 @@ import {
   nflCoachingStaff,
   nflGameAvailability,
   nflGames,
+  nflNewsPolls,
+  nflNewsStatus,
   nflPlayerGameSnaps,
   nflTeams,
   ratingSnapshots,
@@ -368,6 +370,7 @@ export async function seedSyntheticRatings(db: Database, now: Date): Promise<num
       inModel: true,
       source: "report",
       significant: true,
+      valueWhenPlaying: 0.67,
     },
     {
       ...listed,
@@ -390,6 +393,7 @@ export async function seedSyntheticRatings(db: Database, now: Date): Promise<num
       inModel: true,
       source: "reserve",
       significant: true,
+      valueWhenPlaying: 0.42,
     },
     {
       ...listed,
@@ -406,6 +410,7 @@ export async function seedSyntheticRatings(db: Database, now: Date): Promise<num
       impact: -0.2,
       inModel: true,
       source: "report",
+      valueWhenPlaying: 0.62,
     },
     {
       ...listed,
@@ -419,6 +424,67 @@ export async function seedSyntheticRatings(db: Database, now: Date): Promise<num
       impact: 0.3,
       inModel: true,
     },
+  ]);
+
+  // Free news feeds (MS-062): ESPN lists the corner with an estimated return, and a linebacker ruled
+  // out after the estimate was made; Sleeper's depth chart has the backup at QB1. Synthetic entries.
+  const polled = new Date(now.getTime() - 600_000).toISOString();
+  const news = {
+    position: null,
+    depthOrder: null,
+    injury: null,
+    returnDate: null,
+    note: null,
+    sourceUpdatedAt: null,
+    lastSeenAt: polled,
+  };
+  await db.insert(nflNewsStatus).values([
+    {
+      ...news,
+      source: "espn",
+      playerKey: "syn-1",
+      contentHash: "syn-1",
+      gsisId: `00-SYNC${last.a}`,
+      playerName: `Synthetic Corner ${away}`,
+      team: away,
+      position: "CB",
+      status: "Injured Reserve",
+      injury: "Hamstring",
+      returnDate: `${season}-12-27`,
+      sourceUpdatedAt: new Date(now.getTime() - 5 * 86_400_000).toISOString(),
+      firstSeenAt: new Date(now.getTime() - 5 * 86_400_000).toISOString(),
+    },
+    {
+      ...news,
+      source: "espn",
+      playerKey: "syn-2",
+      contentHash: "syn-2",
+      gsisId: `00-SYNL${last.a}`,
+      playerName: `Synthetic Linebacker ${away}`,
+      team: away,
+      position: "LB",
+      status: "Out",
+      note: "Synthetic note: ruled out after the last official report.",
+      sourceUpdatedAt: new Date(now.getTime() - 1_800_000).toISOString(),
+      firstSeenAt: new Date(now.getTime() - 1_200_000).toISOString(),
+    },
+    {
+      ...news,
+      source: "sleeper",
+      playerKey: "syn-3",
+      contentHash: "syn-3",
+      gsisId: `00-SYNB${last.a}`,
+      playerName: `Synthetic Backup ${away}`,
+      team: away,
+      position: "QB",
+      status: "Active",
+      depthOrder: 1,
+      firstSeenAt: polled,
+    },
+  ]);
+  await db.insert(nflNewsPolls).values([
+    { source: "espn", polledAt: polled, entries: 2 },
+    { source: "sleeper", polledAt: polled, entries: 1 },
   ]);
 
   const metric = (mae: number, brier: number) => ({

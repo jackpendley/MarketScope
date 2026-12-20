@@ -420,14 +420,15 @@ Jack's request (2026-12-20): injuries on every matchup, news into the model as f
 - [x] **MS-061 Injuries on the matchups** (ADR-079): every listed player beside each estimate, with the designation, reserve list and IR arithmetic, snaps, and his term in the estimate; significant absences on each card; `/matchups/[game]/injuries`.
 - [ ] **MS-062 News speed** (Miami week 15: the depth chart lagged the news by two days):
   - [ ] pre-registered rule change: the freshest depth chart (lead 6 h instead of 24 h), as a new version on v1.1's parameters;
-  - [ ] sourced overrides: a ruling from a named report (source URL and time) feeds the expected starter and absences before the official report does, labelled on the page;
-  - [ ] measure Sleeper's free player feed (non-commercial terms, at most daily) against nflverse, logged forward;
-  - [ ] the paid option: X API pay-per-use for reporters' posts (Schefter is not active on Bluesky), with automatic extraction. Needs Jack's approval.
+  - [x] ~~sourced overrides entered by hand~~ (Jack: no manual entry; replaced by the free feeds);
+  - [x] free feeds logged forward (ADR-081): Sleeper daily; ESPN's injuries feed hourly once Jack turns it on (`NEWS_ESPN`); shown on the injuries page, not used by any model;
+  - [ ] measure each source's lead over nflverse and how often it names the actual starter (forward), as the evidence for ratings-v1.2's inputs;
+  - [ ] the paid option: X API pay-per-use for reporters' posts (Schefter is not active on Bluesky), with automatic extraction. Only if the free feeds leave a measured gap; needs Jack's approval.
 - [x] **MS-063 QBs and missing starters, pre-registered** (ADR-080: the line prices a missing QB; only the QB–coach pairings pass, fragile): do the model and the close under-adjust when the starting QB is out or many starters are missing (count and nonlinearity)? Do QB–head coach and QB–play-caller continuity add anything? Select on 2016–22, validate on 2023–24, using the ≤ 0 rule for new factors.
 - [x] **MS-064 Long absences and returns, pre-registered** (ADR-080: passes on 2023–24, not in 2025–26; IR return rates) (`ratings/design_ms064.py`): the availability layer stops counting a starter after three missed games and never credits a return (Nacua and Sewell showed 0). Candidate: count each absence against how much of it the ratings have already learned (a half-life in games), with a return credit; v1.1's residuals by absence length; how often players on IR play once eligible.
 - [ ] **ratings-v1.2, pre-registered before it is fitted:** MS-064's memory-matched availability as registered, the QB–head coach pairing, and MS-062's input fixes; shown only after the live forward test.
 - [ ] **MS-065 Player quality for non-QBs, pre-registered:** value skill players by what they do (target share, receiving and rushing EPA), not only snap share. Linemen have no free quality data.
-- [ ] **Injuries view, round 2:** significant absences sorted by value when playing, that value beside the estimate's term, and Part C's return rates instead of "eligible to return".
+- [x] **Injuries view, round 2** (ADR-081): significant absences sorted by value when playing, that value beside the estimate's term, and Part C's return rates instead of "eligible to return".
 
 ## Out of scope until the core works
 

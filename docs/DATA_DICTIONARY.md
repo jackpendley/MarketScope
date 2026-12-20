@@ -372,7 +372,7 @@ Written by `ingest predictions` beside each estimate, per live model version: on
 | `unit`                                          | `qb`, `ol`, `skill` (WR/TE), `rb`, `front7`, `db`, `st` (specialists), `other`                                                                                                                                                         |
 | `report_status`, `practice_status`              | This week's final injury report (Out, Doubtful, Questionable or null) and practice participation, as the estimate read them                                                                                                            |
 | `roster_status`, `roster_code`, `reserve_label` | nflverse weekly roster status (`ABSENT` = no longer on the team's roster), the NFL roster code (R01 injured reserve, R48 IR designated to return…) and its meaning; undocumented codes show as the code                                |
-| `reserve_since_week`, `games_missed`            | First roster week of the current reserve stint; team games played since                                                                                                                                                                |
+| `reserve_since_week`, `games_missed`            | First roster week of the current reserve stint; the team's games from then to before this one (played or not: on a reserve list he misses them all)                                                                                    |
 | `games_until_eligible`, `past_regular_season`   | Injured reserve only: games he must still miss under the four-game minimum, and whether that covers the rest of the regular season. Rules, not forecasts                                                                               |
 | `recent_share`, `starter_share`                 | Snap share over the team's last three games (the availability layer's window) and over his own last three games played (a starter: ≥ 0.5)                                                                                              |
 | `p_miss`                                        | Probability he misses (Out 1, Doubtful 0.991, Questionable 0.323, reserve or departed 1). For a QB, the probability he doesn't start                                                                                                   |
@@ -380,7 +380,23 @@ Written by `ingest predictions` beside each estimate, per live model version: on
 | `source`                                        | Why the availability layer counted him: `report`, `reserve` or `departed`                                                                                                                                                              |
 | `qb_role`, `qb_rating`                          | `expected`, `previous starter` or `alternate`; the QB's rating at kickoff (adjusted EPA per dropback vs league)                                                                                                                        |
 | `significant`                                   | QB changed or might not start; or a starter (`starter_share` ≥ 0.5) with `p_miss` ≥ 0.5                                                                                                                                                |
+| `value_when_playing`                            | Points he is worth when he plays: his group's weight × `starter_share` (non-QBs in a modelled group; ADR-080). Significant absences are listed in this order                                                                           |
+| `return_rate`, `return_rate_n`                  | Injured reserve only: share of players in his situation (eligibility, designation, role; 2022 on) who played the next game, and the player-weeks behind it (MS-064 Part C, `ratings/ir_return_rates.json`)                             |
 | `predicted_at`                                  | The estimate this explains (`model_predictions.predicted_at`)                                                                                                                                                                          |
+
+### `nfl_news_status`, `nfl_news_polls`: free news feeds (MS-062)
+
+Written by `ingest news` (workflow `news.yml`): ESPN's public injuries feed hourly, Sleeper's player feed daily (ADR-081). One row per distinct state of a player's entry (`UNIQUE (source, player_key, content_hash)`); an unchanged entry only moves `last_seen_at`, so `first_seen_at` is when we first saw that state. `nfl_news_polls` has one row per poll; a source's current view is its rows with `last_seen_at` = its latest `polled_at`. Display only: no model reads them until a version that does is pre-registered.
+
+| Column                          | Definition                                                                                                                      |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `source`, `player_key`          | `espn` or `sleeper`, and the source's player id                                                                                 |
+| `gsis_id`                       | Matched by ESPN id (nflverse players) or team and name (nflverse weekly rosters); null when unmatched                           |
+| `status`                        | ESPN: Out, Questionable, Doubtful, Injured Reserve, Suspension, Active (e.g. after a return). Sleeper: injury or roster status  |
+| `depth_order`                   | Sleeper's QB depth-chart order (1 = starter)                                                                                    |
+| `injury`, `return_date`, `note` | ESPN's injury, its estimated return date (the source's estimate) and short note (≤ 280 characters, usually naming the reporter) |
+| `source_updated_at`             | When ESPN dated the entry                                                                                                       |
+| `first_seen_at`, `last_seen_at` | Our first and latest poll that saw this state                                                                                   |
 
 ### `season_projections`: simulated season odds (MS-034)
 

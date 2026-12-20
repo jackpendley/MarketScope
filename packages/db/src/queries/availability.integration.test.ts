@@ -1,8 +1,15 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { createDb } from "../client";
-import { nflGameAvailability, nflGames, nflInjuryReports, nflTeams } from "../schema";
+import {
+  nflGameAvailability,
+  nflGames,
+  nflInjuryReports,
+  nflNewsPolls,
+  nflNewsStatus,
+  nflTeams,
+} from "../schema";
 import { resetDatabase, TEST_DATABASE_URL } from "../testing";
-import { gameAvailability, significantAbsences } from "./availability";
+import { gameAvailability, significantAbsences, teamNews } from "./availability";
 
 const { db, sql, close } = createDb(TEST_DATABASE_URL, { max: 2 });
 afterAll(() => close());
@@ -168,5 +175,53 @@ describe("availability queries", () => {
       { gameId: "2026_15_MIA_GB", version: "ratings-v9" },
     ]);
     expect([...quiet.entries()]).toEqual([["2026_15_MIA_GB", []]]);
+  });
+
+  it("returns each news source's entries from its latest poll only", async () => {
+    const at = (h: number) => `2026-12-20T${String(h).padStart(2, "0")}:00:00.000Z`;
+    const entry = (over: Partial<typeof nflNewsStatus.$inferInsert>) => ({
+      source: "espn",
+      playerKey: "1",
+      contentHash: "a",
+      playerName: "Malik Willis",
+      team: "MIA",
+      status: "Questionable",
+      firstSeenAt: at(10),
+      lastSeenAt: at(10),
+      ...over,
+    });
+    await db.insert(nflNewsStatus).values([
+      entry({}), // superseded: not in the latest poll
+      entry({ contentHash: "b", status: "Active", firstSeenAt: at(11), lastSeenAt: at(12) }),
+      entry({
+        playerKey: "2",
+        contentHash: "c",
+        playerName: "Other",
+        team: "NE",
+        lastSeenAt: at(12),
+      }),
+      entry({
+        source: "sleeper",
+        playerKey: "s1",
+        contentHash: "d",
+        status: "Active",
+        depthOrder: 1,
+        returnDate: null,
+        lastSeenAt: at(9),
+      }),
+    ]);
+    await db.insert(nflNewsPolls).values([
+      { source: "espn", polledAt: at(10), entries: 1 },
+      { source: "espn", polledAt: at(12), entries: 2 },
+      { source: "sleeper", polledAt: at(9), entries: 1 },
+    ]);
+    const news = await teamNews(db, ["MIA", "GB"]);
+    expect(news.map((n) => [n.source, n.status, n.depthOrder])).toEqual([
+      ["espn", "Active", null],
+      ["sleeper", "Active", 1],
+    ]);
+    expect(news[0]!.firstSeenAt).toBe(at(11));
+    expect(news[0]!.polledAt).toBe(at(12));
+    expect(await teamNews(db, [])).toEqual([]);
   });
 });

@@ -1795,3 +1795,42 @@ Player quality is the bigger gap. Free data can rank skill players (target share
   - shows the Part C return rates ("of players in his situation, x% played the next game") instead of "eligible to return".
 
 **Consequences.** QBs: the model and the market already price a missing starter about right on average. Six candidates, two passes, and both are fragile. Absences: a small, real improvement from counting longer and crediting returns, visible in 2023–24 only. The live forward test decides v1.2.
+
+## ADR-081 — Free news feeds between the official reports, and the injuries view, round 2 (MS-062) (2026-12-20)
+
+**Context.** The official sources (nflverse's injury reports, weekly rosters and depth charts) update about twice a day and lagged Miami's QB news by about two days (ADR-079). Jack asked for faster news. He asked us to look at free sources before paying for the X API, and ruled out manual entry. He also asked that significant injuries be ordered by importance and that a return from injured reserve not be presented as certain.
+
+**What we checked (2026-12-20, read-only requests):**
+
+| Source                                                                                  | What it has                                                                                                                                          | Timing                                                                                                                                      | Terms                                                                    | Use                                     |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------- |
+| ESPN injuries feed (`site.api.espn.com/.../nfl/injuries`, one request for all 32 teams) | status (Out, Questionable, Injured Reserve, Active after a return…), injury, **estimated return date**, a short note that usually names the reporter | minute timestamps. On Saturday 18:40 UTC it said McCord would be QB2 after Willis was activated; nflverse's chart switched 07:01 UTC Sunday | undocumented; ESPN's site terms restrict automated access                | **built, off until Jack turns it on**   |
+| Sleeper player feed (`api.sleeper.app/v1/players/nfl`)                                  | QB depth-chart order, injury status, for every rostered player                                                                                       | had Willis at QB1 on the day we checked                                                                                                     | documented, free, no key; read at most once a day                        | **daily, on**                           |
+| ESPN depth charts, transactions, news                                                   | depth by position; dated transactions (activations, IR placements); headlines                                                                        | transactions are dated by day only                                                                                                          | as for ESPN                                                              | not used yet                            |
+| Rotowire RSS                                                                            | five most recent items only                                                                                                                          | minutes                                                                                                                                     | public feed                                                              | rejected: too thin to poll              |
+| Bluesky                                                                                 | Schefter's own account is inactive since 2024; an unofficial mirror copies his X posts                                                               | minutes                                                                                                                                     | Bluesky's API is open, but the mirror is a third-party copy of X content | rejected                                |
+| X API (pay per use)                                                                     | reporters' posts                                                                                                                                     | seconds                                                                                                                                     | paid                                                                     | still Jack's decision; not needed first |
+
+**Decision.**
+
+- **`ingest news`** (`news.py`, workflow `news.yml`) logs each new state of a player's entry into `nfl_news_status`, with first-seen times and one row per poll in `nfl_news_polls` (migration 0024, RLS on):
+  - Sleeper daily at 11:53 UTC;
+  - ESPN hourly only when the repository variable `NEWS_ESPN` is `on` (one command, reversible).
+  - Players are matched to gsis ids by ESPN id (nflverse players) or by team and name. In the first dry run, 799 of 800 ESPN entries and 663 of 679 Sleeper entries matched.
+  - We keep only what the page shows, notes cut to 280 characters, and attribute the source.
+- **Display only.** No model reads these feeds. A version that does (the planned ratings-v1.2: ESPN or Sleeper status as an input) must be pre-registered first. There is no history to backtest, so its test is forward: for example, how often each source names the actual starter, logged from now.
+- **Injuries view, round 2:**
+  - significant absences are sorted by value when playing (the group weight × his snap share), shown beside his term in this estimate;
+  - injured reserve shows whether he has been designated to return and how often players in that spot played the next game (MS-064 Part C, 2022 on, shown when at least 20 cases), instead of "eligible to return";
+  - games missed now counts the games before this one that haven't been played yet;
+  - ESPN's estimated return date appears beside the rules, attributed;
+  - a "News since this estimate" section lists ESPN entries first seen after the estimate;
+  - each team's card warns when Sleeper's QB1 isn't the estimate's expected starter.
+
+**Consequences.** The page can show a late ruling within the hour (once ESPN is on) and a depth-chart disagreement within a day, without changing any estimate. The news-latency studies listed as unsupported in DATA_SOURCES become possible forward. If ESPN changes or blocks the endpoint, the job fails loudly and the page falls back to the official sources.
+
+**Alternatives rejected.**
+
+- **Manual sourced overrides:** Jack ruled them out.
+- **Feeding ESPN statuses straight into ratings-v1.1:** that would change a frozen version without a pre-registered rule.
+- **Scraping X or copies of it:** terms.

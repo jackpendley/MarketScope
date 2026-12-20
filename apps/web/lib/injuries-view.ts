@@ -1,6 +1,6 @@
 // Text for the matchup injuries view (MS-061): statuses, the IR arithmetic and each absence's term in
 // the model estimate. Pure functions over nfl_game_availability rows, so they're unit-tested.
-import type { AvailabilityRow } from "@marketscope/db";
+import type { AvailabilityRow, NewsRow } from "@marketscope/db";
 import { signed } from "@/lib/ratings-view";
 
 const UNITS: Record<string, string> = {
@@ -31,20 +31,76 @@ export function statusText(r: AvailabilityRow): string {
 
 const games = (n: number) => `${n} game${n === 1 ? "" : "s"}`;
 
+const pct = (x: number) => `${Math.round(100 * x)}%`;
+
 /**
- * What the rules say about a return, never a forecast: injured reserve's four-game minimum, or how
- * long he has been out. Free data has no "out for the season" flag.
+ * What the rules allow, never a forecast for him: injured reserve's four-game minimum, then whether
+ * he has been designated to return and how often players in that spot played the next game (MS-064
+ * Part C, 2022 on). Eligible is not back: a player must be designated first.
  */
 export function returnText(r: AvailabilityRow): string | null {
   if (r.gamesUntilEligible !== null) {
     const missed = r.gamesMissed !== null ? `Missed ${games(r.gamesMissed)}; ` : "";
-    if (r.gamesUntilEligible === 0)
-      return `${missed}eligible to return${r.rosterCode === "R48" ? " (practising)" : ""}`;
+    if (r.gamesUntilEligible === 0) {
+      const designated = r.rosterCode === "R48";
+      const who = (r.starterShare ?? 0) >= 0.5 ? "starters" : "players";
+      const odds =
+        r.returnRate !== null && r.returnRateN !== null && r.returnRateN >= 20
+          ? ` · ${pct(r.returnRate)} of ${who} in that spot played the next game`
+          : "";
+      return `${missed}eligible, ${designated ? "designated to return (practising)" : "not designated to return"}${odds}`;
+    }
     const n = r.gamesUntilEligible;
     return `${missed}eligible after ${n} more game${n === 1 ? "" : "s"}${r.pastRegularSeason ? ", not before the playoffs" : ""}`;
   }
   if (r.gamesMissed !== null) return `Out ${games(r.gamesMissed)}`;
   return null;
+}
+
+/** "Worth 0.8 pts when he plays": the model's weight for his group times his role (ADR-080). */
+export function valueText(r: AvailabilityRow): string | null {
+  return r.valueWhenPlaying === null
+    ? null
+    : `worth ${r.valueWhenPlaying.toFixed(1)} pts when he plays`;
+}
+
+/** Most valuable first: value when playing, else the size of his term; ties by name. */
+export function byValue(a: AvailabilityRow, b: AvailabilityRow): number {
+  const v = (r: AvailabilityRow) => r.valueWhenPlaying ?? Math.abs(r.impact);
+  return v(b) - v(a) || a.playerName.localeCompare(b.playerName);
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const day = (iso: string) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}`;
+
+/** His current ESPN entry, if the feed lists him. */
+export function espnFor(news: NewsRow[], r: AvailabilityRow): NewsRow | null {
+  return news.find((n) => n.source === "espn" && n.gsisId === r.playerId) ?? null;
+}
+
+/** "ESPN: Injured Reserve, estimated return Jan 10 (Dec 12)": the source's estimate, attributed. */
+export function espnText(n: NewsRow): string {
+  const ret = n.returnDate ? `, estimated return ${day(n.returnDate)}` : "";
+  const when = n.sourceUpdatedAt ? ` (${day(n.sourceUpdatedAt)})` : "";
+  return `ESPN: ${n.status ?? "listed"}${ret}${when}`;
+}
+
+/** ESPN entries first seen after the estimate was made: news the estimate hasn't used. */
+export function newsSince(news: NewsRow[], predictedAt: string, team: string): NewsRow[] {
+  return news
+    .filter((n) => n.source === "espn" && n.team === team && n.firstSeenAt > predictedAt)
+    .sort((a, b) =>
+      (b.sourceUpdatedAt ?? b.firstSeenAt).localeCompare(a.sourceUpdatedAt ?? a.firstSeenAt),
+    );
+}
+
+/** Sleeper's QB1 for a team, when it names one. */
+export function sleeperQb1(news: NewsRow[], team: string): NewsRow | null {
+  return (
+    news
+      .filter((n) => n.source === "sleeper" && n.team === team && n.depthOrder !== null)
+      .sort((a, b) => a.depthOrder! - b.depthOrder!)[0] ?? null
+  );
 }
 
 /** "98% of snaps" over his last three games played (who counts as a starter). */
@@ -69,7 +125,8 @@ export function effectText(r: AvailabilityRow): string {
 
 export type TeamAvailability = {
   team: string;
-  /** Significant absences other than the QB: regular starters who are out, on a reserve list or gone. */
+  /** Significant absences other than the QB (regular starters who are out, on a reserve list or gone),
+   *  most valuable first. */
   startersOut: AvailabilityRow[];
   /** The expected QB when he isn't the previous starter or might not play; else null. */
   qbExpected: AvailabilityRow | null;
@@ -86,7 +143,7 @@ export function teamAvailability(rows: AvailabilityRow[], team: string): TeamAva
   const previous = mine.find((r) => r.qbRole === "previous starter") ?? null;
   return {
     team,
-    startersOut: mine.filter((r) => r.significant && r.qbRole === null),
+    startersOut: mine.filter((r) => r.significant && r.qbRole === null).sort(byValue),
     qbExpected: expected?.significant ? expected : null,
     qbPrevious: expected?.significant ? previous : null,
     qbPoints: expected?.impact ?? 0,

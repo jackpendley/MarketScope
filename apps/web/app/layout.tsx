@@ -98,7 +98,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <a href="https://open-meteo.com/" className="underline hover:text-muted">
               Open-Meteo
             </a>{" "}
-            (CC-BY 4.0). Coaching staff from Wikipedia and cited news reports.
+            (CC-BY 4.0). Coaching staff from Wikipedia and cited news reports. Injury news notes
+            from ESPN and depth charts from Sleeper, attributed where shown.
           </p>
           <p>
             Gamble responsibly. 21+ where legal. If you or someone you know has a gambling problem,

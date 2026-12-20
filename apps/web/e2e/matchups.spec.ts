@@ -51,6 +51,17 @@ test.describe("matchups and model scorecard", () => {
     await expect(lv).toContainText("QB effect −0.8 pts");
     await expect(lv).toContainText("Missed 2 games; eligible after 2 more games");
     await expect(lv).toContainText("2 starters out");
+    // Most valuable first, with what each is worth and ESPN's attributed estimate.
+    await expect(lv.getByRole("listitem").first()).toContainText("Synthetic Tackle LV");
+    await expect(lv).toContainText("worth 0.7 pts when he plays");
+    await expect(lv).toContainText(/ESPN: Injured Reserve, estimated return Dec 27/);
+    await expect(lv).toContainText("Sleeper's depth chart has Synthetic Backup LV at QB1");
+    const since = page.getByRole("region", { name: "Las Vegas Raiders news since the estimate" });
+    await expect(since).toContainText("Synthetic Linebacker LV");
+    await expect(since).toContainText("Out");
+    await expect(
+      page.getByRole("region", { name: "Los Angeles Chargers news since the estimate" }),
+    ).toContainText("Nothing new.");
     await expect(
       page.getByRole("region", { name: /Los Angeles Chargers significant absences/ }),
     ).toContainText("No regular starter missing.");
@@ -65,7 +76,10 @@ test.describe("matchups and model scorecard", () => {
     await expect(report.getByRole("row", { name: /Synthetic Backup LV/ })).toContainText(
       "(alternate)",
     );
-    await expect(page.getByText(/Free data has no .out for the season. flag/)).toBeVisible();
+    await expect(report.getByRole("row", { name: /Synthetic Corner LV/ })).toContainText(
+      "ESPN est.",
+    );
+    await expect(page.getByText(/must miss at least four games, then be designated/)).toBeVisible();
   });
 
   test("a matchup without a breakdown says so, and an unknown game is a 404", async ({ page }) => {
