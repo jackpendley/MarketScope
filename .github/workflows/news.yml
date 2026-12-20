@@ -3,10 +3,9 @@ name: News feeds
 # Free player-status feeds between the official reports (MS-062, ADR-081), logged forward with
 # first-seen times into nfl_news_status. Display only: no model reads them yet.
 # 11:53 UTC: Sleeper's documented public player feed (Sleeper asks for at most one read a day).
-# Hourly at :23: ESPN's public injuries feed (one request for the league), ONLY when the repository
-#   variable NEWS_ESPN is "on". ESPN's endpoints are undocumented and its site terms restrict automated
-#   access, so turning it on is Jack's decision (ADR-081): `gh variable set NEWS_ESPN --body on`
-#   (and `gh variable delete NEWS_ESPN` to stop).
+# Hourly at :23: ESPN's public injuries feed (one request for the league), while the repository
+#   variable NEWS_ESPN is "on" (set 2026-12-20, ADR-083). ESPN's site API is undocumented; to stop:
+#   `gh variable delete NEWS_ESPN`.
 # Each poll is a job keyed by source and hour, so a delayed or repeated run is harmless.
 on:
   schedule:

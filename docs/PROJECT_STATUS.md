@@ -22,7 +22,7 @@ _Rewrite this file at the end of every session. Last updated: 2026-12-20 (sessio
 - **MS-062 (ADR-081), free news feeds:**
   - `ingest news` and `news.yml` write to `nfl_news_status` and `nfl_news_polls` (migration 0024).
   - Sleeper's documented feed runs daily at 11:53 UTC.
-  - **ESPN's injuries feed** (estimated return dates, reporter notes, minute timestamps) is built but **off** until Jack sets `NEWS_ESPN=on`: undocumented endpoint, restrictive site terms.
+  - **ESPN's injuries feed** (estimated return dates, reporter notes, minute timestamps) polls hourly since 2026-12-20 (ADR-083; repository variable `NEWS_ESPN=on`, the same public endpoint fantasy-copilot uses).
   - Display only; no model reads the feeds.
 - **Injuries view, round 2 (ADR-081):**
   - significant absences sorted by value when playing;
@@ -370,7 +370,6 @@ Phase 14 is complete except the first `lake push`, which waits for `SUPABASE_STO
 
 ## Waiting on Jack
 
-- **ESPN news feed:** turn on with `gh variable set NEWS_ESPN --body on` if he accepts the terms risk (ADR-081); `gh variable delete NEWS_ESPN` turns it off.
 - **X API:** not needed unless the free feeds leave a measured gap.
 
 ## Known issues / open decisions
@@ -389,7 +388,7 @@ Phase 14 is complete except the first `lake push`, which waits for `SUPABASE_STO
 - **Market model v2:** re-run once the live forward check has ≥ 15 games.
 - **Generated reports:** run `pnpm exec prettier --write research/reports apps/football/reports apps/football/src/marketscope_football/ratings/params.json` after regenerating.
 - `docs/PERFORMANCE.md` thresholds still apply. GitHub disables scheduled workflows after 60 days without repo activity: the last gap (2026-10-22 to 2026-12-18) came within 3 days of it.
-- **News between official reports** (a ruling reported before Friday's injury report, or a starter named before the depth chart changes) reaches the model only when nflverse has it. The free feeds (ADR-081) now show it on the injuries page within a day (Sleeper) or an hour (ESPN, once on); no model uses them until ratings-v1.2 is pre-registered.
+- **News between official reports** (a ruling reported before Friday's injury report, or a starter named before the depth chart changes) reaches the model only when nflverse has it. The free feeds (ADR-081) now show it on the injuries page within a day (Sleeper) or an hour (ESPN); no model uses them until ratings-v1.2 is pre-registered.
 - **GitHub occasionally never builds a PR's merge ref** (#100: mergeable stayed UNKNOWN, no CI). Closing and reopening didn't help, and neither did an empty commit; a new PR from a new branch did.
 
 ## Next task
