@@ -1,0 +1,166 @@
+{
+  "seasons": "2022-2026",
+  "minimum_games": 4,
+  "rates": [
+    {
+      "eligibility": "not yet eligible",
+      "designated": false,
+      "starter": false,
+      "n": 4450,
+      "played_next": 4,
+      "rate": 0.0008988764044943821,
+      "low": 0.0003496036082608026,
+      "high": 0.002309134861468341
+    },
+    {
+      "eligibility": "not yet eligible",
+      "designated": false,
+      "starter": true,
+      "n": 2170,
+      "played_next": 4,
+      "rate": 0.0018433179723502304,
+      "low": 0.0007170450176641179,
+      "high": 0.004730270002896718
+    },
+    {
+      "eligibility": "not yet eligible",
+      "designated": true,
+      "starter": false,
+      "n": 333,
+      "played_next": 2,
+      "rate": 0.006006006006006006,
+      "low": 0.0016485771147563555,
+      "high": 0.02163120780492102
+    },
+    {
+      "eligibility": "not yet eligible",
+      "designated": true,
+      "starter": true,
+      "n": 72,
+      "played_next": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.05065293981139638
+    },
+    {
+      "eligibility": "first eligible game",
+      "designated": false,
+      "starter": false,
+      "n": 1285,
+      "played_next": 121,
+      "rate": 0.09416342412451362,
+      "low": 0.07938234571004225,
+      "high": 0.1113638251149839
+    },
+    {
+      "eligibility": "first eligible game",
+      "designated": false,
+      "starter": true,
+      "n": 608,
+      "played_next": 83,
+      "rate": 0.13651315789473684,
+      "low": 0.11149465446950119,
+      "high": 0.16609614680978418
+    },
+    {
+      "eligibility": "first eligible game",
+      "designated": true,
+      "starter": false,
+      "n": 114,
+      "played_next": 13,
+      "rate": 0.11403508771929824,
+      "low": 0.06786457323913277,
+      "high": 0.1853702776115006
+    },
+    {
+      "eligibility": "first eligible game",
+      "designated": true,
+      "starter": true,
+      "n": 24,
+      "played_next": 5,
+      "rate": 0.20833333333333334,
+      "low": 0.0924468910478809,
+      "high": 0.40470844485235474
+    },
+    {
+      "eligibility": "1\u20132 games past",
+      "designated": false,
+      "starter": false,
+      "n": 1898,
+      "played_next": 41,
+      "rate": 0.02160168598524763,
+      "low": 0.01596307711427677,
+      "high": 0.02917296365799364
+    },
+    {
+      "eligibility": "1\u20132 games past",
+      "designated": false,
+      "starter": true,
+      "n": 799,
+      "played_next": 34,
+      "rate": 0.0425531914893617,
+      "low": 0.030609000308362604,
+      "high": 0.05887515198269954
+    },
+    {
+      "eligibility": "1\u20132 games past",
+      "designated": true,
+      "starter": false,
+      "n": 341,
+      "played_next": 91,
+      "rate": 0.2668621700879765,
+      "low": 0.2227016222125276,
+      "high": 0.31621711612994613
+    },
+    {
+      "eligibility": "1\u20132 games past",
+      "designated": true,
+      "starter": true,
+      "n": 127,
+      "played_next": 49,
+      "rate": 0.3858267716535433,
+      "low": 0.30570036651903987,
+      "high": 0.47265758691473037
+    },
+    {
+      "eligibility": "3+ games past",
+      "designated": false,
+      "starter": false,
+      "n": 5854,
+      "played_next": 27,
+      "rate": 0.004612230953194397,
+      "low": 0.003171799128617223,
+      "high": 0.006702418023311227
+    },
+    {
+      "eligibility": "3+ games past",
+      "designated": false,
+      "starter": true,
+      "n": 1640,
+      "played_next": 18,
+      "rate": 0.01097560975609756,
+      "low": 0.006953739213928119,
+      "high": 0.01728314589714341
+    },
+    {
+      "eligibility": "3+ games past",
+      "designated": true,
+      "starter": false,
+      "n": 580,
+      "played_next": 89,
+      "rate": 0.15344827586206897,
+      "low": 0.12640386054573893,
+      "high": 0.18505321959380577
+    },
+    {
+      "eligibility": "3+ games past",
+      "designated": true,
+      "starter": true,
+      "n": 178,
+      "played_next": 58,
+      "rate": 0.3258426966292135,
+      "low": 0.26129962591153544,
+      "high": 0.39774428923219407
+    }
+  ]
+}
