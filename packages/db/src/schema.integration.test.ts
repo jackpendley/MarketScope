@@ -163,6 +163,7 @@ describe("Data API lock-down (ADR-018)", () => {
       "model_predictions",
       "model_runs",
       "nfl_coaching_staff",
+      "nfl_game_availability",
       "nfl_game_context",
       "nfl_games",
       "nfl_ingest_runs",

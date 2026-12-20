@@ -413,6 +413,18 @@ Prompted by an external review (of commit `7a62f87`), reconciled against the loc
 - [x] **MS-060 live:** v1.1 estimates beside v1; site shows v1.1 with v1 standing in for earlier games; estimates timed after nflverse refreshes; starters from play-by-play stored on `nfl_games`.
 - [x] **R7 sensitivity rerun** with play-by-play starters (`research/reports/r7-play-caller-pbp-starters.md`): primary +0.02 (−0.23 to +0.25), unchanged; no claim.
 
+## Phase 16 — Injuries and news (MS-061–063, ADR-079+)
+
+Jack's request (2026-12-20): injuries on every matchup, news into the model as fast as it breaks, and whether QBs and missing starters deserve more weight.
+
+- [x] **MS-061 Injuries on the matchups** (ADR-079): every listed player beside each estimate, with the designation, reserve list and IR arithmetic, snaps, and his term in the estimate; significant absences on each card; `/matchups/[game]/injuries`.
+- [ ] **MS-062 News speed** (Miami week 15: the depth chart lagged the news by two days):
+  - [ ] pre-registered rule change: the freshest depth chart (lead 6 h instead of 24 h), as a new version on v1.1's parameters;
+  - [ ] sourced overrides: a ruling from a named report (source URL and time) feeds the expected starter and absences before the official report does, labelled on the page;
+  - [ ] measure Sleeper's free player feed (non-commercial terms, at most daily) against nflverse, logged forward;
+  - [ ] the paid option: X API pay-per-use for reporters' posts (Schefter is not active on Bluesky), with automatic extraction. Needs Jack's approval.
+- [ ] **MS-063 QBs and missing starters, pre-registered:** do the model and the close under-adjust when the starting QB is out or many starters are missing (count and nonlinearity)? Do QB–head coach and QB–play-caller continuity add anything? Select on 2016–22, validate on 2023–24, using the ≤ 0 rule for new factors.
+
 ## Out of scope until the core works
 
 Props, alternate lines, live betting, bet placement, other leagues, betting splits, CLV tracking, and alerts. (Sharp-book references are done: Pinnacle is a reference book since MS-022.) See spec §5 "Future releases".

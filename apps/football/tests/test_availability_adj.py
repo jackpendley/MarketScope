@@ -90,3 +90,21 @@ def test_a_game_ahead_uses_the_latest_roster():
     ros = rosters([(2020, 1, "KC", "R1", "ACT"), (2020, 2, "KC", "R1", "RES")])  # no week-3 roster yet
     assert kc(absences(g, s, report([]), reserve([]), rosters=ros), 3)["avail_db"] == pytest.approx(1.0)
     assert kc(absences(g, s, report([]), reserve([])), 3)["avail_db"] == 0  # v1: exact week only
+
+
+def test_detail_rows_are_the_terms_of_each_sum():
+    """MS-061: the per-player detail adds up to the features exactly, and says why each player counted."""
+    g = games(4)
+    s = snaps([(f"2020_{i}", "KC", p, grp, sh) for i in range(3)
+               for p, grp, sh in (("T1", "ol", 1.0), ("W1", "skill", 0.8), ("C1", "db", 0.5), ("CUT1", "ol", 0.9))])
+    rep = report([(2020, 4, "KC", "T1", "Questionable"), (2020, 4, "KC", "W1", "Out")])
+    ros = rosters([(2020, 4, "KC", "CUT1", "CUT"), (2020, 4, "KC", "T1", "ACT"), (2020, 4, "KC", "W1", "ACT"),
+                   (2020, 4, "KC", "C1", "RES")])
+    det: list[dict] = []
+    t = absences(g, s, rep, reserve([]), rosters=ros, detail=det)
+    week4 = [d for d in det if d["game_id"] == "2020_3" and d["team"] == "KC"]
+    for f in ("ol", "skill", "db"):
+        assert kc(t, 4)[f"avail_{f}"] == pytest.approx(sum(d["p_miss"] * d["share"] for d in week4 if d["group"] == f))
+    assert {d["player"]: d["source"] for d in week4} == {"T1": "report", "W1": "report", "C1": "reserve",
+                                                         "CUT1": "departed"}
+    assert absences(g, s, rep, reserve([]), rosters=ros).equals(t)  # collecting detail changes nothing

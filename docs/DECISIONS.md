@@ -1686,3 +1686,51 @@ The runs used the research lake rebuilt through week 15 (dataset `lake-587e825f5
 
 - **Holm as the decision rule:** Addendum V registered it as a sensitivity. Here it changes nothing anyway.
 - **Pooling discovery and confirmation for MS-057:** discovery chose the design, so pooling would count the same evidence twice.
+
+## ADR-079 — Injuries on the matchups, and why Miami's QB was wrong (2026-12-20)
+
+**Context.** Jack asked for an injuries section per matchup: every player's designation, return status and whether he's out for the season, with a "significant injuries" part for the key players missing and how each changes the model's projection. He also reported a new wrong QB. Malik Willis was reported, at least two days before the game, to be returning from injured reserve to start for Miami (2026 week 15, at Green Bay). The page kept naming Kyle McCord.
+
+**Why Miami was wrong** (diagnosed from the stored estimates and the nflverse files):
+
+- **The rule followed its inputs.** McCord started every game while Willis was on injured reserve (roster code R01, weeks 11–13; R48, "designated to return", week 14). In week 15 the roster showed Willis active and the Friday report listed him Questionable. With McCord as the previous starter and healthy, rule R6 keeps him.
+- **The depth chart lagged the news by about two days.** nflverse's timestamped chart had McCord at QB1 until 2026-12-19 17:01 UTC and switched to Willis at 2026-12-20 07:01 UTC, 11 hours before kickoff. ratings-v1.1 reads only charts published at least 24 hours before kickoff, so even the game-day runs (13:42 and 17:30 UTC) kept McCord.
+- **Two free fixes were measured on starter accuracy only** (no margins or outcomes):
+  - A "returning starter" rule (a starter back from a reserve list starts again) does not help. On 2016–22 it fixes 17 starters and breaks 13, and it is net −3 on 2023–24, because returning starters often don't start right away.
+  - A shorter chart lead time helps a little. At 12, 6, 3 or 1 hour it has 2 fewer misses in 2025 (15 against 17 of 570) and no change in 2026. At 6 hours it would have caught Willis on game day.
+- **What is left is news.** The seven 2026 misses that remain are late decisions that the official sources published late or not at all.
+
+**Decision (MS-061): the injuries view.**
+
+- **One row per listed player,** written beside each estimate (`nfl_game_availability`, migration 0023, RLS on). A player is listed if he is:
+  - on the week's injury report;
+  - on a reserve list;
+  - gone from a roster he started for;
+  - counted by the availability layer;
+  - or the expected, previous or alternate QB.
+    Each row carries the inputs the estimate used and the player's term in it, in points of his own team's margin. The non-QB terms add up to the estimate's `absences` contribution and the expected QBs' to its `qb` contribution. A test checks this on synthetic data, and on 20 live games all match to within rounding. The estimate itself is unchanged and stays append-only.
+- **Significant** means:
+  - the QB changed or might not start; or
+  - a regular starter (at least half the snaps in his last three games played) is Out, Doubtful, on a reserve list or gone.
+    A long absence is listed as "in the team ratings": the availability layer looks back three games, after which the filter's ratings already reflect the team without him.
+- **Return status is what the rules allow, not a forecast.**
+  - Injured reserve: games missed, and games still to miss under the four-game minimum. When that covers the rest of the regular season, the page says "not before the playoffs".
+  - Free data has no season-ending flag, so the page says so instead of guessing.
+  - Reserve-list labels are the NFL roster codes as nflverse publishes them ([nflreadr#232](https://github.com/nflverse/nflreadr/issues/232)). An undocumented code (R59) is shown as the code.
+- **Site:**
+  - each matchup card gets a "Significant absences" line and an **Injuries →** link to `/matchups/[game]/injuries`;
+  - that page has the significant absences per team, each team's QB and absence terms, the net effect on the estimate, and everyone listed (status, injury, practice, return, snaps, term);
+  - the injury body part comes from the latest `nfl_injury_reports` row;
+  - the breakdown follows the version of the estimate shown (a stand-in v1 estimate gets v1's breakdown);
+  - games before this change say none is stored.
+
+**Consequences.**
+
+- About 100 significant absences over 20 upcoming games (about 2.5 per team), most of them long injured-reserve stints already in the ratings.
+- The breakdown is only as fresh as the official sources. The page says that statuses update about twice a day, and that a ruling reported between reports isn't there yet.
+- The news-speed problem (Miami, and Lawrence before it) is not solved by this view. It is the next milestone (MS-062): a shorter chart lead, sourced news overrides, and the paid-source decision.
+
+**Alternatives rejected.**
+
+- **Showing every IR player's absence as an effect on the estimate:** the model doesn't use it after three games, so the page would claim something the estimate doesn't do.
+- **Estimating return dates or season-ending status from injury type:** no free data supports it, and a guess on the page would read as fact.

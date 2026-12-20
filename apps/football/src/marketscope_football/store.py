@@ -119,6 +119,30 @@ def update_game_starters(conn: psycopg.Connection, rows: list[dict]) -> int:
     return n
 
 
+AVAILABILITY_COLS = ("game_id", "team", "player_id", "player_name", "position", "unit", "report_status",
+                     "practice_status", "roster_status", "roster_code", "reserve_label", "reserve_since_week",
+                     "games_missed", "games_until_eligible", "past_regular_season", "recent_share", "starter_share",
+                     "p_miss", "impact", "in_model", "source", "qb_role", "qb_rating", "significant")
+
+
+def replace_game_availability(conn: psycopg.Connection, version: str, game_ids: list[str], rows: list[dict],
+                              predicted_at: datetime) -> int:
+    """The injuries view behind the latest estimate (MS-061): replace `version`'s rows for these games."""
+    def clean(v):
+        return None if v is None or (isinstance(v, float) and v != v) else v
+
+    with conn.cursor() as cur:
+        cur.execute("DELETE FROM nfl_game_availability WHERE model_version = %s AND game_id = ANY(%s)",
+                    (version, game_ids))
+        if not rows:
+            return 0
+        cols = ("model_version", *AVAILABILITY_COLS, "predicted_at")
+        with cur.copy(f"COPY nfl_game_availability ({', '.join(cols)}) FROM STDIN") as copy:
+            for r in rows:
+                copy.write_row([version, *(clean(r[c]) for c in AVAILABILITY_COLS), predicted_at])
+    return len(rows)
+
+
 def replace_snaps(conn: psycopg.Connection, season: int, rows: list[dict]) -> int:
     """Replace one season's snap counts (only games present in nfl_games)."""
     if not rows:

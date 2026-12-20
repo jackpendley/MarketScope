@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { syntheticGameId } from "./synthetic-season";
 
 async function expectNoHorizontalScroll(page: Page) {
   const { scrollWidth, clientWidth } = await page.evaluate(() => ({
@@ -38,6 +39,9 @@ test("ratings and team pages fit a phone screen (tables scroll inside their card
 test("matchups, the model scorecard and the game panel fit a phone screen", async ({ page }) => {
   await page.goto("/matchups");
   await expect(page.getByRole("heading", { name: "Matchups" })).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await page.goto(`/matchups/${syntheticGameId(4, "LV", "LAC")}/injuries`);
+  await expect(page.getByRole("heading", { name: /^Injuries:/ })).toBeVisible();
   await expectNoHorizontalScroll(page);
   await page.goto("/model");
   await expect(page.getByRole("heading", { name: "Model scorecard" })).toBeVisible();
