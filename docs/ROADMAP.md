@@ -426,7 +426,10 @@ Jack's request (2026-12-20): injuries on every matchup, news into the model as f
   - [ ] the paid option: X API pay-per-use for reporters' posts (Schefter is not active on Bluesky), with automatic extraction. Only if the free feeds leave a measured gap; needs Jack's approval.
 - [x] **MS-063 QBs and missing starters, pre-registered** (ADR-080: the line prices a missing QB; only the QB–coach pairings pass, fragile): do the model and the close under-adjust when the starting QB is out or many starters are missing (count and nonlinearity)? Do QB–head coach and QB–play-caller continuity add anything? Select on 2016–22, validate on 2023–24, using the ≤ 0 rule for new factors.
 - [x] **MS-064 Long absences and returns, pre-registered** (ADR-080: passes on 2023–24, not in 2025–26; IR return rates) (`ratings/design_ms064.py`): the availability layer stops counting a starter after three missed games and never credits a return (Nacua and Sewell showed 0). Candidate: count each absence against how much of it the ratings have already learned (a half-life in games), with a return credit; v1.1's residuals by absence length; how often players on IR play once eligible.
-- [ ] **ratings-v1.2, pre-registered before it is fitted:** MS-064's memory-matched availability as registered, the QB–head coach pairing, and MS-062's input fixes; shown only after the live forward test.
+- [ ] **ratings-v1.2** (design pre-registered in `ratings/design_v1_2.py`, 2026-12-20): MS-064's memory-matched availability with receivers by target share, the QB–head coach pairing, a 6-hour chart lead, and ESPN/Sleeper news as inputs (forward only). Gate 1 on 2023–24 before going live; shown after 40 forward games if non-inferior to v1.1.
+  - [ ] fit and gate 1;
+  - [ ] live beside v1.1 (news inputs read point in time from `nfl_news_status`);
+  - [ ] gate 2 at 40 forward games.
 - [x] **MS-065 Player quality for non-QBs, pre-registered** (ADR-082: receivers by target share pass, barely; RBs by touches fail): value skill players by what they do (target share, receiving and rushing EPA), not only snap share. Linemen have no free quality data.
 - [x] **Injuries view, round 2** (ADR-081): significant absences sorted by value when playing, that value beside the estimate's term, and Part C's return rates instead of "eligible to return".
 
