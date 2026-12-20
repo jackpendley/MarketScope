@@ -427,6 +427,8 @@ Jack's request (2026-12-20): injuries on every matchup, news into the model as f
 - [x] **MS-063 QBs and missing starters, pre-registered** (ADR-080: the line prices a missing QB; only the QB–coach pairings pass, fragile): do the model and the close under-adjust when the starting QB is out or many starters are missing (count and nonlinearity)? Do QB–head coach and QB–play-caller continuity add anything? Select on 2016–22, validate on 2023–24, using the ≤ 0 rule for new factors.
 - [x] **MS-064 Long absences and returns, pre-registered** (ADR-080: passes on 2023–24, not in 2025–26; IR return rates) (`ratings/design_ms064.py`): the availability layer stops counting a starter after three missed games and never credits a return (Nacua and Sewell showed 0). Candidate: count each absence against how much of it the ratings have already learned (a half-life in games), with a return credit; v1.1's residuals by absence length; how often players on IR play once eligible.
 - [ ] **ratings-v1.2** (design pre-registered in `ratings/design_v1_2.py`, 2026-12-20): MS-064's memory-matched availability with receivers by target share, the QB–head coach pairing, a 6-hour chart lead, and ESPN/Sleeper news as inputs (forward only). Gate 1 on 2023–24 before going live; shown after 40 forward games if non-inferior to v1.1.
+  - [ ] timing addendum (`ratings/design_v1_2_timing.py`): estimates at every run plus a post-inactives estimate per kickoff window; charts and news up to the estimate time; inactives (ESPN live, nflverse INA in history);
+  - [ ] kickoff-window and post-game workflows (ratings refreshed after each game window);
   - [ ] fit and gate 1;
   - [ ] live beside v1.1 (news inputs read point in time from `nfl_news_status`);
   - [ ] gate 2 at 40 forward games.
