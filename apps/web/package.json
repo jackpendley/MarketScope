@@ -17,7 +17,7 @@
     "@marketscope/db": "workspace:*",
     "@marketscope/shared": "workspace:*",
     "better-auth": "1.7.7",
-    "next": "16.4.2",
+    "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "recharts": "3.10.1",
@@ -32,10 +32,11 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
     "tsx": "^4.23.0",
     "typescript": "^5",
+    "vite": "~8.3.8",
     "vitest": "^5.0.0"
   }
 }
