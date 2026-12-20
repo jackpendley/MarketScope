@@ -1,58 +1,35 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-20 (session 4: security update, injuries on the matchups, MS-063 pre-registration)._
+_Rewrite this file at the end of every session. Last updated: 2026-12-20 (session 5: lake backup, MS-063/064/065 studies, free news feeds, injuries view round 2)._
 
 ## Current milestone
 
-**Phase 16 (ROADMAP): injuries and news (MS-061–063).**
+**Phase 16 (ROADMAP): injuries and news (MS-061–065).**
 
-- **MS-061 done (ADR-079):** injuries on the matchups.
-  - Every listed player is shown beside each estimate (`nfl_game_availability`, migration 0023): designation, reserve list with the IR four-game arithmetic, snaps, and his term in the estimate.
-  - The terms add up to the estimate's `absences` and `qb` contributions.
-  - Matchup cards get a significant-absences line and `/matchups/[game]/injuries`.
-- **Miami week 15 diagnosis (ADR-079):**
-  - nflverse's depth chart switched from McCord to Willis 11 hours before kickoff, two days after the news, and v1.1 reads only charts at least 24 hours old.
-  - A returning-starter rule doesn't help (+17/−13 on 2016–22).
-  - A 6-hour chart lead helps a little (2 fewer misses in 2025) and would have caught Willis.
-- **MS-062 (news speed), next.**
-  - Free parts:
-    - the shorter chart lead and sourced news overrides, as a pre-registered ratings-v1.2;
-    - a forward log of Sleeper's free feed against nflverse.
-  - Paid part, waiting on Jack:
-    - X API pay-per-use for reporters' posts, at $0.005 per post read (about $25–45 a month for a handful of reporters);
-    - automatic extraction.
-  - Schefter's Bluesky account is inactive (3 posts, last 2024).
-- **MS-063 pre-registered (#103):** QBs and missing starters.
-  - Part A: six candidate factors under the MS-032 rule.
-  - Part B: does the close under-adjust when the starting QB is missing?
-  - Study code and run next.
-- **Security (#101; #100 replaced because GitHub never built its merge ref):** Next.js 16.4.6 and patched dev tooling; `pnpm audit` is clean.
-
-**Earlier this week: confirmation on the held-out weeks 7–14 (ADR-078, `research/reports/confirmation-summary.md`).**
-
-**Confirmation on the held-out weeks 7–14 (ADR-078, `research/reports/confirmation-summary.md`).** 17 of 18 registered primaries ran (MS-056 waits for week 18).
-
-- **Four claims, all surviving Holm (informational, not value):**
-  - S1: Pinnacle moves first, 0.741.
-  - S2 and S2b: stale retail numbers beat the close in points, +0.47 and +0.51.
-  - S3: steam continues, +0.17.
-- **What the four claims don't give:** priced in, the stale retail number is worth −0.8% (S2c, no claim), so no signal is built.
-- **Everything else is no claim, inconclusive or the opposite:**
-  - G1 (the opposite), G2, I1;
-  - I2: 33 cases against a gate of 50, inconclusive;
-  - J1, J2 (the opposite), K1 (the opposite), K1n.
-- **MS-057:** the slope was +0.122 (−0.003 to +0.229), the same size as in discovery but not confirmed.
-- **MS-054:**
-  - A: −3.2%, the opposite.
-  - B, corroborated: engine +0.3%, direct −5.4%; no claim.
-- **MS-055b:** engine +3.6%, direct −6.2%; no claim, the discovery artifact again.
-- **The paid-data gate is not triggered.** It remains Jack's option for testing the MS-057 slope at scale.
-- **Where it's recorded:**
-  - every runner records the Addendum V sensitivities (week-block interval, frozen-first subset) and a run record;
-  - two-interval primaries record both intervals;
-  - `/research` shows each confirmation under its discovery result.
-
-**Phase 15:** see below.
+- **Lake backup done:** `lake push` uploaded dataset `lake-d8c16c6a2c57a5d7` (211 files, 422 MB) to the private bucket; `lake pull` restored and verified it.
+- **MS-063 (ADR-080), QBs and missing starters:**
+  - Teams missing their starting QB went 224-334 straight up but 285-263 against the close (2016–24). The close prices it: B1 no claim, −0.27 (−1.31 to +0.73).
+  - No extra QB penalty is needed.
+  - The QB–head coach and QB–play-caller pairings pass the rule but are fragile: 0.74 correlated, and the play-caller one fails Part C.
+  - The count of starters out fails the t test but has the only interval excluding zero out of sample.
+- **MS-064 (ADR-080), long absences and returns (the Nacua/Sewell 0.0):**
+  - Memory-matched availability passes on 2023–24: −0.056 MAE; without the return credit −0.032, interval excluding zero.
+  - No gain in 2025 or 2026.
+  - IR return rates: undesignated starters played their first eligible game 13.7% of the time; designated players 30–40%.
+- **MS-065 (ADR-082), usage shares:**
+  - Receivers by target share pass, barely (−0.006). RBs by touch share fail (t −1.4).
+  - By targets Nacua is worth about 1.9 points when he plays, against 0.8 by snaps.
+- **MS-062 (ADR-081), free news feeds:**
+  - `ingest news` and `news.yml` write to `nfl_news_status` and `nfl_news_polls` (migration 0024).
+  - Sleeper's documented feed runs daily at 11:53 UTC.
+  - **ESPN's injuries feed** (estimated return dates, reporter notes, minute timestamps) is built but **off** until Jack sets `NEWS_ESPN=on`: undocumented endpoint, restrictive site terms.
+  - Display only; no model reads the feeds.
+- **Injuries view, round 2 (ADR-081):**
+  - significant absences sorted by value when playing;
+  - IR designation and historical return rates instead of "eligible to return";
+  - games missed counts games not yet played;
+  - ESPN's estimated return and a "News since this estimate" section;
+  - a warning when Sleeper's QB1 differs from the expected starter.
 
 **Phase 15 (ROADMAP): who plays (MS-060, ADR-077).** Jack saw wrong expected QBs on `/matchups`: Lawrence (week 15, ruled out after our last run), Penix (week 14, on injured reserve), Winston (week 7, after McCarthy took over). The audit (`apps/football/reports/starter-audit.md`) found:
 
@@ -376,9 +353,9 @@ Phase 14 is complete except the first `lake push`, which waits for `SUPABASE_STO
 
 ## Tests
 
-- **Football pytest:** 148 (unit tests, plus integration against the migrated test DB; includes validation of the committed coaching CSV and the 2016–24 seeding reproduction).
+- **Football pytest:** 163 (unit, plus integration against the migrated test DB).
 - **Research pytest:** 229.
-- **TS:** db 62, shared 192, collector 92, web 155 (unit + integration), e2e 66.
+- **TS:** db 63, shared 192, collector 92, web 157 (unit + integration), e2e 66.
 
 ## Quotas
 
@@ -388,15 +365,13 @@ Phase 14 is complete except the first `lake push`, which waits for `SUPABASE_STO
 ## Data (production, Supabase)
 
 - **Size:** 186 MB of Supabase's 500 MB (2026-10-22: `line_moves` 69 MB, `odds_observations` 57 MB); earlier breakdown: 181 MB: `line_moves` 69 MB (books 23 MB, exchanges about 46 MB), the other odds tables ≈ 75 MB, football tables ≈ 20 MB, auth and the rest small.
-- **Migrations:** 0000–0023 (0020 adds the `partial` ingestion status; 0021 adds prediction provenance; 0022 adds play-by-play starters to `nfl_games`; 0023 adds `nfl_game_availability`).
-- **Research lake (local):** dataset `lake-587e825f59f93bd9`, 209 fixtures (weeks 1–15); `lake verify` checks every file hash. Discovery cards cite `lake-2d40bfbafd04b8f2` (93 fixtures).
+- **Migrations:** 0000–0024 (0020 adds the `partial` ingestion status; 0021 adds prediction provenance; 0022 adds play-by-play starters to `nfl_games`; 0023 adds `nfl_game_availability`; 0024 adds its value and return-rate columns and the news tables).
+- **Research lake (local):** dataset `lake-d8c16c6a2c57a5d7` (211 files), backed up to the private `lake-snapshots` bucket and restore-verified on 2026-12-20; `lake verify` checks every file hash. The confirmation records cite `lake-587e825f59f93bd9`. Discovery cards cite `lake-2d40bfbafd04b8f2` (93 fixtures).
 
 ## Waiting on Jack
 
-- **`SUPABASE_STORAGE_KEY`:** the bucket exists (approved 2026-10-22). The first push needs the project's secret key in `research/.env.local`; Jack adds it locally, never in chat.
-- **MS-062 decisions:**
-  - X API pay-per-use (and an Anthropic API key for extraction), or manual sourced overrides only;
-  - how overrides are entered: a CLI, or an admin form on the site.
+- **ESPN news feed:** turn on with `gh variable set NEWS_ESPN --body on` if he accepts the terms risk (ADR-081); `gh variable delete NEWS_ESPN` turns it off.
+- **X API:** not needed unless the free feeds leave a measured gap.
 
 ## Known issues / open decisions
 
@@ -414,23 +389,26 @@ Phase 14 is complete except the first `lake push`, which waits for `SUPABASE_STO
 - **Market model v2:** re-run once the live forward check has ≥ 15 games.
 - **Generated reports:** run `pnpm exec prettier --write research/reports apps/football/reports apps/football/src/marketscope_football/ratings/params.json` after regenerating.
 - `docs/PERFORMANCE.md` thresholds still apply. GitHub disables scheduled workflows after 60 days without repo activity: the last gap (2026-10-22 to 2026-12-18) came within 3 days of it.
-- **News between official reports** (a ruling reported before Friday's injury report, or a starter named before the depth chart changes) reaches the model only when nflverse has it. MS-062 addresses it. ESPN's undocumented endpoints stay rejected (DATA_SOURCES.md).
+- **News between official reports** (a ruling reported before Friday's injury report, or a starter named before the depth chart changes) reaches the model only when nflverse has it. The free feeds (ADR-081) now show it on the injuries page within a day (Sleeper) or an hour (ESPN, once on); no model uses them until ratings-v1.2 is pre-registered.
 - **GitHub occasionally never builds a PR's merge ref** (#100: mergeable stayed UNKNOWN, no CI). Closing and reopening didn't help, and neither did an empty commit; a new PR from a new branch did.
 
 ## Next task
 
-1. **`lake push`** once Jack has put `SUPABASE_STORAGE_KEY` in `research/.env.local` (never in chat), then `lake pull --dataset <id> --to /tmp/x` to prove the restore. Push the current dataset (`lake-587e825f59f93bd9`), which the confirmation run records cite.
-2. **MS-056 confirmation after week 18** (about 2027-01-12): `lake build`, then `run_weather_timing --phase confirmation`, then `run_confirmation_summary` (the last primary; the Holm summary becomes final). Add the confirmation to card F1.
-3. **MS-063:** after #103 is rebase-merged, write the study code (features point in time, Part A factor runs, Part B market residuals and records), run it and report.
-4. **MS-062:**
-   - pre-register ratings-v1.2 (6-hour chart lead plus sourced overrides, on v1.1's parameters);
-   - build the overrides table and the entry path Jack chooses;
-   - log Sleeper daily.
-5. **Model cards:** re-run `ratings.model_card` (read-only) as forward-test games accumulate. A v1.1 card follows once it has 30 scored games.
-6. **Optional (Jack):** buy The Odds API 2020–25 history ($119) to test the MS-057 slope over about 1,400 games. ADR-078 explains why the gate wasn't triggered.
+1. **Pre-register ratings-v1.2** before fitting it. Candidates:
+   - MS-064's memory-matched availability as registered (half-life 2, return credit);
+   - MS-065's receiver target shares;
+   - the QB–head coach pairing (play-caller pairing left out, ADR-080);
+   - a 6-hour chart lead;
+   - optionally the free feeds' QB status as an input, tested forward on starter accuracy.
+
+   v1.2 runs live beside v1.1 and is shown only after the forward test.
+
+2. **Measure the free feeds forward:** each source's lead over nflverse, and how often Sleeper/ESPN QB1 names the actual starter.
+3. **MS-056 confirmation after week 18** (about 2027-01-12): `lake build`, `run_weather_timing --phase confirmation`, `run_confirmation_summary`.
+4. **Model cards** as forward-test games accumulate (a v1.1 card at 30 scored games).
+5. **`/research` page:** add MS-063/064/065 cards (`apps/web/lib/research-studies.ts`).
+6. **Optional (Jack):** The Odds API 2020–25 history ($119) for the MS-057 slope (ADR-078).
 
 **Pre-registration default:** confirm on weeks 7–18 (plus playoffs where the question allows), not 7–14.
 
 **On hold (Jack, 2026-10-21):** the OddsPapi email (`docs/DATA_SOURCES.md`).
-
-**Waiting on Jack (optional):** a Sportradar quote or SharpAPI terms; data purchases (gate in ADRs 063, 064 and 078).

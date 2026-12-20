@@ -1834,3 +1834,29 @@ Player quality is the bigger gap. Free data can rank skill players (target share
 - **Manual sourced overrides:** Jack ruled them out.
 - **Feeding ESPN statuses straight into ratings-v1.1:** that would change a frozen version without a pre-registered rule.
 - **Scraping X or copies of it:** terms.
+
+## ADR-082 — Receivers valued by target share (MS-065) (2026-12-20)
+
+**Context.** ADR-080 found that v1.1 values a missing non-QB by snap share and position group only, so a WR1 counts the same as any receiver with the same snaps. MS-065 was pre-registered in `ratings/design_ms065.py` (4af63f1) before any usage share was computed. It tests two changes against ratings-v1.1:
+
+- **Q:** WR/TE absences measured by target share instead of snap share;
+- **R:** RB absences measured by touch share (carries plus targets), added as a new factor.
+
+Both use v1.1's three-game window, so nothing else changes. Report: `apps/football/reports/ms065-usage-shares.md`.
+
+**Results.**
+
+- **Q passes its rule, barely.** 2023–24 Δ margin MAE −0.006 (−0.025 to +0.012), Δ log loss −0.0004 (−0.0014 to +0.0006).
+  - 2025 (seen) and 2026 (retrospective) point the same way, also within noise.
+  - In-sample, target share carries a little more signal than snap share: t −1.8 against −1.5, weight −4.38 per full target share.
+  - In the 54 games of 2023–24 where a receiver with at least 20% of targets was out: −0.049 (−0.191 to +0.093).
+- **R fails:** t −1.4, below the |t| ≥ 2 that a new factor needs. RBs stay out, as MS-032 decided.
+- **Scale (illustration, not a test).** By targets, Puka Nacua (43% of the Rams' targets) is worth about 1.9 points when he plays; by snaps (91%) 0.8. A.J. Brown is 1.1 against 0.6; Davante Adams 0.6 against 0.7. Usage separates a WR1 from a high-snap WR2, which snaps cannot do.
+
+**Decision.**
+
+- **ratings-v1.2's pre-registration adds Q to MS-064's memory-matched availability:** a receiver's role is his target share. It is the same procedure: fitted on 2016–22 and tested forward, since 2023–24 has now been used to choose.
+- **The injuries view keeps snap-based "value when playing"** until a version that uses targets is shown. The page must not value players by a measure the estimate doesn't use.
+- **OL and defense keep snap shares:** free data has no quality measure for them (PFF grades are paid).
+
+**Consequences.** Jack's point is right in direction: a star receiver is worth about twice what snap share says. But receiver absences are rare and small next to game noise, so the accuracy gain is about 0.01 points of MAE. The large misses remain QB news and late rulings (ADR-079, ADR-081).
