@@ -1734,3 +1734,64 @@ The runs used the research lake rebuilt through week 15 (dataset `lake-587e825f5
 
 - **Showing every IR player's absence as an effect on the estimate:** the model doesn't use it after three games, so the page would claim something the estimate doesn't do.
 - **Estimating return dates or season-ending status from injury type:** no free data supports it, and a guess on the page would read as fact.
+
+## ADR-080 — QBs, missing starters and long absences: what the data says (MS-063, MS-064) (2026-12-20)
+
+**Context.** Jack asked three things after the injuries view (ADR-079):
+
+- whether QBs and missing starters deserve more weight (a college statistic: teams missing their starting QB were 5-23 outright, teams missing 6+ starters 4-18);
+- whether QB–head coach and QB–play-caller continuity matter;
+- why long-term IR starters such as Puka Nacua and Penei Sewell showed no effect on the estimate.
+
+Both studies were pre-registered before any feature was computed: MS-063 in `ratings/design_ms063.py` (d1bfbde) and MS-064 in `ratings/design_ms064.py` (5dadd88). Both test candidates by refitting only v1.1's linear game layer on its recorded walk-forward feature matrix (`ratings/study_matrix.py`). The matrix reproduces v1.1's frozen weights, and a test asserts it. Reports: `apps/football/reports/ms063-qbs-and-starters.md` and `ms064-long-absences.md`.
+
+**Results, MS-063** (fit 2016–22, rule on 2023–24, MS-032's rule for new factors):
+
+| Candidate                  | Coef (pts), t | Holm p | Δ margin MAE 2023–24          | Kept   |
+| -------------------------- | ------------- | ------ | ----------------------------- | ------ |
+| Starting QB missing        | −0.18, −0.2   | 1.00   | −0.004 (−0.011 to +0.002)     | no     |
+| Inexperienced starter      | −0.25, −0.3   | 1.00   | +0.000                        | no     |
+| Starters out (count)       | −0.20, −1.4   | 0.61   | **−0.040 (−0.072 to −0.008)** | no (t) |
+| 6+ starters out            | −0.40, −0.6   | 1.00   | −0.003                        | no     |
+| New QB–head coach pairing  | −1.44, −2.7   | 0.043  | −0.021 (−0.087 to +0.046)     | yes    |
+| New QB–play-caller pairing | −1.46, −2.7   | 0.043  | −0.028 (−0.099 to +0.042)     | yes    |
+
+- **The college statistic holds straight up, and the line prices it.** NFL teams missing their starting QB (2016–24, opponent's not missing) went 224-334-1 (40%) straight up but 285-263-11 (52%) against the close, as underdogs 70% of the time. Teams with 6+ starters out, more than their opponent, went 252-440-1 (36%) and 336-341-16 (50%). B1 (the close in missing-QB games): **no claim**, −0.27 points (−1.31 to +0.73), 559 games. v1.1 in the same games: −0.64 (−1.72 to +0.39), also not distinguishable from zero.
+- **QBs don't need an extra penalty.** v1.1's QB term already prices the drop: the extra "missing" indicator is −0.18 (t −0.2). Exploratory: the QB term × missing interaction is −0.36 (t −1.1), the wrong direction for "more weight".
+- **The pairings pass the rule but are weaker than they look.** The two features are 0.74 correlated, and new pairings coincide with new head coaches (MS-032: −1.4, t −2.2, no validation gain). The play-caller pairing fails its pre-registered sensitivity (Part C): on team-weeks with sourced play-callers it is +0.51 (t +0.5). The 2025 (seen) and 2026 (retrospective) seasons don't confirm either pairing.
+- **The count of starters out fails the in-sample test but has the only interval that excludes zero out of sample.** That points to long absences, which MS-064 tests directly.
+
+**Results, MS-064** (one candidate, half-life chosen in-sample from a fixed grid):
+
+- **Passes the rule:** memory-matched availability (each absence counted against the share of the rating already learned from games without the player, with a return credit; half-life 2 games). 2023–24 Δ margin MAE −0.056 (−0.114 to +0.001), Δ log loss −0.0021 (−0.0054 to +0.0010).
+- **Without the return credit,** both intervals exclude zero: −0.032 (−0.057 to −0.005) and −0.0017 (−0.0031 to −0.0002).
+- **Exploratory:** half-lives of 4–12 games score better on 2023–24 (about −0.075, intervals excluding zero) but were not chosen in-sample, so they can't be adopted after the fact. Neither variant improves 2025 (seen) or 2026 (retrospective). The 2026 version with credit is +0.050 (−0.021 to +0.124).
+- **v1.1's residuals by absence length** (descriptive) lean the predicted way: −0.37 points with a starter 3–5 games into an absence, +0.54 in his first game back. None of these is distinguishable from zero.
+- **Returns from injured reserve** (Part C, 2022 on, regular starters):
+  - Not designated to return: 13.7% played their first eligible game, and 1.1% once three or more games past it.
+  - Designated (R48): 30–40% played the next game.
+  - Eligible doesn't mean back. A player must be designated first, and nflverse's weekly files sometimes skip the designation.
+
+**What it means for Nacua and Sewell.** The view showed 0.0 because v1.1 stops counting an absence after three games. That is too abrupt: counting long absences helps a little out of sample. But the data's answer to "how much is a star worth once the team has played without him" is small. Two reasons:
+
+- the team ratings absorb most of an absence within a few games;
+- the availability layer values a player by snap share and position group only. A 91%-snap WR is any 91%-snap WR: about 0.5 points when fully absent, 0.8 at the WR/TE weight before the refit.
+
+Player quality is the bigger gap. Free data can rank skill players (target share, receiving and rushing EPA) but not linemen. That would be a new pre-registered candidate, not a change made after looking.
+
+**Decision.**
+
+- ratings-v1.1 is unchanged and stays the shown version.
+- The next version, **ratings-v1.2**, will be pre-registered before it is fitted, from the candidates that passed:
+  - MS-064's memory-matched availability as registered (half-life 2, with the return credit);
+  - the QB–head coach pairing;
+  - MS-062's input fixes (6-hour chart lead; free news status, ADR-081).
+
+  The play-caller pairing is left out because of Part C and its 0.74 correlation with the head-coach pairing. Its honest test is the live forward test, since 2023–24 has now been used to choose it.
+
+- The injuries view:
+  - sorts significant absences by how much the player is worth when he plays (the model's weight × his role);
+  - shows that value beside what the estimate counts, so a long absence reads as "worth about 0.5 pts when he plays; mostly in the team's ratings after N games" rather than a bare 0;
+  - shows the Part C return rates ("of players in his situation, x% played the next game") instead of "eligible to return".
+
+**Consequences.** QBs: the model and the market already price a missing starter about right on average. Six candidates, two passes, and both are fragile. Absences: a small, real improvement from counting longer and crediting returns, visible in 2023–24 only. The live forward test decides v1.2.
