@@ -1860,3 +1860,32 @@ Both use v1.1's three-game window, so nothing else changes. Report: `apps/footba
 - **OL and defense keep snap shares:** free data has no quality measure for them (PFF grades are paid).
 
 **Consequences.** Jack's point is right in direction: a star receiver is worth about twice what snap share says. But receiver absences are rare and small next to game noise, so the accuracy gain is about 0.01 points of MAE. The large misses remain QB news and late rulings (ADR-079, ADR-081).
+
+## ADR-083 — ESPN's injuries feed on, hourly (2026-12-20)
+
+**Context.** ADR-081 built the ESPN poll but left it off because the endpoint is undocumented and ESPN's site terms restrict automated access. Jack pointed out that his fantasy-copilot project already relies on ESPN, and asked for the judgement call.
+
+**What fantasy-copilot does.**
+
+- It reads the same public, cookie-free site API (`site.api.espn.com/.../injuries`, scoreboard, summaries) as a core source (its ADR-005).
+- It polls every 5 minutes on game days through its gameday cron.
+- Its fantasy-API writes use Jack's own league cookies, which is a different matter and not relevant here.
+
+**Options considered.**
+
+1. **Hourly ESPN poll, as built.** One request an hour (24 a day), no cookies, an identifying User-Agent.
+2. **Faster on game days** (every 5–20 minutes, as fantasy-copilot does). Rejected for now: no model reads the feed, the page only needs late rulings within the hour, and GitHub delays scheduled runs anyway. It can be revisited if ratings-v1.2 uses the feed and the forward measurement shows minutes matter.
+3. **Share fantasy-copilot's poller.** Rejected: different sports, languages and databases. Coupling two repos for one request an hour isn't worth it.
+4. **Stay off and use only Sleeper and nflverse.** Rejected: ESPN is the only free source with estimated return dates and timestamped rulings between official reports. Sleeper had Willis at QB1 but carries no return dates or notes.
+
+**Decision.** Option 1. The repository variable `NEWS_ESPN` is set to `on`, so `news.yml` polls hourly at :23 and with Sleeper at 11:53 UTC. Limits that keep the exposure the same as fantasy-copilot's or smaller:
+
+- read-only, public endpoint, no cookies or keys;
+- at most about 25 requests a day;
+- only the fields the page shows are stored, notes cut to 280 characters and attributed on an invite-only site;
+- nothing is redistributed;
+- the feed is display only until a pre-registered version uses it.
+
+A failing feed no longer blocks the other one; the job logs what it got and then fails loudly. To stop: `gh variable delete NEWS_ESPN`.
+
+**Consequences.** Late rulings and ESPN's estimated returns reach the injuries page within about an hour. Polling from now on also gives the forward record ratings-v1.2 needs: each source's lead over nflverse, and how often each names the actual starter.

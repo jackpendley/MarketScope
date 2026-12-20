@@ -15,6 +15,8 @@ ESPN = {"injuries": [{"id": "15", "displayName": "Synthetic Dolphins", "injuries
      "athlete": {"displayName": "Big Tackle Jr.", "position": {"abbreviation": "OT"}, "team": {"abbreviation": "LAR"},
                  "links": [{"href": "https://www.espn.com/nfl/player/_/id/222/big-tackle"}]}},
     {"id": "3", "status": "Out", "date": None, "details": {}, "athlete": {"displayName": "No Link", "links": []}},
+    {"id": "4", "status": "Out", "date": None, "details": {}, "athlete": {"id": "333", "displayName": "Id Only",
+                                                                          "team": {"abbreviation": "WSH"}, "links": []}},
 ]}]}
 
 SLEEPER = {
@@ -31,8 +33,9 @@ SLEEPER = {
 
 def test_espn_rows_keep_status_injury_return_date_and_a_short_note():
     rows = news.espn_rows(ESPN, {"111": "00-0000001"}, {("LA", "big tackle"): "00-0000002"})
-    assert len(rows) == 2  # an entry without a player link is skipped
-    a, b = rows
+    assert len(rows) == 3  # an entry without an id or a player link is skipped
+    a, b, c = rows
+    assert c["player_key"] == "333" and c["team"] == "WAS"  # the athlete id; WSH -> WAS
     assert a["gsis_id"] == "00-0000001" and a["status"] == "Active" and a["return_date"] is None
     assert a["source_updated_at"] == datetime(2026, 12, 19, 18, 40, tzinfo=timezone.utc)
     assert b["team"] == "LA" and b["gsis_id"] == "00-0000002"  # LAR -> LA; matched by team and name, Jr. dropped

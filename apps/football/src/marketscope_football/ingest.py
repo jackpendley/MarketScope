@@ -200,11 +200,15 @@ def ingest_news(sources: list[str], dry_run: bool, job_key: str | None) -> None:
 
     now = datetime.now(timezone.utc)
     espn_ids, names = news_maps(current_season(now))
-    fetched = {}
-    if "espn" in sources:
-        fetched["espn"] = news.espn_rows(news.fetch_json(news.ESPN_INJURIES), espn_ids, names)
-    if "sleeper" in sources:
-        fetched["sleeper"] = news.sleeper_rows(news.fetch_json(news.SLEEPER_PLAYERS), names)
+    readers = {"espn": lambda: news.espn_rows(news.fetch_json(news.ESPN_INJURIES), espn_ids, names),
+               "sleeper": lambda: news.sleeper_rows(news.fetch_json(news.SLEEPER_PLAYERS), names)}
+    fetched, failed = {}, {}
+    for src in sources:  # one feed failing doesn't stop the other from being logged
+        try:
+            fetched[src] = readers[src]()
+        except Exception as exc:  # noqa: BLE001 (reported below, and the job fails after logging the rest)
+            failed[src] = f"{type(exc).__name__}: {exc}"
+            print(f"news {src}: failed ({failed[src]})")
     for src, rows in fetched.items():
         matched = sum(r["gsis_id"] is not None for r in rows)
         print(f"news {src}: {len(rows)} entries, {matched} matched to a gsis id")
@@ -219,7 +223,11 @@ def ingest_news(sources: list[str], dry_run: bool, job_key: str | None) -> None:
             out.append(f"{src}: {new} new states, {same} unchanged")
         return total, "; ".join(out)
 
-    run_job(job_key or f"news:{'+'.join(sorted(fetched))}:{now:%Y-%m-%dT%H}", "news", "espn/sleeper public feeds", work)
+    if fetched:
+        run_job(job_key or f"news:{'+'.join(sorted(fetched))}:{now:%Y-%m-%dT%H}", "news", "espn/sleeper public feeds",
+                work)
+    if failed:
+        raise SystemExit(f"news feeds failed: {failed}")
 
 
 def ingest_coaching(dry_run: bool, job_key: str | None) -> None:

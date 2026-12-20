@@ -6,7 +6,8 @@
 - Sleeper's public player feed (api.sleeper.app, no key, about 15 MB): depth-chart order and injury
   status for every rostered player. Sleeper asks that it be read at most once a day.
 
-Both are undocumented, unofficial and may change. We keep only what the site shows (status, injury,
+Sleeper documents its API; ESPN's site API is undocumented and may change (Jack's fantasy-copilot
+reads the same endpoints, ADR-081). We keep only what the site shows (status, injury,
 return date, a short note, depth order), never redistribute the feeds, poll lightly, and attribute the
 source on the page. A row is written when a player's entry changes; an unchanged entry only moves its
 last_seen_at, so first_seen_at says when we first saw each state. The rows present in the latest poll
@@ -33,7 +34,7 @@ COLUMNS = ("source", "player_key", "gsis_id", "player_name", "team", "position",
            "return_date", "note", "source_updated_at")
 
 
-def fetch_json(url: str, timeout: float = 60.0):
+def fetch_json(url: str, timeout: float = 30.0):
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 (fixed https URLs above)
         return json.load(r)
@@ -65,9 +66,11 @@ def espn_rows(payload: dict, espn_to_gsis: dict[str, str], by_name: dict[tuple[s
     for team in payload.get("injuries", []):
         for e in team.get("injuries", []):
             a = e.get("athlete") or {}
-            href = next((link.get("href", "") for link in a.get("links", []) if "/id/" in link.get("href", "")), "")
-            m = re.search(r"/id/(\d+)", href)
-            key = m.group(1) if m else None
+            key = str(a["id"]) if a.get("id") else None  # the athlete id, else from his player-card link
+            if key is None:
+                href = next((link.get("href", "") for link in a.get("links", []) if "/id/" in link.get("href", "")), "")
+                m = re.search(r"/id/(\d+)", href)
+                key = m.group(1) if m else None
             t = (a.get("team") or {}).get("abbreviation")
             if key is None or t is None:
                 continue
