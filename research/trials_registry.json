@@ -24,6 +24,10 @@
     {
       "addendum": "Z",
       "reason": "MS-074 is descriptive: its registered middle selection finds 11 pairs in 5 games (1 corroborable), too few for any powered claim; counting every candidate would only test the margin, whose sign is known."
+    },
+    {
+      "addendum": "AB",
+      "reason": "MS-077 is descriptive: about 265 playoff games and 23 champions cannot detect the ratings' all-games edge over Elo (−0.08 to −0.13 margin MAE needs ≈ 2,000–5,300 games), so it is registered without a claim rule."
     }
   ],
   "tests": [

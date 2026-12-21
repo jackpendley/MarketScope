@@ -1531,3 +1531,116 @@ unchanged):
 - The trials registry's `confirmation` field for E2, E2-5 and D3-* is set from this addendum.
 - The forward paper test continues either way.
 - If the result is unclear or the sources disagree, The Odds API's Pinnacle openers are the next step (Jack's gate).
+
+## Addendum AB (2026-12-21): MS-077 do the ratings find the champion? 2003–2025 (descriptive)
+
+Jack's request (2026-12-21): on KenPom's archive the champion is highlighted, and the final #1 is almost always the
+champion. Test thoroughly how well MarketScope Ratings identify the Super Bowl winner. Jack's decision: the champion
+is an **evaluation lens only**. Nothing here changes a rating. A pattern found here can become a candidate factor
+only through its own pre-registration and the factor rule on all games (rule 8).
+
+**Committed before** any champion rank, playoff-game prediction or bracket probability was computed for 2003–15.
+The 2003–15 archive exists (ADR-097 amendment; seam and completeness checked, nothing else looked at).
+
+**Already known before this addendum** (seen while planning, ratings-v1, local data):
+
+- The 2016–25 champions' AdjEM ranks: #1 after the Super Bowl in 4 of 10 seasons, top 5 in 9 of 10. At the end of
+  the regular season: top 6 in 10 of 10, #1 once.
+- MS-034: Super Bowl odds are indistinguishable from home-field coin flips over 2016–24 weeks 1+.
+
+**Data.**
+
+- ratings-v1.1 (the displayed version): the 2003–15 archive and the stored 2016–25 snapshots. ratings-v1 is
+  reported as a sensitivity.
+- Champions and playoff games come from `nfl_games` (nflverse).
+- 2026 is appended when its Super Bowl is final, with this addendum's code unchanged.
+- **Eras, always reported separately:**
+  - A, 2003–15: outside the parameters' 2016–22 fit window;
+  - B, 2016–22: the fit window, labeled in-sample for parameters;
+  - C, 2023–25: validation and test. 2025 is labeled, and every pooled result is also given without it, as the
+    evaluation protocol (a9d5b45) requires.
+
+**D1, the champion's rank by checkpoint.** Checkpoints are the snapshot after:
+
+- week 0 (preseason);
+- week 9;
+- the last regular-season week;
+- the conference round (before the Super Bowl);
+- the Super Bowl (final).
+
+The final checkpoint includes the playoff games, so it is labeled hindsight. The end of the regular season is the
+honest predictive checkpoint. Reported per season and summarized as share at #1, share in the top 3 and top 5
+(Wilson intervals) and median rank, plus the runner-up's rank.
+
+**D2, the same lens on benchmarks**, at the end of the regular season and after the Super Bowl:
+
+- win percentage (ties broken by point differential);
+- point differential per game;
+- SRS (ridge) and Elo (538-style), point-in-time as in the evaluation harness;
+- classic KenPom (`kenpom_classic.py`);
+- market-implied ratings from past closing spreads (a benchmark only, rule 7).
+
+Smoothed (hindsight) ratings were planned but are not implemented, so they are left out rather than built for this
+study.
+
+**D3, every playoff game, 2003–25** (Wild Card through Super Bowl, about 265 games). Each model predicts every game
+from its last state before the game:
+
+- **ratings:** AdjEM home minus AdjEM away from the snapshot after the previous week, plus ratings-v1.1's home
+  advantage (none at a neutral site). Win probability comes from the frozen key-number margin distribution, which
+  was fit on 1999–2015 and overlaps era A (a caveat).
+- **benchmarks:** Elo, SRS, market-implied ratings and the nflverse close (`NflverseClose`), from the harness
+  unchanged.
+
+Metrics:
+
+- winner picked, margin MAE, log loss and Brier;
+- differences paired against the ratings, with a season-block bootstrap (seasons resampled, 2,000, seed 2026) and
+  the game bootstrap beside it;
+- the same metrics on the same seasons' regular-season games, to show whether playoff games differ.
+
+**D4, the champion's probability before the playoffs.**
+
+- The MS-034 season simulation (ratings-v1.1 simulation parameters, 10,000 seasons, seed 2026), run from the
+  snapshot after the last regular-season week, gives each team's probability of winning the Super Bowl.
+- **Check:** the simulated playoff field equals the real one. Seasons where it doesn't are reported and left out of
+  D4.
+- **Reported:**
+  - log loss of the champion's probability against a uniform pick among the playoff field (1/12 to 2019, 1/14
+    from 2020);
+  - the champion's rank by probability;
+  - the probability of reaching the Super Bowl, scored the same way;
+  - calibration in bins of P(champion).
+
+**D5, diagnostics (exploratory, labeled).** For each champion outside the top 3 at the end of the regular season:
+
+- a starting-QB change during the season (play-by-play starters);
+- AdjEM change over the last six regular-season weeks;
+- special teams' share of AdjEM;
+- weeks 17/18 with rested starters, where snaps exist (2012+).
+
+These are a list, not tests.
+
+**Power** (standing rule).
+
+- **Effect worth finding:** the ratings' all-games edge over Elo, −0.13 margin MAE in the 2025 test and −0.08 on
+  2023–24. A smaller playoff edge would change nothing.
+- **Noise:** the paired absolute-error difference has a per-game SD of about 2.5 points. This comes from the 2025
+  interval (−0.42 to +0.17 over 285 games).
+- **Sample needed:** `quant.trades_needed(0.13, 2.5)` ≈ 2,000 games (≈ 5,300 at 0.08). The window has about 265
+  playoff games, so the minimum detectable difference is about 0.43 points.
+- **Champions:** with 23, a difference between two models' share at #1 would need to be about 40 points to show.
+- **So MS-077 is registered as descriptive: no claim is possible.** Every number is reported with its interval, and
+  a null is underpowered, not a refutation.
+
+**Interpretation, fixed in advance.**
+
+- KenPom's record is quoted for context only. A 68-team single-elimination tournament with six wins counted in the
+  final table is not an NFL bracket of 12–14.
+- "#1 after the Super Bowl" is described, never scored as skill.
+- No rating, weight or parameter changes as a result of this study.
+
+**Outputs.**
+
+- `apps/football/reports/champion-lens.md` and a `/research` card (evidence level: descriptive).
+- The runner is read-only: `marketscope_football.ratings.champion_study`.
