@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import itertools
+import math
 import os
 from pathlib import Path
 
@@ -46,6 +47,19 @@ def middle_gap(market: str, a: cm.Line, b: cm.Line) -> float:
     """Width of the middle when side 1 (home / over) is taken at `a` and side 2 (away / under) at `b`.
     Spreads are home points: home +x at A and away −y at B leave a gap of x − y."""
     return a.point - b.point if market == "spreads" else b.point - a.point
+
+
+def both_win_region(market: str, a_point: float, b_point: float) -> tuple[float, float]:
+    """Open interval of results (home margin, or total points) where side 1 at `a_point` and side 2 at
+    `b_point` both win."""
+    return (-a_point, -b_point) if market == "spreads" else (a_point, b_point)
+
+
+def both_can_win(market: str, a_point: float, b_point: float) -> bool:
+    """Addendum Z's candidate rule: some whole-number result lies strictly inside the region. A 0.5-point
+    gap (over 44.5 and under 45) is not a middle: on 45 the under pushes, so both can never win."""
+    lo, hi = both_win_region(market, a_point, b_point)
+    return math.floor(lo) + 1 < hi
 
 
 def spans_key(market: str, a_point: float, b_point: float) -> bool:
@@ -128,7 +142,8 @@ def scan_fixture(fixture_id: str, ladder: pd.DataFrame, kickoff: pd.Timestamp,
                 if la is None or lb is None:
                     continue
                 gap = middle_gap(market, la, lb)
-                if gap <= 0 or max(abs(la.point - pin.point), abs(lb.point - pin.point)) > MAX_FROM_PINNACLE:
+                if not both_can_win(market, la.point, lb.point) or max(abs(la.point - pin.point),
+                                                                       abs(lb.point - pin.point)) > MAX_FROM_PINNACLE:
                     continue
                 if not (cm.in_band(la.d1) and cm.in_band(lb.d2)):
                     continue
@@ -236,7 +251,11 @@ def render(holds: pd.DataFrame, margins: pd.DataFrame, locks: pd.DataFrame, mids
     if mids.empty:
         return "\n".join(out + ["None."]) + "\n"
     out += [f"{len(mids):,} distinct pairs in {mids['fixture_id'].nunique()} games (retail legs, lines within 3 points "
-            "of Pinnacle's, prices −200 to +200, each pair once at its earliest decision time).", ""]
+            "of Pinnacle's, prices −200 to +200, each pair once at its earliest decision time).", "",
+            "A pair counts only if both sides can win, as Addendum Z defines a candidate: a whole-number result must "
+            "lie strictly between the two lines. The addendum's coverage count (3,677 pair-horizons) also counted "
+            "0.5-point gaps, where one side can at best push; those are not middles. A 6-game smoke run of the first "
+            "runner counted them too, which is how the error was found; it was fixed before this run.", ""]
     rows = []
     for (market, bucket), g in mids.groupby(["market", mids["gap"].map(gap_bucket)]):
         rows.append([market, bucket, f"{len(g):,}", pct(g["key"].mean(), 0), pct(g["break_even"].median()),

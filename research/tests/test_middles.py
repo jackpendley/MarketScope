@@ -68,3 +68,13 @@ def test_clustered_interval_is_reproducible_and_needs_two_games():
     f = pd.DataFrame({"fixture_id": ["a", "a", "b", "c"], "x": [0.1, -0.2, 0.3, 0.0]})
     assert rm.cluster_ci(f, "x") == rm.cluster_ci(f, "x")
     assert rm.cluster_ci(f[f.fixture_id == "a"], "x") is None
+
+
+def test_a_middle_needs_a_whole_number_result_where_both_win():
+    assert rm.both_can_win("totals", 44.5, 45.5)  # 45
+    assert not rm.both_can_win("totals", 44.5, 45.0)  # 45: under pushes
+    assert not rm.both_can_win("totals", 44.0, 45.0)  # 44 over pushes, 45 under pushes
+    assert rm.both_can_win("totals", 44.0, 46.0)  # 45
+    assert rm.both_can_win("spreads", 3.5, 2.5)  # home loses by 3
+    assert not rm.both_can_win("spreads", 3.5, 3.0)  # away -3 pushes on 3
+    assert not rm.both_can_win("spreads", 2.5, 3.5)
