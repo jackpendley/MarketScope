@@ -258,7 +258,7 @@ test.describe("research", () => {
       .getByRole("link", { name: "Research" })
       .click();
     await expect(page.getByRole("heading", { name: "Research", level: 1 })).toBeVisible();
-    await expect(page.locator("article[aria-labelledby^='study-']")).toHaveCount(33);
+    await expect(page.locator("article[aria-labelledby^='study-']")).toHaveCount(34);
     // MS-073 (Addendum Y): a slope card judged against 1, not 0.
     await expect(
       page.getByRole("article", { name: /Y1 Favorite–longshot bias at the close/ }),
