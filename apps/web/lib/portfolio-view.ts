@@ -11,7 +11,7 @@ import wong from "./generated/wong-teasers.json";
 
 export const TEASER_PRICE = -125;
 
-export type Group = "Wong teasers" | "System catalogue";
+export type Group = "Wong teasers" | "System catalogue" | "Model edge at the opener";
 export interface StrategyInfo {
   id: string;
   label: string;
@@ -33,6 +33,25 @@ export const STRATEGIES: readonly StrategyInfo[] = [
     group: "Wong teasers" as const,
     backtest: "no claim (2023–25 at break-even)",
   },
+  // MS-068's forward test (ADR-089): the ratings-only model vs our first quote of each game.
+  {
+    id: "model-edge-open-3",
+    label: "Model edge ≥ 3 at our first quote",
+    group: "Model edge at the opener" as const,
+    backtest: "no claim (2019–21, 2026: +3.9%, CLV +1.4 pts)",
+  },
+  {
+    id: "model-edge-open-5",
+    label: "Model edge ≥ 5 at our first quote",
+    group: "Model edge at the opener" as const,
+    backtest: "claim, small sample (59 bets: +26%, CLV +3.3 pts)",
+  },
+  {
+    id: "model-edge-open-prop",
+    label: "Model edge ≥ 1 at our first quote, staked |edge| / 3 (max 2)",
+    group: "Model edge at the opener" as const,
+    backtest: "descriptive (+3.4% per unit staked)",
+  },
   ...catalogue.systems.map((s) => ({
     id: s.id,
     label: `${s.id} ${s.label}`,
@@ -48,10 +67,13 @@ export function profit(price: number): number {
   return price < 0 ? 100 / -price : price / 100;
 }
 
-/** Units for one graded straight position (null while open). */
-export function straightUnits(p: Pick<PaperPositionRow, "result" | "price">): number | null {
+/** Units for one graded straight position, scaled by its stake (null while open). */
+export function straightUnits(
+  p: Pick<PaperPositionRow, "result" | "price"> & { stake?: number },
+): number | null {
   if (p.result === null || p.price === null) return null;
-  return p.result === "win" ? profit(p.price) : p.result === "push" ? 0 : -1;
+  const stake = p.stake ?? 1;
+  return stake * (p.result === "win" ? profit(p.price) : p.result === "push" ? 0 : -1);
 }
 
 export interface Teaser {
@@ -98,15 +120,17 @@ export function pairTeasers(legs: readonly PaperPositionRow[]): Teaser[] {
 interface Settlement {
   at: string;
   units: number;
+  /** Units risked. */
+  staked: number;
 }
 
 function settlements(strategy: string, rows: readonly PaperPositionRow[]): Settlement[] {
   if (strategy.startsWith("wong-"))
     return pairTeasers(rows)
       .filter((t) => t.units !== null)
-      .map((t) => ({ at: t.settledAt, units: t.units! }));
+      .map((t) => ({ at: t.settledAt, units: t.units!, staked: 1 }));
   return rows
-    .map((r) => ({ at: r.kickoffUtc, units: straightUnits(r) }))
+    .map((r) => ({ at: r.kickoffUtc, units: straightUnits(r), staked: r.stake ?? 1 }))
     .filter((s): s is Settlement => s.units !== null);
 }
 
@@ -146,7 +170,7 @@ export function summarise(rows: readonly PaperPositionRow[]): StrategySummary[] 
         pushes: list.filter((r) => r.result === "push").length,
         settled: s.length,
         units,
-        roi: s.length ? units / s.length : null,
+        roi: s.length ? units / s.reduce((n, x) => n + x.staked, 0) : null,
         meanClv: clvs.length ? clvs.reduce((a, b) => a + b, 0) / clvs.length : null,
         clvCount: clvs.length,
       };
