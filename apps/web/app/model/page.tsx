@@ -90,6 +90,12 @@ function MetricRow({
   );
 }
 
+/** The model a version's records are paired against: the other model in them (ratings-v1.1's records
+ *  compare it with ratings-v1; ratings-v1.2's with ratings-v1.1). */
+function reference(r: ModelRunRecord, version: string): string {
+  return Object.keys(r.metrics).find((k) => k !== version) ?? "ratings-v1";
+}
+
 /** A version's own evaluation records when it has no one-time test (ratings-v1.1: ADR-077). */
 function ValidationRecords({ runs, version }: { runs: ModelRunRecord[]; version: string }) {
   const rows = runs.filter((r) => r.runKind === "validation");
@@ -113,7 +119,7 @@ function ValidationRecords({ runs, version }: { runs: ModelRunRecord[]; version:
               Margin MAE
             </th>
             <th scope="col" className="px-3 py-2 text-right font-medium">
-              vs ratings-v1 (95% CI)
+              vs {reference(rows[0]!, version)} (95% CI)
             </th>
             <th scope="col" className="px-3 py-2 text-left font-medium">
               What it is
@@ -218,6 +224,7 @@ export default async function ModelPage(props: PageProps<"/model">) {
             >
               {v}
               {v === "ratings-v1" && " (pre-registered forward test)"}
+              {v === "ratings-v1.2" && " (candidate)"}
             </Link>
           ))}
         </nav>
@@ -229,6 +236,17 @@ export default async function ModelPage(props: PageProps<"/model">) {
           play-by-play, injured-reserve and released players treated as unavailable, and the
           timestamped depth chart. Its live estimates start on 2026-12-18; ratings-v1&apos;s forward
           test continues unchanged beside it.
+        </p>
+      )}
+
+      {version === "ratings-v1.2" && (
+        <p className="max-w-3xl text-sm text-muted">
+          ratings-v1.2 is a candidate, not the shown model. It adds game-day inactive lists, depth
+          charts and ESPN and Sleeper injury news up to each estimate, counts long absences against
+          what the ratings have already learned (crediting returns), values receivers by target
+          share, and adds a new quarterback–head coach pairing. It replaces ratings-v1.1 on the site
+          only if it is no worse over its first 40 live games (ADR-085). Its live estimates start on
+          2026-12-21.
         </p>
       )}
 
@@ -461,7 +479,7 @@ export default async function ModelPage(props: PageProps<"/model">) {
             <p className="max-w-3xl text-sm text-muted">
               {version} has no one-time test of its own: 2025 was ratings-v1&apos;s test season, so
               for {version} it is a labelled re-run. Its evaluation records, paired by game against
-              ratings-v1 (negative favors {version}):
+              the version it builds on (negative favors {version}):
             </p>
             <ValidationRecords runs={runs} version={version} />
           </>

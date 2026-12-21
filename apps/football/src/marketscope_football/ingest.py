@@ -368,8 +368,17 @@ def ingest_predictions(dry_run: bool, job_key: str | None, horizon_days: int = 8
         upcoming = upcoming[upcoming["game_id"].isin(game_ids)]
     known = games.loc[games["margin"].notna(), ["game_id", "margin"]]
     # Every live version (ratings-v1's pre-registered forward test, and ratings-v1.1 once adopted: ADR-077).
+    news = None
+    if any(s.news for s in live_specs()):  # ratings-v1.2's live news (ESPN, Sleeper), as of now
+        from .db import connect
+        from .ratings.v1_2_inputs import load_news
+
+        with connect() as conn:
+            news = load_news(conn, pd.Timestamp(now))
+        print(f"news for ratings-v1.2: {len(news)} current entries")
     for spec in live_specs():
-        model, starters, obs = build_model(games, sigma, refresh={last}, spec=spec)
+        model, starters, obs = build_model(games, sigma, refresh={last}, spec=spec,
+                                           news=news if spec.news else None, now=pd.Timestamp(now))
         through = replay(model, games, obs)
         rows = estimates(model, upcoming, starters).to_dict("records") if len(upcoming) else []
         # What produced these estimates (ADR-074): results known now, play-by-play channels, expected starters.
@@ -377,7 +386,8 @@ def ingest_predictions(dry_run: bool, job_key: str | None, horizon_days: int = 8
         print(f"predictions {spec.version}: {len(rows)} upcoming games (state through {through[0]} week {through[1]}); "
               f"inputs {prov['input_sha256'][:12]}, schema {prov['feature_schema_sha256'][:12]}")
         # Who is missing and what each absence adds to the estimate (MS-061): the terms of "absences" and "qb".
-        view = view_rows(model, games, upcoming, starters, spec, refresh={last}) if rows else []
+        # ratings-v1.2's terms are memory-matched and not broken down yet (it isn't shown, ADR-085).
+        view = view_rows(model, games, upcoming, starters, spec, refresh={last}) if rows and not spec.memory else []
         print(f"availability view {spec.version}: {len(view)} players, {sum(r['significant'] for r in view)} significant")
         if dry_run or not rows:
             continue

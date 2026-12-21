@@ -64,6 +64,7 @@ const CONTRIBUTION_LABELS: Record<string, string> = {
   home: "Home field",
   qb: "Quarterbacks",
   absences: "Other absences",
+  context: "QB–coach pairing",
 };
 
 export interface ContributionRow {

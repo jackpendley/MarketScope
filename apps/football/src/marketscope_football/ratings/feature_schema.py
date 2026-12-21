@@ -37,6 +37,15 @@ DESCRIPTIONS = {
     "avail_skill": ("Expected missing skill-position starters, net", "starters", AT_PREDICTION),
     "avail_front7": ("Expected missing front-seven starters, net", "starters", AT_PREDICTION),
     "avail_db": ("Expected missing defensive-back starters, net", "starters", AT_PREDICTION),
+    "avail_mem_ol": ("Offensive-line absences the ratings haven't learned yet, net: each lineman's role times his "
+                     "probability of missing minus the share of the rating learned without him (half-life 2 games); "
+                     "negative when a starter returns", "starters", AT_PREDICTION),
+    "avail_mem_skill": ("The same for receivers and tight ends, with the role measured by target share", "targets",
+                        AT_PREDICTION),
+    "avail_mem_front7": ("The same for the front seven", "starters", AT_PREDICTION),
+    "avail_mem_db": ("The same for defensive backs", "starters", AT_PREDICTION),
+    "qb_hc_new_diff": ("Expected starter with fewer than 8 regular-season starts under the team's head coach, net "
+                       "(home minus away indicator)", "indicator", AT_PREDICTION),
 }
 
 

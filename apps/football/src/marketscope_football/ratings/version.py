@@ -46,7 +46,7 @@ V1_1 = ModelSpec("ratings-v1.1", PARAMS_PATH.with_name("params_v1_1.json"),
 FROZEN_PARAMS_V1_1_SHA256 = "2a7020841d55a57f8348a8cd1cf0353b89645eb0df382faeaa02d83c99338574"  # adopted 2026-12-18 (reports/ratings-v1.1.md)
 V1_2 = ModelSpec("ratings-v1.2", PARAMS_PATH.with_name("params_v1_2.json"), PARAMS_PATH.with_name("simulation_v1_2.json"),
                  "R6", True, inactives=True, depth_lead_minutes=75, memory=True, news=True)
-FROZEN_PARAMS_V1_2_SHA256: str | None = None  # pinned once fitted (reports/ratings-v1.2.md)
+FROZEN_PARAMS_V1_2_SHA256 = "dd7707d7e94bea3625bdff5813a0c9a6a6c22d7436e6e0bae8976bc3f96d142b"  # fitted, gate 1 passed 2026-12-21 (reports/ratings-v1.2.md)
 
 
 def variant(spec: ModelSpec, name: str, **changes) -> ModelSpec:

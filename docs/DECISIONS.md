@@ -1925,3 +1925,47 @@ A failing feed no longer blocks the other one; the job logs what it got and then
 - Every game gets a post-inactives estimate from each live version, so v1.2's gate 2 compares simultaneous estimates.
 - GitHub can delay scheduled runs by 5–15 minutes. The windows (T−100 to T−50 for the estimate, every 10 minutes) absorb that.
 - If delays prove worse, an external scheduler calling `workflow_dispatch` (as fantasy-copilot uses cron-job.org) needs a token secret, so it needs Jack's approval first.
+
+## ADR-085 — ratings-v1.2 fitted: gate 1 passed, live as a candidate beside v1.1 (2026-12-21)
+
+**Context.** ratings-v1.2 was pre-registered in `ratings/design_v1_2.py` (02a6963) and its timing addendum `design_v1_2_timing.py` (1b7a780), both before any fit. Report: `apps/football/reports/ratings-v1.2.md` (code f828012, params sha256 `dd7707d7e94b`).
+
+**What v1.2 is:**
+
+- **Inputs:** v1.1's starter rule R6, plus:
+  - the game week's inactive lists (nflverse `INA` in history; ESPN `INACTIVE` live);
+  - depth charts up to the estimate (a 75-minute lead in replays);
+  - ESPN statuses and Sleeper's QB1 in live estimates (`ratings/v1_2_inputs.py`).
+- **Game layer:** v1.1's filters and QB settings, with:
+  - MS-064's memory-matched availability (half-life 2 games, return credit), receivers' role by target share (MS-065);
+  - the QB–head coach pairing (MS-063).
+
+  Refitted by OLS on 2016–22.
+
+**Results.**
+
+- **Fit:**
+  - New weights: memory OL −0.52 (t −1.6), skill −2.60 per full target share (t −1.4), front seven −1.05 (t −2.7), DB −0.71 (t −2.1), QB–head coach pairing −1.59 (t −2.9).
+  - The QB weight drops from 0.54 to 0.39, as the pairing takes part of a new starter's effect.
+  - In-sample MAE 9.920 (v1.1 9.967).
+  - The full walk-forward harness reproduces the fitted layer exactly.
+- **Gate 1, passed** (2023–24, paired against v1.1): Δ margin MAE −0.096 (−0.212 to +0.018), Δ log loss −0.0060 (−0.0131 to +0.0010).
+  - The check is optimistic, because the pieces were chosen on these seasons.
+  - The interval includes 0.
+- **What each piece adds** (2023–24, reported):
+  - v1.2 without inactives (its daily-run form): −0.083;
+  - v1.1 plus inactives alone: +0.004.
+
+  So the inactive list adds little on its own; most of the gain is the availability and pairing structure.
+
+- **Not confirmed elsewhere:** 2025 (seen) +0.002 (−0.155 to +0.158). 2026 to date (retrospective) +0.055 (−0.090 to +0.202), slightly worse.
+
+**Decision.**
+
+- **v1.2 runs live** from the next run beside v1 and v1.1 (`live_specs`): every daily, post-game and post-inactives run writes its estimates.
+- **The site keeps showing v1.1** (`shown_spec`). `/model` lists v1.2 as a candidate, with its records paired against v1.1.
+- **Gate 2** decides the switch: after 40 forward games estimated by both before kickoff, v1.2 must have Δ margin MAE ≤ +0.10 and Δ log loss ≤ +0.005.
+- **Injuries breakdown:** v1.2's terms aren't broken down yet. That's needed only if it is shown; the injuries view keeps v1.1's.
+- **Live inputs:** the news feed is read from `nfl_news_status` at each run, point in time (`load_news`).
+
+**Consequences.** The honest evidence for v1.2 is forward, and 2025–26 give no sign of a gain, so expectations are modest. If gate 2 fails twice (at 40 and at 100 games), v1.2 is retired.

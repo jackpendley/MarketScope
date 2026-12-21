@@ -393,7 +393,7 @@ Phase 14 is complete except the first `lake push`, which waits for `SUPABASE_STO
 
 ## Next task
 
-1. **Fit ratings-v1.2** (`design_v1_2.py` 02a6963 + timing addendum `design_v1_2_timing.py` 1b7a780): inactives (ESPN live, nflverse INA in history), Sleeper QB1, ESPN statuses, memory-matched availability with receiver targets, the QB–head coach pairing; gate 1 on 2023–24; then live beside v1.1 (`version.py` V1_2; `shown_spec` keeps v1.1 until gate 2 at 40 forward games).
+1. **ratings-v1.2 gate 2** (ADR-085): live as a candidate since 2026-12-21; after 40 forward games estimated by both before kickoff, switch the shown version if Δ margin MAE ≤ +0.10 and Δ log loss ≤ +0.005 (change `shown_spec`, `DEFAULT_MODEL_VERSION`, and add v1.2's injuries breakdown).
 2. **Check the first game day** of `kickoff.yml` (a post-inactives estimate for every game, between T−100 and kickoff) and `postgame.yml` (ratings within about an hour of each window).
 3. **MS-066: player value for every position** (plan: `~/.claude/plans/pasted-content-id-32f6-marketscope-zany-stonebraker.md`): pre-register candidates per group (NGS, PFR advanced, ff_opportunity, contracts as a market prior, OL game-level ridge plus-minus, team pressure channel), loaders with a licence registry, run, then ratings-v1.3. PFF only through the paid gate.
 4. **Measure the free feeds forward:** each source's lead over nflverse, and how often Sleeper/ESPN QB1 names the actual starter.
