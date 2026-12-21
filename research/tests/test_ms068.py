@@ -51,3 +51,35 @@ def test_sbr_rows_become_home_margins():
     assert g.loc[0, "open_home_spread"] == 3.5 and g.loc[0, "close_home_spread"] == 3.0 and g.loc[0, "open_total"] == 46
     assert g.loc[1, "open_home_spread"] == 0.0 and g.loc[1, "close_home_spread"] == -1.0
     assert str(g.loc[0, "date"]) == "2019-09-05"
+
+
+def test_aussportsbetting_rows_become_home_margins_and_match_flipped_games():
+    # Synthetic rows in AusSportsBetting's layout (no real data).
+    sheet = pd.DataFrame({"Date": ["2023-10-08", "2023-10-09"], "Home Team": ["Buffalo Bills", "Las Vegas Raiders"],
+                          "Away Team": ["Jacksonville Jaguars", "Green Bay Packers"], "Home Line Open": [-5.5, 1.0],
+                          "Home Line Close": [-4.5, 2.5], "Total Score Open": [48.5, 45.0], "Total Score Close": [48.0, 45.5],
+                          "Neutral Venue?": ["Y", None]})
+    a = mh.aus_parse(sheet)
+    assert a.loc[0, "open_home_spread"] == 5.5 and a.loc[1, "close_home_spread"] == -2.5
+    assert a.loc[0, "home_code"] == "BUF" and a.loc[0, "neutral"] and a.loc[0, "season"] == 2023
+    games = pd.DataFrame({"game_id": ["g1", "g2"], "kickoff_utc": ["2023-10-08T13:30:00Z", "2023-10-10T00:15:00Z"],
+                          # London game listed the other way round by nflverse; Monday night ET date is the 9th.
+                          "home_team": ["JAX", "LV"], "away_team": ["BUF", "GB"]})
+    m = mh.aus_match(a, games)
+    assert m["game_id"].tolist() == ["g1", "g2"] and m["flipped"].tolist() == [True, False]
+    assert m.loc[0, "open_home_spread"] == -5.5  # now the nflverse home team's (JAX) margin
+
+
+def test_espn_odds_skip_live_books_and_orient_to_home_margin():
+    from marketscope_research import espn_odds as eo
+    doc = {"items": [
+        {"provider": {"name": "ESPN BET"}, "homeTeamOdds": {"open": {"pointSpread": {"american": "-7.5"}},
+                                                             "close": {"pointSpread": {"american": "PK"}}},
+         "open": {"total": {"american": "o43.5"}}, "close": {"total": {"american": "44"}}},
+        {"provider": {"name": "ESPN Bet - Live Odds"}, "homeTeamOdds": {"open": {"pointSpread": {"american": "-7.5"}}}},
+        {"provider": {"name": "Caesars Sportsbook"}, "homeTeamOdds": {"current": {"pointSpread": {"american": "-3"}}}}]}
+    rows = eo.parse_odds(doc)
+    assert [r["book"] for r in rows] == ["ESPN BET", "Caesars Sportsbook"]
+    assert rows[0]["open_home_margin"] == 7.5 and rows[0]["close_home_margin"] == 0.0
+    assert rows[0]["open_total"] == 43.5 and rows[0]["close_total"] == 44.0
+    assert rows[1]["open_home_margin"] is None

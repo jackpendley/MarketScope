@@ -14,7 +14,7 @@ FAMILY = json.loads((store.REPO / "apps/web/lib/generated/confirmation-family.js
 
 
 def test_every_addendum_is_counted_or_explained():
-    headings = set(re.findall(r"^## Addendum ([A-Z]) ", PREREG, flags=re.M))
+    headings = set(re.findall(r"^## Addendum ([A-Z]+) ", PREREG, flags=re.M))
     counted = {t["addendum"] for t in REG["tests"]}
     explained = {n["addendum"].split("-")[0] for n in REG["not_tests"]}
     assert headings, "no addendum headings found"
@@ -51,7 +51,7 @@ def test_confirmed_claims_match_the_confirmation_family():
 
 def test_summary_counts():
     s = trials.summarize(REG)
-    assert (s["registered"], s["run"], s["claims"]) == (69, 68, 13)
+    assert (s["registered"], s["run"], s["claims"]) == (74, 68, 13)
     assert s["confirmed"] == ["S1", "S2", "S3", "S2b"]
     assert set(s["not_confirmed"]) == {"MS-057", "C2", "A1"}
     assert s["expected_by_chance"] == pytest.approx(67 * 0.025, abs=0.05)

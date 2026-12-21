@@ -143,10 +143,10 @@ def coverage(lines: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def games_frame(conn) -> pd.DataFrame:
+def games_frame(conn, first: int = 2016, last: int = 2021) -> pd.DataFrame:
     df = pd.DataFrame(conn.execute(
         """SELECT game_id, season, kickoff_utc, home_team, away_team, nflverse_close_home_spread, nflverse_close_total
-           FROM nfl_games WHERE season BETWEEN 2016 AND 2021 AND game_type IS NOT NULL""").fetchall(),
+           FROM nfl_games WHERE season BETWEEN %s AND %s AND game_type IS NOT NULL""", (first, last)).fetchall(),
         columns=["game_id", "season", "kickoff_utc", "home_team", "away_team", "nflverse_close_home_spread",
                  "nflverse_close_total"])
     return df.astype({"nflverse_close_home_spread": float, "nflverse_close_total": float})
@@ -163,3 +163,73 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+# AusSportsBetting's nfl.xlsx (aussportsbetting.com/data/): open, min, max and close for the line, total and moneyline,
+# 2006 on. Downloaded by hand by Jack on 2026-12-21 (the site blocks automated access) into
+# fixtures/aussportsbetting/local/ (gitignored). Its Notes sheet: personal use only, not to be made available on
+# another website, link to aussportsbetting.com/data/; sources Pinnacle 2014-Feb 2018, bet365 Sep 2018-Feb 2025,
+# betr from Sep 2025. Aggregates only in reports.
+AUS_FILE = ROOT / "fixtures" / "aussportsbetting" / "local" / "nfl.xlsx"
+AUS_NAMES = {
+    "Arizona Cardinals": "ARI", "Atlanta Falcons": "ATL", "Baltimore Ravens": "BAL", "Buffalo Bills": "BUF",
+    "Carolina Panthers": "CAR", "Chicago Bears": "CHI", "Cincinnati Bengals": "CIN", "Cleveland Browns": "CLE",
+    "Dallas Cowboys": "DAL", "Denver Broncos": "DEN", "Detroit Lions": "DET", "Green Bay Packers": "GB",
+    "Houston Texans": "HOU", "Indianapolis Colts": "IND", "Jacksonville Jaguars": "JAX", "Kansas City Chiefs": "KC",
+    "Las Vegas Raiders": "LV", "Oakland Raiders": "OAK", "Los Angeles Chargers": "LAC", "San Diego Chargers": "SD",
+    "Los Angeles Rams": "LA", "St. Louis Rams": "STL", "St Louis Rams": "STL", "Miami Dolphins": "MIA",
+    "Minnesota Vikings": "MIN", "New England Patriots": "NE", "New Orleans Saints": "NO", "New York Giants": "NYG",
+    "New York Jets": "NYJ", "Philadelphia Eagles": "PHI", "Pittsburgh Steelers": "PIT", "San Francisco 49ers": "SF",
+    "Seattle Seahawks": "SEA", "Tampa Bay Buccaneers": "TB", "Tennessee Titans": "TEN", "Washington Commanders": "WAS",
+    "Washington Football Team": "WAS", "Washington Redskins": "WAS", "Washington": "WAS",
+}
+# nflverse keeps the franchise's current code for some relocated teams in some tables; accept either.
+SAME_TEAM = {"OAK": {"OAK", "LV"}, "LV": {"LV", "OAK"}, "SD": {"SD", "LAC"}, "STL": {"STL", "LA"}}
+
+
+def aus_parse(d: pd.DataFrame) -> pd.DataFrame:
+    """One row per game: date, home/away codes, home opening and closing line as the home team's expected margin
+    (the sheet's Home Line is the home handicap: -6.5 means the home team is favored by 6.5, margin +6.5), totals."""
+    out = pd.DataFrame({
+        "date": pd.to_datetime(d["Date"]).dt.date,
+        "home_code": d["Home Team"].map(AUS_NAMES), "away_code": d["Away Team"].map(AUS_NAMES),
+        "home_name": d["Home Team"], "away_name": d["Away Team"],
+        "open_home_spread": -pd.to_numeric(d["Home Line Open"], errors="coerce"),
+        "close_home_spread": -pd.to_numeric(d["Home Line Close"], errors="coerce"),
+        "open_total": pd.to_numeric(d["Total Score Open"], errors="coerce"),
+        "close_total": pd.to_numeric(d["Total Score Close"], errors="coerce"),
+        "neutral": d["Neutral Venue?"].astype(str).str.upper().eq("Y"),
+    })
+    out["season"] = [x.year - (x.month < 8) for x in out["date"]]
+    return out
+
+
+def aus_match(aus: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:
+    """Adds game_id by date (ET, +-1 day) and teams; a game listed the other way round (neutral sites) is flipped."""
+    g = games.copy()
+    g["d"] = pd.to_datetime(g["kickoff_utc"], utc=True).dt.tz_convert("America/New_York").dt.date
+    by_day = {k: v for k, v in g.groupby("d")}
+    ids, flips = [], []
+    for r in aus.itertuples(index=False):
+        hit, flip = None, False
+        hs, as_ = SAME_TEAM.get(r.home_code, {r.home_code}), SAME_TEAM.get(r.away_code, {r.away_code})
+        for dd in (r.date, r.date - timedelta(days=1), r.date + timedelta(days=1)):
+            for x in (by_day.get(dd) if dd in by_day else pd.DataFrame()).itertuples(index=False):
+                if x.home_team in hs and x.away_team in as_:
+                    hit = x.game_id
+                elif x.home_team in as_ and x.away_team in hs:
+                    hit, flip = x.game_id, True
+                if hit:
+                    break
+            if hit:
+                break
+        ids.append(hit)
+        flips.append(flip)
+    out = aus.assign(game_id=ids, flipped=flips)
+    for c in ("open_home_spread", "close_home_spread"):
+        out[c] = out[c].where(~out["flipped"], -out[c])
+    return out
+
+
+def aus_load(games: pd.DataFrame, path: Path = AUS_FILE) -> pd.DataFrame:
+    return aus_match(aus_parse(pd.read_excel(path, sheet_name="Data")), games)
