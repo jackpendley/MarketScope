@@ -1,91 +1,33 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-21 (session 5: lake backup, MS-063–066 studies, free news feeds, injuries view round 2, game-day timing, ratings-v1.2 live as a candidate, ratings-v1.3 null)._
+_Rewrite this file at the end of every session. Last updated: 2026-12-21 (session 5: news feeds, game-day timing, ratings-v1.2 live as a candidate, MS-063–068 studies, player value for every position, the model against the line, the kickoff-window fix). A parallel session works Phase 17 (MS-069+): ADR numbers are split, odd from 093 for this line of work and even from 092 for Phase 17._
 
 ## Current milestone
 
-**Phase 16 (ROADMAP): injuries and news (MS-061–065).**
+**Phase 16 (ROADMAP): injuries, news, player value and the model against the market (MS-061–068).**
 
-- **Lake backup done:** `lake push` uploaded dataset `lake-d8c16c6a2c57a5d7` (211 files, 422 MB) to the private bucket; `lake pull` restored and verified it.
-- **MS-063 (ADR-080), QBs and missing starters:**
-  - Teams missing their starting QB went 224-334 straight up but 285-263 against the close (2016–24). The close prices it: B1 no claim, −0.27 (−1.31 to +0.73).
-  - No extra QB penalty is needed.
-  - The QB–head coach and QB–play-caller pairings pass the rule but are fragile: 0.74 correlated, and the play-caller one fails Part C.
-  - The count of starters out fails the t test but has the only interval excluding zero out of sample.
-- **MS-064 (ADR-080), long absences and returns (the Nacua/Sewell 0.0):**
-  - Memory-matched availability passes on 2023–24: −0.056 MAE; without the return credit −0.032, interval excluding zero.
-  - No gain in 2025 or 2026.
-  - IR return rates: undesignated starters played their first eligible game 13.7% of the time; designated players 30–40%.
-- **MS-065 (ADR-082), usage shares:**
-  - Receivers by target share pass, barely (−0.006). RBs by touch share fail (t −1.4).
-  - By targets Nacua is worth about 1.9 points when he plays, against 0.8 by snaps.
-- **MS-062 (ADR-081), free news feeds:**
-  - `ingest news` and `news.yml` write to `nfl_news_status` and `nfl_news_polls` (migration 0024).
-  - Sleeper's documented feed runs daily at 11:53 UTC.
-  - **ESPN's injuries feed** (estimated return dates, reporter notes, minute timestamps) polls hourly since 2026-12-20 (ADR-083; repository variable `NEWS_ESPN=on`, the same public endpoint fantasy-copilot uses).
-  - Display only; no model reads the feeds.
-- **Game-day timing (ADR-084):** `kickoff.yml` writes a post-inactives estimate per kickoff window (ESPN's inactive flags, by T−50 at the latest); `postgame.yml` refreshes ratings, projections and estimates when nflverse publishes new play-by-play (about 30–60 minutes after each window); `/ratings` and `/projections` show "Updated … through …".
-- **ratings-v1.2 live as a candidate (ADR-085):** gate 1 passed (−0.096 on 2023–24, optimistic; 2025 +0.002, 2026 +0.055); estimates from every run beside v1 and v1.1; v1.1 stays shown until gate 2 (40 forward games).
-- **MS-066 (ADR-086), player value for every position:** only the OL pass-protection plus-minus passed (−0.028; r +0.41 with on-field plus-minus; paid gate closed). Licence classes in `data_licenses.py`.
-- **ratings-v1.3 (ADR-087):** v1.2 + OL plus-minus failed gate 1 (+0.008 vs v1.2); a published null.
-- **Injuries view, round 2 (ADR-081):**
-  - significant absences sorted by value when playing;
-  - IR designation and historical return rates instead of "eligible to return";
-  - games missed counts games not yet played;
-  - ESPN's estimated return and a "News since this estimate" section;
-  - a warning when Sleeper's QB1 differs from the expected starter.
-
-**Phase 15 (ROADMAP): who plays (MS-060, ADR-077).** Jack saw wrong expected QBs on `/matchups`: Lawrence (week 15, ruled out after our last run), Penix (week 14, on injured reserve), Winston (week 7, after McCarthy took over). The audit (`apps/football/reports/starter-audit.md`) found:
-
-- ratings-v1's starter rule R5 reads only the injury report, so reserve-list and released QBs kept being named;
-- its "previous starter" is nflverse's schedule QB field, a projection that isn't always corrected (6.5% wrong in 2024), and for upcoming games it is treated as played;
-- non-QB availability missed departed players (about 6% of absence weight);
-- one daily estimate, from a cron GitHub delayed 3–11 hours, so late rulings reached the page a day late.
-
-ratings-v1.1 (pre-registered in #97 as `b0377c1`, then fitted):
-
-- uses play-by-play starters, rule R6 (reserve lists, departures, timestamped depth chart) and departed players as absent;
-- is adopted under non-inferiority: 2023–24 Δ MAE −0.031 (−0.081 to +0.017), and −0.50 in the 44 games where the QBs differ;
-- starter accuracy 93.5% vs 92.5% (2016–22) and 98.3% vs 91.4% (2026).
-
-Every affected evaluation was rerun with the originals kept: 2025 (seen), 2026 (retrospective), season simulation, R2h, R6 and R7 (play-by-play starters; conclusions unchanged). Starters are backfilled 2016–2026 in `nfl_games`. ratings-v1 is byte-identical and keeps its forward test; both versions write estimates; the site shows v1.1, with v1 standing in, labelled, for earlier games. Estimates now run at 07:37, 12:37 and 17:37 UTC, after nflverse's refreshes.
-
-**Phase 14 (ROADMAP): evidence, reproducibility and operations**, from an external review reconciled against the local state. Done:
-
-- timestamp correctness (ADR-067; no impact on existing data);
-- evaluation boundaries (Addenda V and W, ADR-069);
-- lake dataset identity, snapshots and run records (ADR-070);
-- partial imports and gap-based freshness (ADR-071; production shows 5 partial imports, 0 finals without moves);
-- generated `/research` numbers (ADR-072);
-- data gap analysis (`docs/DATA_SOURCES.md`);
-- private lake snapshot bucket (ADR-073); serving-database backup with a restore check (ADR-075);
-- ratings-v1 ML workflow: feature schema, prediction provenance, generated model card (ADR-074);
-- streaming OddsPapi history in the collector (ADR-076); the 5 partial imports were re-imported, 0 left;
-- reviewer docs: case study stories, `docs/WALKTHROUGH.md`, architecture.
-
-Phase 14 is complete except the first `lake push`, which waits for `SUPABASE_STORAGE_KEY` in `research/.env.local`.
-
-**Phase 13 (ADR-061): finding real value on NFL spreads, totals and moneylines.** Phase 12 discovery is complete, with no value against the close (its confirmation runs after 2026-12-16).
-
-- **Done:**
-  - MS-052 research lake (93 games, 37.3M entries, 151 MB; 100% agreement with `line_moves`);
-  - MS-053 engine v2; MS-055a Wong 2.0 (break-even);
-  - MS-057 (**the market moves toward the ratings early in the week, +0.116 per point: a discovery claim**);
-  - MS-054 and MS-055b discovery (ADR-064);
-  - MS-058 ghost markets in the collector (ADR-065): corrections in `line_move_fixes` (backfilled: 10,887 rows, 44 of 2,409 book-market timelines in 33 games, 3.1% of `line_moves` rows), shown on the replay page; `line_moves` unchanged for the registered studies (fingerprint checked);
-  - MS-056 discovery (ADR-068): weather-forecast revisions from archived Open-Meteo runs; primary inconclusive (2 games with events); no detectable Pinnacle reaction to ECMWF wind revisions (908 runs). Confirmation on weeks 7–18;
-  - MS-057 shared-line check (ADR-069): the slope is not mostly the shared early line (permutations +0.020 against +0.116); against the market's own earlier closes the model coefficient is +0.100 (−0.008 to +0.238), not established at discovery;
-  - MS-059 engine v3 (ADR-066): logit-scale line conversion fitted to the sharp books' own alternate prices, outcome-free; adopted for spreads (KL −19%) and totals (−46%), moneylines stay v2. Registered primaries stay on v2; confirmation reports add v3 secondaries.
-- **ADR-064 in one paragraph:**
-  - **The positives:** both lake studies had positive primaries as registered: B +3.6% and alternates +4.3%.
-  - **The checks found two measurement problems:**
-    - the engine's additive line conversion overstates far tails, which the same engine then "confirms" at the close;
-    - OddsPapi keeps some dead sportsbook markets "active" (ghost markets), and the main-line rule picks them.
-  - **Alternates:** withdrawn. Against the sharp books' own same-line prices they are −3.6%.
-  - **B:** after corrections +2.2% (−0.1 to +4.3), inconclusive. Confirmation counts only prices our own collector also saw (Addenda R and S, registered before week 7).
-- **Phase 13 remaining:** MS-056 confirmation after week 18 (about 2027-01-12). The other confirmations ran on 2026-12-18 (ADR-078).
-
-- **Site:** live at https://marketscope-delta.vercel.app behind invite-only accounts (ADR-049). Jack's account is `jackpendley` / jackpendley9@gmail.com.
+- **Live now:**
+  - ratings-v1.1 is shown. ratings-v1.2 (ADR-085) runs as a candidate in every run; gate 2 comes after 40 forward games.
+  - `kickoff.yml` writes a post-inactives estimate per window (ADR-084). Only `estimate_kind = post_inactives` closes a window (migration 0026; the bug was found by Jack's assistant Dot).
+  - `postgame.yml` refreshes ratings, projections and estimates when nflverse publishes play-by-play.
+  - Free news: ESPN hourly (`NEWS_ESPN=on`, ADR-083) and Sleeper daily.
+- **MS-063–066 (ADRs 080, 082, 086):**
+  - the line prices a missing QB;
+  - long absences and receiver target shares pass barely and are in v1.2;
+  - of 24 free advanced-stat candidates only the OL pass-protection plus-minus passes (r +0.41 with on-field lineup plus-minus);
+  - ratings-v1.3 (v1.2 + OL) failed gate 1 (ADR-087).
+- **MS-067 (ADR-091), player value for every position:**
+  - lineup plus-minus (343k plays, 2016–25) with box-score priors;
+  - points and wins above replacement for every player (`fixtures/model/local/ms067_values.parquet`; FTN-derived values are CC-BY-SA, ADR-088);
+  - in the model: −0.005, not significant, but the weight converges to the expected −1 as seasons accumulate.
+- **MS-068 (ADR-089), the model against the line (2016–2026, rolling origin):**
+  - nothing against the close;
+  - the line moves toward the model from the opener (+0.38 per point, every season), and CLV grows with the disagreement;
+  - hypothetical returns are positive only at 5+ points (59 games).
+  - The forward test runs in the paper portfolio: `place-openers`, strategies `model-edge-open-3/-5/-prop`, stake column (migration 0027). It counts only positions placed within 12 h of their quote, so the first 13 are excluded.
+- **Evaluation protocol** (a9d5b45): rolling origin with test seasons 2019–26 and season-block intervals, for every new study.
+- **/research** shows MS-063–068 cards on the MS-070 evidence ladder.
+- **Phase 17 (parallel session):** MS-069 quant core (ADR-090) and MS-070 evidence layer (ADR-092) merged; MS-071–075 planned (trials ledger, sizing and risk on `paper_positions.stake`, favourite–longshot and middles studies, Polymarket lake).
 
 ## Done so far
 
@@ -357,9 +299,9 @@ Phase 14 is complete except the first `lake push`, which waits for `SUPABASE_STO
 
 ## Tests
 
-- **Football pytest:** 163 (unit, plus integration against the migrated test DB).
-- **Research pytest:** 229.
-- **TS:** db 63, shared 192, collector 92, web 157 (unit + integration), e2e 66.
+- **Football pytest:** 185 (unit, plus integration against the migrated test DB).
+- **Research pytest:** 387, including the Phase 17 quant tests.
+- **TS:** db 63, shared (incl. the pricing fixture), collector 92, web 160+ (unit + integration), e2e 66.
 
 ## Quotas
 
@@ -369,12 +311,13 @@ Phase 14 is complete except the first `lake push`, which waits for `SUPABASE_STO
 ## Data (production, Supabase)
 
 - **Size:** 186 MB of Supabase's 500 MB (2026-10-22: `line_moves` 69 MB, `odds_observations` 57 MB); earlier breakdown: 181 MB: `line_moves` 69 MB (books 23 MB, exchanges about 46 MB), the other odds tables ≈ 75 MB, football tables ≈ 20 MB, auth and the rest small.
-- **Migrations:** 0000–0024 (0020 adds the `partial` ingestion status; 0021 adds prediction provenance; 0022 adds play-by-play starters to `nfl_games`; 0023 adds `nfl_game_availability`; 0024 adds its value and return-rate columns and the news tables).
+- **Migrations:** 0000–0027 (0025 ESPN fantasy status; 0026 `model_predictions.estimate_kind`; 0027 `paper_positions.stake`; 0020 adds the `partial` ingestion status; 0021 adds prediction provenance; 0022 adds play-by-play starters to `nfl_games`; 0023 adds `nfl_game_availability`; 0024 adds its value and return-rate columns and the news tables).
 - **Research lake (local):** dataset `lake-d8c16c6a2c57a5d7` (211 files), backed up to the private `lake-snapshots` bucket and restore-verified on 2026-12-20; `lake verify` checks every file hash. The confirmation records cite `lake-587e825f59f93bd9`. Discovery cards cite `lake-2d40bfbafd04b8f2` (93 fixtures).
 
 ## Waiting on Jack
 
-- **X API:** not needed unless the free feeds leave a measured gap.
+- **Paid opener history** (ADR-089): The Odds API 2020–25, about $119 for one month, would double MS-068's opener seasons (four now).
+- **External scheduler**, only if GitHub delays the kickoff windows badly: cron-job.org calling `workflow_dispatch` needs a token secret.
 
 ## Known issues / open decisions
 
@@ -397,15 +340,14 @@ Phase 14 is complete except the first `lake push`, which waits for `SUPABASE_STO
 
 ## Next task
 
-1. **ratings-v1.2 gate 2** (ADR-085): live as a candidate since 2026-12-21; after 40 forward games estimated by both before kickoff, switch the shown version if Δ margin MAE ≤ +0.10 and Δ log loss ≤ +0.005 (change `shown_spec`, `DEFAULT_MODEL_VERSION`, and add v1.2's injuries breakdown).
-2. **Check the first game day** of `kickoff.yml` (a post-inactives estimate for every game, between T−100 and kickoff) and `postgame.yml` (ratings within about an hour of each window).
-3. **OL plus-minus, next options** (ADR-087: v1.3 failed gate 1): a new pre-registered version that refits only the OL weight with v1.2's others fixed, or OL plus-minus shown on team pages as a derived value (no model change).
-4. **Measure the free feeds forward:** each source's lead over nflverse, and how often Sleeper/ESPN QB1 names the actual starter.
-5. **MS-056 confirmation after week 18** (about 2027-01-12): `lake build`, `run_weather_timing --phase confirmation`, `run_confirmation_summary`.
-6. **Model cards** as forward-test games accumulate (a v1.1 card at 30 scored games).
-7. **`/research` page:** add MS-063/064/065 cards (`apps/web/lib/research-studies.ts`).
-8. **Optional (Jack):** The Odds API 2020–25 history ($119) for the MS-057 slope (ADR-078).
+1. **After Christmas (2026-12-25/26):** check every game got one `post_inactives` estimate per live version, between its inactives and kickoff. Check that ratings refreshed after each window.
+2. **ratings-v1.4 pre-registration:** v1.2 with MS-067's player-value availability term; rolling-origin gate 1; live as a candidate.
+3. **Player value on the site (C4):** "Players by value" on team pages, `/players/[id]`, value in the injuries view, the CC-BY-SA notice.
+4. **Forward evaluation:**
+   - v1.2's gate 2 at 40 forward games;
+   - the model-edge paper strategies (positions placed within 12 h only);
+   - each feed's lead over nflverse and its starter accuracy.
+5. **MS-056 confirmation after week 18** (about 2027-01-12).
+6. **Model cards** as forward-test games accumulate.
 
-**Pre-registration default:** confirm on weeks 7–18 (plus playoffs where the question allows), not 7–14.
-
-**On hold (Jack, 2026-10-21):** the OddsPapi email (`docs/DATA_SOURCES.md`).
+**Pre-registration default:** rolling origin 2019–26 (evaluation protocol), season-block intervals, Holm within families.
