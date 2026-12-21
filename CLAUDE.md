@@ -61,7 +61,7 @@ The developer (Jack) is building it to move into a backend/full-stack software e
 4. **Model output is always labeled "model estimate"** and shown with its measured error. Never use pick, lock or advice language. Research may discuss backtests, ROI and CLV as analysis, clearly labelled as such (ADR-051).
 5. **Attribution:**
    - Credit nflverse (CC-BY 4.0), PFR snap counts via nflverse, and Open-Meteo (CC-BY 4.0).
-   - **FTN data (participation 2023+, charting) is CC-BY-SA 4.0.** It stays local research only and never feeds the product.
+   - **FTN data (participation 2023+, charting) is CC-BY-SA 4.0.** Since ADR-088 (Jack, 2026-12-21) it may feed models and the site, attributed "FTN Data via nflverse". Values derived from it (player values) are published under CC-BY-SA 4.0. Raw FTN tables are never republished.
 6. **Predictions in `model_predictions` are immutable.** A new model version writes new rows. Forward-test rows must be created before kickoff.
 7. **The displayed MarketScope rating uses no market inputs.** Market-informed variants (blends, market priors) are research only. This keeps "ratings vs market" meaningful.
 8. **Factors earn their place.** A candidate enters the game model only if it improves 2023–24 validation beyond noise. The 2025 test season is evaluated exactly once.
