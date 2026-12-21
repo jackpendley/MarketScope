@@ -21,3 +21,14 @@ Deliberate edge cases:
 Real provider captures go in the repo-root `fixtures/the-odds-api/local/` folder,
 which is gitignored. This repo is public and the provider's terms restrict
 redistributing raw data.
+
+## `pricing-cases.json` — the quant core's contract (MS-069, ADR-090)
+
+Not market data. Each case names a function, its arguments and the exact `value` computed by
+`research/src/marketscope_research/quant.py`. `packages/shared/src/pricing.test.ts` and
+`research/tests/test_quant.py` must both reproduce every value to 1e-9.
+
+Cases with a `source` are the worked examples in two public notes: Jasper Bell's "How to Use
+Statistics to Win on Prediction Markets" and Goaty/@holyliquidd's "The Quantitative Edge in Sports
+Pricing". Each such case carries the number the note prints (`published`, rounded) and the
+tolerance for that rounding. Every price in them is the notes' own illustrative example.

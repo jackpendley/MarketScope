@@ -2108,3 +2108,27 @@ Unchanged:
 - **Nothing on the site changes.** `/research` will get an MS-068 card with these results labelled as analysis.
 
 **Consequences.** This is the first market study with a positive, pre-registered, multi-season result, but it's about timing, not a betting edge yet. CLV is the robust part. The forward paper test and more seasons of openers decide whether any of it is profit.
+
+## ADR-090 — Shared quant core in two languages, held to one fixture (MS-069) (2026-12-20)
+
+**Context.** Jack shared two quant notes from X: Jasper Bell's "How to Use Statistics to Win on Prediction Markets" and Goaty/@holyliquidd's "The Quantitative Edge in Sports Pricing". Most of their method is already in MarketScope: Shin devig, CLV, pre-registration, a single holdout, Holm, calibration and the paper portfolio. The gaps (Phase 17) are sizing and risk, power, a trials ledger, two studies and a new venue. All of them need the same arithmetic in both the Python research code and the TypeScript web app. Until now the web side had only `overround()`, and devig lived only in `fair_value.py`.
+
+**Decision.**
+
+- **One API in two languages:**
+  - `packages/shared/src/pricing.ts` and `research/src/marketscope_research/quant.py`;
+  - functions: break-even, contract decimal, overround, n-way devig (multiplicative, power, Shin, with `powerK`/`shinZ`), EV, Kelly with fraction and cap, Beta shrinkage, annualized return, closing price ratio, combo margin kept, lock sum and locked return, middle break-even, Brier, log loss, Brier skill, t statistic, trades needed.
+- **The contract is a fixture.** `packages/shared/fixtures/pricing-cases.json` has 62 cases:
+  - every worked example in both notes, with the published (rounded) number and its tolerance;
+  - plus MarketScope's own edge cases.
+  - Values were computed once by `quant.py`. Vitest and pytest must both reproduce every value to 1e-9 and every published number within its tolerance. The TypeScript test also fails if a function in the fixture has no twin.
+- **The frozen engine stays the single source.** Two-way devig with a margin in `quant.py` calls `fair_value.devig`, so `fair_value_params.json` and every registered result are unchanged. The n-way solvers are tested to agree with it.
+- **Naming:** the method is "multiplicative" as in the engine (the notes call it "proportional"). Power and Shin refuse a set with no margin rather than return unnormalized numbers.
+- **Root finding:** TypeScript uses bisection to machine precision, Python uses `brentq`. The fixture shows they agree to 1e-9.
+
+**Consequences.**
+
+- Later Phase 17 milestones (evidence fields, the trials ledger, sizing overlays, the `/methods` calculator) use these functions rather than re-deriving formulas.
+- MS-068's quarter-Kelly (`ms068.kelly_fraction`, ADR-089) is left as registered; `test_quant.py` checks that it equals `kelly(p, d, fraction=0.25, cap=0.02)` on a grid of probabilities.
+- A deliberate change to a formula means regenerating the fixture and saying why in the PR.
+- Sizing output anywhere is hypothetical analysis, never advice (ADR-051).

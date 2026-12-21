@@ -1,0 +1,590 @@
+{
+  "description": "Contract for the quant core (MS-069): research/src/marketscope_research/quant.py and packages/shared/src/pricing.ts must both reproduce every `value` to 1e-9. `published` is the rounded number printed in the source, checked within `tolerance`. Values were computed once by quant.py; regenerate only for a deliberate, documented change.",
+  "cases": [
+    {
+      "id": "decimal-m125",
+      "fn": "american_to_decimal",
+      "args": [-125],
+      "value": 1.8,
+      "published": 1.8,
+      "tolerance": 1e-9,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "decimal-p105",
+      "fn": "american_to_decimal",
+      "args": [105],
+      "value": 2.05,
+      "published": 2.05,
+      "tolerance": 1e-9,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "break-even-m125",
+      "fn": "break_even",
+      "args": [1.8],
+      "value": 0.5555555555555556,
+      "published": 0.556,
+      "tolerance": 0.0006,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "break-even-p105",
+      "fn": "break_even",
+      "args": [2.05],
+      "value": 0.48780487804878053,
+      "published": 0.488,
+      "tolerance": 0.0006,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "overround-m125-p105",
+      "fn": "overround",
+      "args": [[0.5555555555555556, 0.48780487804878053]],
+      "value": 0.04336043360433606,
+      "published": 0.043,
+      "tolerance": 0.0006,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "overround-asks",
+      "fn": "overround",
+      "args": [[0.4, 0.35, 0.3]],
+      "value": 0.050000000000000044,
+      "published": 0.05,
+      "tolerance": 1e-9,
+      "source": "Jasper Bell, How to Use Statistics to Win on Prediction Markets (X, 2026-12-14)"
+    },
+    {
+      "id": "devig-mult-m125-p105",
+      "fn": "devig",
+      "args": [[0.5555555555555556, 0.48780487804878053], "multiplicative"],
+      "value": [0.5324675324675325, 0.4675324675324676],
+      "published": [0.532, 0.468],
+      "tolerance": 0.0006,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "devig-power-m125-p105",
+      "fn": "devig",
+      "args": [[0.5555555555555556, 0.48780487804878053], "power"],
+      "value": [0.5345862274328822, 0.4654137725671178],
+      "published": [0.535, 0.465],
+      "tolerance": 0.0006,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "devig-shin-m125-p105",
+      "fn": "devig",
+      "args": [[0.5555555555555556, 0.48780487804878053], "shin"],
+      "value": [0.5338753387533904, 0.46612466124660956],
+      "published": [0.534, 0.466],
+      "tolerance": 0.0006,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "power-k-m125-p105",
+      "fn": "power_k",
+      "args": [[0.5555555555555556, 0.48780487804878053]],
+      "value": 1.0654583973781735,
+      "published": 1.065,
+      "tolerance": 0.0006,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "shin-z-m125-p105",
+      "fn": "shin_z",
+      "args": [[0.5555555555555556, 0.48780487804878053]],
+      "value": 0.04336874316805814,
+      "published": 0.043,
+      "tolerance": 0.0006,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "devig-mult-three-way",
+      "fn": "devig",
+      "args": [[0.5405405405405405, 0.26666666666666666, 0.23809523809523808], "multiplicative"],
+      "value": [0.5171140113272592, 0.2551095789214479, 0.22777640975129276],
+      "published": [0.517, 0.255, 0.228],
+      "tolerance": 0.0006,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "devig-power-three-way",
+      "fn": "devig",
+      "args": [[0.5405405405405405, 0.26666666666666666, 0.23809523809523808], "power"],
+      "value": [0.5256972131222389, 0.2511812446237497, 0.22312154225401148],
+      "source": "MarketScope (no published example)"
+    },
+    {
+      "id": "devig-shin-three-way",
+      "fn": "devig",
+      "args": [[0.5405405405405405, 0.26666666666666666, 0.23809523809523808], "shin"],
+      "value": [0.5233068866146602, 0.25246550392674116, 0.22422760945859882],
+      "source": "MarketScope (no published example)"
+    },
+    {
+      "id": "devig-mult-asks",
+      "fn": "devig",
+      "args": [[0.4, 0.35, 0.3], "multiplicative"],
+      "value": [0.38095238095238093, 0.3333333333333333, 0.2857142857142857],
+      "published": [0.381, 0.333, 0.286],
+      "tolerance": 0.0006,
+      "source": "Jasper Bell, How to Use Statistics to Win on Prediction Markets (X, 2026-12-14)"
+    },
+    {
+      "id": "ev-m125-575",
+      "fn": "expected_value",
+      "args": [0.575, 1.8],
+      "value": 0.03499999999999992,
+      "published": 0.035,
+      "tolerance": 0.0006,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "ev-lagging-quote",
+      "fn": "expected_value",
+      "args": [0.4675, 2.3],
+      "value": 0.07525000000000004,
+      "published": 0.075,
+      "tolerance": 0.0006,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "kelly-yes-48-at-40",
+      "fn": "kelly",
+      "args": [0.48, 2.5],
+      "value": 0.1333333333333333,
+      "published": 0.133,
+      "tolerance": 0.0006,
+      "source": "Jasper Bell, How to Use Statistics to Win on Prediction Markets (X, 2026-12-14)"
+    },
+    {
+      "id": "kelly-no-30-at-40",
+      "fn": "kelly",
+      "args": [0.7, 1.6666666666666667],
+      "value": 0.25000000000000006,
+      "published": 0.25,
+      "tolerance": 1e-9,
+      "source": "Jasper Bell, How to Use Statistics to Win on Prediction Markets (X, 2026-12-14)"
+    },
+    {
+      "id": "kelly-yes-95-at-90",
+      "fn": "kelly",
+      "args": [0.95, 1.1111111111111112],
+      "value": 0.5,
+      "published": 0.5,
+      "tolerance": 1e-9,
+      "source": "Jasper Bell, How to Use Statistics to Win on Prediction Markets (X, 2026-12-14)"
+    },
+    {
+      "id": "kelly-no-edge",
+      "fn": "kelly",
+      "args": [0.4, 2.5],
+      "value": 0.0,
+      "published": 0.0,
+      "tolerance": 1e-9,
+      "source": "Jasper Bell, How to Use Statistics to Win on Prediction Markets (X, 2026-12-14)"
+    },
+    {
+      "id": "kelly-negative-is-zero",
+      "fn": "kelly",
+      "args": [0.3, 2.5],
+      "value": 0.0,
+      "published": 0.0,
+      "tolerance": 1e-9,
+      "source": "MarketScope (no published example)"
+    },
+    {
+      "id": "kelly-btc-full",
+      "fn": "kelly",
+      "args": [0.74, 1.5384615384615383],
+      "value": 0.2571428571428571,
+      "published": 0.257,
+      "tolerance": 0.0006,
+      "source": "Jasper Bell, How to Use Statistics to Win on Prediction Markets (X, 2026-12-14)"
+    },
+    {
+      "id": "kelly-btc-half",
+      "fn": "kelly",
+      "args": [0.74, 1.5384615384615383],
+      "options": {
+        "fraction": 0.5
+      },
+      "value": 0.12857142857142856,
+      "published": 0.129,
+      "tolerance": 0.0006,
+      "source": "Jasper Bell, How to Use Statistics to Win on Prediction Markets (X, 2026-12-14)"
+    },
+    {
+      "id": "kelly-m125-575",
+      "fn": "kelly",
+      "args": [0.575, 1.8],
+      "value": 0.0437499999999999,
+      "published": 0.044,
+      "tolerance": 0.0006,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "kelly-lagging-full",
+      "fn": "kelly",
+      "args": [0.4675, 2.3],
+      "value": 0.05788461538461542,
+      "published": 0.058,
+      "tolerance": 0.0006,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "kelly-lagging-quarter",
+      "fn": "kelly",
+      "args": [0.4675, 2.3],
+      "options": {
+        "fraction": 0.25
+      },
+      "value": 0.014471153846153856,
+      "published": 0.014,
+      "tolerance": 0.0006,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "kelly-quarter-capped",
+      "fn": "kelly",
+      "args": [0.95, 1.1111111111111112],
+      "options": {
+        "fraction": 0.25,
+        "cap": 0.02
+      },
+      "value": 0.02,
+      "published": 0.02,
+      "tolerance": 1e-9,
+      "source": "MarketScope (no published example)"
+    },
+    {
+      "id": "kelly-quarter-m110-55",
+      "fn": "kelly",
+      "args": [0.55, 1.9090909090909092],
+      "options": {
+        "fraction": 0.25,
+        "cap": 0.02
+      },
+      "value": 0.01375000000000001,
+      "source": "MarketScope (no published example)"
+    },
+    {
+      "id": "beta-7-3",
+      "fn": "beta_mean",
+      "args": [7, 3],
+      "value": 0.6428571428571429,
+      "published": 0.643,
+      "tolerance": 0.0006,
+      "source": "Jasper Bell, How to Use Statistics to Win on Prediction Markets (X, 2026-12-14)"
+    },
+    {
+      "id": "annualized-30-days",
+      "fn": "annualized_return",
+      "args": [0.03157894736842115, 30],
+      "value": 0.45975528601326077,
+      "published": 0.46,
+      "tolerance": 0.005,
+      "source": "Jasper Bell, How to Use Statistics to Win on Prediction Markets (X, 2026-12-14)"
+    },
+    {
+      "id": "annualized-300-days",
+      "fn": "annualized_return",
+      "args": [0.03157894736842115, 300],
+      "value": 0.03855142426348679,
+      "published": 0.039,
+      "tolerance": 0.0006,
+      "source": "Jasper Bell, How to Use Statistics to Win on Prediction Markets (X, 2026-12-14)"
+    },
+    {
+      "id": "price-ratio-44-47",
+      "fn": "closing_price_ratio",
+      "args": [2.272727272727273, 2.127659574468085],
+      "value": 0.06818181818181834,
+      "published": 0.068,
+      "tolerance": 0.0006,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "combo-1-legs-m120",
+      "fn": "combo_margin_kept",
+      "args": [[0.5], [1.8333333333333335]],
+      "value": 0.08333333333333326,
+      "published": 0.083,
+      "tolerance": 0.0006,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "combo-2-legs-m120",
+      "fn": "combo_margin_kept",
+      "args": [
+        [0.5, 0.5],
+        [1.8333333333333335, 1.8333333333333335]
+      ],
+      "value": 0.1597222222222221,
+      "published": 0.16,
+      "tolerance": 0.0006,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "combo-3-legs-m120",
+      "fn": "combo_margin_kept",
+      "args": [
+        [0.5, 0.5, 0.5],
+        [1.8333333333333335, 1.8333333333333335, 1.8333333333333335]
+      ],
+      "value": 0.22974537037037024,
+      "published": 0.23,
+      "tolerance": 0.0006,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "combo-4-legs-m120",
+      "fn": "combo_margin_kept",
+      "args": [
+        [0.5, 0.5, 0.5, 0.5],
+        [1.8333333333333335, 1.8333333333333335, 1.8333333333333335, 1.8333333333333335]
+      ],
+      "value": 0.2939332561728393,
+      "published": 0.294,
+      "tolerance": 0.0006,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "combo-5-legs-m120",
+      "fn": "combo_margin_kept",
+      "args": [
+        [0.5, 0.5, 0.5, 0.5, 0.5],
+        [
+          1.8333333333333335, 1.8333333333333335, 1.8333333333333335, 1.8333333333333335,
+          1.8333333333333335
+        ]
+      ],
+      "value": 0.3527721514917693,
+      "published": 0.353,
+      "tolerance": 0.0006,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "combo-6-legs-m120",
+      "fn": "combo_margin_kept",
+      "args": [
+        [0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+        [
+          1.8333333333333335, 1.8333333333333335, 1.8333333333333335, 1.8333333333333335,
+          1.8333333333333335, 1.8333333333333335
+        ]
+      ],
+      "value": 0.4067078055341218,
+      "published": 0.407,
+      "tolerance": 0.0006,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "lock-sum-196-214",
+      "fn": "lock_sum",
+      "args": [[1.96, 2.14]],
+      "value": 0.9774938012588212,
+      "published": 0.9775,
+      "tolerance": 6e-5,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "locked-return-196-214",
+      "fn": "locked_return",
+      "args": [[1.96, 2.14]],
+      "value": 0.02302439024390246,
+      "published": 0.023,
+      "tolerance": 0.0006,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "middle-m105-m105",
+      "fn": "middle_break_even",
+      "args": [1.9523809523809523, 1.9523809523809523],
+      "value": 0.024390243902439053,
+      "published": 0.024,
+      "tolerance": 0.0006,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "middle-unequal",
+      "fn": "middle_break_even",
+      "args": [1.9523809523809523, 1.8333333333333335],
+      "value": 0.08536585365853651,
+      "source": "MarketScope (no published example)"
+    },
+    {
+      "id": "brier-80-yes",
+      "fn": "brier",
+      "args": [[0.8], [1]],
+      "value": 0.03999999999999998,
+      "published": 0.04,
+      "tolerance": 1e-9,
+      "source": "Jasper Bell, How to Use Statistics to Win on Prediction Markets (X, 2026-12-14)"
+    },
+    {
+      "id": "brier-50",
+      "fn": "brier",
+      "args": [[0.5], [0]],
+      "value": 0.25,
+      "published": 0.25,
+      "tolerance": 1e-9,
+      "source": "Jasper Bell, How to Use Statistics to Win on Prediction Markets (X, 2026-12-14)"
+    },
+    {
+      "id": "brier-99-no",
+      "fn": "brier",
+      "args": [[0.99], [0]],
+      "value": 0.9801,
+      "published": 0.98,
+      "tolerance": 0.0006,
+      "source": "Jasper Bell, How to Use Statistics to Win on Prediction Markets (X, 2026-12-14)"
+    },
+    {
+      "id": "logloss-80-yes",
+      "fn": "log_loss",
+      "args": [[0.8], [1]],
+      "value": 0.2231435513142097,
+      "published": 0.223,
+      "tolerance": 0.0006,
+      "source": "Jasper Bell, How to Use Statistics to Win on Prediction Markets (X, 2026-12-14)"
+    },
+    {
+      "id": "logloss-50",
+      "fn": "log_loss",
+      "args": [[0.5], [0]],
+      "value": 0.6931471805599453,
+      "published": 0.693,
+      "tolerance": 0.0006,
+      "source": "Jasper Bell, How to Use Statistics to Win on Prediction Markets (X, 2026-12-14)"
+    },
+    {
+      "id": "logloss-99-no",
+      "fn": "log_loss",
+      "args": [[0.99], [0]],
+      "value": 4.605170185988091,
+      "published": 4.605,
+      "tolerance": 0.0006,
+      "source": "Jasper Bell, How to Use Statistics to Win on Prediction Markets (X, 2026-12-14)"
+    },
+    {
+      "id": "brier-skill",
+      "fn": "brier_skill",
+      "args": [0.24, 0.25],
+      "value": 0.040000000000000036,
+      "published": 0.04,
+      "tolerance": 1e-9,
+      "source": "MarketScope (no published example)"
+    },
+    {
+      "id": "t-clv-200",
+      "fn": "t_stat",
+      "args": [2.1, 6, 200],
+      "value": 4.949747468305833,
+      "published": 4.9,
+      "tolerance": 0.06,
+      "source": "Jasper Bell, How to Use Statistics to Win on Prediction Markets (X, 2026-12-14)"
+    },
+    {
+      "id": "t-outcomes-200",
+      "fn": "t_stat",
+      "args": [2.1, 45, 200],
+      "value": 0.6599663291074443,
+      "published": 0.7,
+      "tolerance": 0.05,
+      "source": "Jasper Bell, How to Use Statistics to Win on Prediction Markets (X, 2026-12-14)"
+    },
+    {
+      "id": "trades-needed-1c",
+      "fn": "trades_needed",
+      "args": [0.01, 0.45],
+      "value": 10993.5225,
+      "published": 11000,
+      "tolerance": 60,
+      "source": "Jasper Bell, How to Use Statistics to Win on Prediction Markets (X, 2026-12-14)"
+    },
+    {
+      "id": "trades-needed-2c",
+      "fn": "trades_needed",
+      "args": [0.02, 0.45],
+      "value": 2748.380625,
+      "published": 2750,
+      "tolerance": 10,
+      "source": "Jasper Bell, How to Use Statistics to Win on Prediction Markets (X, 2026-12-14)"
+    },
+    {
+      "id": "trades-needed-3c",
+      "fn": "trades_needed",
+      "args": [0.03, 0.45],
+      "value": 1221.5025000000003,
+      "published": 1200,
+      "tolerance": 25,
+      "source": "Jasper Bell, How to Use Statistics to Win on Prediction Markets (X, 2026-12-14)"
+    },
+    {
+      "id": "trades-needed-5c",
+      "fn": "trades_needed",
+      "args": [0.05, 0.45],
+      "value": 439.74089999999995,
+      "published": 440,
+      "tolerance": 5,
+      "source": "Jasper Bell, How to Use Statistics to Win on Prediction Markets (X, 2026-12-14)"
+    },
+    {
+      "id": "trades-needed-10c",
+      "fn": "trades_needed",
+      "args": [0.1, 0.45],
+      "value": 109.93522499999999,
+      "published": 110,
+      "tolerance": 5,
+      "source": "Jasper Bell, How to Use Statistics to Win on Prediction Markets (X, 2026-12-14)"
+    },
+    {
+      "id": "trades-needed-95c-trader",
+      "fn": "trades_needed",
+      "args": [0.02, 0.17],
+      "value": 392.2380250000001,
+      "published": 400,
+      "tolerance": 10,
+      "source": "Jasper Bell, How to Use Statistics to Win on Prediction Markets (X, 2026-12-14)"
+    },
+    {
+      "id": "positions-needed-1pct",
+      "fn": "trades_needed",
+      "args": [0.01, 0.89],
+      "value": 43002.316900000005,
+      "published": 43000,
+      "tolerance": 50,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "positions-needed-2pct",
+      "fn": "trades_needed",
+      "args": [0.02, 0.89],
+      "value": 10750.579225000001,
+      "published": 10700,
+      "tolerance": 60,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "positions-needed-3pct",
+      "fn": "trades_needed",
+      "args": [0.03, 0.89],
+      "value": 4778.0352111111115,
+      "published": 4800,
+      "tolerance": 25,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "positions-needed-5pct",
+      "fn": "trades_needed",
+      "args": [0.05, 0.89],
+      "value": 1720.0926759999998,
+      "published": 1700,
+      "tolerance": 25,
+      "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    }
+  ]
+}
