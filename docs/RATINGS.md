@@ -421,6 +421,21 @@ ratings-v1.1 fixes the inputs and nothing else. It uses play-by-play starters an
 - **Seen and retrospective seasons:** 2025 Δ MAE −0.010 (a labeled re-run; 2025 stays v1's one-time test); 2026 to date −0.016. Season simulation 2016–24: playoff Brier −0.0006 (−0.0011 to −0.0001), wins MAE −0.003.
 - **Live:** both versions write estimates. ratings-v1's forward test continues unchanged; the site shows v1.1, and past games keep v1's estimates, labeled.
 
+### The champion lens (MS-077), descriptive
+
+Pre-registered as Addendum AB (ADR-099; report `apps/football/reports/champion-lens.md`). It uses ratings-v1.1 on 2003–25, with 2003–15 from the archive replayed with frozen parameters (ADR-097).
+
+| Champion's rank (23 seasons)   | #1  | Top 3 | Top 5 |
+| ------------------------------ | --- | ----- | ----- |
+| Ratings, end of regular season | 2   | 9     | 15    |
+| Elo, end of regular season     | 5   | 11    | 18    |
+| Ratings, after the Super Bowl  | 8   | 14    | 20    |
+| Elo, after the Super Bowl      | 17  | 21    | 23    |
+
+- **Before the playoffs,** the ratings rank the champion about as well as Elo, SRS or point differential (all within noise). The simulation gave the eventual champion 13.5% on average, against 8.0% for a uniform guess.
+- **After the Super Bowl,** results-based tables rank the champion #1 far more often because they count the playoff wins. That is KenPom's pattern too. Efficiency ratings deliberately don't.
+- **Every playoff game (265):** ratings, Elo, SRS and market-implied ratings are within noise of each other, and the close is best, as in the regular season.
+
 ### Parameter comparison (fitted values vs published models)
 
 | Parameter                                | MarketScope (fitted 2016–22)               | Published                                                               |
@@ -458,3 +473,4 @@ ratings-v1.1 fixes the inputs and nothing else. It uses play-by-play starters an
 - 2026-10-18: ratings-v1 frozen, 2025 test run once, live forward test started (ADR-039).
 - 2026-10-18: season simulation added (MS-034, ADR-042). No change to the frozen rating parameters.
 - 2026-12-18: ratings-v1.1 (MS-060, ADR-077). Corrected who plays: starters from play-by-play, rule R6 (reserve lists, departures, timestamped depth charts), departed players counted as absent. Pre-registered, adopted on non-inferiority, live beside the frozen ratings-v1.
+- 2026-12-21: ratings archive 2003–15 (MS-076c, ADR-097) and the champion lens (MS-077, ADR-099). No parameter changes.

@@ -2523,3 +2523,23 @@ At that rate most kickoff windows would get no post-inactives estimate: Monday n
 - A game day now has a runner working for several hours, which is free for a public repository and used only while a kickoff is within 12 hours.
 - **Still exposed:** hourly news and the 4-a-day odds collection still lose runs.
 - **If GitHub stops firing triggers almost entirely,** the external scheduler (one token, Jack's approval) is the next step.
+
+## ADR-099 — MS-077: the ratings find the champion about as well as any efficiency table; KenPom's pattern comes from counting wins (2026-12-21)
+
+**Context.** Jack (2026-12-21): on KenPom's archive the final #1 is almost always the champion, and he wanted MarketScope Ratings tested thoroughly on the same lens. Jack decided the champion is an evaluation lens only: no rating changes because of it. The study was pre-registered as Addendum AB (#149) before any 2003–15 result, on the new ratings archive (ADR-097 amendment). By the standing power rule it is descriptive: 265 playoff games can't detect the ratings' all-games margin over Elo. Report: `apps/football/reports/champion-lens.md`.
+
+**Results** (ratings-v1.1, 2003–25, 23 champions):
+
+- **End of the regular season, the predictive checkpoint:** the champion ranked #1 2 times, top 3 9 times and top 5 15 times (median 4). Elo had 5 / 11 / 18, SRS 5 / 12 / 17, point differential 5 / 9 / 15. All overlap within their intervals.
+- **After the Super Bowl (hindsight):** our #1 was the champion 8 of 23 times and top 5 20 times. Elo's #1 was the champion 17 of 23 times and win percentage's 12. The difference is what each table counts. Elo and records reward the four playoff wins themselves, as KenPom's final table does for six tournament wins. Our ratings measure per-play efficiency and ignore wins (ADR-029), so a champion that won close playoff games barely moves.
+- **Every playoff game (265):** ratings 64.9% of winners, Elo 66.0%, SRS 63.4%, market-implied 62.6%, close 63.8%. Ratings vs Elo Δ log loss −0.006 (−0.022 to +0.008). Playoff games behave like regular-season games: no model separates, and the close is best.
+- **Pre-playoff bracket odds (the MS-034 simulation; its playoff field matched reality in all 23 seasons):** the eventual champion averaged 13.5% against a uniform 8.0%. Log loss −0.23 vs uniform (−0.57 to +0.15). It was our favorite 4 times and in our top 3 in 12 of 23 seasons. Calibration is reasonable.
+- **Diagnostics (exploratory):** in 7 of the 14 seasons where the champion ranked outside the top 3, its last regular-season game was started by someone other than its main QB, for example Denver 2015. Contenders resting starters, or an injured starter returning, can depress late-season ratings.
+
+**Decision.**
+
+- No change to any rating (Jack's rule). The site keeps showing efficiency ratings, with champion badges as hindsight labels (MS-076b).
+- **Not adopted:** adding playoff wins or results to the displayed rating to make "final #1 = champion" more frequent. It would make the table descriptive of outcomes rather than predictive, the trade-off KenPom avoids by being clear that its final table includes the tournament.
+- **Next candidate, if Jack wants it:** a pre-registered "rested or returning starter" factor. Down-weight a team-game whose starting QB isn't the team's main starter in the final regular-season weeks (point in time from starters), tested on all games by the factor rule. Its base rate among all contenders must be measured first: the 7 of 14 here has no comparison yet.
+
+**Consequences.** The honest answer to "does the model find the champion?": as well as Elo, SRS and point differential before the playoffs, within noise. That's top 5 two times in three, a favorite about once in six. A single-elimination bracket of 12–14 teams keeps it from doing much better. The KenPom-style final table is a hindsight display, and the site labels it that way.

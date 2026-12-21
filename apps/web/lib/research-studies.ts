@@ -925,4 +925,27 @@ export const MODEL_STUDIES: Study[] = [
     sample: { n: 966, unit: "games" },
     report: `${REPO}/research/reports/ms068-model-edge.md`,
   },
+  {
+    id: "MS-077",
+    title: "Do the ratings find the champion?",
+    question:
+      "KenPom's final #1 is usually the champion. How well do MarketScope Ratings identify the Super Bowl winner, before the playoffs and after?",
+    window:
+      "2003–25, 23 champions and 265 playoff games (2003–15 from the ratings archive); descriptive, no claim rule (Addendum AB)",
+    status: "no claim",
+    primary: {
+      label:
+        "Log loss of the champion's pre-playoff probability minus a uniform guess among the field (negative = better)",
+      estimate: "−0.23",
+      interval: "−0.57 to +0.15",
+    },
+    finding:
+      "Before the playoffs the eventual champion was top 5 in the ratings in 15 of 23 seasons but #1 only twice, and the simulation gave it 13.5% on average against 8.0% for a uniform guess. After the Super Bowl the champion is #1 in 8 of 23. Tables built on results rank it #1 far more often (Elo 17 of 23, win percentage 12 of 23), because they count the playoff wins themselves; that is most of KenPom's pattern. On every playoff game the ratings, Elo, SRS and market-implied ratings are within noise of each other (calling 63–66% of winners), and the close is best.",
+    exploratory: [
+      "In 7 of the 14 seasons where the champion ranked outside the top 3, someone other than its main QB started its last regular-season game (rest or injury, e.g. Denver 2015). A candidate for a future pre-registered factor, once its base rate among all contenders is known.",
+      "Pre-playoff probabilities look calibrated: teams given 20–35% won 6 titles against 6.5 expected.",
+    ],
+    sample: { n: 23, unit: "seasons" },
+    report: `${FOOTBALL_REPORTS}/champion-lens.md`,
+  },
 ];
