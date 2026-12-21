@@ -402,7 +402,7 @@ def test_the_latest_fallback_and_nothing_at_or_after_kickoff(conn):
 
 
 def test_the_watcher_sees_the_next_unplayed_kickoff(conn):
-    """kickoff.yml's watcher keeps running while a kickoff is within 12 hours (ADR-097)."""
+    """kickoff.yml's watcher keeps running while a kickoff is within 12 hours (ADR-101)."""
     from datetime import timedelta
 
     from marketscope_football.kickoff import WATCH_MINUTES, next_kickoff_minutes

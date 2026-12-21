@@ -1,7 +1,7 @@
 name: Kickoff windows
 
 # The post-inactives estimate (ratings-v1.2 timing addendum, design_v1_2_timing.py; ADR-084).
-# A game-day watcher (ADR-097): GitHub dropped almost every 10-minute scheduled run (2026-12-21: 3 of about
+# A game-day watcher (ADR-101): GitHub dropped almost every 10-minute scheduled run (2026-12-21: 3 of about
 # 110 fired in 19 hours), so one run loops every 10 minutes instead:
 # - a fast check finds games kicking off within 2 hours without a post-inactives estimate; if any, it polls
 #   ESPN's injuries feed (inactives come at kickoff - 90 and ESPN flags them within minutes) and estimates

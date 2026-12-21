@@ -2496,7 +2496,7 @@ So, for line shopping, the new venue mostly confirms the price rather than impro
 - Polymarket can join MS-073's venue secondaries in a later run.
 - If Polymarket's terms change, or it objects, the add-on directory is deleted and nothing else depends on it.
 
-## ADR-097 — Kickoff windows run as a game-day watcher, because GitHub drops scheduled runs (2026-12-21)
+## ADR-101 — Kickoff windows run as a game-day watcher, because GitHub drops scheduled runs (2026-12-21)
 
 **Context.** ADR-084's `kickoff.yml` ran every 10 minutes from GitHub's scheduler. On 2026-12-21 GitHub fired 3 of about 110 of those triggers in 19 hours. Every scheduled workflow lost runs:
 
