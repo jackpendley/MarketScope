@@ -61,6 +61,13 @@ def load(conn) -> pd.DataFrame:
             pin[gid] = -q.point
     is26 = m["season"] == 2026
     m.loc[is26, "open_line"] = m.loc[is26, "game_id"].map(pin)
+    return derive(m)
+
+
+def derive(m: pd.DataFrame) -> pd.DataFrame:
+    """Columns computed from the openers and closes (MS-068's features); idempotent, so a caller that swaps in other
+    openers (the Addendum AA confirmation) calls it again."""
+    m = m.copy()
     m["close_line"] = m["nflverse_close_margin"]
     m["close_total"] = m["nflverse_close_total"]
     m["edge_close"] = m["close_margin"] - m["close_line"]
