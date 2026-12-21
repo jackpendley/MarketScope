@@ -2441,3 +2441,10 @@ D3's CLV holds on every source, including the bridge (+0.46 to +1.23). The line-
 - The synthetic seed gains a finished prior season of rating snapshots (weeks 0–22, labeled synthetic) so e2e can switch seasons.
 
 **Consequences.** The picker no longer offers a week that doesn't exist for the selected season, and URLs stay explicit and shareable (`?season=2020&week=21`). The full week list is ≤ 25 seasons × 23 weeks, small enough to send with every page.
+
+**Amendment (MS-076b, 2026-12-21): the champion highlight.**
+
+- `seasonOutcomes(db, season)` reads the season's final playoff scores from `nfl_games`. The Super Bowl winner is the champion; every other playoff team is named by the round it lost. It returns nothing until the Super Bowl is final, so the season in progress never shows results.
+- `/ratings` adds a "Playoffs" column next to W-L, with a ★ Champion badge and an accent bar on the champion's row (text plus color, never color alone). `/projections` shows the same badge beside each team. Team pages say "2025 result: Won the Super Bowl", or "Missed the playoffs".
+- **Shown on every week of a finished season**, so you can see where the champion ranked in week 8. A legend on each page says these are results shown for hindsight comparison, and that each table uses only games played by the week shown. Rule 1 holds: the outcome never feeds any rating; it is a label beside one.
+- Playoff seeds are not shown yet. nflverse doesn't publish them, and deriving them from the tiebreakers belongs with MS-077.

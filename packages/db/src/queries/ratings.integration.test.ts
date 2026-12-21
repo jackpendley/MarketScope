@@ -6,6 +6,7 @@ import {
   ratingsForWeek,
   ratingVersion,
   ratingWeeks,
+  seasonOutcomes,
   teamGames,
   teamRatingHistory,
   teamStaff,
@@ -167,6 +168,53 @@ async function seed() {
     },
   ]);
 }
+
+describe("seasonOutcomes", () => {
+  const game = (
+    type: string,
+    week: number,
+    home: string,
+    away: string,
+    hs: number | null,
+    as: number | null,
+  ) => ({
+    gameId: `2019_${week}_${away}_${home}`,
+    season: 2019,
+    gameType: type,
+    week,
+    kickoffUtc: `2020-01-${String(week - 8).padStart(2, "0")}T18:00:00.000Z`,
+    homeTeam: home,
+    awayTeam: away,
+    neutralSite: type === "SB",
+    divisionGame: false,
+    homeScore: hs,
+    awayScore: as,
+  });
+
+  it("names the champion and each playoff team's exit round once the Super Bowl is final", async () => {
+    await db
+      .insert(nflTeams)
+      .values([...["KC", "LV", "DEN", "LAC", "SF"].map((t) => team(t)), team("OAK", "LV")]);
+    await db.insert(nflGames).values([
+      game("REG", 17, "KC", "LAC", 31, 21),
+      game("WC", 18, "DEN", "LAC", 20, 17),
+      game("DIV", 19, "KC", "DEN", 30, 10),
+      game("CON", 20, "KC", "OAK", 35, 24), // the season's abbreviation; keyed by franchise
+      game("SB", 21, "SF", "KC", null, null),
+    ]);
+    // Before the Super Bowl is final the season shows no results at all.
+    expect((await seasonOutcomes(db, 2019)).size).toBe(0);
+    await sql`UPDATE nfl_games SET home_score = 20, away_score = 31 WHERE game_type = 'SB'`;
+    expect(Object.fromEntries(await seasonOutcomes(db, 2019))).toEqual({
+      KC: "champion",
+      SF: "lost_sb",
+      LV: "lost_conf",
+      DEN: "lost_div",
+      LAC: "lost_wc",
+    });
+    expect((await seasonOutcomes(db, 2020)).size).toBe(0);
+  });
+});
 
 describe("ratings queries", () => {
   it("returns nothing on an empty database", async () => {

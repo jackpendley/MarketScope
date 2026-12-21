@@ -56,6 +56,28 @@ test.describe("ratings", () => {
     await expect(page).toHaveURL(new RegExp(`season=${SYNTHETIC_SEASON - 1}&week=19`));
   });
 
+  test("a finished season marks its champion and every playoff exit; the current one doesn't", async ({
+    page,
+  }) => {
+    await page.goto(`/ratings?season=${SYNTHETIC_SEASON - 1}`);
+    await expect(page.getByRole("columnheader", { name: "Playoffs" })).toBeVisible();
+    await expect(page.getByText(/Super Bowl champion\./)).toBeVisible();
+    const phi = page.getByRole("row").filter({ hasText: "Philadelphia Eagles" });
+    await expect(phi).toContainText("★ Champion");
+    await expect(page.getByRole("row").filter({ hasText: "Kansas City Chiefs" })).toContainText(
+      "Lost SB",
+    );
+    // Hindsight on every week of a finished season, including the preseason table.
+    await page.goto(`/ratings?season=${SYNTHETIC_SEASON - 1}&week=0`);
+    await expect(phi).toContainText("★ Champion");
+    // The team page names the result; the current season shows none.
+    await page.goto(`/teams/PHI?season=${SYNTHETIC_SEASON - 1}`);
+    await expect(page.getByText(/result: Won the Super Bowl/)).toBeVisible();
+    await page.goto("/ratings");
+    await expect(page.getByRole("columnheader", { name: "Playoffs" })).toHaveCount(0);
+    await expect(page.getByText("★ Champion")).toHaveCount(0);
+  });
+
   test("without JavaScript a changed season drops the old season's week", async ({ page }) => {
     // What the plain form submits: the current season's week 3 with the season switched.
     await page.goto(`/ratings?from=${SYNTHETIC_SEASON}&season=${SYNTHETIC_SEASON - 1}&week=3`);

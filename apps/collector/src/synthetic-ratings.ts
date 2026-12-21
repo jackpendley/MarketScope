@@ -1,6 +1,7 @@
 // SYNTHETIC MarketScope Ratings for demo/e2e databases (MS-033): eight teams, four weekly snapshots
-// (plus a finished prior season of snapshots, weeks 0-22), played and upcoming games, coaching staff, pre-kickoff model estimates, QB names, closing lines
-// and a one-time test record. Every value is generated (model_version "synthetic-demo"), so the UI
+// (plus a finished prior season: snapshots for weeks 0-22 and its playoff games), played and
+// upcoming games, coaching staff, pre-kickoff model estimates, QB names, closing lines and a
+// one-time test record. Every value is generated (model_version "synthetic-demo"), so the UI
 // shows its synthetic-data banner. Never real model output.
 //
 // The upcoming week's BUF-MIA and DAL-PHI games link to the synthetic odds events of the same teams
@@ -242,6 +243,32 @@ export async function seedSyntheticRatings(db: Database, now: Date): Promise<num
       }),
     );
   await db.insert(ratingSnapshots).values([...prior, ...snaps]);
+
+  // The prior season's synthetic playoffs, so the champion highlight has a finished season: PHI
+  // beats KC (the top-rated team) in the Super Bowl. Generated results, not a real bracket.
+  const playoffs: [string, number, string, string, number, number][] = [
+    ["WC", 19, "BUF", "MIA", 27, 20],
+    ["WC", 19, "DEN", "LAC", 23, 20],
+    ["DIV", 20, "KC", "DEN", 30, 17],
+    ["CON", 21, "KC", "BUF", 24, 21],
+    ["CON", 21, "PHI", "DAL", 31, 14],
+    ["SB", 22, "KC", "PHI", 17, 24],
+  ];
+  await db.insert(nflGames).values(
+    playoffs.map(([gameType, week, home, away, hs, as], i) => ({
+      gameId: `${season - 1}_${week}_${away}_${home}`,
+      season: season - 1,
+      gameType,
+      week,
+      kickoffUtc: new Date(now.getTime() - (300 - 7 * (week - 19) - i) * DAY).toISOString(),
+      homeTeam: home,
+      awayTeam: away,
+      neutralSite: gameType === "SB",
+      divisionGame: false,
+      homeScore: hs,
+      awayScore: as,
+    })),
+  );
 
   // Synthetic season projections per snapshot week: smooth functions of the synthetic ratings (not
   // simulated), with divisions summing to one and win distributions binomial over 17 games.

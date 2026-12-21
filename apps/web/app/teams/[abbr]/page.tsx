@@ -6,6 +6,7 @@ import {
   ratingsForWeek,
   ratingVersion,
   ratingWeeks,
+  seasonOutcomes,
   teamGames,
   teamRatingHistory,
   teamProjectionHistory,
@@ -15,6 +16,7 @@ import {
 import { DataUnavailable, Notice } from "@/components/data-states";
 import { RatingTrend } from "@/components/rating-trend";
 import { SeasonOutlook } from "@/components/season-outlook";
+import { PLAYOFF_TEXT, PlayoffBadge } from "@/components/playoff-badge";
 import { SeasonWeekPicker } from "@/components/season-week-picker";
 import {
   fixed,
@@ -138,14 +140,15 @@ export default async function TeamPage(props: PageProps<"/teams/[abbr]">) {
       const at = resolveWeek(weeks, q);
       if (!at) data = null;
       else {
-        const [league, history, games, staff, outlook] = await Promise.all([
+        const [league, history, games, staff, outlook, outcomes] = await Promise.all([
           ratingsForWeek(db, { version, ...at }),
           teamRatingHistory(db, { version, team, season: at.season }),
           teamGames(db, { version, team, season: at.season }),
           teamStaff(db, { team, season: at.season }),
           teamProjectionHistory(db, { version, team, season: at.season }),
+          seasonOutcomes(db, at.season),
         ]);
-        data = { version, weeks, at, league, history, games, staff, outlook };
+        data = { version, weeks, at, league, history, games, staff, outlook, outcomes };
       }
     }
   } catch (err) {
@@ -160,7 +163,8 @@ export default async function TeamPage(props: PageProps<"/teams/[abbr]">) {
       </Notice>
     );
 
-  const { version, weeks, at, league, history, games, staff, outlook } = data;
+  const { version, weeks, at, league, history, games, staff, outlook, outcomes } = data;
+  const result = outcomes.get(team);
   const r = league.find((x) => x.team === team);
   if (!r) notFound();
   const n = league.length;
@@ -184,6 +188,15 @@ export default async function TeamPage(props: PageProps<"/teams/[abbr]">) {
             {record(r)} · {r.division}
           </span>
         </h1>
+        {outcomes.size > 0 && (
+          <p className="text-sm">
+            <PlayoffBadge result={result} />{" "}
+            <span className="text-muted">
+              {at.season} result: {result ? PLAYOFF_TEXT[result] : "Missed the playoffs"}{" "}
+              (hindsight; not used by the ratings).
+            </span>
+          </p>
+        )}
         <p className="text-sm text-muted">
           Model estimates after {weekLabel(at.season, at.week)} {at.season} (point-in-time, model{" "}
           {version}).
