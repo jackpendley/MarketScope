@@ -2186,6 +2186,22 @@ The first `place-openers` run placed 13 positions using first quotes from 2026-1
 
 **Consequences.** Jack now has a points-based value for every player at every position, built from who was on the field. The data supports it as a measurement: values are on the points scale and the QB and offense values are stable. It doesn't yet support it as a forecasting gain beyond v1.2's simpler availability term.
 
+**Amendment (2026-12-21): QB diagnostics** (`apps/football/research_only/ms067_qb_diagnostics.py`, `reports/ms067-qb-diagnostics.md`; exploratory, after Jack questioned Mahomes at 1.3 WAR and Tagovailoa among the 2025 leaders). Nothing here changes the registered result.
+
+- **The values are forecast-scale, not descriptive.**
+  - λ 3000 recovers about 17% of a planted QB effect on the real lineups.
+  - Within a season, offenses that changed QB moved 3.7× the window values' difference.
+  - Out of sample, using the previous season's window value, the move is about the predicted size: slope 0.93 (0.21 to 1.81). Raw EPA per dropback overstates the forecastable difference about ninefold (0.11).
+  - So the shrunk values are right for the model, but they don't describe a season. Charting-based WAR (Mahomes at 3–4) is descriptive.
+- **A descriptive season value exists.** A one-season plus-minus with the QB penalty that cross-validation prefers (λ 300; every other group prefers 3000) puts 2025's best QBs at 3–4 WAR: Stafford, Maye, Allen, Mahomes.
+- **Replacement level is too high.** Backups are shrunk toward average, so QB replacement is about −0.006 per play. Their raw EPA per dropback is 0.15–0.18 below the starters'.
+- **Tagovailoa is a window artefact.** The window weights 2023–25 equally. His 2024 was +0.221 EPA per dropback and his 2025 +0.030; by 2025 season value he ranks 18th of 42.
+- **Deviation:** the pre-registration promised variant C3b (the QB term replaced by player value) as a reported result. The runner didn't compute it. It is added to MS-067b.
+- **Next: MS-067b, pre-registered before it runs.** Two published values per player:
+  - a season value (one season, a cross-validated penalty per group, replacement from actual backups);
+  - a forecast value (the window with season weights chosen out of sample on next-season prediction).
+  - C3b is computed for both. ratings-v1.4 waits for it.
+
 ## ADR-092 — Evidence levels and power on every research card (MS-070) (2026-12-21)
 
 **Context.** One of the two quant notes (ADR-090) ranks evidence in four levels. Many `/research` results end "inconclusive" or "no claim" without saying whether the sample could ever have found the effect. The ROADMAP plan had the runners record `sd`, `n` and power fields. That means re-running every registered runner, and with the lake rebuilt since, the registered numbers could move.
