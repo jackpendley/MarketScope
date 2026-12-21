@@ -1969,3 +1969,58 @@ A failing feed no longer blocks the other one; the job logs what it got and then
 - **Live inputs:** the news feed is read from `nfl_news_status` at each run, point in time (`load_news`).
 
 **Consequences.** The honest evidence for v1.2 is forward, and 2025–26 give no sign of a gain, so expectations are modest. If gate 2 fails twice (at 40 and at 100 games), v1.2 is retired.
+
+## ADR-086 — Player value for every position: offensive-line pass protection passes; the rest is noise (MS-066) (2026-12-21)
+
+**Context.** Jack asked that every position be valued with advanced stats (Next Gen Stats and similar), free first, with a harder look for offensive-line data. MS-066 was pre-registered in `ratings/design_ms066.py` (4181a49) before any candidate was computed.
+
+- Ten groups, 24 candidates, all built on ratings-v1.2's recorded matrix and fitted on 2018–22 (PFR advanced stats start in 2018).
+- One candidate per group was chosen in-sample, then tested on 2023–24.
+- Reports: `apps/football/reports/ms066-player-value.md` and `ms066-external-checks.md`.
+
+**Results.**
+
+- **Kept: OL-b, pass-protection plus-minus.**
+  - What it is: each lineman's role is weighted by a ridge regression of his team's pressures allowed per dropback (PFR) on the linemen's snap shares, with opponent-defense effects, refitted weekly and point in time.
+  - 2023–24: Δ margin MAE −0.028 (−0.062 to +0.006); Δ log loss −0.0021 (−0.0040 to −0.0003), an interval that excludes zero.
+  - 2025 (seen) and 2026 (retrospective): −0.005 each, the same direction.
+- **External check (research only).** Play-level pass-protection plus-minus from on-field lineups (participation 2020–22, NGS-sourced; FTN's 2023+ not used), 224 linemen:
+  - OL-b correlates r = +0.41 (ρ +0.42);
+  - the contract market prior only +0.17.
+
+  The paid gate (PFF) stays closed: a free measure carries real signal on linemen.
+
+- **Not kept.** Each group's choice failed its rule:
+  - Front seven (stops per snap): −0.002.
+  - Secondary (market prior): +0.004.
+  - Receivers (target share × EPA per target): +0.019, interval above zero. Efficiency adds noise to target share.
+  - RBs (touch share × market prior): t −1.2.
+  - QB CPOE: the wrong sign (t −2.3) beside the EPA-based QB term.
+  - Pressure-to-sack rate: t −0.6.
+  - Kicker (field-goal points over expected): t +1.6.
+  - Team pass-rush versus protection: t −1.4.
+  - Team explosive plays: t +1.6, with −0.022 on 2023–24 but below the t bar.
+- **Holm across the ten groups:** no in-sample t survives (smallest adjusted p 0.178).
+
+**Recorded deviations** (in the code and the report, before computing):
+
+- nflfastR has no field-goal make probability, so a logistic make-by-distance model fitted on earlier seasons is used.
+- Multipliers are 1 in a source's first season.
+- The OL ridge standardizes within its window.
+- ESPN's win-rate tables weren't copied: they cover only the top-ranked linemen, and a hand copy isn't reproducible.
+
+**Decision.**
+
+- **ratings-v1.3 will be pre-registered as v1.2 plus OL-b** (linemen valued by pass-protection plus-minus), fitted on 2016–22 where possible. OL-b's inputs start in 2018, so the fit is 2018–22 and the design says so. Then gate 1 and live as a candidate.
+- **Licence classes are in code** (`data_licenses.py`):
+  - nflverse is CC-BY;
+  - NGS, PFR, OverTheCap, ffverse and the news feeds are model input only: derived values may be shown, raw tables never;
+  - FTN data is research only.
+
+  A test fails if product code calls a research-only loader. Research-only scripts live in `apps/football/research_only/`, outside the package.
+
+**Consequences.**
+
+- The data's answer to "value every position with advanced stats" is narrow. Usage and quality measures for most positions add nothing the team ratings, the QB term and snap roles don't already carry, at least not beyond noise on 2,300 games.
+- The one position where a free quality measure helps is the one Jack flagged as weakest: the offensive line.
+- Next Gen Stats entered as candidates (receiver efficiency, RB rush yards over expected) and didn't pass. Its other use is display: derived values on team and player pages, later.
