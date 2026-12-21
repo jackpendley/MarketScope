@@ -1164,6 +1164,7 @@ with the same favourite in 99%+. Scoring follows the evaluation protocol fixed e
 bootstrap for claims, Holm within each family, 2025 and 2026 labelled and also reported without them.
 
 Known going in:
+
 - the model's P(cover the close) is worse than a coin flip (ADR-038);
 - market ML found no exploitable value (MS-046);
 - MS-057's slope (the market moving toward the ratings from 6 days out) was +0.116 in discovery and +0.122
@@ -1173,6 +1174,7 @@ Jack's question: when the model disagrees with the line by several points (Lions
 0.7), is that value, and can the size of the disagreement size a bet?
 
 **Lines.**
+
 - **Close:** nflverse's close for every game (as a home margin).
 - **Open:** Sportsbook Reviews' "Open" for 2016–21 (local, research only), and for 2026 Pinnacle's line at
   kickoff − 6 days from `line_moves` (MS-057's decision time).
@@ -1180,6 +1182,7 @@ Jack's question: when the model disagrees with the line by several points (Lions
 - Prices are −110 on both sides when the source has none.
 
 **Model margins** (out of sample: each test season's layer is fitted only on earlier seasons):
+
 - **Open-time margin:** ratings only (unit channels, special teams, home), OLS on 2016…s−1 of the
   walk-forward rating features. No QB or injury input: the week's news isn't known at the opener.
 - **Close-time margin:** ratings-v1.2's full layer (QB, inactives, availability, pairing), OLS on 2016…s−1
@@ -1188,6 +1191,7 @@ Jack's question: when the model disagrees with the line by several points (Lions
   edge's sign.
 
 **E1, edge against the close** (2019–26, about 2,200 games; Jack's example at the close):
+
 - **Primary:** logistic slope of "home covers the close" on the close-time edge (pushes excluded). Claim if
   the season-block interval is above 0.
 - **Family E1-k:** cover rate and return at −110 betting the edge's side when |edge| ≥ k,
@@ -1195,6 +1199,7 @@ Jack's question: when the model disagrees with the line by several points (Lions
 
 **E2, edge at the opener** (2019–21 and 2026; the realistic form of the Lions example: the number is bet
 when it is posted):
+
 - **Primary:** OLS slope of the move (close − open) on the open-time edge, MS-057's test on four seasons.
   Claim if the season-block interval is above 0.
 - **Family E2-k,** k ∈ {1, 2, 3, 4, 5}, betting the edge's side at the opener:
@@ -1204,6 +1209,7 @@ when it is posted):
   Claim per k on the return (season-block, Holm). CLV is reported, but CLV is not profit.
 
 **E3, sizing** (descriptive; no claim):
+
 - **Calibration:** P(cover at the opener | edge) by logistic regression, rolling origin.
 - **Stakes compared:** flat 1 unit; proportional to |edge| (1 unit per 3 points, capped at 2); quarter-Kelly
   from the calibrated probability at −110, capped at 2% of the bankroll, never negative.
@@ -1212,6 +1218,7 @@ when it is posted):
   excludes 0.
 
 **D3, line-movement model** (2019–21 and 2026):
+
 - **Target:** the move, close − open (home margin points).
 - **Features known at the opener:**
   - open-time edge, open spread and open total;
@@ -1228,6 +1235,7 @@ when it is posted):
 
 **D4, systems catalogue** (each a fixed rule; return at −110 and CLV; Holm across the eight; season-block
 intervals; seasons as stated):
+
 1. Open-time edge ≥ 3 whose side crosses 3 or 7 between the opener and the model margin (2019–21, 2026).
 2. Home underdog at the close with close-time edge ≥ 3 for it (2019–26).
 3. Divisional underdog with close-time edge ≥ 3 (2019–26).
