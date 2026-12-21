@@ -62,18 +62,19 @@ def stage1(d: pd.DataFrame, target: str, lam: float | None = None) -> tuple[pd.D
     return values(dz, ridge(dz.X, y, dz.n_players, lam)), lam, err
 
 
-def game_stats(seasons: list[int], games: pd.DataFrame) -> pd.DataFrame:
+def game_stats(seasons: list[int], games: pd.DataFrame, refresh: bool | set[int] = False) -> pd.DataFrame:
     """Per player-game: every numerator and denominator the box-score features use. Exposure ("plays") is the
-    player's snaps on his side of the ball (snap counts, available every season including 2026)."""
+    player's snaps on his side of the ball (snap counts, available every season including 2026). `refresh` re-reads
+    those seasons' nflverse files (live estimates, ratings-v1.4)."""
     from ..pbp import load_season
     from .player_data import snap_counts
 
-    sc = snap_counts(seasons)
+    sc = snap_counts(seasons, refresh)
     off = sc["group"].isin(["ol", "skill", "rb", "qb"])
     sc["plays"] = np.where(off, sc["offense_snaps"], sc["defense_snaps"])
     team_plays = sc[off].groupby(["game_id", "team"])["offense_snaps"].max().rename("team_plays")
     g = sc[["game_id", "team", "player", "plays"]].join(team_plays, on=["game_id", "team"])
-    ps = player_stats_full(seasons)
+    ps = player_stats_full(seasons, refresh)
     ps["dropbacks"] = ps["attempts"].fillna(0) + ps["sacks_suffered"].fillna(0)
     ps["cpoe_x_att"] = ps["passing_cpoe"].fillna(0) * ps["attempts"].fillna(0)
     ps["tackles_all"] = ps["def_tackles_solo"].fillna(0) + ps["def_tackle_assists"].fillna(0)
@@ -82,19 +83,19 @@ def game_stats(seasons: list[int], games: pd.DataFrame) -> pd.DataFrame:
             "receiving_air_yards", "receiving_epa", "def_sacks", "def_qb_hits", "def_tackles_for_loss", "ball",
             "tackles_all"]
     g = g.merge(ps[["game_id", "player"] + keep], on=["game_id", "player"], how="outer")
-    pf = pfr_passing(seasons).rename(columns={"sacked": "sacked_pfr"})[["game_id", "player", "pressured", "sacked_pfr"]]
+    pf = pfr_passing(seasons, refresh).rename(columns={"sacked": "sacked_pfr"})[["game_id", "player", "pressured", "sacked_pfr"]]
     g = g.merge(pf, on=["game_id", "player"], how="left")
-    dfn = pfr_defense(seasons).rename(columns={"tackles": "tackles_pfr", "targets": "def_targets"})
+    dfn = pfr_defense(seasons, refresh).rename(columns={"tackles": "tackles_pfr", "targets": "def_targets"})
     g = g.merge(dfn[["game_id", "player", "pressures", "missed", "tackles_pfr", "yards_allowed", "def_targets"]],
                 on=["game_id", "player"], how="left")
     kw = {}
     for r in games.itertuples(index=False):
         kw[(r.season, r.week, r.home)] = kw[(r.season, r.week, r.away)] = r.game_id
-    ng = ngs_rushing(seasons)
+    ng = ngs_rushing(seasons, refresh)
     ng["game_id"] = [kw.get((s, w, t)) for s, w, t in zip(ng["season"], ng["week"], ng["team"])]
     g = g.merge(ng.dropna(subset=["game_id"])[["game_id", "player", "ryoe", "attempts"]]
                 .rename(columns={"attempts": "ngs_att"}), on=["game_id", "player"], how="left")
-    ftn = ftn_charting(seasons).merge(play_values(seasons)[["game_id", "play_id", "receiver_player_id"]],
+    ftn = ftn_charting(seasons, refresh).merge(play_values(seasons, refresh)[["game_id", "play_id", "receiver_player_id"]],
                                       on=["game_id", "play_id"], how="left")
     passers = pd.concat([load_season(s).select("game_id", "play_id", "passer_id").to_pandas() for s in seasons if s >= 2022])
     ftn = ftn.merge(passers, on=["game_id", "play_id"], how="left")
@@ -103,7 +104,7 @@ def game_stats(seasons: list[int], games: pd.DataFrame) -> pd.DataFrame:
     qf = ftn.groupby(["game_id", "passer_id"])["is_qb_fault_sack"].sum().reset_index() \
         .rename(columns={"passer_id": "player", "is_qb_fault_sack": "qb_fault"})
     g = g.merge(rec, on=["game_id", "player"], how="left").merge(qf, on=["game_id", "player"], how="left")
-    olb = ol_game_multipliers(seasons, games)
+    olb = ol_game_multipliers(seasons, games, refresh)
     g = g.merge(olb, on=["game_id", "player"], how="left")
     g["olb_games"] = g["olb_sum"].notna().astype(float)
     g["season"] = g["game_id"].str[:4].astype(int)
@@ -114,14 +115,14 @@ def game_stats(seasons: list[int], games: pd.DataFrame) -> pd.DataFrame:
     return g.dropna(subset=["kickoff"])
 
 
-def ol_game_multipliers(seasons: list[int], games: pd.DataFrame) -> pd.DataFrame:
+def ol_game_multipliers(seasons: list[int], games: pd.DataFrame, refresh: bool | set[int] = False) -> pd.DataFrame:
     """game_id, player, olb_sum: MS-066's OL-b multiplier for each lineman-game (point in time)."""
     from .availability_adj import load_snaps
     from .ms066 import dropbacks, ridge_multiplier
 
-    press = pfr_passing(seasons).groupby(["game_id", "team"])[["pressured"]].sum()
+    press = pfr_passing(seasons, refresh).groupby(["game_id", "team"])[["pressured"]].sum()
     rate = (press["pressured"] / dropbacks(seasons).reindex(press.index)).dropna()
-    snaps = load_snaps(seasons)
+    snaps = load_snaps(seasons, refresh)
     rid = ridge_multiplier(games, snaps, rate, sign=-1.0)
     ol = snaps[snaps["group"] == "ol"][["game_id", "player"]].copy()
     ol["olb_sum"] = [rid.get((g, p)) for g, p in zip(ol["game_id"], ol["player"])]

@@ -29,6 +29,7 @@ NEWS_COLUMNS = ["source", "gsis_id", "team", "position", "status", "fantasy_stat
                 "source_updated_at", "first_seen_at"]
 MEM_FEATURES = tuple(f"avail_mem_{g}" for g in GROUPS)
 PAIRING = "qb_hc_new_diff"
+AVAIL_VALUE = "avail_value"  # ratings-v1.4: (p - a) x player value, home minus away
 
 
 def load_news(conn, now: pd.Timestamp) -> pd.DataFrame:
@@ -147,9 +148,10 @@ def head_coaches() -> dict[tuple[str, str], str]:
 
 def v12_table(games: pd.DataFrame, last: int, starters: pd.DataFrame, inactives: bool,
               injuries: pd.DataFrame | None = None, refresh: bool | set[int] = False,
-              hc: dict | None = None, ol_pm: bool = False) -> pd.DataFrame:
+              hc: dict | None = None, ol_pm: bool = False, player_value: bool = False) -> pd.DataFrame:
     """game_id plus the home-minus-away memory-matched availability (receivers by target share) and the
-    QB-head coach pairing, for every game in `games` from 2013 on (point in time). `ol_pm` (ratings-v1.3,
+    QB-head coach pairing, for every game in `games` from 2013 on (point in time). `player_value` (ratings-v1.4,
+    design_v1_4.py) adds AVAIL_VALUE, the (p - a) x player value term (player_values_v1_4.py). `ol_pm` (ratings-v1.3,
     design_v1_3.py): each lineman's role times his pass-protection multiplier (MS-066 OL-b)."""
     from .design_v1_2 import NEW_PAIR_GAMES
 
@@ -159,6 +161,15 @@ def v12_table(games: pd.DataFrame, last: int, starters: pd.DataFrame, inactives:
     if ol_pm:
         pg = pg.assign(b=pg["b"].to_numpy() * ol_multipliers(games, pg, refresh))
     mem = memory_features(pg, MEMORY_HALF_LIFE).to_dict("index")
+    value = {}
+    if player_value:
+        from .ms067 import game_stats
+        from .player_value import player_positions
+        from .player_values_v1_4 import load, team_terms
+
+        need = pg[pg["season"] >= 2016]
+        gs = game_stats(list(range(2015, last + 1)), games, refresh)
+        value = team_terms(need, games, gs, player_positions(), load())
     st = starters.merge(games[["game_id", "game_type"]], on="game_id", how="left")
     starts = pair_starts(st, hc if hc is not None else head_coaches())
     zero = dict.fromkeys(MEM_FEATURES, 0.0)
@@ -167,5 +178,8 @@ def v12_table(games: pd.DataFrame, last: int, starters: pd.DataFrame, inactives:
         h, a = mem.get((g.game_id, g.home), zero), mem.get((g.game_id, g.away), zero)
         sh, sa = starts.get((g.game_id, g.home)), starts.get((g.game_id, g.away))
         new = lambda s: float(s is not None and s < NEW_PAIR_GAMES)  # noqa: E731
-        rows.append({"game_id": g.game_id, **{f: h[f] - a[f] for f in MEM_FEATURES}, PAIRING: new(sh) - new(sa)})
+        row = {"game_id": g.game_id, **{f: h[f] - a[f] for f in MEM_FEATURES}, PAIRING: new(sh) - new(sa)}
+        if player_value:
+            row[AVAIL_VALUE] = value.get((g.game_id, g.home), 0.0) - value.get((g.game_id, g.away), 0.0)
+        rows.append(row)
     return pd.DataFrame(rows)

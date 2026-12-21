@@ -39,6 +39,7 @@ class ModelSpec:
     memory: bool = False  # memory-matched availability, receiver targets, QB-head coach pairing (v1.2)
     news: bool = False  # ESPN and Sleeper news in live estimates (v1.2)
     ol_pm: bool = False  # linemen's role weighted by pass-protection plus-minus (v1.3, MS-066 OL-b)
+    player_value: bool = False  # availability as (p - a) x player value, one feature (v1.4, MS-067b C3)
 
 
 V1 = ModelSpec(MODEL_VERSION, PARAMS_PATH, PARAMS_PATH.with_name("simulation.json"), "R5", False)
@@ -49,6 +50,9 @@ V1_2 = ModelSpec("ratings-v1.2", PARAMS_PATH.with_name("params_v1_2.json"), PARA
                  "R6", True, inactives=True, depth_lead_minutes=75, memory=True, news=True)
 V1_3 = ModelSpec("ratings-v1.3", PARAMS_PATH.with_name("params_v1_3.json"), PARAMS_PATH.with_name("simulation_v1_3.json"),
                  "R6", True, inactives=True, depth_lead_minutes=75, memory=True, news=True, ol_pm=True)
+V1_4 = ModelSpec("ratings-v1.4", PARAMS_PATH.with_name("params_v1_4.json"), PARAMS_PATH.with_name("simulation_v1_4.json"),
+                 "R6", True, inactives=True, depth_lead_minutes=75, memory=True, news=True, player_value=True)
+FROZEN_PARAMS_V1_4_SHA256: str | None = None  # pinned once fitted (reports/ratings-v1.4.md)
 FROZEN_PARAMS_V1_3_SHA256: str | None = None  # pinned once fitted (reports/ratings-v1.3.md)
 FROZEN_PARAMS_V1_2_SHA256 = "dd7707d7e94bea3625bdff5813a0c9a6a6c22d7436e6e0bae8976bc3f96d142b"  # fitted, gate 1 passed 2026-12-21 (reports/ratings-v1.2.md)
 
@@ -67,7 +71,7 @@ def live_specs() -> list[ModelSpec]:
     """Versions in the live forward test: ratings-v1 always (pre-registered, ADR-039), ratings-v1.1 and
     ratings-v1.2 and ratings-v1.3 once fitted and through their pre-live checks (their params files exist
     only then)."""
-    return [s for s in (V1, V1_1, V1_2, V1_3) if s.params_path.exists()]
+    return [s for s in (V1, V1_1, V1_2, V1_3, V1_4) if s.params_path.exists()]
 
 
 def shown_spec() -> ModelSpec:
