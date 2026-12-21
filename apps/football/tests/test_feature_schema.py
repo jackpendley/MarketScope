@@ -69,3 +69,13 @@ def test_each_live_version_has_its_own_committed_schema_and_provenance():
     p = provenance.prediction_provenance(a, spec=V1_1)
     assert p["params_sha256"] == FROZEN_PARAMS_V1_1_SHA256
     assert p["feature_schema_sha256"] == fs.schema_sha256(fs.feature_schema(V1_1)) != fs.schema_sha256()
+
+
+def test_v1_2_has_its_committed_schema_with_the_new_features():
+    from marketscope_football.ratings.version import FROZEN_PARAMS_V1_2_SHA256, V1_2
+
+    committed = json.loads(fs.schema_path(V1_2).read_text())
+    assert committed == fs.feature_schema(V1_2) and committed["params_sha256"] == FROZEN_PARAMS_V1_2_SHA256
+    names = {f["name"] for f in committed["features"]}
+    assert {"avail_mem_ol", "avail_mem_skill", "avail_mem_front7", "avail_mem_db", "qb_hc_new_diff"} <= names
+    assert not any(n.startswith("avail_") and not n.startswith("avail_mem_") for n in names)

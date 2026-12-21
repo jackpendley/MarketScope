@@ -1,0 +1,622 @@
+{
+  "model": {
+    "pass": {
+      "sigma2": 2.3656840242287207,
+      "q_week_off": 0.00015447451154952449,
+      "q_week_def": 0.00012213906919824393,
+      "q_season_off": 0.0026858831617195106,
+      "q_season_def": 0.0019937336079175116,
+      "rho_off_same": 0.7172027028141819,
+      "rho_off_changed": 0.5800688818358347,
+      "rho_def_same": 0.40164581218498874,
+      "rho_def_changed": 0.6776456240786894,
+      "hfa": 0.007207572334491943,
+      "q_week_mean": 1.592881507900718e-5,
+      "q_season_mean": 2.507209082088483e-5,
+      "bump_off": 0.006606649547017276,
+      "bump_def": 0.009162390764366916
+    },
+    "rush": {
+      "sigma2": 0.8719465519039402,
+      "q_week_off": 8.213970382940301e-5,
+      "q_week_def": 7.757508304280535e-5,
+      "q_season_off": 0.0009141882672419414,
+      "q_season_def": 0.00046417000989975877,
+      "rho_off_same": 0.5797894724759042,
+      "rho_off_changed": 0.5813155010828094,
+      "rho_def_same": 0.5838184007099831,
+      "rho_def_changed": 0.2979887872724747,
+      "hfa": -0.016477762743275743,
+      "q_week_mean": 1.2452439089755163e-5,
+      "q_season_mean": 7.048180853906739e-7,
+      "bump_off": 0.0015020965817862466,
+      "bump_def": 0.005041059281322949
+    },
+    "succ": {
+      "sigma2": 0.270115941295653,
+      "q_week_off": 1.5347730742731442e-5,
+      "q_week_def": 6.000961035703932e-6,
+      "q_season_off": 0.0003979948638553734,
+      "q_season_def": 0.00017717620507714797,
+      "rho_off_same": 0.5901961601401673,
+      "rho_off_changed": 0.5782645877248369,
+      "rho_def_same": 0.580840492365554,
+      "rho_def_changed": 0.5555083813013507,
+      "hfa": 0.0038349356162374316,
+      "q_week_mean": 1.9010216519402542e-7,
+      "q_season_mean": 0.00019746973521054636,
+      "bump_off": 0.0002575760139004867,
+      "bump_def": 5.638946881267605e-5
+    },
+    "ppd": {
+      "sigma2": 6.9389852433163,
+      "q_week_off": 0.0016850065849503843,
+      "q_week_def": 0.0019497295178408896,
+      "q_season_off": 0.06176354762089968,
+      "q_season_def": 0.004897314559247617,
+      "rho_off_same": 0.6364261615035818,
+      "rho_off_changed": 0.4622805992188486,
+      "rho_def_same": 0.5012598357189257,
+      "rho_def_changed": 0.7836741425645717,
+      "hfa": 0.14129923280900186,
+      "q_week_mean": 0.00033116471981918614,
+      "q_season_mean": 0.012544812486324178,
+      "bump_off": 0.04969722908855006,
+      "bump_def": 0.00012797138800579083
+    },
+    "st": {
+      "sigma2": 21.98631484002281,
+      "q_week": 0.025962869637252257,
+      "q_season": 0.00025502526793317606,
+      "rho": 0.7928662960969939,
+      "hfa": 0.3787757960997301
+    },
+    "pace": {
+      "sigma2": 2.1455385066638724,
+      "q_week": 0.0041200991536305305,
+      "q_season": 0.06618977388548838,
+      "rho": 0.5797278198977939,
+      "q_week_mean": 0.0006625706378807813,
+      "q_season_mean": 0.011570080940900602
+    },
+    "game": {
+      "n_pass": 38.59076600209863,
+      "n_rush": 24.88090241343127,
+      "n_drives": 11.1204092339979,
+      "w": {
+        "pass": 0.05485248861488978,
+        "rush": 0.15535321073605116,
+        "succ": 54.60040678198227,
+        "ppd": 0.5679315659136926,
+        "st": 0.7965650565786884,
+        "qb": 0.38850542903255747,
+        "avail_mem_ol": -0.518350227090013,
+        "avail_mem_skill": -2.602287974046585,
+        "avail_mem_front7": -1.0508572948709944,
+        "avail_mem_db": -0.7122831019009618,
+        "qb_hc_new_diff": -1.5854022096945428
+      },
+      "c": 0.2734884565044547,
+      "total_a": 13.91720531484511,
+      "total_b": 0.7255125672230742
+    },
+    "game_alternatives": {
+      "no success-rate channel": {
+        "n_pass": 38.59076600209863,
+        "n_rush": 24.88090241343127,
+        "n_drives": 11.1204092339979,
+        "w": {
+          "pass": 0.40286403117407554,
+          "rush": 0.532209456340142,
+          "ppd": 0.6546263891895592,
+          "st": 0.7490077765078214
+        },
+        "c": 0.4286042541529245,
+        "total_a": null,
+        "total_b": null
+      },
+      "no points-per-drive channel": {
+        "n_pass": 38.59076600209863,
+        "n_rush": 24.88090241343127,
+        "n_drives": 11.1204092339979,
+        "w": {
+          "pass": 0.56278548842094,
+          "rush": 0.5424350037173501,
+          "succ": 69.15314620185093,
+          "st": 1.2450902904020276
+        },
+        "c": 0.9548275587876458,
+        "total_a": null,
+        "total_b": null
+      },
+      "EPA channels only (pass, rush, special teams)": {
+        "n_pass": 38.59076600209863,
+        "n_rush": 24.88090241343127,
+        "n_drives": 11.1204092339979,
+        "w": {
+          "pass": 0.9103414101983448,
+          "rush": 1.0967110811914353,
+          "st": 1.22250088398618
+        },
+        "c": 1.368658294345519,
+        "total_a": null,
+        "total_b": null
+      },
+      "no special-teams channel": {
+        "n_pass": 38.59076600209863,
+        "n_rush": 24.88090241343127,
+        "n_drives": 11.1204092339979,
+        "w": {
+          "pass": 0.06317406580042709,
+          "rush": 0.09387600460278815,
+          "succ": 53.242011678734805,
+          "ppd": 0.7439617764398327
+        },
+        "c": 0.28383956004924094,
+        "total_a": null,
+        "total_b": null
+      },
+      "points per drive + special teams only": {
+        "n_pass": 38.59076600209863,
+        "n_rush": 24.88090241343127,
+        "n_drives": 11.1204092339979,
+        "w": {
+          "ppd": 1.1247817576118648,
+          "st": 0.4391597049273866
+        },
+        "c": -0.2943158409116764,
+        "total_a": null,
+        "total_b": null
+      },
+      "no QB adjustment": {
+        "n_pass": 38.59076600209863,
+        "n_rush": 24.88090241343127,
+        "n_drives": 11.1204092339979,
+        "w": {
+          "pass": 0.10505793573808678,
+          "rush": 0.08205866252531445,
+          "succ": 57.25978771232692,
+          "ppd": 0.605264262630821,
+          "st": 0.8279544735722867,
+          "avail_ol": -0.724018986457726,
+          "avail_skill": -0.9391114161628569,
+          "avail_rb": -2.4274169361631355,
+          "avail_front7": -0.6897604105559152,
+          "avail_db": -0.4630093220408284
+        },
+        "c": 0.14284590011539097,
+        "total_a": 13.91720531484511,
+        "total_b": 0.7255125672230742
+      },
+      "oracle starter (actual QB, hindsight)": {
+        "n_pass": 38.59076600209863,
+        "n_rush": 24.88090241343127,
+        "n_drives": 11.1204092339979,
+        "w": {
+          "pass": 0.10061393531548862,
+          "rush": 0.14412599944154666,
+          "succ": 57.637419400041125,
+          "ppd": 0.5873822881199531,
+          "st": 0.8982475858564022,
+          "qb": 0.780191553219893,
+          "avail_ol": -0.6192645113520875,
+          "avail_skill": -0.7474673081416726,
+          "avail_rb": -2.162362775199098,
+          "avail_front7": -0.5562884328305189,
+          "avail_db": -0.48877861096869357
+        },
+        "c": 0.20928950114010839,
+        "total_a": 13.91720531484511,
+        "total_b": 0.7255125672230742
+      },
+      "unit ratings only": {
+        "n_pass": 38.59076600209863,
+        "n_rush": 24.88090241343127,
+        "n_drives": 11.1204092339979,
+        "w": {
+          "pass": 0.2103592297804304,
+          "rush": 0.230423181605756,
+          "succ": 56.66549086468294,
+          "ppd": 0.5173547364207464,
+          "st": 0.9006112001879351,
+          "qb": 0.5128349129141443
+        },
+        "c": 0.31670623289456823,
+        "total_a": 13.91720531484511,
+        "total_b": 0.7255125672230742
+      },
+      "no availability adjustment": {
+        "n_pass": 38.59076600209863,
+        "n_rush": 24.88090241343127,
+        "n_drives": 11.1204092339979,
+        "w": {
+          "pass": 0.09822685553512414,
+          "rush": 0.10364982003037203,
+          "succ": 60.471921486532906,
+          "ppd": 0.6204019883431398,
+          "st": 0.8398810723068934,
+          "qb": 0.5709576702369779
+        },
+        "c": 0.13889520284589324,
+        "total_a": 13.91720531484511,
+        "total_b": 0.7255125672230742
+      },
+      "MS-031 model": {
+        "n_pass": 38.59076600209863,
+        "n_rush": 24.88090241343127,
+        "n_drives": 11.1204092339979,
+        "w": {
+          "pass": 0.10105959071979638,
+          "rush": 0.1345588257506649,
+          "succ": 56.59740771651047,
+          "ppd": 0.5983808557370992,
+          "st": 0.8653091290074838,
+          "qb": 0.5313822162410745,
+          "avail_ol": -0.6711060511432992,
+          "avail_skill": -0.8104280340011748,
+          "avail_rb": -2.2794962885350483,
+          "avail_front7": -0.6300907507304508,
+          "avail_db": -0.47133549431925503
+        },
+        "c": 0.18509116885260488,
+        "total_a": 13.91720531484511,
+        "total_b": 0.7255125672230742
+      }
+    },
+    "meta": {
+      "pass": {
+        "loglik": -463.077145545077,
+        "observations": 3812,
+        "converged": true,
+        "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+        "iterations": 199,
+        "seconds": 183.1
+      },
+      "rush": {
+        "loglik": 609.9151638308837,
+        "observations": 3812,
+        "converged": true,
+        "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+        "iterations": 269,
+        "seconds": 304.2
+      },
+      "succ": {
+        "loglik": 4663.654715307928,
+        "observations": 3812,
+        "converged": true,
+        "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+        "iterations": 173,
+        "seconds": 167.3
+      },
+      "ppd": {
+        "loglik": -4770.645757890667,
+        "observations": 3812,
+        "converged": true,
+        "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+        "iterations": 199,
+        "seconds": 177.6
+      },
+      "st": {
+        "loglik": -5698.128219252083,
+        "observations": 1906,
+        "converged": true,
+        "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+        "iterations": 40,
+        "seconds": 4.6
+      },
+      "pace": {
+        "loglik": -3522.2225220117066,
+        "observations": 1906,
+        "converged": true,
+        "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+        "iterations": 29,
+        "seconds": 3.5
+      },
+      "game": {
+        "games": 1906,
+        "mae": 10.01872463726249,
+        "rmse": 12.931743409026156,
+        "total_mae": 10.840011812611033,
+        "alternatives": {
+          "no success-rate channel": {
+            "mae": 10.04060846430581,
+            "rmse": 12.963776128453675
+          },
+          "no points-per-drive channel": {
+            "mae": 10.046704888091886,
+            "rmse": 12.960994867155176
+          },
+          "EPA channels only (pass, rush, special teams)": {
+            "mae": 10.079893030624076,
+            "rmse": 13.0078978843149
+          },
+          "no special-teams channel": {
+            "mae": 10.012930604390641,
+            "rmse": 12.954971912113393
+          },
+          "points per drive + special teams only": {
+            "mae": 10.057777131191026,
+            "rmse": 12.990177877485229
+          }
+        },
+        "one EPA coefficient (pass + rush + st)": {
+          "mae": 10.072233155943607,
+          "rmse": 13.012959103163775
+        }
+      },
+      "qb": {
+        "replacement": -0.1059522791694159,
+        "in_sample_mae": {
+          "unit ratings only": 10.022433142567808,
+          "no QB adjustment": 9.98125402728506,
+          "no availability adjustment": 9.986126129546813,
+          "model": 9.951596884524632,
+          "oracle starter (actual QB, hindsight)": 9.92310917102848
+        },
+        "grid": [
+          {
+            "half_life_days": 182.0,
+            "prior_dropbacks": 100.0,
+            "baseline_half_life_days": 28.0,
+            "mae": 10.001370955414876,
+            "w_qb": 0.4855919471755081
+          },
+          {
+            "half_life_days": 182.0,
+            "prior_dropbacks": 100.0,
+            "baseline_half_life_days": 56.0,
+            "mae": 9.996101744183802,
+            "w_qb": 0.4814797647932249
+          },
+          {
+            "half_life_days": 182.0,
+            "prior_dropbacks": 100.0,
+            "baseline_half_life_days": 112.0,
+            "mae": 9.991901951444335,
+            "w_qb": 0.4782165401475629
+          },
+          {
+            "half_life_days": 182.0,
+            "prior_dropbacks": 250.0,
+            "baseline_half_life_days": 28.0,
+            "mae": 9.997096289422402,
+            "w_qb": 0.7553328992876458
+          },
+          {
+            "half_life_days": 182.0,
+            "prior_dropbacks": 250.0,
+            "baseline_half_life_days": 56.0,
+            "mae": 9.991981824317401,
+            "w_qb": 0.7465383401002244
+          },
+          {
+            "half_life_days": 182.0,
+            "prior_dropbacks": 250.0,
+            "baseline_half_life_days": 112.0,
+            "mae": 9.98937994591563,
+            "w_qb": 0.738611958396647
+          },
+          {
+            "half_life_days": 182.0,
+            "prior_dropbacks": 500.0,
+            "baseline_half_life_days": 28.0,
+            "mae": 9.995056836091434,
+            "w_qb": 1.1296075493073112
+          },
+          {
+            "half_life_days": 182.0,
+            "prior_dropbacks": 500.0,
+            "baseline_half_life_days": 56.0,
+            "mae": 9.989969112233414,
+            "w_qb": 1.1151060577079015
+          },
+          {
+            "half_life_days": 182.0,
+            "prior_dropbacks": 500.0,
+            "baseline_half_life_days": 112.0,
+            "mae": 9.98829670129799,
+            "w_qb": 1.105267033967873
+          },
+          {
+            "half_life_days": 365.0,
+            "prior_dropbacks": 100.0,
+            "baseline_half_life_days": 28.0,
+            "mae": 9.998567957669357,
+            "w_qb": 0.4476127230427888
+          },
+          {
+            "half_life_days": 365.0,
+            "prior_dropbacks": 100.0,
+            "baseline_half_life_days": 56.0,
+            "mae": 9.9931122835244,
+            "w_qb": 0.45160585309296414
+          },
+          {
+            "half_life_days": 365.0,
+            "prior_dropbacks": 100.0,
+            "baseline_half_life_days": 112.0,
+            "mae": 9.987846222437474,
+            "w_qb": 0.4647291034968921
+          },
+          {
+            "half_life_days": 365.0,
+            "prior_dropbacks": 250.0,
+            "baseline_half_life_days": 28.0,
+            "mae": 9.997188562744979,
+            "w_qb": 0.6213472723249066
+          },
+          {
+            "half_life_days": 365.0,
+            "prior_dropbacks": 250.0,
+            "baseline_half_life_days": 56.0,
+            "mae": 9.992256526355078,
+            "w_qb": 0.6240444615666771
+          },
+          {
+            "half_life_days": 365.0,
+            "prior_dropbacks": 250.0,
+            "baseline_half_life_days": 112.0,
+            "mae": 9.98767291266461,
+            "w_qb": 0.6325576379752392
+          },
+          {
+            "half_life_days": 365.0,
+            "prior_dropbacks": 500.0,
+            "baseline_half_life_days": 28.0,
+            "mae": 9.996951016533421,
+            "w_qb": 0.8425472516602265
+          },
+          {
+            "half_life_days": 365.0,
+            "prior_dropbacks": 500.0,
+            "baseline_half_life_days": 56.0,
+            "mae": 9.992705198734928,
+            "w_qb": 0.8431486458086918
+          },
+          {
+            "half_life_days": 365.0,
+            "prior_dropbacks": 500.0,
+            "baseline_half_life_days": 112.0,
+            "mae": 9.988118462046197,
+            "w_qb": 0.847410990084633
+          },
+          {
+            "half_life_days": 730.0,
+            "prior_dropbacks": 100.0,
+            "baseline_half_life_days": 28.0,
+            "mae": 9.999040268359282,
+            "w_qb": 0.40789197152518936
+          },
+          {
+            "half_life_days": 730.0,
+            "prior_dropbacks": 100.0,
+            "baseline_half_life_days": 56.0,
+            "mae": 9.993513089234575,
+            "w_qb": 0.41876016798429067
+          },
+          {
+            "half_life_days": 730.0,
+            "prior_dropbacks": 100.0,
+            "baseline_half_life_days": 112.0,
+            "mae": 9.986579624386277,
+            "w_qb": 0.4491939615064092
+          },
+          {
+            "half_life_days": 730.0,
+            "prior_dropbacks": 250.0,
+            "baseline_half_life_days": 28.0,
+            "mae": 9.9986237960718,
+            "w_qb": 0.5323023219388519
+          },
+          {
+            "half_life_days": 730.0,
+            "prior_dropbacks": 250.0,
+            "baseline_half_life_days": 56.0,
+            "mae": 9.993189729592597,
+            "w_qb": 0.5432356410460435
+          },
+          {
+            "half_life_days": 730.0,
+            "prior_dropbacks": 250.0,
+            "baseline_half_life_days": 112.0,
+            "mae": 9.986126129546813,
+            "w_qb": 0.5709576702369779
+          },
+          {
+            "half_life_days": 730.0,
+            "prior_dropbacks": 500.0,
+            "baseline_half_life_days": 28.0,
+            "mae": 9.999216605282088,
+            "w_qb": 0.668625208434031
+          },
+          {
+            "half_life_days": 730.0,
+            "prior_dropbacks": 500.0,
+            "baseline_half_life_days": 56.0,
+            "mae": 9.994168385749205,
+            "w_qb": 0.678790034785892
+          },
+          {
+            "half_life_days": 730.0,
+            "prior_dropbacks": 500.0,
+            "baseline_half_life_days": 112.0,
+            "mae": 9.98751857130681,
+            "w_qb": 0.7025159085660712
+          }
+        ]
+      },
+      "selection": {
+        "final_features": [
+          "pass",
+          "rush",
+          "succ",
+          "ppd",
+          "st",
+          "qb",
+          "avail_mem_ol",
+          "avail_mem_skill",
+          "avail_mem_front7",
+          "avail_mem_db",
+          "qb_hc_new_diff"
+        ],
+        "in_sample_mae": 9.91988556964969,
+        "hc1_se": {
+          "pass": 0.1654212567444077,
+          "rush": 0.2988540335269466,
+          "succ": 18.68157625356268,
+          "ppd": 0.18283979707146022,
+          "st": 0.3230418779121637,
+          "qb": 0.16369178264710998,
+          "avail_mem_ol": 0.3181667777935348,
+          "avail_mem_skill": 1.9010259174331283,
+          "avail_mem_front7": 0.38678074679883545,
+          "avail_mem_db": 0.3433190375397915,
+          "qb_hc_new_diff": 0.5384259407798924,
+          "home": 0.4364623237414563
+        },
+        "note": "design_v1_2.py step 7: v1.2's features, refitted by OLS on 2016-22"
+      },
+      "v1_2": {
+        "design": "design_v1_2.py (02a6963) + design_v1_2_timing.py (1b7a780)"
+      }
+    },
+    "qb": {
+      "half_life_days": 730.0,
+      "prior_dropbacks": 250.0,
+      "baseline_half_life_days": 112.0,
+      "replacement": -0.1059522791694159,
+      "p_questionable": 0.637
+    },
+    "factors": [],
+    "margin_dist": {
+      "scale": 12.97603378202337,
+      "weights": [
+        0.0415132634794723, 0.7267053876553583, 0.6938153414736363, 2.9320057058859894,
+        0.9737358132093649, 0.5992378310458836, 1.1246007308244188, 1.9497834253140873,
+        0.7143932112995859, 0.3410405517289587, 1.396038660540674, 0.615078368507084,
+        0.3799622885415527, 0.8685233647848075, 1.366057340580643, 0.41288782572869387,
+        0.6375303445959136, 1.2775297232532785, 0.8744551466055892, 0.48368375596314067,
+        0.963315988880874, 1.4555386121953187
+      ],
+      "shape_scale_close": 13.65592967340124,
+      "adopted": true,
+      "fit": {
+        "games": 1906,
+        "scale_refit": "2016-22 in-sample margins",
+        "shape": "ratings-v1 (1999-2015 closes)"
+      }
+    }
+  },
+  "luck": {
+    "expected_wins": {
+      "alpha": 0.6042059700155041,
+      "beta": 0.29132039912110635,
+      "games": 1897
+    },
+    "pythag": {
+      "exponent": 2.786342270192252,
+      "team_seasons": 224
+    },
+    "fit_seasons": [2016, 2022]
+  }
+}

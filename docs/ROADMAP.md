@@ -429,8 +429,8 @@ Jack's request (2026-12-20): injuries on every matchup, news into the model as f
 - [ ] **ratings-v1.2** (design pre-registered in `ratings/design_v1_2.py`, 2026-12-20): MS-064's memory-matched availability with receivers by target share, the QB–head coach pairing, a 6-hour chart lead, and ESPN/Sleeper news as inputs (forward only). Gate 1 on 2023–24 before going live; shown after 40 forward games if non-inferior to v1.1.
   - [x] timing addendum (`ratings/design_v1_2_timing.py`, 1b7a780): estimates at every run plus a post-inactives estimate per kickoff window; charts and news up to the estimate time; inactives (ESPN live, nflverse INA in history);
   - [x] kickoff-window and post-game workflows (ADR-084: post-inactives estimates; ratings refreshed after each game window);
-  - [ ] fit and gate 1;
-  - [ ] live beside v1.1 (news inputs read point in time from `nfl_news_status`);
+  - [x] fit and gate 1 (ADR-085: −0.096 on 2023–24, optimistic; 2025 +0.002, 2026 +0.055);
+  - [x] live beside v1.1 (news inputs read point in time from `nfl_news_status`);
   - [ ] gate 2 at 40 forward games.
 - [x] **MS-065 Player quality for non-QBs, pre-registered** (ADR-082: receivers by target share pass, barely; RBs by touches fail): value skill players by what they do (target share, receiving and rushing EPA), not only snap share. Linemen have no free quality data.
 - [x] **Injuries view, round 2** (ADR-081): significant absences sorted by value when playing, that value beside the estimate's term, and Part C's return rates instead of "eligible to return".

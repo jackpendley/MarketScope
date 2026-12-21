@@ -112,17 +112,25 @@ class PlayerState:
     run: int = 0  # consecutive team games missed before the next one
 
 
-def player_games(games: pd.DataFrame, last_season: int, refresh: bool | set[int] = False) -> pd.DataFrame:
+def player_games(games: pd.DataFrame, last_season: int, refresh: bool | set[int] = False, inactives: bool = False,
+                 role_shares: pd.DataFrame | None = None, injuries: pd.DataFrame | None = None) -> pd.DataFrame:
     """One row per (team-game, non-QB player who has played for the team earlier this season), point in
     time: game_id, season, week, team, player, group, b (mean share over his last three games played),
     p (P(miss) exactly as ratings-v1.1's availability layer computes it), source, run (consecutive team
     games missed before this one), idx (the team's game number this season, 0-based) and missed_idx (the
-    earlier team games he missed after his first appearance). Snap counts start in 2013."""
+    earlier team games he missed after his first appearance). Snap counts start in 2013.
+    ratings-v1.2 options: `inactives` (the game week's inactive list misses with probability 1),
+    `role_shares` (game_id, player, share: a role measure replacing the snap share, e.g. WR/TE target
+    share; whether he played still comes from snaps) and `injuries` (the report with the live news
+    applied)."""
     seasons = list(range(SNAPS_FROM, last_season + 1))
     snaps = load_snaps(seasons, refresh)
-    injuries = load_injury_status(list(range(BURN_IN_FROM, last_season + 1)), refresh)
+    if injuries is None:
+        injuries = load_injury_status(list(range(BURN_IN_FROM, last_season + 1)), refresh)
     reserve = load_reserve(seasons, refresh)
-    roster = RosterStatus(load_roster_status(seasons, refresh))
+    roster = RosterStatus(load_roster_status(seasons, refresh), use_inactives=inactives)
+    role = (role_shares.set_index(["game_id", "player"])["share"].to_dict() if role_shares is not None else {})
+    role_groups = set(role_shares["group"]) if role_shares is not None else set()
     status = injuries.set_index(["season", "week", "team", "gsis_id"])["report_status"].to_dict()
     res = set(map(tuple, reserve[["season", "week", "team", "gsis_id"]].to_numpy()))
     played = snaps[snaps["share"] > 0]
@@ -141,6 +149,8 @@ def player_games(games: pd.DataFrame, last_season: int, refresh: bool | set[int]
                 p, source = 1.0, "reserve"
             elif roster.departed(r.season, r.week, r.team, player):
                 p, source = 1.0, "departed"
+            elif roster.inactive(r.season, r.week, r.team, player):
+                p, source = 1.0, "inactive"
             elif roster.lookup(r.season, r.week, r.team, player) in RESERVE:
                 p, source = 1.0, "reserve"
             else:
@@ -159,7 +169,8 @@ def player_games(games: pd.DataFrame, last_season: int, refresh: bool | set[int]
                 ps = state[key].get(player)
                 if ps is None:
                     ps = state[key][player] = PlayerState(group, first=idx)
-                ps.shares.append(float(share))
+                # A played game with no role (e.g. no targets) counts as 0, not as missed.
+                ps.shares.append(float(role.get((r.game_id, player), 0.0)) if group in role_groups else float(share))
                 ps.group, ps.run = group, 0
         count[key] += 1
     return pd.DataFrame(rows, columns=["game_id", "season", "week", "team", "player", "group", "b", "p", "source",

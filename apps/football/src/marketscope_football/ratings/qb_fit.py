@@ -41,21 +41,25 @@ def availability_inputs(games: pd.DataFrame, last_season: int, refresh: bool | s
     g = games[games["season"] >= SNAPS_FROM]
     rosters = load_roster_status(seasons, refresh) if spec.count_departed else None
     return absences(g, load_snaps(seasons, refresh), load_injury_status(list(range(BURN_IN_FROM, last_season + 1)), refresh),
-                    load_reserve(seasons, refresh), rosters=rosters)
+                    load_reserve(seasons, refresh), rosters=rosters, inactives=spec.inactives)
 
 
-def qb_inputs(games: pd.DataFrame, last_season: int, refresh: bool | set[int] = False, spec: ModelSpec = V1):
+def qb_inputs(games: pd.DataFrame, last_season: int, refresh: bool | set[int] = False, spec: ModelSpec = V1,
+              injuries: pd.DataFrame | None = None, depth: pd.DataFrame | None = None, now=None):
     """Expected starters for every team-game since BURN_IN_FROM (the version's starter rule), and QB
     dropbacks per game. `refresh` re-reads the nflverse depth charts, injury reports, rosters and
-    play-by-play aggregates."""
+    play-by-play aggregates. `injuries`, `depth` and `now` (ratings-v1.2's live news, v1_2_inputs.py):
+    the report and charts with the news applied, and the estimate time."""
     seasons = list(range(BURN_IN_FROM, last_season + 1))
     g = games[games["season"] >= BURN_IN_FROM]
     if spec.starter_rule == "R6":  # play-by-play starters and roster statuses (ratings-v1.1)
         tg, rosters = team_games(g, load_pbp_starters(seasons, refresh)), load_roster_status(seasons, refresh)
     else:
         tg, rosters = team_games(g), None
-    starters = expected_starters(tg, load_depth(seasons, refresh), load_injury_status(seasons, refresh),
-                                 rule=spec.starter_rule, rosters=rosters)
+    depth = depth if depth is not None else load_depth(seasons, refresh)
+    injuries = injuries if injuries is not None else load_injury_status(seasons, refresh)
+    starters = expected_starters(tg, depth, injuries, rule=spec.starter_rule, rosters=rosters,
+                                 lead=pd.Timedelta(minutes=spec.depth_lead_minutes), now=now, inactives=spec.inactives)
     return starters, load_qb_games(seasons, refresh)
 
 
