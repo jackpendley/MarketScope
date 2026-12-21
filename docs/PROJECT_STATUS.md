@@ -27,7 +27,7 @@ _Rewrite this file at the end of every session. Last updated: 2026-12-21 (sessio
   - The forward test runs in the paper portfolio: `place-openers`, strategies `model-edge-open-3/-5/-prop`, stake column (migration 0027). It counts only positions placed within 12 h of their quote, so the first 13 are excluded.
 - **Evaluation protocol** (a9d5b45): rolling origin with test seasons 2019–26 and season-block intervals, for every new study.
 - **/research** shows MS-063–068 cards on the MS-070 evidence ladder.
-- **Phase 17 (parallel session):** MS-069 quant core (ADR-090) and MS-070 evidence layer (ADR-092) merged; MS-071–075 planned (trials ledger, sizing and risk on `paper_positions.stake`, favourite–longshot and middles studies, Polymarket lake).
+- **Phase 17 (parallel session):** MS-069 quant core (ADR-090), MS-070 evidence layer (ADR-092) and MS-071 trials ledger (ADR-094) merged. The ledger: 68 registered claim rules, 67 run, 13 claims against about 1.7 expected by chance, 4 confirmed (S1, S2, S3, S2b), 3 not, 6 waiting (R2w and MS-068). **Every new addendum adds its rules to `research/trials_registry.json`** (a test fails otherwise). MS-072–075 planned: sizing and risk on `paper_positions.stake` (Kelly only for level-4 results) and `/methods`; favourite–longshot (Addendum Y) and middles (Z) studies; Polymarket lake after Jack approves its terms.
 
 ## Done so far
 
