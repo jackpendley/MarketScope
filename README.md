@@ -36,7 +36,8 @@ _All screenshots show the synthetic demo database used by the end-to-end tests (
   - **2025 test, run once:** margin error 10.06 points per game, against 9.67 for the closing line, 10.19 for 538-style Elo and 11.02 for home field alone.
   - **2026:** a live forward test with estimates stored before kickoff.
 - **Season projections.** 10,000 simulated seasons with NFL tiebreakers, giving playoff, division, #1 seed and Super Bowl odds. The tiebreakers reproduce every 2016–24 playoff field.
-- **Research and ML Lab.** Nineteen pre-registered studies (ten on the market, nine on football) plus the market-movement ML experiments (`/research`, `/ml-lab`). The questions and decision rules were committed before the code. Most results are nulls and all are published. One football claim met its bar (the consensus moves about 0.4 points per starter newly ruled Out during the week), and on the market side Pinnacle moving first is a discovery claim awaiting December's confirmation run.
+- **Research and ML Lab.** 34 pre-registered studies on `/research`, plus the market-movement ML experiments (`/ml-lab`). The questions and decision rules were committed before the code, and most results are nulls, all published. Each card shows its evidence level and what its sample could detect. A trials ledger counts every registered test (74 so far: 17 claims against about 1.8 expected by chance, 8 confirmed out of sample), so the best result is read against how many were tried.
+- **Methods** (`/methods`). The five-question check (price, probability, edge, evidence, size), linked to where the site answers each, and an educational calculator on numbers the reader types: devig three ways, EV, hypothetical Kelly, positions needed, middle break-even.
 
 - **Sharp-Market Lab.**
   - **Minute-level line moves** on every game page, with which book posted each number first.

@@ -358,6 +358,10 @@ Jack doesn't write code for the project. These are the ideas he should be able t
 - Event studies (injury news, weather): Phase 10
 - Devig methods (multiplicative, power, Shin), EV, Kelly and fractional Kelly; one specification in two languages held to a shared fixture: Phase 17
 - Power and sample size, multiple testing and best-of-N nulls, bootstrap and Monte Carlo risk, the favorite–longshot bias: Phase 17
+- The evidence ladder; calibration slopes; a power check that is also a sign check (when the measure is forecast by what the rule already sees): Phase 17
+- Best-price hold, and why a middle is worth only the sum of its two positions; fee-adjusted exchange prices: Phase 17
+- Additive data versioning (content-hashed add-ons beside a frozen dataset) and as-of joins in DuckDB: Phase 17
+- Point-in-time ratings vs hindsight evaluation lenses (champion badges, results-based tables): Phase 18
 
 ## Phase 13 — Real value on NFL spreads, totals and moneylines (MS-052+, ADR-061)
 
@@ -388,7 +392,7 @@ The phase is NFL only and free first. A criteria-based gate decides whether paid
   - [x] Discovery (ADR-063): slope +0.116 (+0.048 to +0.189), a discovery claim; early-line value −1.0%, no claim.
   - [x] Confirmation (ADR-078): slope +0.122 (−0.003 to +0.229), not confirmed; early-line value −0.1%.
 - [x] **MS-058** Ghost markets in the collector (ADR-065): near-even and flat-pair rules checked against our own The Odds API snapshots; corrections in `line_move_fixes` (backfilled), shown on the replay page; `line_moves` unchanged for the registered studies.
-- [ ] **Future pre-registrations confirm on weeks 7–18** (plus playoffs where the question allows): about 55% more games than weeks 7–14, at no cost. Registered confirmations keep weeks 7–14.
+- **Standing rule: future pre-registrations confirm on weeks 7–18** (plus playoffs where the question allows): about 55% more games than weeks 7–14, at no cost. Registered confirmations keep weeks 7–14.
 - [x] **MS-059** Fair-value engine v3 (ADR-066): logit-scale line conversion fitted to the sharp books' own alternate prices (outcome-free); adopted for spreads (KL −19%) and totals (−46%), moneylines stay v2; v3 secondaries in the MS-054/055b/057 confirmation reports.
 - [x] **Paid-data gate:** buy The Odds API history ($119, one month) only if MS-057 or MS-054 B shows a positive estimate too uncertain to decide on one season. Not triggered (ADR-078): the MS-057 slope didn't confirm (ADR-063's condition) and MS-054 B's direct-scored mean is negative. Buying to test the slope at scale remains Jack's option.
 
@@ -472,6 +476,14 @@ Jack's decisions:
 - [x] **MS-074 Locks, middles and best-price hold, pre-registered** (Addendum Z, descriptive; ADR-100): best-price hold 1.9% / 2.9% / 3.4% (moneyline / spread / total) against 4.6–4.8% at one book; 18 moneyline locks in 13 games, none verified; 814 middle pairs landed 4.1% against an 8.2% break-even, −3.7% per unit at the sharp close. Second run after week 18; a best-price hold figure on game pages only if it holds.
 - [x] **MS-075a Polymarket in the research lake** (ADR-102): Jack proceeded after the terms check (no data license; automated collection restricted; his call, local research only, never on the site). Moneylines for all 209 games from OddsPapi's free per-outcome history, stored as a lake add-on so the core dataset ID is unchanged. Polymarket tracks Pinnacle within 0.5 points; its 1% spread plus a 5% taker fee leaves a 3.3% margin, so it was the strict best price on at most 1% of sides (Novig, no fee, sets the best price).
 - [x] **MS-075b K1's stale-price test on Polymarket: not registered** (power check, ADR-102). On decision-time prices only, a moneyline K1 finds 985 cases in 186 games, already worth a median −3.3% after the fee at Pinnacle's current no-vig price (8% above 0), so its sign is known; the 2-point variant is near 0 but has 21 cases. No close or result was read.
+
+Phase 17 is complete (MS-069–075). **Due after week 18 (about 2027-01-11), owner: the remaining session** (commands in CLAUDE.md):
+
+- [ ] Refresh the lake: `lake build`, then `lake addon-build --venue polymarket`; `lake verify`.
+- [ ] MS-074 second run: `run_middles --out reports/middles-2026.md`; update ADR-100's numbers. A best-price hold figure on game pages only with Jack's approval.
+- [ ] MS-073 Y5 venues with Polymarket (added as a row beside the registered venues, on the same games): `run_longshot --phase confirmation`, exploratory only; Y1 is unchanged.
+- [ ] MS-056 confirmation on weeks 7–18: `run_weather_timing --phase confirmation`.
+- [ ] MS-035 gates: rerun `run_football_studies`; report R3 (wind, 29 of 30 games in October) and the live R2 only if their gates are now met.
 
 ## Phase 18 — The champion lens (MS-076–077, ADR-097+)
 

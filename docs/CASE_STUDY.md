@@ -183,6 +183,18 @@ The goal shifted from "can a model beat the book?" (it can't, and R4/R6 show why
 
 **A correction worth noting.** Building the portfolio exposed a join bug: neutral-site games were duplicated in one backtest. After the fix, an earlier claim ("the ML system is significantly worse than chance") no longer held, so it was withdrawn in writing (ADR-055). The same pattern was then searched for across the codebase.
 
+## Checked against an outside quant checklist
+
+Two public notes on pricing sports and prediction markets laid out a checklist: price as probability, remove the margin, measure the edge after costs, prove it with enough evidence, then size it. Most of it was already built here, more strictly: Shin devigging chosen against two alternatives, price-aware closing-line value, pre-registration with one held-out period, and an immutable paper portfolio. Phase 17 filled the gaps:
+
+- **One pricing core in two languages.** `pricing.ts` and `quant.py` implement the same functions (devig three ways, EV, Kelly, break-even, positions needed, middle break-even) and are held to one shared fixture of worked examples, asserted in Vitest and pytest.
+- **Evidence and power on every study.** Each `/research` card shows its level on a four-step evidence ladder and what its sample could have detected, so "inconclusive" says how many more games would decide it.
+- **A trials ledger.** Every registered test is counted (74 so far, 17 claims against about 1.8 expected by chance, 8 confirmed out of sample), with best-of-N nulls for the systems catalogs.
+- **Sizing as hypothetical analysis only.** Quarter-Kelly at the rate a strategy can defend, applied only to results confirmed out of sample, so every size is 0 today. The `/methods` calculator takes only numbers the reader types.
+- **Two new studies and a venue.** No favorite–longshot bias at the NFL close (slope 1.03 in both periods). Shopping for the best price cuts the margin from about 4.7% to 1.9–3.4%, while middles land 4.1% against an 8.2% break-even. Polymarket joined the research lake as a separate add-on, so frozen datasets stay byte-identical. After its fee it was almost never the best price, and its stale-price test was not registered: a power check showed the answer before any outcome was read.
+
+**Champion lens (Phase 18).** KenPom's final #1 is usually the champion, so the same question was asked of these ratings. Before the playoffs the eventual champion was top 5 in 15 of 23 seasons, about as well as Elo and point differential. After the Super Bowl our #1 matched only 8 times against Elo's 17, because results-based tables count the playoff wins themselves. The champion stays an evaluation lens only; the ratings did not change.
+
 ## Data quality as a first-class concern
 
 A spot check by the project owner found a play-caller error. Instead of patching that one case, it led to a systematic audit ([ADR-045](DECISIONS.md)):
@@ -194,9 +206,9 @@ A spot check by the project owner found a play-caller error. Instead of patching
 
 ## What I'd do next
 
-- **Confirmation (after 2026-12-16; MS-056 after week 18):** re-run every registered study once on the held-out weeks with unchanged code, with the frozen-first, week-block and Holm sensitivities, and publish every result.
-- **The paid-data gate:** buy one month of The Odds API's history ($59) only if MS-057's confirmation is positive but too uncertain on one season, as registered. Not to add rows.
-- **Generated numbers everywhere:** move the older `/research` cards onto generated results as their runners next run.
+- **After the regular season:** re-run the descriptive market studies on the full season (best-price hold, venues with Polymarket), MS-056's weather confirmation, and the football-study gates that more games may now meet.
+- **The forward test:** ratings-v1.2's second gate at 40 forward games, and the model-edge paper strategies, which are sized only if they confirm.
+- **The paid-data gate:** The Odds API's history ($59) only for Pinnacle openers at a fixed lead, if a registered question needs them.
 - **A screen-reader pass** on the newer pages.
 
 ## Skills demonstrated

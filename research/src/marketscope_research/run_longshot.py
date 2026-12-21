@@ -31,7 +31,11 @@ VENUES = ("pinnacle", "circasports", "caesars", "draftkings", "fanduel", "hardro
           "kalshi", "novig.us", "prophetx")
 VENUE_LABELS = {"pinnacle": "Pinnacle", "circasports": "Circa", "caesars": "Caesars", "draftkings": "DraftKings",
                 "fanduel": "FanDuel", "hardrockbet": "Hard Rock", "bookmaker.eu": "Bookmaker",
-                "kalshi": "Kalshi (exchange)", "novig.us": "Novig (exchange)", "prophetx": "ProphetX (exchange)"}
+                "kalshi": "Kalshi (exchange)", "novig.us": "Novig (exchange)", "prophetx": "ProphetX (exchange)",
+                "polymarket": "Polymarket (exchange; lake add-on)"}
+# Added after Addendum Y's runs (MS-075a, ADR-102): reported beside the registered venues on the same games, never
+# part of the "every venue priced" sample, which stays defined by VENUES.
+EXTRA_VENUES = ("polymarket",)
 
 
 # --- statistics ---------------------------------------------------------------------------------------
@@ -210,19 +214,19 @@ def lake_venues(results: pd.DataFrame) -> pd.DataFrame:
     manifest = manifest[manifest["event_id"].isin(results["event_id"].dropna())]
     rows = []
     for f in manifest.itertuples():
-        lad = con.execute("SELECT * FROM ladder WHERE fixture_id = ? AND market_type = 'moneyline'",
+        lad = con.execute("SELECT * FROM ladder_all WHERE fixture_id = ? AND market_type = 'moneyline'",
                           [f.fixture_id]).df()
         lad["created_at"] = pd.to_datetime(lad["created_at"], utc=True)
         cands = cm.book_candidates(lad)
         t = f.kickoff - pd.Timedelta(seconds=1)
-        for venue in VENUES:
+        for venue in VENUES + EXTRA_VENUES:
             line = cm.line_at(cands, venue, "moneyline", t)
             if line is not None:
                 rows.append({"event_id": f.event_id, "venue": venue, "d_home": line.d1, "d_away": line.d2})
     v = pd.DataFrame(rows)
     if v.empty:
         return v
-    complete = v.groupby("event_id")["venue"].nunique()
+    complete = v[v["venue"].isin(VENUES)].groupby("event_id")["venue"].nunique()
     v = v[v["event_id"].isin(complete[complete == len(VENUES)].index)]
     v = v.merge(results[["event_id", "season", "week", "season_week", "home_win", "p_shin"]]
                 .rename(columns={"p_shin": "p_nflverse"}), on="event_id")
@@ -233,7 +237,7 @@ def lake_venues(results: pd.DataFrame) -> pd.DataFrame:
 
 def y5(v: pd.DataFrame) -> list[dict]:
     out = []
-    for venue in VENUES:
+    for venue in VENUES + EXTRA_VENUES:
         d = v[v["venue"] == venue].reset_index(drop=True)
         if d.empty:
             continue
