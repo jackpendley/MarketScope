@@ -2,13 +2,13 @@
 
 _Generated 2026-10-19 02:29 UTC · commit `9678b20` on `main` · reproduce with `research/src/marketscope_research/run_playcaller_study.py`._
 
-Design pre-registered in `research/PREREGISTRATION.md` (R7 and addendum A, committed before this code). Measure: observed offensive points per drive for the regular season, centred on the league mean (not the filtered ratings, whose between-season reversion already depends on play-caller continuity). 95% intervals resample team-season pairs (5,000 draws). Descriptive research; coach and roster effects are confounded.
+Design pre-registered in `research/PREREGISTRATION.md` (R7 and addendum A, committed before this code). Measure: observed offensive points per drive for the regular season, centered on the league mean (not the filtered ratings, whose between-season reversion already depends on play-caller continuity). 95% intervals resample team-season pairs (5,000 draws). Descriptive research; coach and roster effects are confounded.
 
 ## Primary: extra carryover when the offensive play-caller stays
 
 256 team-season pairs; 104 with a new offensive play-caller, 97 with a new main QB (gate: at least 40 each: met).
 
-Model: next season's offence = a + b·this season's + c·same caller + d·same QB + e·(this season's × same caller) + f·(this season's × same QB).
+Model: next season's offense = a + b·this season's + c·same caller + d·same QB + e·(this season's × same caller) + f·(this season's × same QB).
 
 | Term                                | Estimate (95% CI)      | vs 0       |
 | ----------------------------------- | ---------------------- | ---------- |
@@ -29,7 +29,7 @@ Slope of next season's points per drive on this season's (1 = fully kept, 0 = no
 | new caller, same QB  | 60    | +0.38 (+0.18 to +0.61) |
 | new caller, new QB   | 44    | +0.38 (-0.34 to +0.98) |
 
-## Defence (exploratory)
+## Defense (exploratory)
 
 Points per drive allowed; same defensive play-caller (100 pairs changed). No QB term.
 

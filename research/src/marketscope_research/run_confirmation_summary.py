@@ -44,7 +44,7 @@ FAMILY = {
 }
 
 
-def summarise(recorded: dict, alpha: float = 0.05) -> tuple[list[list], dict[str, bool]]:
+def summarize(recorded: dict, alpha: float = 0.05) -> tuple[list[list], dict[str, bool]]:
     pvals = {k: (recorded[k]["p"] if k in recorded else 1.0) for k in FAMILY}
     survives = evl.holm(pvals, alpha)
     rows = []
@@ -68,7 +68,7 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     recorded = json.loads(evl.FAMILY.read_text()) if evl.FAMILY.exists() else {}
-    rows, survives = summarise(recorded)
+    rows, survives = summarize(recorded)
     claims = [k for k in FAMILY if k in recorded and recorded[k]["claimed"]]
     kept = [k for k in claims if survives[k]]
     pending = [k for k in FAMILY if k not in recorded]

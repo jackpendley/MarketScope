@@ -1,6 +1,6 @@
 """Fair-value engine v2 (MS-053, research/PREREGISTRATION.md Addendum M, committed before this code).
 
-- Margin model: P(favourite margin = k | |spread|, total). Kernel-weighted empirical frequencies over
+- Margin model: P(favorite margin = k | |spread|, total). Kernel-weighted empirical frequencies over
   2016–25 games near the game's spread and total, mixed with 2% of the spread-bucket table (model A,
   market_ml.margin_tables) so nothing seen in training gets zero probability.
 - Total model: P(total points = k | total, |spread|), built the same way.
@@ -28,8 +28,8 @@ H_SPREAD = (0.5, 1.0, 1.5, 2.0)
 H_TOTAL = (2.0, 4.0, 6.0, 1000.0)  # 1000 = total effectively ignored
 
 
-def favourite_frame(games: pd.DataFrame) -> pd.DataFrame:
-    """Columns s (|closing spread|), t (closing total), k (favourite margin), pts (total points).
+def favorite_frame(games: pd.DataFrame) -> pd.DataFrame:
+    """Columns s (|closing spread|), t (closing total), k (favorite margin), pts (total points).
     games: home_line (closing home spread), total, margin (home - away), points."""
     fav_home = games["home_line"] <= 0
     return pd.DataFrame({"s": games["home_line"].abs().to_numpy(float), "t": games["total"].to_numpy(float),
@@ -42,7 +42,7 @@ def favourite_frame(games: pd.DataFrame) -> pd.DataFrame:
 class KernelModel:
     """Kernel-weighted outcome distribution conditioned on (spread, total)."""
     train: pd.DataFrame
-    outcome: str          # "k" (favourite margin) or "pts" (total points)
+    outcome: str          # "k" (favorite margin) or "pts" (total points)
     h_s: float
     h_t: float
     base: list[pd.Series]  # model A tables, for the 2% mix
@@ -135,7 +135,7 @@ DEVIG_METHODS = ("multiplicative", "power", "shin")
 
 
 def win_probability(pmf: pd.Series) -> float:
-    """P(favourite wins) from a margin pmf, ties excluded (moneylines push on a tie)."""
+    """P(favorite wins) from a margin pmf, ties excluded (moneylines push on a tie)."""
     k, p = pmf.index.to_numpy(), pmf.to_numpy()
     win, tie = p[k > 0].sum(), p[k == 0].sum()
     return float(win / (1 - tie)) if tie < 1 else 0.5
@@ -206,7 +206,7 @@ def load_engine(history: pd.DataFrame, params_path=None, v3: bool = False) -> En
     from pathlib import Path
 
     p = json.loads(Path(params_path or Path(__file__).with_name("fair_value_params.json")).read_text())
-    f = favourite_frame(history)
+    f = favorite_frame(history)
     m, t = p["margin"], p["total"]
     return Engine(
         margin=margin_model(f, m["h_s"], m["h_t"]) if m["model"] == "kernel" else None,
@@ -228,7 +228,7 @@ _CLIP = 1e-9
 
 
 def home_margin_pmf(fav_pmf: pd.Series, home_spread: float) -> pd.Series:
-    """The engine's favourite-margin pmf re-indexed to the home margin (home favourite at a pick'em)."""
+    """The engine's favorite-margin pmf re-indexed to the home margin (home favorite at a pick'em)."""
     if home_spread <= 0:
         return fav_pmf
     return pd.Series(fav_pmf.to_numpy()[::-1], index=-fav_pmf.index.to_numpy()[::-1])

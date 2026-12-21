@@ -16,7 +16,7 @@ import {
   signed,
   STRATEGIES,
   strategyInfo,
-  summarise,
+  summarize,
   TEASER_PRICE,
   type ModeKey,
 } from "@/lib/portfolio-view";
@@ -70,7 +70,7 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
   // Positions placed long after the quote they used don't count in the forward test (ADR-089 amendment).
   const late = rows.filter((r) => !evaluable(r));
   const counted = rows.filter(evaluable);
-  const summaries = summarise(counted);
+  const summaries = summarize(counted);
   const { points, strategies } = equityByDay(counted);
   const risks = strategyRisks(
     counted,
@@ -126,7 +126,7 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
       )}
       {reconstructed && mode !== "live" && (
         <Notice title="Includes reconstructed positions.">
-          Games played before the paper job started were filled in afterwards by the same rules,
+          Games played before the paper job started were filled in afterward by the same rules,
           using only snapshots stored at least 10 minutes before kickoff. Live positions are placed
           before kickoff by the scheduled job.
         </Notice>

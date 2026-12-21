@@ -54,7 +54,7 @@ def select(train: pd.DataFrame, test: pd.DataFrame, outcome: str) -> dict:
 
 
 def key_calibration(train: pd.DataFrame, test: pd.DataFrame, sel: dict) -> list[list]:
-    """Predicted vs observed share of favourite margins of exactly 3 and 7, by closing total (validation)."""
+    """Predicted vs observed share of favorite margins of exactly 3 and 7, by closing total (validation)."""
     kern = fv.margin_model(train, sel["h_s"], sel["h_t"])
     base = fv.bucket_pmf(train, "k")
     rows = []
@@ -68,7 +68,7 @@ def key_calibration(train: pd.DataFrame, test: pd.DataFrame, sel: dict) -> list[
 
 
 def moneyline_check(train, test_games: pd.DataFrame, test: pd.DataFrame, sel: dict) -> dict:
-    """Model P(favourite wins) from the spread vs the devigged nflverse closing moneyline (validation)."""
+    """Model P(favorite wins) from the spread vs the devigged nflverse closing moneyline (validation)."""
     ok = test_games["home_ml"].notna() & test_games["away_ml"].notna()
     tg, tf = test_games[ok], test[ok.to_numpy()]
     kern = fv.margin_model(train, sel["h_s"], sel["h_t"])
@@ -107,7 +107,7 @@ def main() -> None:
         raise SystemExit("Set STUDY_DATABASE_URL (read-only use).")
     with connect(dsn) as conn:
         games = load(conn)
-    f = fv.favourite_frame(games)
+    f = fv.favorite_frame(games)
     train_mask = (games["season"] <= 2022).to_numpy()
     train, test = f[train_mask], f[~train_mask]
 
@@ -137,7 +137,7 @@ def main() -> None:
         "chosen by leave-one-season-out log loss on 2016–22; models fitted on 2016–22 and validated once on 2023–25; "
         "game bootstrap (5,000, seed 2026). The adopted engine is then fitted on 2016–25 for use in 2026.", "",
         f"## Margin model: {'**kernel adopted**' if m['adopt'] else '**spread buckets kept**'}", "",
-        f"Bandwidths chosen: spread {m['h_s']}, total {m['h_t']}. Validation log loss of the exact favourite margin: "
+        f"Bandwidths chosen: spread {m['h_s']}, total {m['h_t']}. Validation log loss of the exact favorite margin: "
         f"kernel {m['kernel']:.4f}, buckets {m['bucket']:.4f}; difference {ci(m['diff'])} ({len(test)} games).", "",
         table(cal, ["Closing total", "Margin", "Games", "Observed", "Kernel", "Buckets"]), "",
         f"Moneyline implied by the spread vs the devigged nflverse closing moneyline ({mlc['n']} games): mean "

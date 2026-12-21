@@ -45,7 +45,7 @@ def test_every_method_reproduces_the_main_line(method, t_main):
     assert no_push(conv, t_main) == pytest.approx(0.58, abs=1e-6)
 
 
-def test_home_margin_pmf_flips_an_away_favourite():
+def test_home_margin_pmf_flips_an_away_favorite():
     fav = ENGINE.margin_pmf(4.0, 44.0)
     home = fv.home_margin_pmf(fav, 4.0)
     assert home.sum() == pytest.approx(1)

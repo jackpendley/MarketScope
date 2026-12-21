@@ -155,7 +155,7 @@ def main() -> None:
         table(stale, ["Cases", "Count", "Median time the old number stayed up", "Mean value per unit"]), "",
         "## When does Pinnacle price the news? (exploratory, added after the first run)", "",
         f"Games with N ≠ 0 ({len(tline)}): Pinnacle's cumulative move since 6 days before kickoff, toward the side the "
-        f"news favours (points), and its share of the move to the close. The filing deadline is a median "
+        f"news favors (points), and its share of the move to the close. The filing deadline is a median "
         f"{deadline_lead:.0f} hours before kickoff.", "",
         table(tl_rows, ["Before kickoff", "Mean move since 6 days out", "Share of the move to the close"]), "",
         "## What this can't see", "",

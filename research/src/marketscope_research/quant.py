@@ -253,9 +253,9 @@ def wilson_lower(wins: int, n: int, z: float = Z_95) -> float:
         raise ValueError("need 0 <= wins <= n and n > 0")
     p = wins / n
     z2 = z * z
-    centre = p + z2 / (2 * n)
+    center = p + z2 / (2 * n)
     spread = z * math.sqrt(p * (1 - p) / n + z2 / (4 * n * n))
-    return (centre - spread) / (1 + z2 / n)
+    return (center - spread) / (1 + z2 / n)
 
 
 # --- checks --------------------------------------------------------------------------------------

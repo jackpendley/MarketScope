@@ -38,7 +38,7 @@ In-sample margin MAE 9.917. Margin scale 12.951; season-simulation game scale 12
 | ratings-v1.2 | 570   | 10.132     | 0.6271   | –                            | –                            |
 | ratings-v1.3 | 570   | 10.140     | 0.6255   | +0.008 (-0.072 to +0.089)    | -0.0016 (-0.0064 to +0.0033) |
 
-## 2025 (seen, labelled)
+## 2025 (seen, labeled)
 
 **2025**
 

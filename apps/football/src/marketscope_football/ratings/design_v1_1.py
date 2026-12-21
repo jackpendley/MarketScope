@@ -9,7 +9,7 @@ Why (the audit, reports/starter-audit.md):
   PUP, suspended) or released/traded aren't on the report, so R5 keeps naming them: 62 of R5's
   misses (2016-26) were starters already on a reserve list and 11 had left the team.
 - R5's "previous starter" is nflverse's schedule QB field. That field holds a projected starter
-  before the game and isn't always corrected afterwards: it names a QB who didn't take his team's
+  before the game and isn't always corrected afterward: it names a QB who didn't take his team's
   first dropback in 0.2-0.6% of team-games 2016-21, 6.5% in 2024 and 2.9% in 2026. 50 R5 misses
   follow from it. For upcoming games ratings-v1 even treats the projection as a game played.
 - The non-QB availability layer (ADR-037) has the same blind spot for players who left the team:
@@ -37,7 +37,7 @@ Inputs (the only differences from ratings-v1):
   Out or Doubtful, or his weekly roster status is a reserve list or a departure, or the team's
   roster that week doesn't include him (rosters.py). From 2025 a timestamped depth chart's QB1
   (latest chart at least 24 h before kickoff, as in R5) overrides the previous starter when that
-  QB1 is available and, if the week's report has no game status for him yet, he practised. The
+  QB1 is available and, if the week's report has no game status for him yet, he practiced. The
   game-day inactive list (INA) is never used: it is published 90 minutes before kickoff, after
   any estimate.
 - Non-QB absences: a recent starter who has left the team misses with probability 1.
@@ -64,7 +64,7 @@ Procedure:
    (v1's 2023-24 MAE CIs are about ±0.09). The margins are about a fifth of that.
    Otherwise the result is published as a null and ratings-v1 stays the shown version.
 7. Reported, not part of the rule:
-   - 2025: ratings-v1's one-time test season. It has been seen, so for v1.1 it is a labelled re-run,
+   - 2025: ratings-v1's one-time test season. It has been seen, so for v1.1 it is a labeled re-run,
      never a test.
    - 2026 weeks 1-15: v1.1 rebuilt from today's nflverse files (final injury reports and rosters),
      a retrospective, not a forward test.
@@ -74,7 +74,7 @@ Procedure:
      are immutable.
    - v1.1 estimates are appended alongside v1's from the first run after the merge.
    - The site shows v1.1 (ratings, matchups, projections), because its starters are right. A past
-     game with no v1.1 estimate shows ratings-v1's, labelled with its version.
+     game with no v1.1 estimate shows ratings-v1's, labeled with its version.
    - /model shows both forward tests.
 """
 

@@ -37,7 +37,7 @@ Two candidates, two rules; Holm-adjusted p-values for the in-sample t-tests are 
 Also reported, not part of the rules:
 - the skill coefficient's t under snaps and under targets (which measure carries more signal in-sample);
 - Q in the 2023-24 games where either team has a WR/TE with a recent target share >= HIGH_SHARE out;
-- 2025 (seen) and 2026 to date (retrospective), labelled;
+- 2025 (seen) and 2026 to date (retrospective), labeled;
 - for the 2026 week-16 games, what Q's fitted weight implies for the receivers out (e.g. Nacua), as an
   illustration of the scale, not a test.
 """

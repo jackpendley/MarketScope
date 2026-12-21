@@ -26,7 +26,7 @@ games that kicked off at least 36 h before t; a forecast at lead N days only fro
 everything usable after t and checks that no feature changes. Implementation detail fixed before fitting: a starter's
 average uses up to three of his team's games before its latest one (at least one), so weeks 2–3 are covered.
 
-Share of labelled rows (train, validation, test) where each feature is missing (imputed with the median plus a missing
+Share of labeled rows (train, validation, test) where each feature is missing (imputed with the median plus a missing
 indicator, as in v1):
 
 | index               | missing |
@@ -93,7 +93,7 @@ Chosen L2 strength C on validation: logistic (market only) = 0.01, logistic + fo
 | dist_key3                            | +0.074      |
 | dow_et_6                             | +0.071      |
 
-Forward check (live weeks ≥ 6): pending, 13 games labelled (needs 15).
+Forward check (live weeks ≥ 6): pending, 13 games labeled (needs 15).
 
 ## 2. Direction, given a move
 
@@ -138,7 +138,7 @@ Chosen L2 strength C on validation: logistic (market only) = 0.01, logistic + fo
 | outlier_dev                        | +0.017      |
 | rest_diff                          | +0.016      |
 
-Forward check (live weeks ≥ 6): pending, 6 games labelled (needs 15).
+Forward check (live weeks ≥ 6): pending, 6 games labeled (needs 15).
 
 ## Limitations
 
@@ -146,4 +146,4 @@ Forward check (live weeks ≥ 6): pending, 6 games labelled (needs 15).
   "not detectable with this much data", not "no effect".
 - The direction result is not independent of R4's exploratory finding on the same weeks (the consensus drifted toward
   the ratings), and the injury feature is related to R2w.
-- These models describe market behaviour. Predicting a line move is not evidence of profitable betting after the vig.
+- These models describe market behavior. Predicting a line move is not evidence of profitable betting after the vig.

@@ -1,7 +1,7 @@
-"""MS-073: favourite–longshot bias at the NFL close (research/PREREGISTRATION.md Addendum Y).
+"""MS-073: favorite–longshot bias at the NFL close (research/PREREGISTRATION.md Addendum Y).
 
     STUDY_DATABASE_URL=... .venv/bin/python -m marketscope_research.run_longshot \
-        --phase {discovery,confirmation} --out reports/favourite-longshot-<phase>.md
+        --phase {discovery,confirmation} --out reports/favorite-longshot-<phase>.md
 
 Read-only. Discovery reads results for 2016–22 only (the query itself stops at 2022); confirmation reads
 2023 onward, plus the 2026 lake venues (Y5). Y1 is the only claim rule; Y2–Y5 are descriptive.
@@ -84,7 +84,7 @@ def log_loss(p: pd.Series, y: pd.Series) -> pd.Series:
 
 def fair_probabilities(home_decimal: float, away_decimal: float) -> dict[str, float]:
     implied = [1 / home_decimal, 1 / away_decimal]
-    if sum(implied) <= 1:  # no margin (exchanges): proportional normalisation only (Addendum Y, Y5)
+    if sum(implied) <= 1:  # no margin (exchanges): proportional normalization only (Addendum Y, Y5)
         return {m: implied[0] / sum(implied) for m in METHODS}
     return {m: quant.devig(implied, m)[0] for m in METHODS}
 
@@ -137,7 +137,7 @@ def y1(g: pd.DataFrame) -> dict:
     claim_by = claim_cluster(g)
     ci = season if claim_by == "season" else week
     return {"n": len(g), "intercept": a, "slope": b, "season_ci": season, "week_ci": week, "claim_by": claim_by,
-            "excludes_1": ci[0] > 1 or ci[1] < 1, "direction": "favourite–longshot" if b > 1 else "reverse"}
+            "excludes_1": ci[0] > 1 or ci[1] < 1, "direction": "favorite–longshot" if b > 1 else "reverse"}
 
 
 def y2(g: pd.DataFrame) -> dict:
@@ -156,14 +156,14 @@ def y2(g: pd.DataFrame) -> dict:
     return out
 
 
-def favourite_frame(g: pd.DataFrame) -> pd.DataFrame:
+def favorite_frame(g: pd.DataFrame) -> pd.DataFrame:
     home_fav = g["p_shin"] >= 0.5
     return g.assign(p_fav=np.where(home_fav, g["p_shin"], 1 - g["p_shin"]),
                     fav_win=np.where(home_fav, g["home_win"], 1 - g["home_win"]))
 
 
 def y3(g: pd.DataFrame) -> list[dict]:
-    f = favourite_frame(g)
+    f = favorite_frame(g)
     cl = claim_cluster(g)
     rows = []
     for lo, hi in BANDS:
@@ -239,7 +239,7 @@ def y5(v: pd.DataFrame) -> list[dict]:
             continue
         same_fav = float(((d["p_shin"] >= 0.5) == (d["p_nflverse"] >= 0.5)).mean())
         out.append({"venue": venue, "n": len(d), "margin": float(d["margin"].median()), "slope": slope(d),
-                    "ci": cluster_bootstrap(d, "season_week", slope), "same_favourite": same_fav,
+                    "ci": cluster_bootstrap(d, "season_week", slope), "same_favorite": same_fav,
                     "bands": y3(d.assign(season=2026))})
     return out
 
@@ -283,7 +283,7 @@ def render(phase: str, g: pd.DataFrame, r1: dict, r2: dict, r3: list, r4: list, 
     lo, hi = PHASES[phase]
     claim_ci = r1["season_ci"] if r1["claim_by"] == "season" else r1["week_ci"]
     verdict = y1_verdict(phase, r1)
-    out = [f"# MS-073 favourite–longshot bias at the close: {phase} ({lo}–{hi})", "",
+    out = [f"# MS-073 favorite–longshot bias at the close: {phase} ({lo}–{hi})", "",
            f"Pre-registered in research/PREREGISTRATION.md Addendum Y (commit {sha}). Read-only. "
            "Prices are nflverse's closing moneylines; probabilities are devigged with Shin unless stated. "
            "A close is a benchmark, not a price anyone could be sure to take: every return here is hypothetical "
@@ -291,8 +291,8 @@ def render(phase: str, g: pd.DataFrame, r1: dict, r2: dict, r3: list, r4: list, 
            f"Games: {r1['n']:,} (final, not tied, both prices with a margin; "
            f"{g.attrs.get('excluded_no_margin', 0)} excluded for no margin).", "",
            "## Y1 calibration slope (primary)", "",
-           "Logistic regression of home win on logit(Shin p). A slope above 1 is the favourite–longshot bias "
-           "(favourites win more often than their price says); below 1 is the reverse.", "",
+           "Logistic regression of home win on logit(Shin p). A slope above 1 is the favorite–longshot bias "
+           "(favorites win more often than their price says); below 1 is the reverse.", "",
            table([[f3(r1["slope"]), f3(r1["intercept"]), ci_s(r1["season_ci"]), ci_s(r1["week_ci"])]],
                  ["Slope", "Intercept", "Season-block 95%", "Week-block 95%"]), "",
            f"Claim interval: {'season-block' if r1['claim_by'] == 'season' else 'week-block'} "
@@ -315,7 +315,7 @@ def render(phase: str, g: pd.DataFrame, r1: dict, r2: dict, r3: list, r4: list, 
             "## Y3 calibration by price (descriptive)", "",
             table([[b["band"], f"{b['n']:,}", f"{100 * b['price']:.1f}%", f"{100 * b['won']:.1f}%",
                     pct(b["gap"]), ci_s(b["ci"], pct)] for b in r3],
-                  ["Favourite's price", "Games", "Mean Shin p", "Won", "Won − price", "95% interval"]), "",
+                  ["Favorite's price", "Games", "Mean Shin p", "Won", "Won − price", "95% interval"]), "",
             "## Y4 is it a strategy? (descriptive, at the closing price)", "",
             table([[b["rule"], f"{b['n']:,}", f"{100 * b['won']:.1f}%", f"{100 * b['price']:.1f}%",
                     pct(b["return"]), ci_s(b["ci"], pct), pct(b["fair_return"])] for b in r4],
@@ -326,8 +326,8 @@ def render(phase: str, g: pd.DataFrame, r1: dict, r2: dict, r3: list, r4: list, 
                 "Each venue's last active moneyline before kickoff from the research lake, on the games every "
                 "venue priced. Shin where the two prices carry a margin, proportional otherwise.", "",
                 table([[VENUE_LABELS[v["venue"]], f"{v['n']}", f"{100 * v['margin']:.2f}%", f3(v["slope"]),
-                        ci_s(v["ci"]), f"{100 * v['same_favourite']:.1f}%"] for v in r5],
-                      ["Venue", "Games", "Median margin", "Slope", "Week-block 95%", "Same favourite as nflverse"]),
+                        ci_s(v["ci"]), f"{100 * v['same_favorite']:.1f}%"] for v in r5],
+                      ["Venue", "Games", "Median margin", "Slope", "Week-block 95%", "Same favorite as nflverse"]),
                 ""]
     out += ["Intervals: 2,000 bootstrap resamples (seed 2026) of whole seasons (seven or more seasons) or whole "
             "season-weeks (Addendum Y)."]
@@ -356,14 +356,14 @@ def main(argv: list[str] | None = None) -> int:
     r1, r2, r3, r4 = y1(g), y2(g), y3(g), y4(g)
     without = r5 = None
     if args.phase == "confirmation":
-        r1["discovered"] = discovered_direction(Path(args.out).with_name("favourite-longshot-discovery.run.json"))
+        r1["discovered"] = discovered_direction(Path(args.out).with_name("favorite-longshot-discovery.run.json"))
         w = g[g["season"] < 2026].reset_index(drop=True)
         without = {"n": len(w), "slope": slope(w), "week_ci": cluster_bootstrap(w, "season_week", slope)}
         r5 = y5(lake_venues(g))
     sha, _ = provenance.git_state()
     Path(args.out).write_text(render(args.phase, g, r1, r2, r3, r4, without, r5, sha[:7] if sha else "?"))
     record = provenance.run_record(
-        "ms073-favourite-longshot", inputs=[{"table": "nfl_games", "seasons": list(PHASES[args.phase]),
+        "ms073-favorite-longshot", inputs=[{"table": "nfl_games", "seasons": list(PHASES[args.phase]),
                                              "games": len(g)}],
         extra={"phase": args.phase, "y1": r1}, variants_tested=1)
     provenance.write_run_record(args.out, record)

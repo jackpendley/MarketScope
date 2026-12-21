@@ -1,6 +1,6 @@
 """Archived weather-model runs per game (MS-056, research/PREREGISTRATION.md Addendum U).
 
-Open-Meteo's Single Runs API serves each run of a model by its initialisation time (00/06/12/18
+Open-Meteo's Single Runs API serves each run of a model by its initialization time (00/06/12/18
 UTC), from 2 April 2026. For each run we ask, in one request, for every outdoor or retractable-roof
 venue with a kickoff 7–84 hours after the run, and keep the game-window values: the mean wind and
 the max gust over the kickoff hour and the three hours after it, and the precipitation sum. That

@@ -1,6 +1,6 @@
 # Reviewer walkthrough
 
-A short tour of MarketScope for someone evaluating the engineering. Everything below runs **without production credentials**: the site uses a synthetic demo database (labelled synthetic on every page), and the data tools run on local or synthetic inputs. The deployed site is invite-only.
+A short tour of MarketScope for someone evaluating the engineering. Everything below runs **without production credentials**: the site uses a synthetic demo database (labeled synthetic on every page), and the data tools run on local or synthetic inputs. The deployed site is invite-only.
 
 ## 1. Run the site on synthetic data
 
@@ -41,7 +41,7 @@ Then look at:
 - **Ghost markets:** `apps/collector/src/providers/oddspapi/transform.ts` (`withoutGhosts`) and its tests. The validation against independently collected snapshots is in ADR-065.
 - **Engine tails:** `research/src/marketscope_research/fair_value.py` (`calibrate`) and `ladder_fit.py`, with the selection protocol committed before the code (`research/PREREGISTRATION.md`, Addendum T) and the results in ADR-066.
 
-**Reproducible modelling with honest evaluation.**
+**Reproducible modeling with honest evaluation.**
 
 - **Lake identity and provenance:** `research/src/marketscope_research/lake/store.py` and `research/tests/test_lake_provenance.py`, which test that the same content gives the same dataset ID, that an interrupted build resumes, that a tampered archive is refused, and that streamed batches write identical bytes (ADR-070).
 - **The shared-line check:** `research/tests/test_evaluation.py` plants a model with no information and shows both the trap and the permutation null that catches it (Addenda V and W).
@@ -66,6 +66,6 @@ CI runs the same checks, plus Playwright end-to-end tests with axe-core accessib
 ## 4. What the data can and cannot say
 
 - **Prices, not bets.** The odds are posted prices collected from providers. Nothing here observes who bet or how much, so "Pinnacle moved first" is about price ordering, never about "sharp money".
-- **Scheduled, not streaming.** Live collection is 4 snapshots a day. Minute-level history is reconstructed afterwards from a provider's change log (its `createdAt`), so it is a retrospective reconstruction, not something observed in real time.
+- **Scheduled, not streaming.** Live collection is 4 snapshots a day. Minute-level history is reconstructed afterward from a provider's change log (its `createdAt`), so it is a retrospective reconstruction, not something observed in real time.
 - **One provider's feed is not independent verification.** Only prices our own collector also saw count as that (Addendum S).
 - **Model estimates, not advice.** Paper results are hypothetical. The 2026 forward test is the only prospective evidence for the model.

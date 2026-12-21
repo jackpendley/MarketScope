@@ -11,19 +11,19 @@ Motivation and what was already known:
 - The v1 game layer already has a QB term (expected starter vs the team's QB baseline), so a
   QB-keyed reversion might add nothing, or double-count. That is the empirical question.
 - ratings-v1's 2023–24 and 2025 results are known. 2025 was v1's one-time test, so it can't be an
-  untouched test for v2; it is reported, labelled as seen. v2's honest test is the live forward
+  untouched test for v2; it is reported, labeled as seen. v2's honest test is the live forward
   test.
 
 Variants (the only change is which teams get rho_off_changed at a season boundary; defensive
 reversion and every mid-season play-caller bump stay as in v1):
-- "qb": offence changed = the team's expected starting QB for its first game of the season
+- "qb": offense changed = the team's expected starting QB for its first game of the season
   (point in time: depth chart and injury report before kickoff, from the QB layer) differs from
   its main QB of the previous regular season (most starts; ties go to the later starter).
-- "qb_or_caller": offence changed = the QB changed (as above) OR the offensive play-caller changed.
+- "qb_or_caller": offense changed = the QB changed (as above) OR the offensive play-caller changed.
 
 Clarification (2026-10-19, committed before any fit ran): "v1's log likelihood" in step 4 means
 the play-caller-keyed structure ("caller") refitted by the same code on the same data. v1's stored
-likelihoods predate the ADR-045 coaching corrections, so comparing against them would favour v2.
+likelihoods predate the ADR-045 coaching corrections, so comparing against them would favor v2.
 Frozen v1 replayed on the current data is reported as well. The validation comparison (step 4)
 is against the frozen, deployed ratings-v1.
 

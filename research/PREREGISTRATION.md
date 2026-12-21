@@ -22,7 +22,7 @@ model's probability of covering the closing line scored worse than a coin flip o
   published.
 - **Gates:** a study whose sample fails its gate is reported as inconclusive, with its counts.
 - **Multiple comparisons:** each study has one primary hypothesis (marked **primary**). Secondary
-  results are labelled exploratory. No correction is applied; the number of tests is visible.
+  results are labeled exploratory. No correction is applied; the number of tests is visible.
 - **Orientation:** margins are home minus away. close margin = −(nflverse home closing spread).
   consensus margin = −(board consensus home spread). ATS residual = actual margin − close margin.
 
@@ -39,7 +39,7 @@ model's probability of covering the closing line scored worse than a coin flip o
 - **Metric:** MAE of the consensus margin vs the actual margin.
 - **Primary:** MAE(6 days) − MAE(close), paired by game. Claim "the consensus became more
   accurate" if its interval lies above 0. Also reported: 3 days − close, 1 day − close, and the
-  nflverse close on the same games (a labelled benchmark).
+  nflverse close on the same games (a labeled benchmark).
 - **Books (exploratory):** each board book's home spread in the close snapshot, MAE vs result,
   paired against the consensus on the games it quoted (at least 40 games). Expected: no book
   distinguishable from the consensus.
@@ -151,7 +151,7 @@ writing this:
 - **Weight rule:**
   - Set w for each week slot (season, week) from the games of the previous four slots, taken in
     kickoff order across season boundaries.
-  - w is the weight that would have minimised the blend's Brier on those games:
+  - w is the weight that would have minimized the blend's Brier on those games:
     w = Σ(p_close − y)(p_close − p_model) / Σ(p_model − p_close)²,
     clipped to [0, 0.60] (market weight at least 0.40). w = 0 if the denominator is 0.
   - The slot being predicted never enters its own weight.
@@ -167,7 +167,7 @@ writing this:
 
 - **Pairs:** team-seasons (s, s + 1) for s = 2016–23, so s + 1 ≤ 2024. Regular season only.
 - **Measure (changed from "end-of-season offensive points-per-drive unit"):** the team's observed
-  offensive points per drive for the season (Σ drive points / Σ drives), centred on that season's
+  offensive points per drive for the season (Σ drive points / Σ drives), centered on that season's
   league mean.
   - **Why the change:** the filtered ratings cannot be used. The Kalman filter already reverts a
     rating less between seasons when the play-caller stays (the ρ values above). So next season's
@@ -190,7 +190,7 @@ writing this:
 - **Gate:** at least 40 pairs with a changed play-caller and at least 40 with a changed QB.
 - **Exploratory:**
   - Carryover slopes in the four caller × QB groups (descriptive).
-  - The same model for defence: points per drive allowed, and same defensive play-caller, with no
+  - The same model for defense: points per drive allowed, and same defensive play-caller, with no
     QB term.
 - **Scheme (exploratory):**
   - Movers are play-callers who were the primary offensive caller at team A in s and at a different
@@ -286,12 +286,12 @@ Looked at before writing this:
   is stored now). **Confirmation = games kicking off from 2026-10-21 to 2026-12-16 (weeks 7–14)**,
   re-run with the same committed code after those games are final and imported. A result counts as established only if its discovery claim holds and the
   confirmation estimate has the same sign with its interval excluding zero. Discovery-only results
-  are labelled "discovery".
+  are labeled "discovery".
 - **Inference:** 95% bootstrap intervals, 5,000 resamples of **games** (seed 2026), as in MS-035.
   Each study has one **primary** hypothesis; everything else is exploratory. No correction; the count
   of tests is visible. Nulls are published.
 - **Language (ADR-051):** results describe timing and CLV. "A reference book moved first" is
-  allowed; "sharp money" as a claim about who bet is not. Hypothetical results are labelled.
+  allowed; "sharp money" as a claim about who bet is not. Hypothetical results are labeled.
 
 ### S1: who moves first? (lead-lag)
 
@@ -324,7 +324,7 @@ Looked at before writing this:
 - **Exploratory:** how long the stale number stayed available (until the book moved or went off);
   the same with d = change + 5 minutes; by book; moves crossing 3 or 7; totals with the same rule
   (over if Pinnacle raised the total); a hypothetical cover rate against the actual result,
-  labelled hypothetical, with the break-even rate at the posted price.
+  labeled hypothetical, with the break-even rate at the posted price.
 - **Gate:** at least 100 events in at least 30 games.
 
 ### S3: steam
@@ -409,7 +409,7 @@ far in 2026. Known going in, from public sources (not our data):
   2026). "Wong legs beat the −125 break-even" if the interval lies above 74.5%. The other prices are
   compared with the same interval, descriptively.
 - **Secondary:** V1 and V2 the same way; 2016–23 versus 2024–25 as a stability check (no parameter
-  is fitted, so neither is a training set); favourites versus underdogs.
+  is fitted, so neither is a training set); favorites versus underdogs.
 - **Teaser ROI (descriptive, hypothetical):** per variant and price, chronological and all-pairs,
   with season tables, maximum drawdown and an equity curve. Interval for chronological ROI from
   resampling season-weeks.
@@ -422,7 +422,7 @@ far in 2026. Known going in, from public sources (not our data):
 during the week); books' actual teaser rules beyond the two push conventions; limits or account
 restrictions on teaser players.
 
-## Addendum F (2026-10-20): MS-045a system catalogue F1–F10 (ADR-051)
+## Addendum F (2026-10-20): MS-045a system catalog F1–F10 (ADR-051)
 
 Committed before any F-system code was written or any outcome computed. Looked at before writing
 this: counts only, 2016–25 final games with an nflverse close. Home underdogs 1,014; division games
@@ -461,7 +461,7 @@ public markets tend to price well-known edges away, so nulls are the expected re
 - **F10 ML (walk-forward logistic regression):** predicts whether the home team covers the closing
   spread from: closing home spread, closing total, division game, neutral site, both teams' rest
   days, bye flags and short-week flags, road team's travel (km), time-zone shift and body-clock
-  kickoff hour, altitude change. Standardised features, L2 penalty with C = 1.0 (fixed, not tuned).
+  kickoff hour, altitude change. Standardized features, L2 penalty with C = 1.0 (fixed, not tuned).
   For each season s from 2018 to 2025 the model is fitted on all seasons from 2016 to s − 1 and
   predicts season s. Positions: the side whose predicted cover probability is 0.55 or more. Its
   primary uses 2018–25.
@@ -496,7 +496,7 @@ G2 adds, per retail book and side: the book's line minus Pinnacle's (from the si
 on that side, minutes since the book last changed its line, whether the book still shows Pinnacle's
 previous number, and the book's identity.
 
-**Models and selection (fixed here).** Ridge-penalised linear models (C = 1, standardised) and
+**Models and selection (fixed here).** Ridge-penalized linear models (C = 1, standardized) and
 gradient-boosted trees (scikit-learn HistGradientBoosting, max_depth 3, learning_rate 0.05,
 max_iter 200, random_state 2026). In discovery, each is evaluated walk-forward by week (train on all
 weeks before w, predict week w, for w = 3 to 6). The one with the better pooled walk-forward loss is
@@ -519,7 +519,7 @@ margin distribution:
   probability (pushes kept at the bucket's frequency). Expected profit = P(win) × payout − P(loss).
 
 The model predicts this value; positions are units with a predicted value above 0. **Primary:** the
-mean realised value of the selected positions, game bootstrap; discovery claim if the interval lies
+mean realized value of the selected positions, game bootstrap; discovery claim if the interval lies
 above 0 on the walk-forward weeks. **Comparison (secondary):** the same for the rule "the book's line
 is better than Pinnacle's for the side at −125 or better" (no model), to show what the model adds.
 
@@ -549,7 +549,7 @@ rows by week (point-in-time snapshots exist only from 2026-10-18, so they are no
 **The report window.** Clubs file game-status designations (Out, Doubtful, Questionable) by 4 pm ET
 on the day before a Thursday game and two days before any other game (Friday for Sunday, Saturday for
 Monday, Thursday for Saturday). For each game, R = 4 pm ET on that day, and the window is
-[R − 4 h, R + 2 h]: teams usually file after practice, and books react afterwards.
+[R − 4 h, R + 2 h]: teams usually file after practice, and books react afterward.
 
 **Events (R2w's definition, unchanged).** A player listed Out on his team's final report who
 averaged at least 50% of offensive or defensive snaps over the previous three game weeks and played
@@ -666,8 +666,8 @@ Committed before any MS-053 code was written. Nothing below has been fitted or s
 model-building step, not a claim about value; it fixes how the engine is chosen so later studies
 can't tune it on their own outcomes.
 
-**Margin model.** The quantity is P(favourite margin = k | |closing spread|, closing total), with the
-home team as favourite at a pick'em. Data: nflverse closes and results, regular season and playoffs.
+**Margin model.** The quantity is P(favorite margin = k | |closing spread|, closing total), with the
+home team as favorite at a pick'em. Data: nflverse closes and results, regular season and playoffs.
 
 - **Baseline (A):** today's spread-bucket tables (Addendum G).
 - **Candidate (B):** kernel-weighted empirical frequencies. Weights exp(−½((Δs/h_s)² + (ΔT/h_T)²))
@@ -676,7 +676,7 @@ home team as favourite at a pick'em. Data: nflverse closes and results, regular 
   - Bandwidths are chosen from h_s ∈ {0.5, 1, 1.5, 2} and h_T ∈ {2, 4, 6, 1000 (total ignored)}.
   - The criterion is leave-one-season-out log loss on 2016–22.
 - **Validation, once, on 2023–25** with models fitted on 2016–22: the mean log loss of the exact
-  favourite margin, game bootstrap (5,000, seed 2026). **(B) is adopted if its log loss is lower than
+  favorite margin, game bootstrap (5,000, seed 2026). **(B) is adopted if its log loss is lower than
   (A)'s with the interval of the difference below 0.** Otherwise (A) stays and the engine keeps the
   spread buckets.
 - **Reported alongside:** calibration of cover probabilities at the half-points around 3 and 7, and
@@ -703,7 +703,7 @@ on 2016–22 and validated on 2023–25 (ADR-062).
 
 - **Legs.** Every team in every game, teased 6 points. Its fair win probability is the engine's
   margin distribution, fitted only on seasons before the game's season (frozen bandwidths), calibrated
-  so the favourite's no-push cover probability at the nflverse closing spread is 0.5 (the close is
+  so the favorite's no-push cover probability at the nflverse closing spread is 0.5 (the close is
   the market's median), and evaluated at the teased line. A push counts as a loss.
 - **Selection.** Legs whose fair win probability is at least the −125 break-even (74.54%); at most one
   leg per game (the higher probability).
@@ -1066,7 +1066,7 @@ them was committed. Part of a label could have been visible too: a line's move u
   - U: 2026-10-22 19:31.
 - **Each confirmation report adds the "frozen-first" subset:** positions, or games for game-level
   regressions, whose decision time is after the freeze. The registered result, on all of the
-  sample, still decides. The subset is a sensitivity, labelled as such.
+  sample, still decides. The subset is a sensitivity, labeled as such.
 - **Label.** All of these analyses are retrospective reconstructions from provider history. "Frozen
   first" means only that the rule existed before the decision. It does not mean anything was
   observed or acted on in real time.
@@ -1122,13 +1122,13 @@ and weeks. This is a sensitivity only; the game bootstrap decides.
   p-values: p = 2 × min(share of draws ≤ 0, share ≥ 0), or the registered test's p-value where one
   exists. A primary that needs two intervals (B, alternates) uses the larger of its two p-values.
 - The summary report states which registered claims survive Holm. Everything not in the table is
-  secondary or exploratory, and is labelled that way.
+  secondary or exploratory, and is labeled that way.
 
 **5. Reporting distinctions** (all confirmation reports and `/research`):
 
 - "No claim" means the interval includes 0. It is not evidence of no effect. Where the interval is
   narrow, the report also states the largest effect it rules out.
-- Value is labelled by how it was priced:
+- Value is labeled by how it was priced:
   - model-priced (engine at the consensus close);
   - direct (the sharp books' own price at the same line);
   - corroborated (a price our own collector also observed);
@@ -1159,9 +1159,9 @@ games gave a coefficient of +0.006 (+0.001 to +0.012) for a model that was pure 
 Committed before any MS-068 code that touches outcomes was written and before any edge, move, cover or
 return was computed. Only data coverage was checked: Sportsbook Reviews' archive (open and close, 2016–21)
 matches all 1,622 games, and its close is within 0.5 points of nflverse's for 90–96% of games (67% in 2021),
-with the same favourite in 99%+. Scoring follows the evaluation protocol fixed earlier the same day
+with the same favorite in 99%+. Scoring follows the evaluation protocol fixed earlier the same day
 (`apps/football/.../ratings/evaluation_protocol.py`): rolling origin, test seasons 2019–2026, season-block
-bootstrap for claims, Holm within each family, 2025 and 2026 labelled and also reported without them.
+bootstrap for claims, Holm within each family, 2025 and 2026 labeled and also reported without them.
 
 Known going in:
 
@@ -1187,7 +1187,7 @@ Jack's question: when the model disagrees with the line by several points (Lions
   walk-forward rating features. No QB or injury input: the week's news isn't known at the opener.
 - **Close-time margin:** ratings-v1.2's full layer (QB, inactives, availability, pairing), OLS on 2016…s−1
   of v1.2's recorded features. Its inputs are the final report and the inactive lists, known by kickoff.
-- **Edge** = model margin − market home margin. Positive favours the home side. The bet side is the
+- **Edge** = model margin − market home margin. Positive favors the home side. The bet side is the
   edge's sign.
 
 **E1, edge against the close** (2019–26, about 2,200 games; Jack's example at the close):
@@ -1203,7 +1203,7 @@ when it is posted):
 - **Primary:** OLS slope of the move (close − open) on the open-time edge, MS-057's test on four seasons.
   Claim if the season-block interval is above 0.
 - **Family E2-k,** k ∈ {1, 2, 3, 4, 5}, betting the edge's side at the opener:
-  - mean CLV in points (close − open in the bet's favour);
+  - mean CLV in points (close − open in the bet's favor);
   - cover rate and return at −110 at the opening number.
 
   Claim per k on the return (season-block, Holm). CLV is reported, but CLV is not profit.
@@ -1223,7 +1223,7 @@ when it is posted):
 - **Features known at the opener:**
   - open-time edge, open spread and open total;
   - distance to 3 and 7;
-  - home favourite, division game, rest difference, primetime, week;
+  - home favorite, division game, rest difference, primetime, week;
   - each team's last result against the close (margin − closing margin of its previous game).
 - **Models:** ridge regression and gradient boosting (scikit-learn, fixed hyperparameters: ridge α = 10;
   HistGradientBoosting with depth 3, 200 iterations, learning rate 0.05), rolling origin.
@@ -1233,7 +1233,7 @@ when it is posted):
 - **Secondary (reported):** move MAE against both baselines, directional accuracy on |move| ≥ 0.5, cover rate
   and return at the opener.
 
-**D4, systems catalogue** (each a fixed rule; return at −110 and CLV; Holm across the eight; season-block
+**D4, systems catalog** (each a fixed rule; return at −110 and CLV; Holm across the eight; season-block
 intervals; seasons as stated):
 
 1. Open-time edge ≥ 3 whose side crosses 3 or 7 between the opener and the model margin (2019–21, 2026).
@@ -1244,15 +1244,15 @@ intervals; seasons as stated):
 5. Total: v1.2's expected total − the opening total ≥ 3, side over or under (2019–21, 2026; Sportsbook
    Reviews' total open).
 6. Primetime underdog with close-time edge ≥ 2 (2019–26).
-7. A favourite of 7+ at the close with close-time edge ≥ 3 against it (2019–26).
+7. A favorite of 7+ at the close with close-time edge ≥ 3 against it (2019–26).
 8. Open-time edge ≥ 3 for the side the line then moved toward by ≥ 1 point, bet at the opener
-   (2019–21, 2026). This is a hindsight upper bound, labelled as such and never a system.
+   (2019–21, 2026). This is a hindsight upper bound, labeled as such and never a system.
 
 **Forward (D5, after the report).** Every rule with a claim, and E2-3 regardless, is added to the paper
 portfolio as a hypothetical strategy with price-aware CLV. Nothing here is advice. Positive discovery that
 is underpowered on 2022–25 is the case for buying The Odds API's 2020–25 history (Jack's gate).
 
-## Addendum Y (2026-12-21): MS-073 favourite–longshot bias at the NFL close, 2016–2026
+## Addendum Y (2026-12-21): MS-073 favorite–longshot bias at the NFL close, 2016–2026
 
 Committed before any MS-073 code was written and before any price was joined to a result. Only prices were
 read:
@@ -1269,12 +1269,12 @@ read:
 Known going in:
 
 - the fair-value engine chose Shin over multiplicative and power devig on 2026 sharp prices (MS-053);
-- by construction, Shin and power move margin off the favourite and onto the longshot (`test_fair_value`).
+- by construction, Shin and power move margin off the favorite and onto the longshot (`test_fair_value`).
 
-Nothing here has looked at whether favourites actually win more often than their prices say.
+Nothing here has looked at whether favorites actually win more often than their prices say.
 
 The question, from the two quant notes behind Phase 17 (ADR-090): do NFL closing moneylines overprice
-longshots and underprice favourites? If so, where does the margin sit, and is the bias large enough to
+longshots and underprice favorites? If so, where does the margin sit, and is the bias large enough to
 survive the price?
 
 **Data.**
@@ -1299,14 +1299,14 @@ survive the price?
   stops being a 95% interval. Games in one week share weather, news and market conditions, so the week is
   the cluster.
 
-- **Labels:** 2025 and 2026 are labelled, and confirmation is also reported without 2026, which is
+- **Labels:** 2025 and 2026 are labeled, and confirmation is also reported without 2026, which is
   incomplete.
 
 **Y1, calibration slope (primary).**
 
 - **Model:** a logistic regression of home win on logit(p), with an intercept.
 - **Reading the slope b:**
-  - b > 1 is the favourite–longshot bias: favourites win more often than their price says, longshots less.
+  - b > 1 is the favorite–longshot bias: favorites win more often than their price says, longshots less.
   - b < 1 is the reverse.
   - The intercept measures any home bias left after devig.
 - **Discovery:** claim if the season-block 95% interval of b excludes 1. The direction is reported.
@@ -1319,8 +1319,8 @@ survive the price?
   the differences;
 - the calibration slope of each method.
 
-**Y3, calibration by price** (descriptive): the favourite's win rate minus its Shin probability, with
-intervals, in favourite-probability bands 50–60%, 60–70%, 70–80% and 80%+.
+**Y3, calibration by price** (descriptive): the favorite's win rate minus its Shin probability, with
+intervals, in favorite-probability bands 50–60%, 60–70%, 70–80% and 80%+.
 
 **Y4, is the bias a strategy?** (descriptive, at the nflverse closing price; a close is not a price
 anyone could be sure to take):
@@ -1333,7 +1333,7 @@ anyone could be sure to take):
 
 - **Price used:** each lake venue's last active moneyline before kickoff, on the games every venue priced:
   Pinnacle, Circa, Caesars, DraftKings, FanDuel, Hard Rock, Bookmaker, Kalshi, Novig and ProphetX.
-- **Devig:** Shin where the two prices carry a margin; otherwise multiplicative normalisation (exchange
+- **Devig:** Shin where the two prices carry a margin; otherwise multiplicative normalization (exchange
   prices can add to 100% or less).
 - **Measures:** Y1's slope and Y3's bands per venue, with week-block intervals.
 - **Home and away:** taken from the lake's existing mapping (MS-054's), checked against the nflverse close.
@@ -1343,14 +1343,14 @@ anyone could be sure to take):
 
 - **Y1:**
   - **Discovery:** the slope's standard error from the prices is about 0.065, so the minimum effect
-    detectable at 80% power is about 0.18. That is a slope of 1.18 (favourites priced at 70% winning about
+    detectable at 80% power is about 0.18. That is a slope of 1.18 (favorites priced at 70% winning about
     73%) or 0.82. The season-block interval is wider than this.
   - **Confirmation:** SE 0.086, minimum detectable effect about 0.24.
   - **What this means:** a real but smaller bias will probably be missed, so a result without a claim will
     be reported as "not detected at this power", not as "no bias".
 - **Y2:** if Shin's probabilities were exactly right, its log loss would beat multiplicative's by about
   0.0001 per game in discovery, against a standard error of 0.0003. That is why Y2 makes no claim.
-- **Y4:** detectable returns are about 5.5 points (favourites) and 19 points (longshots) in discovery. A
+- **Y4:** detectable returns are about 5.5 points (favorites) and 19 points (longshots) in discovery. A
   plausible bias cannot clear the margin by that much at this sample size, so Y4 is descriptive.
 - **Y5:** about 200 games per venue gives a slope SE near 0.17. It is descriptive only.
 

@@ -10,7 +10,7 @@ Already known (so not evidence for this design):
   played: snap share; WR/TE target share, MS-065) times a fitted group weight, with memory-matched
   absences (MS-064). Within a group, nothing distinguishes a good player from a poor one at the same role.
 - MS-065: WR/TE target share beat snap share, barely (-0.006); RB touch share failed (t -1.4).
-- Free sources and licences (ADR-085, docs/DATA_SOURCES.md): nflverse player stats, ff_opportunity and
+- Free sources and licenses (ADR-085, docs/DATA_SOURCES.md): nflverse player stats, ff_opportunity and
   contracts (OverTheCap) and snap counts; Next Gen Stats via nflverse (model input only); PFR advanced
   stats 2018+ (model input only). FTN charting and 2023+ participation are research only.
 - Only schemas and coverage have been inspected (columns, first season), no values.
@@ -18,7 +18,7 @@ Already known (so not evidence for this design):
 Common rules:
 - Window: every candidate and its baseline are fitted on 2018-22 (PFR advanced stats start in 2018), with
   v1.2's layer refitted on the same window, and validated on 2023-24. 2025 (seen) and 2026
-  (retrospective) are reported, labelled.
+  (retrospective) are reported, labeled.
 - Base: ratings-v1.2's recorded walk-forward feature matrix (v1_2.py), each candidate changing one thing.
   If v1.2 failed its gate 1, the base is ratings-v1.1 (its matrix, study_matrix.v11_matrix).
 - Point in time: a player's metric uses only his games before the game being estimated, over the previous

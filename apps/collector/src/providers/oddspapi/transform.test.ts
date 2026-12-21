@@ -242,7 +242,7 @@ describe("withoutGhosts", () => {
     expect(withoutGhosts([tail, junk, suspended], T)).toEqual([]);
   });
 
-  it("ignores direction: a ladder labelled the other way round is not a ghost", () => {
+  it("ignores direction: a ladder labeled the other way round is not a ghost", () => {
     const a = line(-3.5, 1.95, 1.87, "2026-09-02T09:02:00Z");
     const b = line(-5.5, 1.74, 2.06, "2026-09-02T10:10:00Z");
     expect(handicaps(withoutGhosts([a, b], T))).toEqual([-3.5, -5.5]);

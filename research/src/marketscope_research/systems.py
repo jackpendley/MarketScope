@@ -29,7 +29,7 @@ def _grade(margin: float, line: float):
 
 
 def in_wong_range(team_line: float) -> bool:
-    """Favourite -7.5 to -8.5 (teased through 7 and 3) or underdog +1.5 to +2.5 (through 3 and 7)."""
+    """Favorite -7.5 to -8.5 (teased through 7 and 3) or underdog +1.5 to +2.5 (through 3 and 7)."""
     return -8.5 <= team_line <= -7.5 or 1.5 <= team_line <= 2.5
 
 
@@ -51,7 +51,7 @@ def wong_legs(games: pd.DataFrame, variant: Variant = "V0") -> pd.DataFrame:
                 break
             teased = line + TEASE
             rows.append({"game_id": g.game_id, "season": g.season, "week": g.week, "kickoff": g.kickoff,
-                         "team": team, "road": road, "role": "favourite" if line < 0 else "underdog",
+                         "team": team, "road": road, "role": "favorite" if line < 0 else "underdog",
                          "line": line, "teased": teased, "total": g.total,
                          "result": _grade(margin, teased)})
             break
@@ -59,14 +59,14 @@ def wong_legs(games: pd.DataFrame, variant: Variant = "V0") -> pd.DataFrame:
                                        "line", "teased", "total", "result"])
 
 
-# --- Catalogue F1–F10 (PREREGISTRATION.md Addendum F) ------------------------------------------
+# --- Catalog F1–F10 (PREREGISTRATION.md Addendum F) ------------------------------------------
 #
 # Input: one row per game with columns game_id, season, week, kickoff, home, away, neutral,
 # division, home_line, total, margin (home - away), points (home + away), et_hour, and per side
 # (prefix home_/away_): rest, bye, short, travel_km, tz_shift, body_clock, alt_change.
 
 BREAK_EVEN_110 = 110 / 210
-CATALOGUE: dict[str, str] = {
+CATALOG: dict[str, str] = {
     "F1": "Home underdogs",
     "F2": "Divisional underdogs",
     "F3": "Underdogs of 7 or more",
@@ -132,7 +132,7 @@ def f10_matrix(games: pd.DataFrame) -> np.ndarray:
 
 
 def f10_model(train: pd.DataFrame):
-    """Standardised L2 logistic regression (C = 1.0) on home cover (pushes dropped)."""
+    """Standardized L2 logistic regression (C = 1.0) on home cover (pushes dropped)."""
     from sklearn.linear_model import LogisticRegression
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler

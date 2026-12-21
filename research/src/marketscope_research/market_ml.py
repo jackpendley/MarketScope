@@ -30,9 +30,9 @@ def bucket_of(spread: float) -> int:
 
 
 def margin_tables(games: pd.DataFrame) -> list[pd.Series]:
-    """Per spread bucket, P(favourite margin = k) from final games (home_line = closing home
-    spread, margin = home minus away). Oriented to the favourite so 3 and 7 line up across games;
-    a pick'em counts the home team as the favourite."""
+    """Per spread bucket, P(favorite margin = k) from final games (home_line = closing home
+    spread, margin = home minus away). Oriented to the favorite so 3 and 7 line up across games;
+    a pick'em counts the home team as the favorite."""
     fav_margin = np.where(games["home_line"] <= 0, games["margin"], -games["margin"])
     b = games["home_line"].map(bucket_of)
     return [pd.Series(fav_margin[b == i]).value_counts(normalize=True).sort_index() for i in range(len(BUCKETS))]
@@ -50,7 +50,7 @@ def no_vig_home(price_home: int, price_away: int) -> float:
 def side_probabilities(table: pd.Series, close_home: float, p_home_nv: float, side: str,
                        line: float) -> tuple[float, float, float]:
     """(win, push, loss) for `side` ('home'/'away') at `line` (from that side), calibrated so the
-    favourite's no-push cover probability at the close equals Pinnacle's no-vig probability."""
+    favorite's no-push cover probability at the close equals Pinnacle's no-vig probability."""
     home_fav = close_home <= 0
     k, pk = table.index.to_numpy(float), table.to_numpy(float)
 

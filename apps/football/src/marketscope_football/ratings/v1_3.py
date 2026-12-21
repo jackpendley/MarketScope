@@ -85,7 +85,7 @@ def main() -> None:
          f"In-sample margin MAE {params['model']['meta']['selection']['in_sample_mae']:.3f}. Margin scale "
          f"{params['model']['margin_dist']['scale']:.3f}; season-simulation game scale {sim['game_scale']:.3f}.", "",
          "## 2023–24 (gate 1)", "", *lines(val, REF, "Walk-forward, paired by game"),
-         f"## {SEEN_SEASON} (seen, labelled)", "", *lines(seen, REF, str(SEEN_SEASON)),
+         f"## {SEEN_SEASON} (seen, labeled)", "", *lines(seen, REF, str(SEEN_SEASON)),
          f"## {RETROSPECTIVE_SEASON} to date (retrospective)", "", *lines(retro, REF, f"{RETROSPECTIVE_SEASON} to date")]
     Path(args.report).write_text("\n".join(L))
     if passed:

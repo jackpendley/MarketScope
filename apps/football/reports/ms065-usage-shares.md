@@ -17,7 +17,7 @@ _Generated 2026-12-20 22:04 UTC · code `d54c983`. Design pre-registered in `rat
 
 A target share of 1 would be a receiver who gets every target, so the weights are not on the same scale as snap shares (a full-time receiver plays about 90% of snaps but sees about 20–25% of targets).
 
-## Out of sample and labelled seasons
+## Out of sample and labeled seasons
 
 | Seasons                      | Q: Δ margin MAE           | Q: Δ log loss                | R: Δ margin MAE           | R: Δ log loss                |
 | ---------------------------- | ------------------------- | ---------------------------- | ------------------------- | ---------------------------- |

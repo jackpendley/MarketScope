@@ -21,7 +21,7 @@ PRIMARY_PRICE = -125
 def leg_frame(games: pd.DataFrame, first_season: int, h_s: float, h_t: float) -> pd.DataFrame:
     """Both teams' teased legs with their fair win probability, walk-forward by season.
     games: game_id, season, week, kickoff, home, away, home_line, total, margin, points."""
-    f = fv.favourite_frame(games)
+    f = fv.favorite_frame(games)
     rows = []
     for season in sorted(s for s in games["season"].unique() if s >= first_season):
         model = fv.margin_model(f[(games["season"] < season).to_numpy()], h_s, h_t)

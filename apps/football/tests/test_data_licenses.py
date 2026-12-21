@@ -1,4 +1,4 @@
-"""Every advanced-data loader has a licence class, and research-only sources never reach product code."""
+"""Every advanced-data loader has a license class, and research-only sources never reach product code."""
 
 import inspect
 from pathlib import Path

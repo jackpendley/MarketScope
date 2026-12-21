@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prove a backup restores: load it into a throwaway local database and compare every table's row count with
-# the backup's manifest (ADR-075). Local only; the scratch database is dropped afterwards.
+# the backup's manifest (ADR-075). Local only; the scratch database is dropped afterward.
 #
 #   scripts/db-restore-check.sh backups/marketscope-<UTC>.dump
 set -euo pipefail

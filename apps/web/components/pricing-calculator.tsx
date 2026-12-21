@@ -220,7 +220,7 @@ export function PricingCalculator() {
                 </tbody>
               </table>
               <p className="text-xs text-subtle">
-                Kelly maximises long-run growth only if the probability is right; an overstated edge
+                Kelly maximizes long-run growth only if the probability is right; an overstated edge
                 makes it overstake, which is why practice uses a fraction of it, a per-position cap
                 ({pct(r.cap, 1)} here), and sizes at the probability less its likely error. Never
                 negative: with no edge, the answer is nothing.

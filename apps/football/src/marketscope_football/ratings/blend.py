@@ -16,7 +16,7 @@ SEED = 2026
 
 
 def trailing_weight(p_model: np.ndarray, p_close: np.ndarray, y: np.ndarray, cap: float = MAX_MODEL_WEIGHT) -> float:
-    """The w in [0, cap] minimising the Brier of w * p_model + (1 - w) * p_close on these games."""
+    """The w in [0, cap] minimizing the Brier of w * p_model + (1 - w) * p_close on these games."""
     d = np.asarray(p_model, float) - np.asarray(p_close, float)
     den = float(np.sum(d * d))
     if den == 0.0:

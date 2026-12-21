@@ -26,7 +26,7 @@ from . import fair_value as fv
 from . import systems as sy
 from . import teasers_model as tm
 from .data import _frame
-from .run_catalogue import SIDE_FIELDS, attach_context
+from .run_catalog import SIDE_FIELDS, attach_context
 from .sharp_market import clv
 
 BOOKS = ("williamhill_us", "draftkings")  # preference order
@@ -130,7 +130,7 @@ def first_line(quotes: pd.DataFrame, event_id: str) -> dict | None:
 
 def opener_selections(games: pd.DataFrame) -> pd.DataFrame:
     """MS-068's forward test (ADR-089): the ratings-only model margin vs our first quote. `games`: game_id,
-    home, away, model_margin (home), home_line (posted, negative = home favoured), home_price, away_price.
+    home, away, model_margin (home), home_line (posted, negative = home favored), home_price, away_price.
     Rules: |edge| >= 3 and >= 5 at 1 unit; |edge| >= 1 staked min(|edge| / 3, 2) units."""
     g = games.dropna(subset=["model_margin", "home_line"]).copy()
     g["edge"] = g["model_margin"] + g["home_line"]  # model margin - market margin (= -home_line)
@@ -192,7 +192,7 @@ def place_openers(conn, season: int, now: datetime) -> int:
 
 
 def place(conn, season: int, mode: str, now: datetime) -> int:
-    from .run_catalogue import load_games
+    from .run_catalog import load_games
 
     games = load_season_games(conn, season)
     if mode == "live":

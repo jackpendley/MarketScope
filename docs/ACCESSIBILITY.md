@@ -12,11 +12,11 @@ ratings, a team page, matchups, model scorecard, projections and research.
 
 The first run found two problems, both now fixed:
 
-- **Colour contrast:** the "subtle" text colour (`#5d6b7d`) was 2.8–3.5:1 on the dark
+- **Color contrast:** the "subtle" text color (`#5d6b7d`) was 2.8–3.5:1 on the dark
   backgrounds. It is now `#808d9f`, which is at least 4.5:1 on the canvas, the surfaces and the
   accent/10 highlight rows. Secondary text on tinted rank cells now uses the foreground at 85%
   (`rankText` in `lib/ratings-view.ts`).
-- **Links in running text** were told apart by colour alone (WCAG 1.4.1). Links inside paragraphs
+- **Links in running text** were told apart by color alone (WCAG 1.4.1). Links inside paragraphs
   and list items are now underlined.
 
 ## Manual checks
@@ -27,7 +27,7 @@ The first run found two problems, both now fixed:
     shows the browser's focus ring.
 - **Structure:**
   - One `h1` per page.
-  - Sections are labelled by their `h2` (`aria-labelledby`).
+  - Sections are labeled by their `h2` (`aria-labelledby`).
   - Tables have an `aria-label` and `scope` on their header cells.
   - `<html lang="en">`.
 - **Charts:** every chart has a text alternative (MS-040).
@@ -40,15 +40,15 @@ The first run found two problems, both now fixed:
   - The underlying numbers are also shown in tables or text on the same page.
 - **Responsive:** every page fits a 390 px phone screen without horizontal page scrolling. Wide
   tables scroll inside their card (e2e `mobile.spec.ts`).
-- **Colour is never the only signal:**
+- **Color is never the only signal:**
   - The best price is green and named in the legend.
-  - Missing books are labelled "not in feed".
+  - Missing books are labeled "not in feed".
   - Ranks show the number as well as the shading.
 
 ## Not yet done
 
 - **No live screen-reader walkthrough.** No one has yet walked through the site with VoiceOver or
-  NVDA. The structure (landmarks, labelled sections and tables, chart text alternatives, form
+  NVDA. The structure (landmarks, labeled sections and tables, chart text alternatives, form
   labels and live error messages) was reviewed in code and by axe.
 - **Reduced motion:** there are no animations, so nothing to reduce.
 - **No light theme:** the site is dark-only, and contrast was checked for the dark theme.

@@ -32,7 +32,7 @@ def test_ridge_recovers_the_order_of_planted_effects():
     off = np.array([v[(p, "offense")] for p in eff_o])
     dfn = np.array([v[(p, "defense")] for p in eff_d])
     assert np.corrcoef(off, list(eff_o.values()))[0, 1] > 0.9
-    assert np.corrcoef(dfn, [-e for e in eff_d.values()])[0, 1] > 0.9  # defence value is EPA prevented
+    assert np.corrcoef(dfn, [-e for e in eff_d.values()])[0, 1] > 0.9  # defense value is EPA prevented
 
 
 def test_a_prior_pulls_toward_its_value_and_cv_picks_a_lambda():

@@ -311,7 +311,7 @@ export const lineMoveFixes = pgTable(
  * before kickoff at a real book's posted line and graded after the game. Hypothetical only: nothing
  * here is a wager. Placement columns are immutable (trigger in migration 0018); only the grading
  * columns change. mode: live (placed before kickoff by the scheduled job), reconstructed (from
- * snapshots stored before kickoff, created afterwards) or synthetic (demo/e2e databases only).
+ * snapshots stored before kickoff, created afterward) or synthetic (demo/e2e databases only).
  */
 export const paperPositions = pgTable(
   "paper_positions",
@@ -579,7 +579,7 @@ export const nflTeamGameStats = pgTable(
 ).enableRLS();
 
 /** Snap counts per player per game (PFR via nflverse), current and previous season only;
- *  older seasons are read from nflverse directly for modelling (ADR-030). */
+ *  older seasons are read from nflverse directly for modeling (ADR-030). */
 export const nflPlayerGameSnaps = pgTable(
   "nfl_player_game_snaps",
   {
@@ -1027,7 +1027,7 @@ export const nflGameAvailability = pgTable(
     qbRating: doublePrecision(),
     significant: boolean().notNull(),
     /** Points of margin he is worth when he plays: the availability weight of his group x his role
-     *  (starter share). Non-QBs in a modelled group only (ADR-080). */
+     *  (starter share). Non-QBs in a modeled group only (ADR-080). */
     valueWhenPlaying: doublePrecision(),
     /** Injured reserve only: share of players in his situation (eligibility, designation, role; 2022 on)
      *  who played the next game, and how many player-weeks that rests on (MS-064 Part C). */

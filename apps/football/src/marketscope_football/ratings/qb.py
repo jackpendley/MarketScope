@@ -267,7 +267,7 @@ def _r6(tg: pd.DataFrame, depth: pd.DataFrame, injuries: pd.DataFrame, p_questio
     2. From 2025, a timestamped depth chart that names a different, available QB1 overrides the
        previous starter (benchings and returns: McCarthy over Winston, Lamar Jackson's return). The
        weekly charts before 2025 make this worse, so it applies only to timestamped charts. Mid-week,
-       before the final report gives a game status, a QB1 who didn't practise doesn't override
+       before the final report gives a game status, a QB1 who didn't practice doesn't override
        (teams keep injured starters at QB1 on the chart).
 
     The replacement for an unavailable starter is the first available of depth-chart QB1, QB2 who
@@ -283,8 +283,8 @@ def _r6(tg: pd.DataFrame, depth: pd.DataFrame, injuries: pd.DataFrame, p_questio
         return (not isinstance(qb, str) or rep.get((r.season, r.week, r.team, qb)) in ("Out", "Doubtful")
                 or roster.unavailable(r.season, r.week, r.team, qb))
 
-    def not_practising(r, qb) -> bool:
-        """No game status yet (mid-week, before the final report) and he didn't practise."""
+    def not_practicing(r, qb) -> bool:
+        """No game status yet (mid-week, before the final report) and he didn't practice."""
         k = (r.season, r.week, r.team, qb)
         return not isinstance(rep.get(k), str) and str(practice.get(k) or "").startswith("Did Not Participate")
 
@@ -302,7 +302,7 @@ def _r6(tg: pd.DataFrame, depth: pd.DataFrame, injuries: pd.DataFrame, p_questio
             if out(r, r.prev_qb):
                 e, a, pe = repl, None, 1.0
             elif (depth_override and r.season >= TIMESTAMPED_DEPTH_FROM and healthy and r.dc1 == healthy[0]
-                  and r.dc1 != r.prev_qb and not not_practising(r, r.dc1)):
+                  and r.dc1 != r.prev_qb and not not_practicing(r, r.dc1)):
                 e, a, pe = r.dc1, None, 1.0
             elif r.status == "Questionable":
                 e, a, pe = r.prev_qb, repl, p_questionable

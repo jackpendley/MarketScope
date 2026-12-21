@@ -1,7 +1,7 @@
-"""MS-045a system catalogue F1–F10 (research/PREREGISTRATION.md Addendum F). Read-only.
+"""MS-045a system catalog F1–F10 (research/PREREGISTRATION.md Addendum F). Read-only.
 
-    STUDY_DATABASE_URL=... .venv/bin/python -m marketscope_research.run_catalogue \
-        --out reports/systems-catalogue.md --web-json ../apps/web/lib/generated/systems-catalogue.json
+    STUDY_DATABASE_URL=... .venv/bin/python -m marketscope_research.run_catalog \
+        --out reports/systems-catalog.md --web-json ../apps/web/lib/generated/systems-catalog.json
 
 Hypothetical analysis of historical closing lines at -110, not betting advice.
 """
@@ -58,7 +58,7 @@ def load_games(conn, seasons: tuple[int, int]) -> pd.DataFrame:
     return g
 
 
-def summarise(pos: pd.DataFrame) -> dict:
+def summarize(pos: pd.DataFrame) -> dict:
     decided = pos[pos["result"] != "push"]
     wins = int((decided["result"] == "win").sum())
     n = len(decided)
@@ -88,7 +88,7 @@ def main() -> None:
         games = load_games(conn, (2016, 2025))
 
     pos = pd.concat([sy.rule_positions(games), sy.f10_positions(games)], ignore_index=True)
-    stats = {k: summarise(pos[pos["system"] == k]) for k in sy.CATALOGUE}
+    stats = {k: summarize(pos[pos["system"] == k]) for k in sy.CATALOG}
     passed = sy.holm({k: s["p"] for k, s in stats.items()})
     for k, s in stats.items():
         s["holm"] = bool(passed[k])
@@ -99,19 +99,19 @@ def main() -> None:
 
     rows = []
     for k, s in stats.items():
-        rows.append([f"{k} {sy.CATALOGUE[k]}", s["decided"], rate(s["rate"]), f"{s['p']:.3f}",
+        rows.append([f"{k} {sy.CATALOG[k]}", s["decided"], rate(s["rate"]), f"{s['p']:.3f}",
                      "yes" if s["holm"] else "no", f"{100 * s['late_rate']:.1f}% ({s['late_n']})",
                      f"{100 * s['roi'].value:+.1f}% ({100 * s['roi'].low:+.1f} to {100 * s['roi'].high:+.1f})",
                      "**supported**" if s["supported"] else "no claim"])
     seasons = sorted({y for s in stats.values() for y in s["season_units"]})
-    season_rows = [[k] + [f"{stats[k]['season_units'].get(y, 0):+.1f}" for y in seasons] for k in sy.CATALOGUE]
+    season_rows = [[k] + [f"{stats[k]['season_units'].get(y, 0):+.1f}" for y in seasons] for k in sy.CATALOG]
     n_supported = sum(s["supported"] for s in stats.values())
 
     commit = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], text=True).strip()
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     parts = [
-        "# System catalogue F1–F10: backtest (MS-045a)", "",
-        f"_Generated {now} · commit `{commit}` · reproduce with `research/src/marketscope_research/run_catalogue.py`._", "",
+        "# System catalog F1–F10: backtest (MS-045a)", "",
+        f"_Generated {now} · commit `{commit}` · reproduce with `research/src/marketscope_research/run_catalog.py`._", "",
         "Design pre-registered in `research/PREREGISTRATION.md` (Addendum F, committed before this code). Graded at "
         "the nflverse close at −110 (break-even 52.38%); pushes excluded from win rates. Primary: one-sided exact "
         "binomial test per system, Holm–Bonferroni across all ten at a family-wise 0.05, plus a 2024–25 win rate above "
@@ -133,7 +133,7 @@ def main() -> None:
     if args.web_json:
         os.makedirs(os.path.dirname(args.web_json), exist_ok=True)
         payload = {"generated": now, "commit": commit, "breakEven": round(sy.BREAK_EVEN_110, 4), "systems": [
-            {"id": k, "label": sy.CATALOGUE[k], "decided": s["decided"], "wins": s["wins"],
+            {"id": k, "label": sy.CATALOG[k], "decided": s["decided"], "wins": s["wins"],
              "rate": round(s["rate"].value, 4), "low": round(s["rate"].low, 4), "high": round(s["rate"].high, 4),
              "p": round(s["p"], 4), "holm": s["holm"], "lateRate": round(s["late_rate"], 4), "lateN": s["late_n"],
              "roi": round(s["roi"].value, 4), "units": round(s["units"], 2), "supported": s["supported"],

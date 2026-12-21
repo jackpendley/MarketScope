@@ -67,7 +67,7 @@ async function confirm(host: string): Promise<void> {
     `This changes accounts in the database at ${host}. Continue? [y/N] `,
   );
   rl.close();
-  if (answer.trim().toLowerCase() !== "y") throw new Error("Cancelled.");
+  if (answer.trim().toLowerCase() !== "y") throw new Error("Canceled.");
 }
 
 async function main() {

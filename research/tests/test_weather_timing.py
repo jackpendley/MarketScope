@@ -19,7 +19,7 @@ def engine():
     g = pd.DataFrame({"home_line": -s, "total": rng.choice([41.5, 44.5, 47.5], n),
                       "margin": np.round(rng.normal(s, 13)), "points": np.round(rng.normal(44, 10, n)),
                       "season": 2016 + np.arange(n) % 9})
-    f = fv.favourite_frame(g)
+    f = fv.favorite_frame(g)
     return fv.Engine(fv.margin_model(f, 2.0, 1000.0), fv.total_model(f, 2.0, 6.0), fv.bucket_pmf(f, "k"),
                      fv.bucket_pmf(f, "pts"), "shin")
 

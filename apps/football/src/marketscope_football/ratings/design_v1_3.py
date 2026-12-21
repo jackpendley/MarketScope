@@ -22,7 +22,7 @@ the season simulation's game scale refitted as in v1.2.
 Gates and display (v1.2's procedure):
 1. Gate 1: the full walk-forward harness reproduces the fitted layer, and on 2023-24, paired against
    ratings-v1.2, Δ margin MAE <= 0 AND Δ log loss <= 0. Optimistic (OL-b was chosen there): it can stop
-   v1.3, not prove it. 2025 and 2026 reported, labelled. If it fails, v1.3 is a published null.
+   v1.3, not prove it. 2025 and 2026 reported, labeled. If it fails, v1.3 is a published null.
 2. Live: v1.3 estimates are written beside v1, v1.1 and v1.2 in every run; the site keeps its shown version.
 3. Gate 2: once FORWARD_GAMES forward games have estimates from both v1.3 and the version then shown, made
    before kickoff, v1.3 becomes shown if Δ margin MAE <= MAX_D_MARGIN_MAE and Δ log loss <= MAX_D_LOG_LOSS

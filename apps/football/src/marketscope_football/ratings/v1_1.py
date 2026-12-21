@@ -237,7 +237,7 @@ def main() -> None:
          *attribution_lines(games, sigma, disagree),
          "## Validation, 2023–24 (walk-forward, paired by game; the adoption rule)", "",
          *metric_lines(val, "2023–24", disagree), "",
-         f"## {SEEN_SEASON} (seen: ratings-v1's one-time test season, so a labelled re-run, never a test for v1.1)", "",
+         f"## {SEEN_SEASON} (seen: ratings-v1's one-time test season, so a labeled re-run, never a test for v1.1)", "",
          *metric_lines(seen, str(SEEN_SEASON), disagree), "",
          f"## {retro_label} (retrospective: rebuilt from today's nflverse files, not a forward test)", "",
          *metric_lines(retro, retro_label, disagree), "",

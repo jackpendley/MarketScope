@@ -1,7 +1,7 @@
 """MS-067 player value (design_ms067.py): lineup plus-minus (RAPM) on every play, a box-score model per position,
 and points and wins above replacement. Pure computation; the runner is ms067.py.
 
-A play's EPA is modelled as the sum of the effects of the 11 offensive players on the field, the 11 defenders,
+A play's EPA is modeled as the sum of the effects of the 11 offensive players on the field, the 11 defenders,
 and the situation (down, distance, field position, win probability, home). A defender's coefficient is EPA allowed,
 so negative is good; player "value" below is always signed so that positive is good.
 """

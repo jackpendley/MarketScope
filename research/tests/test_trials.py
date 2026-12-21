@@ -50,7 +50,7 @@ def test_confirmed_claims_match_the_confirmation_family():
 
 
 def test_summary_counts():
-    s = trials.summarise(REG)
+    s = trials.summarize(REG)
     assert (s["registered"], s["run"], s["claims"]) == (69, 68, 13)
     assert s["confirmed"] == ["S1", "S2", "S3", "S2b"]
     assert set(s["not_confirmed"]) == {"MS-057", "C2", "A1"}

@@ -90,14 +90,14 @@ def main() -> None:
             "of nflverse's schedule QB fields, which are wrong for some 2024 games (ADR-077). The registered result is "
             "`r7-play-caller.md` and stands._"), ""] if args.starters == "play-by-play" else []),
         "Design pre-registered in `research/PREREGISTRATION.md` (R7 and addendum A, committed before this code). "
-        "Measure: observed offensive points per drive for the regular season, centred on the league mean "
+        "Measure: observed offensive points per drive for the regular season, centered on the league mean "
         "(not the filtered ratings, whose between-season reversion already depends on play-caller continuity). "
         "95% intervals resample team-season pairs (5,000 draws). Descriptive research; coach and roster effects "
         "are confounded.", "",
         "## Primary: extra carryover when the offensive play-caller stays", "",
         f"{r['pairs']} team-season pairs; {r['changed_caller']} with a new offensive play-caller, {r['changed_qb']} "
         f"with a new main QB (gate: at least {fs.R7_MIN_CHANGED} each: {'met' if r['gate'] else 'not met'}).", "",
-        f"Model: next season's offence = a + b·this season's + c·same caller + d·same QB + e·(this season's × same "
+        f"Model: next season's offense = a + b·this season's + c·same caller + d·same QB + e·(this season's × same "
         f"caller) + f·(this season's × same QB).", "",
         table([["e: × same play-caller (primary)", ci(e), e.excludes_zero()],
                ["f: × same QB", ci(r["qb_interaction"]), r["qb_interaction"].excludes_zero()],
@@ -109,7 +109,7 @@ def main() -> None:
         table([[label[(g["same_caller"], g["same_qb"])], g["pairs"], ci(g["slope"])] for g in
                sorted(r["groups"], key=lambda g: (not g["same_caller"], not g["same_qb"]))],
               ["Group", "Pairs", "Carryover (95% CI)"]), "",
-        "## Defence (exploratory)", "",
+        "## Defense (exploratory)", "",
         f"Points per drive allowed; same defensive play-caller ({r['defense']['changed']} pairs changed). No QB term.", "",
         table([["Carryover, same defensive caller", ci(r["defense"]["same"])],
                ["Carryover, new defensive caller", ci(r["defense"]["changed_slope"])],

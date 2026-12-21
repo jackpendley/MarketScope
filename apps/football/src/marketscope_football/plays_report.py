@@ -68,13 +68,13 @@ def build(fit: pl.DataFrame, check: pl.DataFrame) -> list[str]:
         "- **Questionable is stable overall** (≈ 68% then, ≈ 66% now) **but the practice signal has weakened.** "
         "In 2016–22 a full Friday practice meant 85% and a missed one 41%; in 2023–25 those are 71% and 52%. "
         "A model fit only on 2016–22 would be overconfident about practice status today.",
-        "- Consequence for MS-031: P(plays) is modelled from status × practice with the practice effect allowed "
+        "- Consequence for MS-031: P(plays) is modeled from status × practice with the practice effect allowed "
         "to drift (estimated on a rolling window of seasons before the prediction), shrunk across position "
         "groups, and checked on 2023–24 validation. Never tuned on the 2025 test season.",
         "- Quarterbacks listed Questionable play less often (53%) than other positions, but the sample is small "
         "(n = 219) and the interval wide.",
         "- Limitation: \"played\" is any snap. A Questionable player who plays may still play less than "
-        "usual; snap-share effects are modelled in MS-031.",
+        "usual; snap-share effects are modeled in MS-031.",
     ]
     return lines
 

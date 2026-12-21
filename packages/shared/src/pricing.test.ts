@@ -116,7 +116,7 @@ describe("devig", () => {
     },
   );
 
-  it("power and Shin leave the favourite more of its probability than multiplicative", () => {
+  it("power and Shin leave the favorite more of its probability than multiplicative", () => {
     const implied = SETS[1]!; // −400 / +310
     const [mult] = devig(implied, "multiplicative");
     expect(devig(implied, "power")[0]!).toBeGreaterThan(mult!);

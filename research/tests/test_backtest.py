@@ -78,7 +78,7 @@ def test_wong_ranges_and_teased_grading():
     assert list(legs["team"]) == ["KC", "NE", "NYJ", "SF"]
     assert list(legs["teased"]) == [-2.0, 8.5, 8.0, -1.5]
     assert list(legs["result"]) == ["win", "win", "win", "loss"]
-    assert list(legs["role"]) == ["favourite", "underdog", "underdog", "favourite"]
+    assert list(legs["role"]) == ["favorite", "underdog", "underdog", "favorite"]
 
 
 def test_wong_push_on_an_integer_teased_line():

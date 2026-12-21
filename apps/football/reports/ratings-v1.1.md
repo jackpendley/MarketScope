@@ -53,7 +53,7 @@ Games where the two expect a different QB (44): Δ margin MAE -0.477 (-1.007 to 
 
 Games where the two versions expect a different QB (44): Δ margin MAE -0.503 (-1.045 to +0.033); Δ log loss -0.0211 (-0.0475 to +0.0060).
 
-## 2025 (seen: ratings-v1's one-time test season, so a labelled re-run, never a test for v1.1)
+## 2025 (seen: ratings-v1's one-time test season, so a labeled re-run, never a test for v1.1)
 
 | Model        | Margin MAE | Brier  | Log loss |
 | ------------ | ---------- | ------ | -------- |

@@ -69,7 +69,7 @@ export default function MlLabPage() {
           Can a model tell when the NFL betting consensus is about to move? These experiments use
           MarketScope&apos;s own odds history. Each design was pre-registered before any model was
           fitted, and the results are published whether or not they help. They describe market
-          behaviour; predicting a line move is not evidence of profit after the bookmaker&apos;s
+          behavior; predicting a line move is not evidence of profit after the bookmaker&apos;s
           margin. Not betting advice.
         </p>
       </div>

@@ -1,5 +1,5 @@
 """Player-level advanced data for MS-066 (design_ms066.py), cached per season like every nflverse input.
-Each loader's licence class is registered in data_licenses.py; nothing here writes to the database.
+Each loader's license class is registered in data_licenses.py; nothing here writes to the database.
 
 Players are keyed by gsis id (PFR ids are mapped through nflverse's players table; unmapped PFR players are
 kept as "pfr:<id>", as the snap counts are). Teams use the franchise codes of nfl_games.

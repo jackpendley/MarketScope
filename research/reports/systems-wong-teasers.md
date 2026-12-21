@@ -26,13 +26,13 @@ Stability check (no parameters are fitted; this only asks whether the rate held 
 | V1      | 77.6% (73.4–81.5%) | 74.8% (67.5–81.5%) |
 | V2      | 82.1% (76.3–87.9%) | 75.7% (66.2–85.1%) |
 
-Favourites versus underdogs:
+Favorites versus underdogs:
 
-| Variant | Favourites (−7.5 to −8.5) | Underdogs (+1.5 to +2.5) |
-| ------- | ------------------------- | ------------------------ |
-| V0      | 72.5% (66.5–78.0%)        | 77.4% (73.4–81.2%)       |
-| V1      | 73.1% (66.7–79.6%)        | 78.7% (74.4–82.7%)       |
-| V2      | 76.1% (63.0–87.0%)        | 81.1% (75.6–86.6%)       |
+| Variant | Favorites (−7.5 to −8.5) | Underdogs (+1.5 to +2.5) |
+| ------- | ------------------------ | ------------------------ |
+| V0      | 72.5% (66.5–78.0%)       | 77.4% (73.4–81.2%)       |
+| V1      | 73.1% (66.7–79.6%)       | 78.7% (74.4–82.7%)       |
+| V2      | 76.1% (63.0–87.0%)       | 81.1% (75.6–86.6%)       |
 
 ## Teaser return per unit (hypothetical), chronological pairing, push loses
 

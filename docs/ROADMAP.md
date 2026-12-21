@@ -214,7 +214,7 @@ New Python app `apps/football/` (nflreadpy, polars, psycopg). The schema stays i
   - [x] `football-data.yml`, using the existing secret (daily: schedules/results/links + team stats).
 - [x] **MS-028** Weather and context:
   - [x] Open-Meteo point-in-time forecasts (`nfl_weather_forecasts`, 2024+, leads 0/1/3/7 days). Wind skill fades by 7 days (r 0.74 → 0.34), so wind uses short leads only (ADR-032).
-  - [x] Rest, travel, time zones, body clock, altitude, road streaks, coaching tenure (`nfl_game_context`), from a 49-venue catalog with overrides for nflverse's mislabelled 2025 international games.
+  - [x] Rest, travel, time zones, body clock, altitude, road streaks, coaching tenure (`nfl_game_context`), from a 49-venue catalog with overrides for nflverse's mislabeled 2025 international games.
   - Week-18 clinch/elimination state moved to MS-034 (needs tiebreakers).
 
 ## Phase 9 — MarketScope Ratings (MS-029–034)
@@ -304,7 +304,7 @@ The goal is to study the market for moves that indicate sharp betting, learn fro
   - [x] Pre-registration (Addenda C, D), study code, discovery run on weeks 1–6 (ADR-053): S1, S2 and S3 met as discovery claims.
   - [x] Confirmation on weeks 7–14 (ADR-078): S1 0.741 (0.691–0.789), S2 +0.47 points (+0.38 to +0.57), S2b +0.51 and S3 +0.17 confirmed, all surviving Holm; S2c price-aware value −0.8% (−1.7 to +0.2), no claim. Pinnacle leads and stale retail numbers beat the close in points, but not once the price is counted, so no signal is built.
 - [x] **MS-044** System backtester and Wong teasers (2016–25 nflverse closes, plus 2026 from our lines). Primary: no claim at −125 (ADR-054); `/systems`.
-- [x] **MS-045a** System catalogue F1–F10 (pre-registered; 0 of 10 supported; ADR-055).
+- [x] **MS-045a** System catalog F1–F10 (pre-registered; 0 of 10 supported; ADR-055).
 - [x] **MS-045** Paper portfolio (immutable pre-kickoff paper positions, graded, with CLV; `/portfolio`; ADR-056).
 - [x] **MS-046** Machine learning on minute-level market state (pre-registered, Addenda G and H).
   - [x] Discovery, walk-forward on weeks 3–6 (ADR-057): G1 Pinnacle direction, no claim (worse than baseline); G2 retail value, no claim (break-even). Price-aware re-score of S2: −2.0%.
@@ -357,7 +357,7 @@ Jack doesn't write code for the project. These are the ideas he should be able t
 - Walk-forward evaluation, ablations, and why the closing line is the benchmark: Phase 9
 - Event studies (injury news, weather): Phase 10
 - Devig methods (multiplicative, power, Shin), EV, Kelly and fractional Kelly; one specification in two languages held to a shared fixture: Phase 17
-- Power and sample size, multiple testing and best-of-N nulls, bootstrap and Monte Carlo risk, the favourite–longshot bias: Phase 17
+- Power and sample size, multiple testing and best-of-N nulls, bootstrap and Monte Carlo risk, the favorite–longshot bias: Phase 17
 
 ## Phase 13 — Real value on NFL spreads, totals and moneylines (MS-052+, ADR-061)
 
@@ -411,7 +411,7 @@ Prompted by an external review (of commit `7a62f87`), reconciled against the loc
 ## Phase 15 — Who plays (MS-060, ADR-077)
 
 - [x] **MS-060 audit and design:** expected starters and availability audited (`reports/starter-audit.md`); ratings-v1.1 pre-registered (`ratings/design_v1_1.py`).
-- [x] **MS-060 fit and reruns:** adopted on non-inferiority; 2023–24 validation, 2025 labelled re-run, 2026 retrospective, season simulation, R2h and R6 sensitivity reruns (ADR-077).
+- [x] **MS-060 fit and reruns:** adopted on non-inferiority; 2023–24 validation, 2025 labeled re-run, 2026 retrospective, season simulation, R2h and R6 sensitivity reruns (ADR-077).
 - [x] **MS-060 live:** v1.1 estimates beside v1; site shows v1.1 with v1 standing in for earlier games; estimates timed after nflverse refreshes; starters from play-by-play stored on `nfl_games`.
 - [x] **R7 sensitivity rerun** with play-by-play starters (`research/reports/r7-play-caller-pbp-starters.md`): primary +0.02 (−0.23 to +0.25), unchanged; no claim.
 
@@ -462,12 +462,12 @@ Jack's decisions:
 
 - [x] **MS-069 Shared quant core** (ADR-090): `pricing.ts` and `quant.py`, one API, held to the 62-case `pricing-cases.json` (every worked example in both notes) in Vitest and pytest.
 - [x] **MS-070 Evidence layer** (ADR-092): every `/research` card shows its evidence level (no claim → discovery → strong discovery → confirmed out of sample) and its power (minimum detectable effect; the sample an open question would need), derived from the card's own interval with no re-runs; a standing pre-registration rule requires a power statement in every new addendum.
-- [x] **MS-071 Trials ledger** (ADR-094): `research/trials_registry.json` counts every registered claim rule (68; 67 run; 13 claims against ~1.7 expected by chance; 4 confirmed, 3 not, 6 waiting), test-guarded against PREREGISTRATION.md and the confirmation family; best-of-N nulls for the systems catalogues; ratings factor gates counted separately (34 candidates, 8 kept); shown on `/research`.
+- [x] **MS-071 Trials ledger** (ADR-094): `research/trials_registry.json` counts every registered claim rule (68; 67 run; 13 claims against ~1.7 expected by chance; 4 confirmed, 3 not, 6 waiting), test-guarded against PREREGISTRATION.md and the confirmation family; best-of-N nulls for the systems catalogs; ratings factor gates counted separately (34 candidates, 8 kept); shown on `/research`.
 - [x] **MS-072 Sizing and risk** (ADR-096):
   - quarter-Kelly (2% cap) per paper strategy, at the record (Beta-shrunk) and at the rate it can defend (Wilson lower bound); sized only at evidence level 4, so every size is 0 today;
   - a week-block bootstrap fan of units and drawdowns on `/portfolio` (2,000 resamples, seeded; at least 4 weeks and 20 results);
   - a `/methods` page: the five-question check linked to where the site answers each, the evidence ladder, and a calculator on user-entered numbers only (devig three ways, EV and Kelly less model error, positions needed, combo margin, middle break-even).
-- [x] **MS-073 Favourite–longshot bias, pre-registered** (Addendum Y, ADR-098): no bias detected at the NFL close. Calibration slope 1.030 (0.947–1.118) in 2016–22 and 1.035 (0.879–1.215) in 2023–26, against a minimum detectable change of about 0.18; Shin stays the engine's devig; ten 2026 venues described (exchanges keep 0.5–1.0% margin, US retail 4.1–4.3%).
+- [x] **MS-073 Favorite–longshot bias, pre-registered** (Addendum Y, ADR-098): no bias detected at the NFL close. Calibration slope 1.030 (0.947–1.118) in 2016–22 and 1.035 (0.879–1.215) in 2023–26, against a minimum detectable change of about 0.18; Shin stays the engine's devig; ten 2026 venues described (exchanges keep 0.5–1.0% margin, US retail 4.1–4.3%).
 - [ ] **MS-074 Locks, middles and best-price hold, pre-registered** (Addendum Z): descriptive hold and gap-aware lock durations; middles scored against the sharp books' own prices.
 - [ ] **MS-075 Polymarket in the research lake:** terms check for Jack first; then an adapter, coverage and K1's stale-price test on the new venue.
 

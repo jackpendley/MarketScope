@@ -83,7 +83,7 @@ def main() -> None:
 
     gate_lines = "\n".join(f"| {name} | {'pass' if ok else '**FAIL**'} |" for name, ok in gate.checks.items())
     verdict = (
-        "**Gate passed.** Modelling (MS-025) may proceed on the pre-registered split."
+        "**Gate passed.** Modeling (MS-025) may proceed on the pre-registered split."
         if gate.passed
         else "**Gate failed.** Per the pre-registration, publish exploratory analysis only; no model claims."
     )
@@ -116,7 +116,7 @@ never imputed. Secondary target: the direction of the move, given one.
 {gate_lines}
 
 Core (train + validation + test): **{gate.games} games, {gate.positives} positive snapshots**; test: {gate.test_games} games,
-{gate.test_positives} positives. Live forward check: {gate.forward_games} games labelled so far
+{gate.test_positives} positives. Live forward check: {gate.forward_games} games labeled so far
 ({"ready" if gate.forward_ready else f"pending until ≥ {design.MIN_FORWARD_GAMES} games"}).
 
 ## Leakage audit
@@ -140,7 +140,7 @@ transfer between sources.
 
 {md_table(rate_by(df, "week"), {"positive_rate": "pct"})}
 
-## Feature missingness (labelled rows)
+## Feature missingness (labeled rows)
 
 {md_table(missingness(df).rename_axis("feature"), {"missing_overall": "pct", "missing_imported": "pct", "missing_live": "pct"})}
 

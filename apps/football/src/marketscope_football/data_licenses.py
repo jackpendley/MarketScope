@@ -1,4 +1,4 @@
-"""Licence class of every data source the football pipeline reads (ADR-085, docs/DATA_SOURCES.md).
+"""License class of every data source the football pipeline reads (ADR-085, docs/DATA_SOURCES.md).
 
 - cc-by: nflverse data (CC-BY 4.0). Usable in the product with attribution.
 - model-input: may feed a model; derived values may be shown, the raw tables are never republished.

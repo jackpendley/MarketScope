@@ -1,4 +1,4 @@
-# MS-073 favourite–longshot bias at the close: discovery (2016–2022)
+# MS-073 favorite–longshot bias at the close: discovery (2016–2022)
 
 Pre-registered in research/PREREGISTRATION.md Addendum Y (commit abb455a). Read-only. Prices are nflverse's closing moneylines; probabilities are devigged with Shin unless stated. A close is a benchmark, not a price anyone could be sure to take: every return here is hypothetical analysis, not advice.
 
@@ -6,7 +6,7 @@ Games: 1,895 (final, not tied, both prices with a margin; 1 excluded for no marg
 
 ## Y1 calibration slope (primary)
 
-Logistic regression of home win on logit(Shin p). A slope above 1 is the favourite–longshot bias (favourites win more often than their price says); below 1 is the reverse.
+Logistic regression of home win on logit(Shin p). A slope above 1 is the favorite–longshot bias (favorites win more often than their price says); below 1 is the reverse.
 
 | Slope | Intercept | Season-block 95% | Week-block 95% |
 | ----- | --------- | ---------------- | -------------- |
@@ -33,12 +33,12 @@ Log-loss advantage over proportional (positive = better than proportional):
 
 ## Y3 calibration by price (descriptive)
 
-| Favourite's price | Games | Mean Shin p | Won   | Won − price | 95% interval   |
-| ----------------- | ----- | ----------- | ----- | ----------- | -------------- |
-| 50–60%            | 559   | 55.4%       | 53.7% | -1.7%       | -5.7% to +1.4% |
-| 60–70%            | 617   | 64.8%       | 59.8% | -5.0%       | -7.5% to -1.8% |
-| 70–80%            | 504   | 74.7%       | 78.6% | +3.9%       | +1.8% to +6.0% |
-| 80%+              | 215   | 84.9%       | 84.7% | -0.3%       | -3.0% to +3.9% |
+| Favorite's price | Games | Mean Shin p | Won   | Won − price | 95% interval   |
+| ---------------- | ----- | ----------- | ----- | ----------- | -------------- |
+| 50–60%           | 559   | 55.4%       | 53.7% | -1.7%       | -5.7% to +1.4% |
+| 60–70%           | 617   | 64.8%       | 59.8% | -5.0%       | -7.5% to -1.8% |
+| 70–80%           | 504   | 74.7%       | 78.6% | +3.9%       | +1.8% to +6.0% |
+| 80%+             | 215   | 84.9%       | 84.7% | -0.3%       | -3.0% to +3.9% |
 
 ## Y4 is it a strategy? (descriptive, at the closing price)
 

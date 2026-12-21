@@ -10,14 +10,14 @@ describe("trials ledger", () => {
     expect(TRIALS.expected_by_chance).toBeCloseTo(TRIALS.run * TRIALS.alpha_one_sided, 1);
   });
 
-  it("puts every catalogue's best result beside the best of as many zero-edge systems", () => {
+  it("puts every catalog's best result beside the best of as many zero-edge systems", () => {
     for (const b of TRIALS.best_of) {
       expect(b.null.p95).toBeGreaterThan(b.null.median);
-      expect(b.best_z).toBeLessThan(b.null.p95); // none of today's catalogues beats luck
+      expect(b.best_z).toBeLessThan(b.null.p95); // none of today's catalogs beats luck
     }
   });
 
-  it("summarises the ledger in one sentence", () => {
+  it("summarizes the ledger in one sentence", () => {
     expect(ledgerSentence()).toMatch(/^\d+ pre-registered tests run .* \d+ met their claim rule/);
   });
 });

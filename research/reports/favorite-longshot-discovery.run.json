@@ -21,11 +21,11 @@
   "params": {},
   "phase": "discovery",
   "python": "3.11.6",
-  "study": "ms073-favourite-longshot",
+  "study": "ms073-favorite-longshot",
   "variants_tested": 1,
   "y1": {
     "claim_by": "season",
-    "direction": "favourite\u2013longshot",
+    "direction": "favorite\u2013longshot",
     "excludes_1": false,
     "intercept": -0.05524199934942953,
     "n": 1895,

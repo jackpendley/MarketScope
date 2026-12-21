@@ -38,7 +38,7 @@ Difference from all other stale numbers: +7.0% (+1.8 to +11.9). Secondary: incon
 
 ## When does Pinnacle price the news? (exploratory, added after the first run)
 
-Games with N ≠ 0 (46): Pinnacle's cumulative move since 6 days before kickoff, toward the side the news favours (points), and its share of the move to the close. The filing deadline is a median 45 hours before kickoff.
+Games with N ≠ 0 (46): Pinnacle's cumulative move since 6 days before kickoff, toward the side the news favors (points), and its share of the move to the close. The filing deadline is a median 45 hours before kickoff.
 
 | Before kickoff | Mean move since 6 days out | Share of the move to the close |
 | -------------- | -------------------------- | ------------------------------ |

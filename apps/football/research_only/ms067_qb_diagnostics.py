@@ -259,7 +259,7 @@ def main() -> None:
               "offense's EPA per play (adjusted for the opponent's defense in its other games). Slope of observed on "
               "predicted, weighted by plays; intervals resample team-seasons. A slope near 1 means the values are "
               "in real points per play; above 1, they are compressed; below 1, inflated. In-sample (the values "
-              "use the same games), which favours a slope of 1.", "",
+              "use the same games), which favors a slope of 1.", "",
               "| Predictor | Slope | 95% interval | Pairs |", "| --- | --- | --- | --- |"]
     for label, col, f in (("Single-season plus-minus, λ 3000 (registered)", "pred", sw),
                           ("Single-season plus-minus, QB λ 300", "pred_lo", sw),

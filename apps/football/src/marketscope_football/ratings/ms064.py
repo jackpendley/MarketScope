@@ -317,7 +317,7 @@ def main() -> None:
           f"| **2023–24 (the rule)** | {int(out['val']['games'])} | {v(out['val'])} |",
           f"| 2023–24, without the return credit | {int(out['val_nocredit']['games'])} | {v(out['val_nocredit'])} |",
           f"| 2023–24, games with a long absence or a return | {out['val_sub'][1]} | {v(out['val_sub'][0])} |",
-          f"| 2025 (seen; labelled, not a test) | {int(out['seen']['games'])} | {v(out['seen'])} |",
+          f"| 2025 (seen; labeled, not a test) | {int(out['seen']['games'])} | {v(out['seen'])} |",
           f"| 2025, games with a long absence or a return | {out['seen_sub'][1]} | {v(out['seen_sub'][0])} |",
           f"| 2026 to date (retrospective) | {int(out['retro']['games'])} | {v(out['retro'])} |",
           f"| 2026, games with a long absence or a return | {out['retro_sub'][1]} | {v(out['retro_sub'][0])} |", "",

@@ -32,7 +32,7 @@ def test_legs_are_walk_forward_and_priced_at_the_teased_line():
     assert (legs["p"].between(0.5, 1)).all()  # six points always beats the median line
 
 
-def test_teasing_a_favourite_through_3_and_7_beats_teasing_a_short_favourite_past_nothing():
+def test_teasing_a_favorite_through_3_and_7_beats_teasing_a_short_favorite_past_nothing():
     legs = tm.leg_frame(games(), 2018, 2.0, 1000.0)
     fav_8 = legs[(legs["line"] == -8.5)]["p"].mean()
     fav_10 = legs[(legs["line"] == -10.0)]["p"].mean()

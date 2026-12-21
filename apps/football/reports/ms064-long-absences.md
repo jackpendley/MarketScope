@@ -29,7 +29,7 @@ In-sample (2016–22) margin MAE by half-life (v1.1: 9.9667):
 | **2023–24 (the rule)**                         | 570   | -0.056 (-0.114 to +0.001) | -0.0021 (-0.0054 to +0.0010) |
 | 2023–24, without the return credit             | 570   | -0.032 (-0.057 to -0.005) | -0.0017 (-0.0031 to -0.0002) |
 | 2023–24, games with a long absence or a return | 395   | -0.078 (-0.154 to +0.004) | -0.0033 (-0.0077 to +0.0013) |
-| 2025 (seen; labelled, not a test)              | 285   | +0.007 (-0.070 to +0.086) | +0.0015 (-0.0030 to +0.0060) |
+| 2025 (seen; labeled, not a test)               | 285   | +0.007 (-0.070 to +0.086) | +0.0015 (-0.0030 to +0.0060) |
 | 2025, games with a long absence or a return    | 198   | -0.001 (-0.103 to +0.104) | +0.0022 (-0.0040 to +0.0085) |
 | 2026 to date (retrospective)                   | 211   | +0.050 (-0.021 to +0.124) | +0.0027 (-0.0012 to +0.0066) |
 | 2026, games with a long absence or a return    | 120   | +0.089 (-0.025 to +0.206) | +0.0050 (-0.0015 to +0.0113) |

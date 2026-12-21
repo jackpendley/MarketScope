@@ -8,7 +8,7 @@ from marketscope_research import market_ml as ml
 from marketscope_research import sharp_market as sm
 from tests.test_sharp_market import KICK, rows, ts
 
-# Favourite margins with heavy mass on 3 and 7, like the NFL.
+# Favorite margins with heavy mass on 3 and 7, like the NFL.
 TABLE = pd.Series({-7: .05, -3: .08, 0: .02, 1: .06, 2: .06, 3: .15, 4: .07, 5: .05, 6: .06, 7: .12, 8: .05,
                    10: .08, 14: .08, 17: .07})
 TABLE = TABLE / TABLE.sum()

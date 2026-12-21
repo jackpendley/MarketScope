@@ -253,7 +253,7 @@ def coef_ci(y: np.ndarray, X: np.ndarray, j: int, resamples: int = RESAMPLES) ->
 
 
 def season_units(team_games: pd.DataFrame) -> pd.DataFrame:
-    """Per (season, team): offensive points per drive and points per drive allowed, each centred on
+    """Per (season, team): offensive points per drive and points per drive allowed, each centered on
     the season's league mean. team_games: season, team, opponent, drives, drive_points (regular season)."""
     off = team_games.groupby(["season", "team"])[["drives", "drive_points"]].sum()
     allowed = team_games.groupby(["season", "opponent"])[["drives", "drive_points"]].sum()
@@ -297,7 +297,7 @@ def main_qb(starts: pd.DataFrame) -> pd.Series:
 
 
 def r7_pairs(units: pd.DataFrame, staff: pd.DataFrame, starts: pd.DataFrame) -> pd.DataFrame:
-    """One row per team and pair (s, s + 1): x/y offence and defence, same_off/same_def caller, same_qb."""
+    """One row per team and pair (s, s + 1): x/y offense and defense, same_off/same_def caller, same_qb."""
     u = units.set_index(["season", "team"])
     end = {s: last_regular_week(s) for s in staff["season"].unique()}
     first = {s: 1 for s in staff["season"].unique()}
@@ -405,7 +405,7 @@ def r2w(games: pd.DataFrame, events: pd.DataFrame, resamples: int = RESAMPLES) -
            "qb_gate": n_qb >= R2W_MIN_QB, "games_with_events": int(((g["home_n"] + g["away_n"]) > 0).sum())}
     if out["gate"]:
         out["slope"] = slope(g["move"].to_numpy(), g["N"].to_numpy(), resamples)
-        # Robustness, added after seeing the primary result (labelled as such in the report).
+        # Robustness, added after seeing the primary result (labeled as such in the report).
         out["slope_non_qb"] = slope(g["move"].to_numpy(), (g["N"] - g["Q"]).to_numpy(), resamples)
     qb_games = g[g["Q"] != 0]
     out["qb_moves"] = (np.sign(qb_games["Q"]) * qb_games["move"]).round(1).tolist()

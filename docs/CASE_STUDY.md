@@ -15,7 +15,7 @@ Sportsbook odds change constantly. Public sites show only the current price, and
 
 - **Writers:** a TypeScript collector (GitHub Actions, 4 times a day) writes append-only odds observations to PostgreSQL. A Python pipeline (daily) ingests nflverse play-by-play, injuries, snaps and Open-Meteo forecasts, then rebuilds the ratings, the forward-test estimates and 10,000-season playoff simulations.
 - **Readers:** a Next.js 16 site on Vercel reads the same database through one query layer. A read-only Python research package runs the studies.
-- **Market microstructure (Phase 12):** a nightly job turns a provider's change logs into minute-level `line_moves` for the market makers (Pinnacle, Circa, Bookmaker.eu), four retail books and three exchanges (Novig, ProphetX, Kalshi). A paper-portfolio job places hypothetical positions from every pre-registered system before kickoff and grades them afterwards.
+- **Market microstructure (Phase 12):** a nightly job turns a provider's change logs into minute-level `line_moves` for the market makers (Pinnacle, Circa, Bookmaker.eu), four retail books and three exchanges (Novig, ProphetX, Kalshi). A paper-portfolio job places hypothetical positions from every pre-registered system before kickoff and grades them afterward.
 - **Database:** one schema (Drizzle migrations, RLS on all 27 tables) serves both languages. Every job is idempotent per job key.
 
 Details and diagram: [ARCHITECTURE.md](ARCHITECTURE.md).
@@ -55,7 +55,7 @@ Each covers the problem, the decision, an alternative considered, the measured o
   - v3 cut the engine's error against those prices by 19% for spreads and 46% for totals, and narrowed the gap between engine and direct scoring from 7.9 to 3.4 points.
 - **Limitation:** agreement between two transformations of one provider's feed is not independent verification. Only prices our own collector saw count as that.
 
-### 3. Reproducible modelling with honest evaluation
+### 3. Reproducible modeling with honest evaluation
 
 - **Problem.** "Trust me, I ran it" is not evidence. A result has to say exactly which data, code and parameters produced it, and the evaluation has to say what each period may and may not claim.
 - **Decisions:**
@@ -94,7 +94,7 @@ Each covers the problem, the decision, an alternative considered, the measured o
   - API keys stripped from logged errors.
   - A history scan shows no secret was ever committed ([SECURITY.md](SECURITY.md)).
 - **Testing at every layer.** Unit tests for the pure domain logic; integration tests for every SQL query against a migrated database; view-model tests; Playwright end-to-end tests with axe-core WCAG checks on every page; pytest for the football pipeline and the research studies, including planted-signal and leakage tests. CI runs them all on every pull request. Current counts are in [PROJECT_STATUS.md](PROJECT_STATUS.md#tests), not repeated here, so they cannot go stale.
-  Synthetic fixtures are labelled in their file names and on screen.
+  Synthetic fixtures are labeled in their file names and on screen.
 
 ## The football model
 
@@ -203,7 +203,7 @@ A spot check by the project owner found a play-caller error. Instead of patching
 
 - **Backend data pipelines:** idempotent jobs, transactional ingestion, schema design with database-enforced invariants, query performance work.
 - **Full-stack TypeScript:** Next.js server components, typed query layer, view-model testing, e2e and accessibility testing.
-- **Python data engineering and statistical modelling:** state-space models, maximum-likelihood fitting, simulation, walk-forward evaluation, bootstrap inference.
+- **Python data engineering and statistical modeling:** state-space models, maximum-likelihood fitting, simulation, walk-forward evaluation, bootstrap inference.
 - **Research discipline:** pre-registration, discovery and confirmation splits, leakage audits, published nulls, withdrawn claims, permutation nulls for my own checks, and honest uncertainty in every user-facing number.
 - **Data engineering for reproducibility:** content-addressed datasets, atomic and resumable builds, bounded-memory streaming parsers, run records, and backups proven by restore checks.
-- **Quantitative market analysis:** event studies on minute-level price changes across books and exchanges (posted prices, not anyone's bets), price-aware closing-line value, fee modelling, and immutable paper trading.
+- **Quantitative market analysis:** event studies on minute-level price changes across books and exchanges (posted prices, not anyone's bets), price-aware closing-line value, fee modeling, and immutable paper trading.

@@ -198,7 +198,7 @@ describe("model queries", () => {
     });
   });
 
-  it("lets an older version's estimate stand in where the shown version has none, labelled", async () => {
+  it("lets an older version's estimate stand in where the shown version has none, labeled", async () => {
     await seed();
     await db.insert(ratingSnapshots).values([
       { ...snapshot(0, "KC", 3, 1), modelVersion: "ratings-v1.1" },

@@ -22,7 +22,7 @@ export interface KeyNumberEvent {
  *
  * - crossed: the key lies strictly between the two lines (−2.5 → −3.5 crosses −3)
  * - landed-on: the new line equals the key (−2.5 → −3)
- * - left: the old line equalled the key (−3 → −3.5)
+ * - left: the old line equaled the key (−3 → −3.5)
  */
 export function detectKeyNumberCrossings(
   from: number,

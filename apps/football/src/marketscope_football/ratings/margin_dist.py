@@ -55,7 +55,7 @@ def _nll(dist: MarginDistribution, m: np.ndarray, k: np.ndarray) -> float:
 
 
 def fit_shape(m: np.ndarray, k: np.ndarray) -> tuple[MarginDistribution, dict]:
-    """Scale and key-number multipliers by maximum likelihood (log-parameterised)."""
+    """Scale and key-number multipliers by maximum likelihood (log-parameterized)."""
     def unpack(z):
         return MarginDistribution(math.exp(z[0]), list(np.exp(z[1:])))
 

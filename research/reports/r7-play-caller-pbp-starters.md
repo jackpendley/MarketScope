@@ -4,13 +4,13 @@ _Generated 2026-12-18 19:43 UTC · commit `2a45a21` · reproduce with `research/
 
 _Sensitivity re-run: main QBs from play-by-play starters (the QB who took the first dropback) instead of nflverse's schedule QB fields, which are wrong for some 2024 games (ADR-077). The registered result is `r7-play-caller.md` and stands._
 
-Design pre-registered in `research/PREREGISTRATION.md` (R7 and addendum A, committed before this code). Measure: observed offensive points per drive for the regular season, centred on the league mean (not the filtered ratings, whose between-season reversion already depends on play-caller continuity). 95% intervals resample team-season pairs (5,000 draws). Descriptive research; coach and roster effects are confounded.
+Design pre-registered in `research/PREREGISTRATION.md` (R7 and addendum A, committed before this code). Measure: observed offensive points per drive for the regular season, centered on the league mean (not the filtered ratings, whose between-season reversion already depends on play-caller continuity). 95% intervals resample team-season pairs (5,000 draws). Descriptive research; coach and roster effects are confounded.
 
 ## Primary: extra carryover when the offensive play-caller stays
 
 256 team-season pairs; 104 with a new offensive play-caller, 95 with a new main QB (gate: at least 40 each: met).
 
-Model: next season's offence = a + b·this season's + c·same caller + d·same QB + e·(this season's × same caller) + f·(this season's × same QB).
+Model: next season's offense = a + b·this season's + c·same caller + d·same QB + e·(this season's × same caller) + f·(this season's × same QB).
 
 | Term                                | Estimate (95% CI)      | vs 0       |
 | ----------------------------------- | ---------------------- | ---------- |
@@ -31,7 +31,7 @@ Slope of next season's points per drive on this season's (1 = fully kept, 0 = no
 | new caller, same QB  | 62    | +0.39 (+0.20 to +0.61) |
 | new caller, new QB   | 42    | +0.40 (-0.34 to +1.03) |
 
-## Defence (exploratory)
+## Defense (exploratory)
 
 Points per drive allowed; same defensive play-caller (100 pairs changed). No QB term.
 
