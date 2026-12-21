@@ -2220,3 +2220,37 @@ The first `place-openers` run placed 13 positions using first quotes from 2026-1
 - R1, R5, R7, M2, I2 and W2 estimate effects too small to ever detect.
 
 **Consequences.** The ladder is the bar a strategy must clear before any sizing in MS-072. A Kelly stake is only computed for a result at level 4.
+
+## ADR-094 — The trials ledger: every pre-registered test, counted (MS-071) (2026-12-21)
+
+**Context.** One of the two quant notes (ADR-090) asks for a log of every variant tested, because the best of many tries always looks like skill. MarketScope applies Holm inside each confirmation family, but nothing counted the tests across the project, so a reader can't weigh the four confirmed claims against everything else that was tried.
+
+**Decision.**
+
+- **`research/trials_registry.json`** lists every pre-registered rule that can produce a claim:
+  - covers primaries, secondaries with their own claim rule, and members of registered families (F1–F10, MS-068's E1-k, E2-k, D3 and D4);
+  - excludes exploratory and descriptive results, model selection (Addenda M, T) and corrections (R, W), each listed with the reason;
+  - records, per rule, whether it ran, whether its claim rule was met where first scored, and its held-out confirmation (met, not met, pending, none registered).
+- **The registry is entered by hand and checked.** `tests/test_trials.py` fails if a PREREGISTRATION.md addendum is neither counted nor explained, or if the confirmed claims differ from the confirmation family's Holm survivors (`confirmation-family.json`).
+- **`trials.py`** writes `apps/web/lib/generated/trials-ledger.json`. Its `--check` mode runs in CI through the tests, so a registry edit without regeneration fails. The file holds:
+  - the counts;
+  - the claims expected by chance (2.5% per run test, the one-sided rate of a 95% interval excluding the threshold; before Holm, so an upper bound);
+  - a best-of-N null: the median and 95th percentile of the largest of N independent zero-effect z statistics (200,000 draws, seed 2026). Overlapping systems are positively correlated, so this is also an upper bound.
+- **Ratings factor gates are counted separately** (34 candidates in 10 studies, 8 kept). Their rule ("doesn't hurt out of sample") is not a 5% test, so they are kept out of the chance calculation.
+- **Runners:** `provenance.run_record` takes an optional `variants_tested`, for future runners to record how many rules or variants a run scored.
+- **`/research`** shows the ledger above the evidence ladder.
+
+**Result.**
+
+- **Tests:** 68 registered, 67 run; 13 claims, against about 1.7 expected if nothing were real.
+- **Confirmed** on held-out weeks: 4 (S1, S2, S3, S2b).
+- **Not confirmed:** 3 (MS-057, C2, A1).
+- **Waiting:** 6 (R2w, and five MS-068 claims on its CLV and opener results).
+- **Best-of-N null:** the best of 67 null tests typically reaches t ≈ 2.3, and 3.2 one time in twenty. That supports ADR-092's t ≥ 3 bar for a strong discovery.
+- **Systems catalogues:** neither best system beats the null. F8 has t 1.08 against a median of 1.50 for the best of 10; MS-068's system 1 has t ≈ 1.76 against a 95th percentile of 2.44 for the best of 7.
+
+**Consequences.**
+
+- Every new addendum adds its rules to the registry in the same PR as the addendum.
+- Every report that settles a rule updates its verdict in the PR that adds the report.
+- The MS-068 claims are correlated (all are the market moving toward the model's opener-time view), so they are less than five independent results. The forward paper test decides them.

@@ -1,0 +1,83 @@
+{
+  "registered": 68,
+  "run": 67,
+  "claims": 13,
+  "claim_ids": [
+    "R2w",
+    "S1",
+    "S2",
+    "S3",
+    "S2b",
+    "MS-057",
+    "C2",
+    "A1",
+    "E2",
+    "E2-5",
+    "D3-0.5",
+    "D3-1.0",
+    "D3-1.5"
+  ],
+  "confirmed": ["S1", "S2", "S3", "S2b"],
+  "not_confirmed": ["MS-057", "C2", "A1"],
+  "awaiting_confirmation": ["E2", "E2-5", "D3-0.5", "D3-1.0", "D3-1.5", "R2w"],
+  "expected_by_chance": 1.7,
+  "alpha_one_sided": 0.025,
+  "best_of_all_run": {
+    "median": 2.32,
+    "p95": 3.17
+  },
+  "addenda": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J",
+    "K",
+    "L",
+    "N",
+    "O",
+    "P",
+    "Q",
+    "S",
+    "U",
+    "V",
+    "X",
+    "base"
+  ],
+  "best_of": [
+    {
+      "family": "F1–F10",
+      "addendum": "F",
+      "n": 10,
+      "best": "F8 Primetime unders",
+      "best_z": 1.08,
+      "z_note": "From F8's one-sided exact p = 0.140.",
+      "null": {
+        "median": 1.5,
+        "p95": 2.57
+      }
+    },
+    {
+      "family": "MS-068 D4 systems",
+      "addendum": "X",
+      "n": 7,
+      "best": "1. Open edge ≥ 3 crossing 3 or 7",
+      "best_z": 1.76,
+      "z_note": "Approximate: +5.3% over a standard error read from its interval (−1.5% to +10.3%).",
+      "null": {
+        "median": 1.32,
+        "p95": 2.44
+      }
+    }
+  ],
+  "model_gates": {
+    "studies": 10,
+    "candidates": 34,
+    "kept": 8
+  }
+}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ledgerSentence, REGISTRY_URL, TRIALS } from "@/lib/trials-ledger";
 import {
   EVIDENCE_LEVELS,
   evidenceFor,
@@ -169,6 +170,45 @@ function EvidenceLadder() {
   );
 }
 
+function TrialsLedger() {
+  const all = TRIALS.best_of_all_run;
+  return (
+    <section
+      aria-labelledby="trials-ledger"
+      className="max-w-3xl space-y-2 rounded-lg border border-line bg-surface px-4 py-3"
+    >
+      <h2 id="trials-ledger" className="text-sm font-semibold">
+        How many tests stand behind these results?
+      </h2>
+      <p className="text-sm">{ledgerSentence()}</p>
+      <p className="text-sm text-muted">
+        Confirmed: {TRIALS.confirmed.join(", ")}. Not confirmed: {TRIALS.not_confirmed.join(", ")}.
+        Waiting: {TRIALS.awaiting_confirmation.join(", ")}. The best of {TRIALS.run} tests with no
+        real effect would typically reach t ≈ {all.median.toFixed(1)}, and t ≈ {all.p95.toFixed(1)}{" "}
+        one time in twenty: that is why a single result needs t ≥ 3 before it counts as a strong
+        discovery.
+      </p>
+      <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
+        {TRIALS.best_of.map((b) => (
+          <li key={b.family}>
+            {b.family}: the best of {b.n} systems ({b.best}) reached t ≈ {b.best_z.toFixed(2)}; the
+            best of {b.n} zero-edge systems reaches {b.null.median.toFixed(2)} typically and{" "}
+            {b.null.p95.toFixed(2)} one time in twenty. No better than luck.
+          </li>
+        ))}
+        <li>
+          Model factors (a separate rule: kept only if they don&apos;t hurt out of sample):{" "}
+          {TRIALS.model_gates.candidates} candidates in {TRIALS.model_gates.studies} studies,{" "}
+          {TRIALS.model_gates.kept} kept.
+        </li>
+      </ul>
+      <a href={REGISTRY_URL} className="inline-block text-xs text-accent hover:underline">
+        Every registered test, with its verdict
+      </a>
+    </section>
+  );
+}
+
 export default function ResearchPage() {
   const counts = [...STUDIES, ...MARKET_STUDIES, ...MODEL_STUDIES].reduce<Record<string, number>>(
     (acc, s) => ({ ...acc, [s.status]: (acc[s.status] ?? 0) + 1 }),
@@ -199,6 +239,7 @@ export default function ResearchPage() {
           data.
         </p>
       </div>
+      <TrialsLedger />
       <EvidenceLadder />
       <section className="space-y-3" aria-labelledby="sharp-market">
         <h2 id="sharp-market" className="text-lg font-semibold tracking-tight">
