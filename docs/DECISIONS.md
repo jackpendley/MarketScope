@@ -2426,3 +2426,18 @@ D3's CLV holds on every source, including the bridge (+0.46 to +1.23). The line-
 - **No sizing:** nothing is called a betting system, and sizing stays off. ADR-096's level-4 rule needs a confirmed return, and E2-5 isn't one.
 - **The forward paper test continues.** Its opener is our collector's first quote, which is closer to "early" than ESPN BET's weekly line.
 - **The Odds API is still optional.** Pinnacle openers at a fixed lead time would settle the timing question the bridge raised: how early must the opener be for the effect to appear? Jack's call.
+
+## ADR-097 — Season pickers follow the season; past seasons open on their final snapshot (MS-076a) (2026-12-21)
+
+**Context.** Jack, 2026-12-21: switching `/ratings` from 2026 to an earlier season still offered only 2026's weeks. The Season and Week selects were a plain server-rendered GET form, and the week list was built for the season already loaded. Nothing changed until "Show" was pressed, and then the stale week number carried over (2020 with 2026's week 15, rather than 2020's final table). `/projections`, `/matchups` and the team pages copied the same form.
+
+**Decision.**
+
+- One client component, `components/season-week-picker.tsx`, on all four pages. The server passes every season's full week list (`seasonOptions` in `lib/ratings-view.ts`: preseason through the Super Bowl, week 21 before 2021 and week 22 since). Changing the season swaps in that season's weeks and navigates at once. Changing the week navigates too. Other filters (conference, sort) are kept.
+- **Default week when switching season:**
+  - Ratings, projections and team pages open a past season on its **final snapshot** (after the Super Bowl). This is KenPom's final table and the view the champion highlight (MS-076b) is built for. The current season opens on its latest week.
+  - Matchups opens a past season on **Week 1**, because the page browses a schedule. The current season opens on the current week. `resolveMatchupWeek` used to fall back to the current 2026 week even when another season was asked for.
+- **Works without JavaScript:** the form sends a hidden `from` (the season it was rendered for). `parseSeasonWeek` drops the week when `season ≠ from`, so the plain form gets the same defaults.
+- The synthetic seed gains a finished prior season of rating snapshots (weeks 0–22, labeled synthetic) so e2e can switch seasons.
+
+**Consequences.** The picker no longer offers a week that doesn't exist for the selected season, and URLs stay explicit and shareable (`?season=2020&week=21`). The full week list is ≤ 25 seasons × 23 weeks, small enough to send with every page.

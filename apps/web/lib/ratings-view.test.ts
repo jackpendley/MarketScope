@@ -10,6 +10,8 @@ import {
   rankText,
   record,
   resolveWeek,
+  seasonOptions,
+  parseSeasonWeek,
   signed,
   sortRatings,
   weekLabel,
@@ -45,6 +47,40 @@ describe("parseRatingsQuery", () => {
   });
 });
 
+describe("parseSeasonWeek", () => {
+  it("keeps the week while the season is unchanged and drops it when the season changed", () => {
+    expect(parseSeasonWeek({ season: "2020", week: "15" })).toEqual({ season: 2020, week: 15 });
+    expect(parseSeasonWeek({ season: "2026", week: "15", from: "2026" })).toEqual({
+      season: 2026,
+      week: 15,
+    });
+    // The no-JavaScript form: 2026's week 15 does not carry over to 2020.
+    expect(parseSeasonWeek({ season: "2020", week: "15", from: "2026" })).toEqual({
+      season: 2020,
+      week: null,
+    });
+  });
+});
+
+describe("seasonOptions", () => {
+  it("lists every season's own weeks, newest first, through the Super Bowl", () => {
+    const weeks = [
+      ...Array.from({ length: 22 }, (_, week) => ({ season: 2020, week })),
+      ...Array.from({ length: 23 }, (_, week) => ({ season: 2025, week })),
+      ...Array.from({ length: 16 }, (_, week) => ({ season: 2026, week })),
+    ];
+    const opts = seasonOptions(weeks, (s) => resolveWeek(weeks, { season: s, week: null })?.week);
+    expect(opts.map((o) => o.season)).toEqual([2026, 2025, 2020]);
+    const y2020 = opts[2]!;
+    expect(y2020.weeks).toHaveLength(22);
+    expect(y2020.weeks[0]!.label).toBe("Preseason");
+    expect(y2020.weeks.at(-1)!.label).toBe("Super Bowl"); // week 21 in a 17-week season
+    expect(y2020.defaultWeek).toBe(21); // a past season opens on its final snapshot
+    expect(opts[1]!.weeks.at(-1)).toEqual({ week: 22, label: "Super Bowl" });
+    expect(opts[0]!.defaultWeek).toBe(15); // the current season opens on its latest week
+  });
+});
+
 describe("resolveWeek", () => {
   const weeks = [
     { season: 2025, week: 0 },
@@ -56,6 +92,7 @@ describe("resolveWeek", () => {
     expect(resolveWeek(weeks, { season: 2025, week: 0 })).toEqual({ season: 2025, week: 0 });
     expect(resolveWeek(weeks, { season: 2025, week: 9 })).toEqual({ season: 2025, week: 22 });
     expect(resolveWeek(weeks, { season: null, week: null })).toEqual({ season: 2026, week: 5 });
+    expect(resolveWeek(weeks, { season: 2025, week: null })).toEqual({ season: 2025, week: 22 });
     expect(resolveWeek([], { season: null, week: null })).toBeNull();
   });
 });

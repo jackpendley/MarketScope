@@ -34,14 +34,28 @@ export interface RatingsQuery {
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
+const int = (v: string | undefined) => (v !== undefined && /^\d{1,4}$/.test(v) ? Number(v) : null);
+
+/**
+ * The season and week a picker form asked for. The form also sends `from`, the season it was
+ * rendered for: when the reader changed the season, the week belongs to the old season and is
+ * dropped, so the page shows the new season's default week (the picker without JavaScript).
+ */
+export function parseSeasonWeek(sp: Record<string, string | string[] | undefined>): {
+  season: number | null;
+  week: number | null;
+} {
+  const season = int(one(sp.season));
+  const from = int(one(sp.from));
+  const week = from !== null && from !== season ? null : int(one(sp.week));
+  return { season, week };
+}
+
 export function parseRatingsQuery(sp: Record<string, string | string[] | undefined>): RatingsQuery {
-  const int = (v: string | undefined) =>
-    v !== undefined && /^\d{1,4}$/.test(v) ? Number(v) : null;
   const sort = one(sp.sort);
   const conf = one(sp.conf);
   return {
-    season: int(one(sp.season)),
-    week: int(one(sp.week)),
+    ...parseSeasonWeek(sp),
     sort: (SORT_KEYS as readonly string[]).includes(sort ?? "") ? (sort as SortKey) : "adjEm",
     conference: conf === "AFC" || conf === "NFC" ? conf : null,
   };
@@ -60,6 +74,32 @@ export function resolveWeek(
   if (exact) return exact;
   const inSeason = weeks.filter((w) => w.season === q.season);
   return (inSeason.length ? inSeason : weeks).at(-1) ?? null;
+}
+
+export interface SeasonOption {
+  season: number;
+  /** The week the page shows when the reader switches to this season. */
+  defaultWeek: number;
+  weeks: { week: number; label: string }[];
+}
+
+/**
+ * Every season's full week list for the season/week picker, newest season first, so switching
+ * the season offers that season's weeks (preseason through the Super Bowl for a finished one).
+ */
+export function seasonOptions(
+  weeks: RatingWeek[],
+  defaultWeek: (season: number) => number | undefined,
+): SeasonOption[] {
+  const bySeason = new Map<number, RatingWeek[]>();
+  for (const w of weeks) bySeason.set(w.season, [...(bySeason.get(w.season) ?? []), w]);
+  return [...bySeason.entries()]
+    .sort(([a], [b]) => b - a)
+    .map(([season, ws]) => ({
+      season,
+      defaultWeek: defaultWeek(season) ?? ws.at(-1)!.week,
+      weeks: ws.map((w) => ({ week: w.week, label: weekLabel(season, w.week) })),
+    }));
 }
 
 export function sortRatings(rows: RatingRow[], sort: SortKey): RatingRow[] {
