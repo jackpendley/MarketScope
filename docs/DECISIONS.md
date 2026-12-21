@@ -2064,3 +2064,47 @@ Unchanged:
 - a partial run is completed by the retry without duplicates;
 - the T−50 fallback;
 - nothing is due at or after kickoff, and a write there or of an unknown kind is refused.
+
+## ADR-089 — The market moves toward the model from the opener; profit at the opener is thin and unproven (MS-068) (2026-12-21)
+
+**Context.** Jack's goal is to use the model to find value, for example Lions +4.5 when the model has Lions by 0.7, sized by the points of disagreement, and an ML model that predicts line movement to capture CLV.
+
+- MS-068 was pre-registered in `research/PREREGISTRATION.md` Addendum X (61caa0d), with the rolling-origin evaluation protocol (a9d5b45).
+- Model margins are out of sample: each season's layer is fitted on earlier seasons only. The opener-time margin uses ratings only.
+- Openers: Sportsbook Reviews 2016–21 (all 1,622 games matched; research only, local) and Pinnacle at −6 days for 2026. Closes: nflverse.
+- Report: `research/reports/ms068-model-edge.md` (code 3c3786e).
+
+**Results.**
+
+- **E1, edge against the close (2019–26, 2,132 games): nothing.** Slope +0.0065 (−0.024 to +0.032). Betting the model's side at the close loses 2–5% at every threshold. Jack's example, bet at the closing number, has no value: the close already knows what the model knows (as ADR-038 found).
+- **E2, edge at the opener (2019–21 and 2026, 966 games): the market moves toward the model.**
+  - The move from open to close is +0.38 points per point of edge (+0.16 to +0.58). It is positive in every season: 2019 +0.18, 2020 +0.24, 2021 +0.64, 2026 +0.10.
+  - Closing-line value grows with the edge: +0.67 points at |edge| ≥ 1, +1.37 at ≥ 3, +3.34 at ≥ 5. Every interval excludes zero.
+  - This replicates and strengthens MS-057 (+0.12 on 2026 alone).
+- **Profit at the opener: only the largest edges, and thinly.**
+  - Return at −110: −0.1% at |edge| ≥ 1, +6.6% at ≥ 2, +3.9% at ≥ 3, +9.2% at ≥ 4. None of these clears its interval or Holm.
+  - At ≥ 5: +26.3% on 59 bets, a claim under the rule (game bootstrap +3.7% to +48.8%).
+  - Caveats on that claim:
+    - the season-block bootstrap has only four clusters, so its p-value isn't reliable;
+    - 59 bets is a small sample;
+    - 2026, with the sharpest opener (Pinnacle at −6 days), is the weakest season (−4.4% at ≥ 3).
+- **E3, sizing (descriptive):** flat stakes −1.9%; stakes proportional to the edge +3.4% (max drawdown 13%); quarter-Kelly from a calibrated P(cover) +11.0% on 269 bets (drawdown 7%). Larger edges deserve larger stakes; that is consistent with E2's growing CLV.
+- **D3, line-movement ML:**
+  - Gradient boosting with the model edge predicts the move's direction 63.9% of the time on moves of ≥ 0.5 (market features alone: 61.8%).
+  - Betting the predicted side at the opener earns CLV of +1.10 to +2.22 points (claims at all three thresholds).
+  - Returns +1.8% to +4.1%, with intervals across zero: the CLV is real, the profit isn't shown.
+- **D4, systems:** none of the seven passes. Fading big favourites with the model (system 7) is −14.5%. The hindsight bound (system 8: edges the line then moved toward) is +18.7%: what perfect foresight of the move would be worth.
+
+**What it means.**
+
+- The model's value is in the information the opening line doesn't have yet. By the close, the market has priced it.
+- So Jack's strategy works, if at all, only when the number is taken early. Bigger disagreements earn more CLV and deserve bigger stakes.
+- In practice openers carry low limits, the Sportsbook Reviews opener is one book's number, and the sharper 2026 opener shows the smallest effect. Retrospective returns of this size usually shrink.
+
+**Decision.**
+
+- **Forward test before anything else.** Paper strategies place at our collector's first quote of each game when the opener-time edge is ≥ 3 or ≥ 5, with flat and edge-proportional stakes, and record price-aware CLV and returns (D5, next PR). These are hypothetical positions, analysis only.
+- **The paid gate is now justified:** The Odds API 2020–25 openers and paths (about $119, one month) would add four seasons to a result that has four. It goes to Jack.
+- **Nothing on the site changes.** `/research` will get an MS-068 card with these results labelled as analysis.
+
+**Consequences.** This is the first market study with a positive, pre-registered, multi-season result, but it's about timing, not a betting edge yet. CLV is the robust part. The forward paper test and more seasons of openers decide whether any of it is profit.
