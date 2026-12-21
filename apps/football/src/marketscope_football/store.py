@@ -314,12 +314,14 @@ PROJECTION_COLUMNS = ["model_version", "season", "week", "team", "sims", "games_
 
 
 def replace_season_projections(conn: psycopg.Connection, frame: pd.DataFrame, model_version: str) -> int:
-    """Replace every season projection of one model version (deterministic given the data and seeds,
-    so a rebuild rewrites identical history and adds the new weeks)."""
+    """Replace one model version's season projections for the seasons the frame covers (deterministic
+    given the data and seeds, so a rebuild rewrites identical history and adds the new weeks). Seasons
+    outside the frame are kept: the daily rebuild (2016+) leaves the 2003-15 archive alone (MS-076d)."""
     import json as _json
 
     with conn.cursor() as cur:
-        cur.execute("DELETE FROM season_projections WHERE model_version = %s", (model_version,))
+        cur.execute("DELETE FROM season_projections WHERE model_version = %s AND season BETWEEN %s AND %s",
+                    (model_version, int(frame["season"].min()), int(frame["season"].max())))
         with cur.copy(f"COPY season_projections ({', '.join(PROJECTION_COLUMNS)}) FROM STDIN") as copy:
             for r in frame.assign(model_version=model_version)[PROJECTION_COLUMNS].itertuples(index=False):
                 row = [v.item() if hasattr(v, "item") else v for v in r]

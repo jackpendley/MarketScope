@@ -2457,6 +2457,13 @@ D3's CLV holds on every source, including the bridge (+0.46 to +1.23). The line-
 - **Archive games are results only.** `ingest schedules --seasons 2003-2015` adds them to `nfl_games` (for the champion badges and MS-077). `ingest context` is scoped to 2016+ (`CONTEXT_FROM`), because 33 of the archive's stadiums aren't in the venue catalog and no model reads their context. Without this fix the daily job would have failed. Matchups and every research study are already season-scoped.
 - Relocated franchises show under their current names (2007 "Los Angeles Rams" for St. Louis), as the 2012–15 burn-in already does.
 
+**Amendment (MS-076d, 2026-12-21): season projections for the archive.** Jack approved it after MS-077.
+
+- `ingest projections-archive` simulates 2003–15 (2,000 seasons before week 1 and after every regular-season week) from `archive.ArchiveRatings`: the shown version's unit filters replayed from 2002, with its game layer cut to the rating channels.
+- **No QB, availability or resting-starter terms.** Snap counts start in 2012 and injury reports in 2009, and the archive's ratings are units-only too. The archive's odds therefore simulate exactly the ratings the archive shows, and `/projections` says so on those seasons. The simulation was backtested on 2016–24, not on the archive. At the end of each regular season it reproduces all 23 real playoff fields 2003–25 (MS-077 D4).
+- `replace_season_projections` now replaces only the seasons in its frame, like `replace_rating_snapshots`, so the daily rebuild (2016+) and the archive leave each other alone. This must merge before the archive is written to production.
+- Spot checks against MS-077's 10,000-season runs: 2007 NE 53.8% to win the Super Bowl (52.7% there), 2015 CAR 20.5% (20.4%).
+
 ## ADR-102 — Polymarket in the research lake as an add-on (MS-075a) (2026-12-21)
 
 **Context.** Phase 17 planned Polymarket as a research-lake venue, gated on a terms check. The check (2026-12-21) read three sources: the Terms of Use (effective 2026-08-11), the developer docs and polymarket.us.

@@ -24,7 +24,12 @@ burn-in (engine.continuity).
 
 from __future__ import annotations
 
+import json
+from dataclasses import replace
+
 import pandas as pd
+
+from .engine import UNIT_CHANNELS, KalmanRatings
 
 ARCHIVE_BURN_IN_FROM = 2002
 ARCHIVE_SEASONS = tuple(range(2003, 2016))
@@ -60,3 +65,32 @@ def archive_rows(extended: pd.DataFrame) -> pd.DataFrame:
     if (per_week != 32).any():
         raise ValueError(f"weeks without 32 teams: {per_week[per_week != 32].to_dict()}")
     return a
+
+
+class ArchiveRatings(KalmanRatings):
+    """The archive's model for season projections (MS-076d): the unit and special-teams filters with
+    the shown version's game layer, replayed from ARCHIVE_BURN_IN_FROM. No QB or availability terms:
+    snap counts start in 2012 and injury reports in 2009, and the archive's ratings (AdjEM) are units
+    only too, so the archive's projections simulate from exactly the ratings it shows."""
+
+    def update(self, results: pd.DataFrame) -> None:
+        self.engine.begin(int(results["season"].iloc[0]), int(results["week"].iloc[0]))
+        for g in results.itertuples(index=False):
+            self.engine.observe(g)
+
+
+def archive_model(games: pd.DataFrame, obs: pd.DataFrame, spec, sigma: float) -> ArchiveRatings:
+    """An ArchiveRatings for a frozen version: its unit filters and its game layer cut to the rating
+    channels, with the version's key-number margin distribution."""
+    from .engine import continuity, load_params
+    from .margin_dist import MarginDistribution
+    from .observations import playcallers
+
+    units, st, layer = load_params("model", spec.params_path)
+    keep = {*UNIT_CHANNELS, "st"}
+    layer = replace(layer, w={k: v for k, v in layer.w.items() if k in keep})
+    md = json.loads(spec.params_path.read_text())["model"]["margin_dist"]
+    dist = MarginDistribution(md["scale"], md["weights"]) if md["adopted"] else None
+    teams = sorted(set(games.loc[games["season"] >= ARCHIVE_BURN_IN_FROM, "home"]))
+    sf, wf = continuity(games[games["season"] >= ARCHIVE_BURN_IN_FROM], playcallers())
+    return ArchiveRatings(spec.version, teams, (units, st, layer), obs, sf, wf, sigma, dist=dist)
