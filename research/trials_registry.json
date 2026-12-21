@@ -942,6 +942,13 @@
       "candidates": 1,
       "kept": 1,
       "what": "Player value in the availability layer (passes the rule, not significant)"
+    },
+    {
+      "milestone": "MS-067b",
+      "adr": "ADR-093",
+      "candidates": 2,
+      "kept": 1,
+      "what": "C3 availability with forecast values passes the rule (not significant); C3b QB term from player value fails"
     }
   ]
 }
