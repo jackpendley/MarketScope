@@ -781,6 +781,18 @@
       "run": true,
       "claim": false,
       "confirmation": "none"
+    },
+    {
+      "id": "Y1",
+      "addendum": "Y",
+      "milestone": "MS-073",
+      "name": "Closing moneylines overprice longshots (calibration slope ≠ 1)",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Discovery 2016–22, confirmation 2023–26 (week-block). Y2–Y5 are descriptive."
     }
   ],
   "best_of": [

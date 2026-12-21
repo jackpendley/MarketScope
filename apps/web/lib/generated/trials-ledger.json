@@ -1,5 +1,5 @@
 {
-  "registered": 68,
+  "registered": 69,
   "run": 67,
   "claims": 13,
   "claim_ids": [
@@ -47,6 +47,7 @@
     "U",
     "V",
     "X",
+    "Y",
     "base"
   ],
   "best_of": [

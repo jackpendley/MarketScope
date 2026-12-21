@@ -51,7 +51,7 @@ def test_confirmed_claims_match_the_confirmation_family():
 
 def test_summary_counts():
     s = trials.summarise(REG)
-    assert (s["registered"], s["run"], s["claims"]) == (68, 67, 13)
+    assert (s["registered"], s["run"], s["claims"]) == (69, 67, 13)
     assert s["confirmed"] == ["S1", "S2", "S3", "S2b"]
     assert set(s["not_confirmed"]) == {"MS-057", "C2", "A1"}
     assert s["expected_by_chance"] == pytest.approx(67 * 0.025, abs=0.05)
