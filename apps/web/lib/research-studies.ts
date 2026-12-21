@@ -948,4 +948,24 @@ export const MODEL_STUDIES: Study[] = [
     sample: { n: 23, unit: "seasons" },
     report: `${FOOTBALL_REPORTS}/champion-lens.md`,
   },
+  {
+    id: "MS-078",
+    title: "Backup-QB games in the ratings",
+    question:
+      "Should the ratings learn less from games a team's established QB didn't start, all of them or only in the last two weeks of the regular season?",
+    window: "Rolling origin 2019–26 (2,183 games) against ratings-v1.1",
+    status: "no claim",
+    primary: {
+      label: "Δ margin MAE, last two weeks down-weighted (K2)",
+      estimate: "−0.003",
+      interval: "−0.007 to +0.001",
+    },
+    finding:
+      "A backup's game is as informative as any other: on its own likelihood the model chose no down-weighting in every season. Down-weighting only the last two regular-season weeks helps by 0.003 points, which passes the rule but isn't significant. Backup or rested QBs don't explain why the end-of-season #1 differs from the champion.",
+    exploratory: [
+      "Starts by someone other than the established QB: 15.9% of team-games 2016–26; 2.1% in the last two regular-season weeks.",
+    ],
+    sample: { n: 2183, unit: "games" },
+    report: `${FOOTBALL_REPORTS}/ms078-backup-qb.md`,
+  },
 ];

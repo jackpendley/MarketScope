@@ -973,6 +973,13 @@
       "candidates": 1,
       "kept": 0,
       "what": "Gate 1 on 2023–24 against v1.2 (player-value availability term): fails"
+    },
+    {
+      "milestone": "MS-078",
+      "adr": "ADR-103",
+      "candidates": 2,
+      "kept": 1,
+      "what": "K2 down-weighting backup-QB games in the last two regular-season weeks passes the rule (not significant); K1 chose no down-weighting in every season, identical to v1.1"
     }
   ]
 }
