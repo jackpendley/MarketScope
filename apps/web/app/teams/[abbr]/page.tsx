@@ -11,6 +11,8 @@ import {
   teamRatingHistory,
   teamProjectionHistory,
   teamStaff,
+  teamPlayerValues,
+  type PlayerValueRow,
   type RatingRow,
 } from "@marketscope/db";
 import { DataUnavailable, Notice } from "@/components/data-states";
@@ -32,6 +34,7 @@ import {
   weekLabel,
   playcallerTag,
 } from "@/lib/ratings-view";
+import { groupLabel, POSITION_GROUPS, ppg } from "@/lib/players-view";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
 import { formatTimestamp } from "@/lib/time";
@@ -140,15 +143,33 @@ export default async function TeamPage(props: PageProps<"/teams/[abbr]">) {
       const at = resolveWeek(weeks, q);
       if (!at) data = null;
       else {
-        const [league, history, games, staff, outlook, outcomes] = await Promise.all([
-          ratingsForWeek(db, { version, ...at }),
-          teamRatingHistory(db, { version, team, season: at.season }),
-          teamGames(db, { version, team, season: at.season }),
-          teamStaff(db, { team, season: at.season }),
-          teamProjectionHistory(db, { version, team, season: at.season }),
-          seasonOutcomes(db, at.season),
-        ]);
-        data = { version, weeks, at, league, history, games, staff, outlook, outcomes };
+        const [league, history, games, staff, outlook, outcomes, forecastValues, seasonValues] =
+          await Promise.all([
+            ratingsForWeek(db, { version, ...at }),
+            teamRatingHistory(db, { version, team, season: at.season }),
+            teamGames(db, { version, team, season: at.season }),
+            teamStaff(db, { team, season: at.season }),
+            teamProjectionHistory(db, { version, team, season: at.season }),
+            seasonOutcomes(db, at.season),
+            teamPlayerValues(db, { team, season: at.season, kind: "forecast" }),
+            teamPlayerValues(db, { team, season: at.season, kind: "season" }),
+          ]);
+        // The current season has forecast values; past seasons have season values (MS-067b).
+        const values = forecastValues.length > 0 ? forecastValues : seasonValues;
+        const valueKind: "forecast" | "season" = forecastValues.length > 0 ? "forecast" : "season";
+        data = {
+          version,
+          weeks,
+          at,
+          league,
+          history,
+          games,
+          staff,
+          outlook,
+          outcomes,
+          values,
+          valueKind,
+        };
       }
     }
   } catch (err) {
@@ -163,7 +184,19 @@ export default async function TeamPage(props: PageProps<"/teams/[abbr]">) {
       </Notice>
     );
 
-  const { version, weeks, at, league, history, games, staff, outlook, outcomes } = data;
+  const {
+    version,
+    weeks,
+    at,
+    league,
+    history,
+    games,
+    staff,
+    outlook,
+    outcomes,
+    values,
+    valueKind,
+  } = data;
   const result = outcomes.get(team);
   const r = league.find((x) => x.team === team);
   if (!r) notFound();
@@ -430,6 +463,8 @@ export default async function TeamPage(props: PageProps<"/teams/[abbr]">) {
         </p>
       </section>
 
+      <PlayersByValue rows={values} kind={valueKind} season={at.season} />
+
       {staff.length > 0 && (
         <section aria-labelledby="staff" className="space-y-2">
           <h2 id="staff" className="text-sm font-medium uppercase tracking-wide text-muted">
@@ -467,5 +502,52 @@ export default async function TeamPage(props: PageProps<"/teams/[abbr]">) {
         </section>
       )}
     </div>
+  );
+}
+
+/** The team's best players by value in each position (MS-067b): forecast value this season, season value before. */
+function PlayersByValue({
+  rows,
+  kind,
+  season,
+}: {
+  rows: PlayerValueRow[];
+  kind: "forecast" | "season";
+  season: number;
+}) {
+  const ranked = rows.filter((r) => r.rankInGroup !== null);
+  if (ranked.length === 0) return null;
+  return (
+    <section aria-labelledby="players" className="space-y-2">
+      <h2 id="players" className="text-sm font-medium uppercase tracking-wide text-muted">
+        Players by value, {season}
+      </h2>
+      <p className="max-w-3xl text-sm text-muted">
+        {kind === "forecast" ? "Forecast value" : "Season value"}: points per game above a
+        replacement-level player (model estimate; compare within a position).{" "}
+        <Link href={`/players?kind=${kind}`} className="underline hover:text-accent">
+          All players
+        </Link>
+      </p>
+      <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
+        {POSITION_GROUPS.map((g) => {
+          const top = ranked.filter((r) => r.positionGroup === g.id).slice(0, 3);
+          if (top.length === 0) return null;
+          return (
+            <div key={g.id}>
+              <dt className="text-muted">{groupLabel(g.id)}</dt>
+              {top.map((r) => (
+                <dd key={r.gsisId} className="flex justify-between gap-2">
+                  <Link href={`/players/${r.gsisId}`} className="hover:text-accent">
+                    {r.playerName}
+                  </Link>
+                  <span className="tabular-nums">{ppg(r.pointsPerGame)}</span>
+                </dd>
+              ))}
+            </div>
+          );
+        })}
+      </dl>
+    </section>
   );
 }

@@ -524,11 +524,52 @@ def ingest_model_runs(dry_run: bool, job_key: str | None) -> None:
             lambda conn: (sum(upsert_model_run(conn, r) for r in runs), f"{len(runs)} records"))
 
 
+def ingest_player_values(dry_run: bool, job_key: str | None) -> None:
+    """nfl_player_values (MS-067b, ADR-093): every season value from the committed file, and the current season's
+    forecast values as of now (frozen window values + the last 365 days' box scores). Season rows are replaced from
+    the file; the current season's forecast rows are replaced each run."""
+    from .eval.run_benchmarks import prepare
+    from .postgame import season_of
+    from .ratings.player_value import player_positions
+    from .ratings.player_value_site import SEASON_FILE, forecast_rows, season_rows
+    from .ratings.qb import player_names
+
+    now = datetime.now(timezone.utc)
+    season = season_of(now)
+    names = player_names()
+    games, _, _ = prepare()
+    srows = season_rows(names)
+    frows = forecast_rows(now, season, games, player_positions(), names, refresh={season})
+    print(f"player values: {len(srows)} season rows (2016-25), {len(frows)} forecast rows ({season})")
+    if dry_run:
+        return
+    cols = ["gsis_id", "season", "kind", "player_name", "position_group", "team", "plays", "games", "points_per_game",
+            "war", "rank_in_group", "as_of"]
+
+    def tuples(df: pd.DataFrame, kind: str):
+        for r in df.itertuples(index=False):
+            yield (r.player, int(r.season), kind, r.name, r.group, r.team if isinstance(r.team, str) else None,
+                   int(r.plays), int(r.games), float(r.ppg), None if r.war is None or pd.isna(r.war) else float(r.war),
+                   None if pd.isna(r.rank) else int(r.rank), now)
+
+    def write(conn):
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM nfl_player_values WHERE kind = 'season'")
+            cur.execute("DELETE FROM nfl_player_values WHERE kind = 'forecast' AND season = %s", (season,))
+            sql = f"INSERT INTO nfl_player_values ({', '.join(cols)}) VALUES ({', '.join(['%s'] * len(cols))})"
+            cur.executemany(sql, list(tuples(srows, "season")) + list(tuples(frows, "forecast")))
+        return len(srows) + len(frows), f"{len(frows)} forecast rows"
+
+    digest = hashlib.sha256(SEASON_FILE.read_bytes()).hexdigest()[:12]
+    run_job(job_key or f"player-values:{now:%Y-%m-%d}", "player-values", f"season file sha:{digest}", write)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="dataset", required=True)
     for name in ("schedules", "team-stats", "snaps", "injuries", "coaching", "context", "weather", "ratings",
-                 "ratings-archive", "predictions", "model-runs", "projections", "projections-archive", "news"):
+                 "ratings-archive", "predictions", "model-runs", "projections", "projections-archive", "news",
+                 "player-values"):
         p = sub.add_parser(name)
         p.add_argument("--seasons", default="current")
         p.add_argument("--dry-run", action="store_true")
@@ -567,6 +608,8 @@ def main() -> None:
         ingest_model_runs(args.dry_run, args.job_key)
     elif args.dataset == "news":
         ingest_news(args.sources.split(","), args.dry_run, args.job_key)
+    elif args.dataset == "player-values":
+        ingest_player_values(args.dry_run, args.job_key)
     elif args.dataset == "weather":
         ingest_weather(seasons, args.recent, args.dry_run, args.job_key)
     else:
