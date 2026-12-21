@@ -297,6 +297,11 @@ def render(phase: str, g: pd.DataFrame, r1: dict, r2: dict, r3: list, r4: list, 
                  ["Slope", "Intercept", "Season-block 95%", "Week-block 95%"]), "",
            f"Claim interval: {'season-block' if r1['claim_by'] == 'season' else 'week-block'} "
            f"({ci_s(claim_ci)}). {verdict}", ""]
+    width = lambda ci: ci[1] - ci[0]  # noqa: E731
+    if r1["claim_by"] == "season" and width(r1["season_ci"]) < width(r1["week_ci"]):
+        out += ["Note (reporting only, the rule is unchanged): the season-block interval is narrower than the week-block "
+                f"one. With {g['season'].nunique()} blocks a block bootstrap tends to run narrow, so the week-block "
+                "interval is the more cautious reading.", ""]
     if without:
         out += [f"Without 2026 (incomplete): slope {f3(without['slope'])}, week-block {ci_s(without['week_ci'])}, "
                 f"{without['n']:,} games.", ""]

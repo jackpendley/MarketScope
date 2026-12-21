@@ -1,0 +1,45 @@
+{
+  "corrections": [],
+  "generated_at": "2026-12-21T07:25:26+00:00",
+  "git_commit": "abb455ad7fb55f6150d81f90e7bf3715f1cfdb69",
+  "git_dirty": true,
+  "inputs": [
+    {
+      "games": 1895,
+      "seasons": [
+        2016,
+        2022
+      ],
+      "table": "nfl_games"
+    }
+  ],
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "phase": "discovery",
+  "python": "3.11.6",
+  "study": "ms073-favourite-longshot",
+  "variants_tested": 1,
+  "y1": {
+    "claim_by": "season",
+    "direction": "favourite\u2013longshot",
+    "excludes_1": false,
+    "intercept": -0.05524199934942953,
+    "n": 1895,
+    "season_ci": [
+      0.9473639031773194,
+      1.1184843579889445
+    ],
+    "slope": 1.029950711230004,
+    "week_ci": [
+      0.902440290609919,
+      1.1783201248048325
+    ]
+  }
+}
