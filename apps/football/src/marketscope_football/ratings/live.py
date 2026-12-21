@@ -23,21 +23,52 @@ RATING_FEATURES = (*UNIT_CHANNELS, "st")
 
 
 def build_model(games: pd.DataFrame, sigma: float, refresh: bool | set[int] = False, name: str | None = None,
-                spec: ModelSpec = V1) -> tuple:
+                spec: ModelSpec = V1, news: pd.DataFrame | None = None, now: pd.Timestamp | None = None,
+                params: dict | None = None, cls=KalmanRatings) -> tuple:
     """A fresh KalmanRatings for a frozen version (ratings-v1 by default) plus its expected-starter
     table. `refresh` re-reads the nflverse depth charts, injury reports, snaps and rosters for those
-    seasons."""
+    seasons. ratings-v1.2 (spec.memory): `news` and `now` are the live news and the estimate time
+    (v1_2_inputs.py); `params` overrides the params file (its fit, before the file exists); `cls` lets
+    the fit record features (factors.RecordingKalman)."""
     _, obs, teams, sf, wf = load_inputs("model", refresh=bool(refresh))
-    units, st, layer = load_params("model", spec.params_path)
-    p = json.loads(spec.params_path.read_text())["model"]
+    p = params["model"] if params is not None else json.loads(spec.params_path.read_text())["model"]
+    if params is not None:
+        units, st, layer = params_from(p)
+    else:
+        units, st, layer = load_params("model", spec.params_path)
     last = int(games["season"].max())
-    starters, qbg = qb_inputs(games, last, refresh, spec)
+    injuries = depth = None
+    live_now = now if spec.news else None
+    if spec.news and news is not None and now is not None:
+        from .qb import load_depth, load_injury_status
+        from .v1_2_inputs import apply_news
+
+        seasons = list(range(BURN_IN_FROM, last + 1))
+        injuries, depth = apply_news(load_injury_status(seasons, refresh), load_depth(seasons, refresh), news, games, now)
+    starters, qbg = qb_inputs(games, last, refresh, spec, injuries=injuries, depth=depth, now=live_now)
     md = p["margin_dist"]
     dist = MarginDistribution(md["scale"], md["weights"]) if md["adopted"] else None
-    model = KalmanRatings(name or spec.version, teams, (units, st, layer), obs, sf, wf, sigma,
-                          qb=QBAdjuster(QBParams(**p["qb"]), starters, qbg, layer.n_pass),
-                          avail=AvailabilityAdjuster(availability_inputs(games, last, refresh, spec)), dist=dist)
+    if spec.memory:
+        from .factors import FactorTable
+        from .v1_2_inputs import MEM_FEATURES, PAIRING, v12_table
+
+        avail = FactorTable(v12_table(games, last, starters, spec.inactives, injuries, refresh), [*MEM_FEATURES, PAIRING])
+    else:
+        avail = AvailabilityAdjuster(availability_inputs(games, last, refresh, spec))
+    model = cls(name or spec.version, teams, (units, st, layer), obs, sf, wf, sigma,
+                          qb=QBAdjuster(QBParams(**p["qb"]), starters, qbg, layer.n_pass), avail=avail, dist=dist)
     return model, starters, obs
+
+
+def params_from(p: dict) -> tuple:
+    """(unit filters, special teams, game layer) from a params["model"] dict (engine.load_params' shapes)."""
+    from .engine import GameLayer
+    from .kalman import PaceParams, STParams, UnitParams
+
+    units = {ch: UnitParams(**p[ch]) for ch in UNIT_CHANNELS if ch in p}
+    if "pace" in p:
+        units["pace"] = PaceParams(**p["pace"])
+    return units, STParams(**p["st"]), GameLayer(**p["game"])
 
 
 def replay(model: KalmanRatings, games: pd.DataFrame, obs: pd.DataFrame) -> tuple[int, int]:
@@ -65,6 +96,9 @@ def estimates(model: KalmanRatings, upcoming: pd.DataFrame, starters: pd.DataFra
                 "qb": float(layer.w.get("qb", 0.0) * f.get("qb", 0.0)),
                 "absences": float(sum(layer.w[k] * f[k] for k in layer.w if k.startswith("avail_"))),
             }
+            other = [k for k in layer.w if k not in RATING_FEATURES and k != "qb" and not k.startswith("avail_")]
+            if other:  # ratings-v1.2's QB-head coach pairing
+                contrib["context"] = float(sum(layer.w[k] * f[k] for k in other))
             assert abs(sum(contrib.values()) - pr["margin"]) < 1e-6
             total = pr.get("total")
             hq, aq = st.loc[(g.game_id, g.home)], st.loc[(g.game_id, g.away)]

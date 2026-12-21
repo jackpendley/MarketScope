@@ -158,9 +158,11 @@ def team_games(games: pd.DataFrame, starters: pd.DataFrame | None = None) -> pd.
     return pd.concat(rows, ignore_index=True).sort_values(["kickoff_utc", "game_id", "team"]).reset_index(drop=True)
 
 
-def depth_at(depth: pd.DataFrame, tg: pd.DataFrame) -> pd.DataFrame:
+def depth_at(depth: pd.DataFrame, tg: pd.DataFrame, lead: pd.Timedelta = DEPTH_LEAD,
+             now: pd.Timestamp | None = None) -> pd.DataFrame:
     """Depth-chart QB1/QB2 known before each team-game (weekly charts by week; timestamped charts:
-    the latest snapshot at least DEPTH_LEAD before kickoff)."""
+    the latest snapshot at least `lead` before kickoff). With `now` (a live run), a game not yet played
+    uses every chart published so far (ratings-v1.2's timing addendum: charts up to the estimate)."""
     weekly = depth[depth["week"] >= 0]
     w = weekly.pivot_table(index=["season", "week", "team"], columns="rank", values="gsis_id", aggfunc="first")
     out = []
@@ -176,7 +178,8 @@ def depth_at(depth: pd.DataFrame, tg: pd.DataFrame) -> pd.DataFrame:
             if g is None:
                 out.append((None, None))
                 continue
-            g = g[g["dt"] <= r.kickoff_utc - DEPTH_LEAD]
+            cutoff = now if now is not None and r.kickoff_utc > now else r.kickoff_utc - lead
+            g = g[g["dt"] <= cutoff]
             if g.empty:
                 out.append((None, None))
                 continue
@@ -188,12 +191,14 @@ def depth_at(depth: pd.DataFrame, tg: pd.DataFrame) -> pd.DataFrame:
 
 def expected_starters(tg: pd.DataFrame, depth: pd.DataFrame, injuries: pd.DataFrame,
                       p_questionable: float = P_PLAYS_QUESTIONABLE, rule: str = "R5",
-                      rosters: pd.DataFrame | None = None) -> pd.DataFrame:
+                      rosters: pd.DataFrame | None = None, lead: pd.Timedelta = DEPTH_LEAD,
+                      now: pd.Timestamp | None = None, inactives: bool = False) -> pd.DataFrame:
     """Adds prev_qb, dc1, dc2, status, exp_qb (most likely starter), alt_qb (if he doesn't play) and
     p_exp (probability exp_qb plays). Uses only information available before each game.
     rule "R5" is ratings-v1's; "R6" (ratings-v1.1, needs `rosters`) is described in `_r6`."""
-    if rule == "R6":
-        return _r6(tg, depth, injuries, p_questionable, RosterStatus(rosters))
+    if rule == "R6":  # `lead`, `now` and `inactives`: ratings-v1.2's timing (design_v1_2_timing.py)
+        return _r6(tg, depth, injuries, p_questionable, RosterStatus(rosters, use_inactives=inactives), lead=lead,
+                   now=now)
     if rule == "R6-availability":  # R6 without the depth-chart override (the audit's comparison)
         return _r6(tg, depth, injuries, p_questionable, RosterStatus(rosters), depth_override=False)
     if rule != "R5":
@@ -233,7 +238,8 @@ def expected_starters(tg: pd.DataFrame, depth: pd.DataFrame, injuries: pd.DataFr
     return tg
 
 
-def _context(tg: pd.DataFrame, depth: pd.DataFrame, injuries: pd.DataFrame) -> pd.DataFrame:
+def _context(tg: pd.DataFrame, depth: pd.DataFrame, injuries: pd.DataFrame, lead: pd.Timedelta = DEPTH_LEAD,
+             now: pd.Timestamp | None = None) -> pd.DataFrame:
     """prev_qb, first_game, dc1, dc2 and the previous starter's report status (shared by R5 and R6)."""
     tg = tg.copy()
     prev, first, last, seen_season = [], [], {}, set()
@@ -244,14 +250,15 @@ def _context(tg: pd.DataFrame, depth: pd.DataFrame, injuries: pd.DataFrame) -> p
         if isinstance(r.actual_qb, str):
             last[r.team] = r.actual_qb
     tg["prev_qb"], tg["first_game"] = prev, first
-    tg = tg.join(depth_at(depth, tg))
+    tg = tg.join(depth_at(depth, tg, lead, now))
     st = injuries.set_index(["season", "week", "team", "gsis_id"])["report_status"]
     tg["status"] = [st.get((r.season, r.week, r.team, r.prev_qb)) for r in tg.itertuples(index=False)]
     return tg
 
 
 def _r6(tg: pd.DataFrame, depth: pd.DataFrame, injuries: pd.DataFrame, p_questionable: float,
-        roster: RosterStatus, depth_override: bool = True) -> pd.DataFrame:
+        roster: RosterStatus, depth_override: bool = True, lead: pd.Timedelta = DEPTH_LEAD,
+        now: pd.Timestamp | None = None) -> pd.DataFrame:
     """Rule R6 (ratings-v1.1, MS-060): R5 plus two things R5 ignored.
 
     1. Availability: a QB is unavailable when the injury report lists him Out or Doubtful, OR he is
@@ -265,7 +272,7 @@ def _r6(tg: pd.DataFrame, depth: pd.DataFrame, injuries: pd.DataFrame, p_questio
 
     The replacement for an unavailable starter is the first available of depth-chart QB1, QB2 who
     isn't him. A Questionable starter keeps P(plays) = p_questionable, as in R5."""
-    tg = _context(tg, depth, injuries)
+    tg = _context(tg, depth, injuries, lead, now)
     done = tg["actual_qb"].notna()
     rep = injuries.set_index(["season", "week", "team", "gsis_id"])["report_status"].to_dict()
 

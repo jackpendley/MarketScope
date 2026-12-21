@@ -4,13 +4,18 @@ parameters must come with a new version (and new rows), never a silent edit.
 
 ratings-v1.1 (MS-060, ADR-077) is ratings-v1 with corrected availability inputs: starter rule R6
 and departed players counted as absent. Its design is pre-registered in design_v1_1.py; its
-parameters live in params_v1_1.json and are pinned the same way once fitted."""
+parameters live in params_v1_1.json and are pinned the same way once fitted.
+
+ratings-v1.2 (design_v1_2.py, design_v1_2_timing.py) adds the post-inactives inputs (inactive lists, a
+75-minute chart lead, ESPN and Sleeper news for live estimates) and memory-matched availability with
+receivers by target share plus the QB-head coach pairing. It runs live beside v1.1 once fitted; the site
+keeps showing v1.1 until gate 2."""
 
 from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from .engine import PARAMS_PATH
@@ -29,12 +34,24 @@ class ModelSpec:
     sim_path: Path
     starter_rule: str
     count_departed: bool
+    inactives: bool = False  # the game week's inactive list counts (ratings-v1.2)
+    depth_lead_minutes: int = 24 * 60  # timestamped depth charts at least this long before kickoff
+    memory: bool = False  # memory-matched availability, receiver targets, QB-head coach pairing (v1.2)
+    news: bool = False  # ESPN and Sleeper news in live estimates (v1.2)
 
 
 V1 = ModelSpec(MODEL_VERSION, PARAMS_PATH, PARAMS_PATH.with_name("simulation.json"), "R5", False)
 V1_1 = ModelSpec("ratings-v1.1", PARAMS_PATH.with_name("params_v1_1.json"),
                  PARAMS_PATH.with_name("simulation_v1_1.json"), "R6", True)
 FROZEN_PARAMS_V1_1_SHA256 = "2a7020841d55a57f8348a8cd1cf0353b89645eb0df382faeaa02d83c99338574"  # adopted 2026-12-18 (reports/ratings-v1.1.md)
+V1_2 = ModelSpec("ratings-v1.2", PARAMS_PATH.with_name("params_v1_2.json"), PARAMS_PATH.with_name("simulation_v1_2.json"),
+                 "R6", True, inactives=True, depth_lead_minutes=75, memory=True, news=True)
+FROZEN_PARAMS_V1_2_SHA256: str | None = None  # pinned once fitted (reports/ratings-v1.2.md)
+
+
+def variant(spec: ModelSpec, name: str, **changes) -> ModelSpec:
+    """A reported comparison (never a live version), e.g. v1.2 without inactives."""
+    return replace(spec, version=name, **changes)
 
 
 def params_sha256(path: Path = PARAMS_PATH) -> str:
@@ -43,12 +60,13 @@ def params_sha256(path: Path = PARAMS_PATH) -> str:
 
 
 def live_specs() -> list[ModelSpec]:
-    """Versions in the live forward test: ratings-v1 always (pre-registered, ADR-039), ratings-v1.1 once
-    adopted (its params file exists only then, design_v1_1.py)."""
-    return [s for s in (V1, V1_1) if s.params_path.exists()]
+    """Versions in the live forward test: ratings-v1 always (pre-registered, ADR-039), ratings-v1.1 and
+    ratings-v1.2 once fitted and through their pre-live checks (their params files exist only then)."""
+    return [s for s in (V1, V1_1, V1_2) if s.params_path.exists()]
 
 
 def shown_spec() -> ModelSpec:
-    """The version the site shows: the newest live one (ratings-v1.1 once adopted)."""
-    return live_specs()[-1]
+    """The version the site shows: ratings-v1.1 (ADR-077). ratings-v1.2 is a candidate until its gate 2
+    (design_v1_2.py, step 10) switches it, which changes this function in its own commit."""
+    return V1_1 if V1_1.params_path.exists() else V1
 
