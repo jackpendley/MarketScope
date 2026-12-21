@@ -50,6 +50,10 @@ jobs:
       - name: Place live positions
         if: github.event_name == 'workflow_run' || inputs.command == 'place'
         run: PYTHONPATH=src python -m marketscope_research.paper place
+      # MS-068's forward test (ADR-089): the model's edge at our first quote of each game, placed once.
+      - name: Place opener positions
+        if: github.event_name == 'workflow_run' || inputs.command == 'place'
+        run: PYTHONPATH=src python -m marketscope_research.paper place-openers
       - name: Reconstruct finished games
         if: inputs.command == 'reconstruct'
         run: PYTHONPATH=src python -m marketscope_research.paper reconstruct

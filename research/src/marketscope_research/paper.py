@@ -6,6 +6,7 @@ read-only (data.connect). Every position is hypothetical: nothing is wagered.
     PAPER_DATABASE_URL=... python -m marketscope_research.paper place        # live, before kickoff
     PAPER_DATABASE_URL=... python -m marketscope_research.paper reconstruct  # finished games, from stored snapshots
     PAPER_DATABASE_URL=... python -m marketscope_research.paper grade        # results, close and CLV
+    PAPER_DATABASE_URL=... python -m marketscope_research.paper place-openers  # MS-068's forward test
 
 Rules are the pre-registered systems (Addenda E and F) from systems.py, applied to a real book's
 posted line instead of the nflverse close: Caesars (williamhill_us), else DraftKings.
@@ -110,6 +111,86 @@ def selections(games: pd.DataFrame, history: pd.DataFrame) -> pd.DataFrame:
     return pd.concat(out, ignore_index=True)
 
 
+OPENER_RULES = (("model-edge-open-3", 3.0, False), ("model-edge-open-5", 5.0, False), ("model-edge-open-prop", 1.0, True))
+OPENER_HORIZON = timedelta(days=8)
+
+
+def first_line(quotes: pd.DataFrame, event_id: str) -> dict | None:
+    """The first complete snapshot we observed for the game (our opener): earliest time at which the
+    preferred book had both a spread and a total."""
+    q = quotes[quotes["event_id"] == event_id]
+    if q.empty:
+        return None
+    for t in sorted(q["observed_at"].unique()):
+        b = book_line(q[q["observed_at"] <= t], event_id, pd.Timestamp(t))
+        if b is not None:
+            return b
+    return None
+
+
+def opener_selections(games: pd.DataFrame) -> pd.DataFrame:
+    """MS-068's forward test (ADR-089): the ratings-only model margin vs our first quote. `games`: game_id,
+    home, away, model_margin (home), home_line (posted, negative = home favoured), home_price, away_price.
+    Rules: |edge| >= 3 and >= 5 at 1 unit; |edge| >= 1 staked min(|edge| / 3, 2) units."""
+    g = games.dropna(subset=["model_margin", "home_line"]).copy()
+    g["edge"] = g["model_margin"] + g["home_line"]  # model margin - market margin (= -home_line)
+    out = []
+    for name, k, prop in OPENER_RULES:
+        b = g[g["edge"].abs() >= k]
+        if b.empty:
+            continue
+        home_side = b["edge"] > 0
+        out.append(pd.DataFrame({
+            "strategy": name, "game_id": b["game_id"].to_numpy(), "market": "spread",
+            "side": np.where(home_side, b["home"], b["away"]),
+            "line": np.where(home_side, b["home_line"], -b["home_line"]),
+            "price": np.where(home_side, b["home_price"], b["away_price"]),
+            "stake": np.minimum(b["edge"].abs() / 3, 2.0).to_numpy() if prop else 1.0}))
+    return pd.concat(out, ignore_index=True) if out else pd.DataFrame(
+        columns=["strategy", "game_id", "market", "side", "line", "price", "stake"])
+
+
+def place_openers(conn, season: int, now: datetime) -> int:
+    """Hypothetical positions at our first quote for each upcoming game (placed once, after we saw it)."""
+    from .ml.football_features import rating_available_at, rating_margin
+
+    games = load_season_games(conn, season)
+    todo = games[(games["kickoff"] > now + MIN_LEAD) & (games["kickoff"] <= now + OPENER_HORIZON)
+                 & games["margin"].isna() & games["event_id"].notna()]
+    if todo.empty:
+        return 0
+    quotes = load_quotes(conn, list(todo["event_id"]))
+    ratings = _frame(conn, """SELECT season, week, (SELECT franchise FROM nfl_teams WHERE abbr = team) AS team, adj_em
+                              FROM rating_snapshots WHERE model_version = 'ratings-v1.1' AND season = %s""", (season,))
+    avail = rating_available_at(games)
+    fr = dict(_frame(conn, "SELECT abbr, franchise FROM nfl_teams").to_numpy())
+    rows = []
+    for g in todo.itertuples():
+        b = first_line(quotes, g.event_id)
+        if b is None or b["observed_at"] >= g.kickoff - MIN_LEAD:
+            continue
+        gg = g._replace(home=fr.get(g.home, g.home), away=fr.get(g.away, g.away))
+        rows.append({"game_id": g.game_id, "season": g.season, "week": g.week, "kickoff": g.kickoff, "home": g.home,
+                     "away": g.away, "model_margin": rating_margin(gg, b["observed_at"], ratings, avail), **b})
+    if not rows:
+        return 0
+    priced = pd.DataFrame(rows)
+    sel = opener_selections(priced).merge(priced[["game_id", "season", "week", "kickoff", "book", "observed_at"]],
+                                          on="game_id")
+    vals = [(r.strategy, "live", r.game_id, int(r.season), int(r.week), r.kickoff.to_pydatetime(), r.market, r.side,
+             float(r.line), int(r.price), r.book, pd.Timestamp(r.observed_at).to_pydatetime(), now, float(r.stake))
+            for r in sel.itertuples()]
+    with conn.cursor() as cur:
+        cur.executemany("""
+            INSERT INTO paper_positions (strategy, mode, game_id, season, week, kickoff_utc, market, side, line,
+                                         price, bookmaker_key, quote_observed_at, placed_at, stake)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            ON CONFLICT (strategy, game_id, mode) DO NOTHING""", vals)
+        inserted = cur.rowcount
+    conn.commit()
+    return inserted
+
+
 def place(conn, season: int, mode: str, now: datetime) -> int:
     from .run_catalogue import load_games
 
@@ -212,7 +293,7 @@ def grade(conn, season: int) -> int:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["place", "reconstruct", "grade"])
+    ap.add_argument("command", choices=["place", "reconstruct", "grade", "place-openers"])
     ap.add_argument("--season", type=int, default=2026)
     args = ap.parse_args()
     dsn = os.environ.get("PAPER_DATABASE_URL")
@@ -222,6 +303,8 @@ def main() -> None:
     with connect_writer(dsn) as conn:
         if args.command == "grade":
             print(f"graded {grade(conn, args.season)} positions")
+        elif args.command == "place-openers":
+            print(f"placed {place_openers(conn, args.season, now)} opener positions")
         else:
             mode = "live" if args.command == "place" else "reconstructed"
             print(f"placed {place(conn, args.season, mode, now)} {mode} positions")

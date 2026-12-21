@@ -340,6 +340,8 @@ export const paperPositions = pgTable(
     /** When the quote used was observed (a snapshot before kickoff). */
     quoteObservedAt: tstz().notNull(),
     placedAt: tstz().notNull().defaultNow(),
+    /** Units risked (1 unless the strategy sizes by edge, e.g. model-edge-open-prop; ADR-089). */
+    stake: doublePrecision().notNull().default(1),
     result: text(),
     /** Pinnacle's closing line for the same side (or the nflverse close), and CLV in points. */
     closeLine: numeric({ precision: 5, scale: 1, mode: "number" }),
@@ -351,6 +353,7 @@ export const paperPositions = pgTable(
     unique("paper_positions_strategy_game_mode_uq").on(t.strategy, t.gameId, t.mode),
     index("paper_positions_season_idx").on(t.season, t.strategy),
     check("paper_positions_mode", sql`${t.mode} IN ('live', 'reconstructed', 'synthetic')`),
+    check("paper_positions_stake", sql`${t.stake} > 0`),
     check("paper_positions_market", sql`${t.market} IN ('spread', 'total', 'teaser_leg')`),
     check(
       "paper_positions_result",

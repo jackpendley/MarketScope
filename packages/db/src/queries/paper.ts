@@ -22,6 +22,8 @@ export interface PaperPositionRow {
   bookmakerKey: string;
   quoteObservedAt: string;
   placedAt: string;
+  /** Units risked (1 unless the strategy sizes by edge). */
+  stake: number;
   result: string | null;
   closeLine: number | null;
   closeSource: string | null;
@@ -52,6 +54,7 @@ export async function listPaperPositions(
       bookmakerKey: paperPositions.bookmakerKey,
       quoteObservedAt: paperPositions.quoteObservedAt,
       placedAt: paperPositions.placedAt,
+      stake: paperPositions.stake,
       result: paperPositions.result,
       closeLine: paperPositions.closeLine,
       closeSource: paperPositions.closeSource,

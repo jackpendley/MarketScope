@@ -28,6 +28,7 @@ const row = (over: Partial<PaperPositionRow>): PaperPositionRow => ({
   bookmakerKey: "williamhill_us",
   quoteObservedAt: "2026-10-25T12:07:00.000Z",
   placedAt: "2026-10-25T12:20:00.000Z",
+  stake: 1,
   result: null,
   closeLine: null,
   closeSource: null,
@@ -52,6 +53,11 @@ describe("portfolio view", () => {
     expect(straightUnits({ result: "push", price: -110 })).toBe(0);
     expect(straightUnits({ result: "loss", price: 120 })).toBe(-1);
     expect(straightUnits({ result: null, price: -110 })).toBeNull();
+    // An edge-proportional stake scales the result (ADR-089).
+    expect(straightUnits({ result: "win", price: -110, stake: 1.5 })).toBeCloseTo(
+      1.5 * (100 / 110),
+    );
+    expect(straightUnits({ result: "loss", price: -110, stake: 2 })).toBe(-2);
   });
 
   it("pairs teaser legs by week and kickoff, like the backtest", () => {
@@ -115,6 +121,9 @@ describe("portfolio view", () => {
       "wong-V1",
       "wong-V2",
       "wong-model",
+      "model-edge-open-3",
+      "model-edge-open-5",
+      "model-edge-open-prop",
       "F1",
       "F2",
       "F3",
