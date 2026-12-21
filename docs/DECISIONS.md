@@ -2329,3 +2329,32 @@ The first `place-openers` run placed 13 positions using first quotes from 2026-1
 - **Registry:** Y1 is recorded as run, with no claim (69 registered, 68 run, 13 claims).
 - **`/research`:** a Y1 card. The page's study counts are now computed from the card lists, because the hand-written count had gone stale.
 - **What it does not say:** "no bias detected" is not "no bias". A slope near 1.03 in both periods is consistent with a small bias that a decade of NFL games cannot resolve. Polymarket joins Y5 if MS-075 is approved.
+
+## ADR-100 — MS-074: locks, middles and best-price hold, descriptive; shopping helps, middles lose (2026-12-21)
+
+**Context.** The sports-pricing note behind Phase 17 (ADR-090) treats cross-venue locks and overlapping lines (middles) as structural mispricings. The Phase 17 plan registered a test of engine-selected middles.
+
+**Decision.**
+
+- **No claim rule.** Before any outcome was read, Addendum Z (#139) dropped the planned test. The frozen engine selected 11 middle pairs in 5 games, 1 of them corroborable, so no powered claim was possible. Testing every candidate would only test the margin, whose sign is known. The trials registry lists Z as not a test.
+- **Runner** (`run_middles.py`), committed before its first run:
+  - best-price hold on every exact line two or more books quote;
+  - locks, with how long both prices stood and whether our collector saw them;
+  - middles: retail pairs within 3 points of Pinnacle, each counted once, scored after the tables against results and against the sharp books' same-line close.
+- **Correction before the full run.** A 6-game smoke run showed the first runner counted 0.5-point gaps, where one side can at best push. Addendum Z defines a candidate as "both can win", so the code was fixed to require a whole-number result strictly between the lines. Both the fix and the report say so. The addendum's coverage count (3,677 pair-horizons) had included these gaps.
+
+**Result** (209 games, 2026 weeks 1–15):
+
+- **Best-price hold:** about 4.6–4.8% at one book, but 1.9% (moneyline), 2.9% (spreads) and 3.4% (totals) after taking the best price on each side. That is below Pinnacle's own 3.1%.
+- **Locks:** 18 lock-times in 13 games, all moneylines, 12 of them involving Bookmaker. Some stood for more than a day, which looks stale. The one lock between two books our collector records was never seen by it. None is verified.
+- **Middles:** 814 pairs in 155 games.
+  - They landed 4.1% of the time against an 8.2% mean break-even.
+  - Return per unit was −2.3% (−5.0% to +0.8%), and value at the sharp same-line close −3.7% (−3.8% to −3.5%).
+  - Pairs spanning a key number landed 5.4% of the time and still fell short.
+  - The engine selected 13 pairs in 5 games (the dedup key now includes prices); none landed. Seven paired Caesars totals 2–3 points off the market, the dead-market pattern of MS-054.
+
+**Consequences.**
+
+- `/research` gains a card. The site's wording guard bans "lock", so the card says "prices adding to less than 100% across books".
+- A second run after week 18 updates the tables. Game pages show "best-price hold" only if it holds then, and only descriptively.
+- The teaching point: a middle is worth the sum of its two positions. Shopping for price is real value; overlapping lines are not.

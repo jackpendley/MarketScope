@@ -778,6 +778,29 @@ export const MARKET_STUDIES: Study[] = [
     confirmationReport: `${REPO}/research/reports/favorite-longshot-confirmation.md`,
     sample: { n: 1895, unit: "games" },
   },
+  {
+    id: "Z",
+    title: "Cross-book gaps, middles and best-price hold",
+    question:
+      "How often do NFL books leave prices that add to less than 100% across books, or middles where both sides can win, and how much margin is left once the best price is taken on each side?",
+    window:
+      "2026 weeks 1–15, 209 games; prices 48, 24, 6 and 1 hours before kickoff; descriptive, no claim rule (Addendum Z)",
+    status: "no claim",
+    primary: {
+      label:
+        "Mean value of every middle pair, % per unit, against the sharp books' own prices at both lines at the close",
+      estimate: "−3.7",
+      interval: "−3.8 to −3.5",
+    },
+    finding:
+      "Middles are rare and lose. 814 pairs of retail lines left room for both sides to win; they landed 4.1% of the time against an 8.2% break-even, and were worth −3.7% per unit at the close. Pairs spanning a key number landed more often (5.4%) and still fell short. Shopping for the best price on each side is what helps: it cuts the margin from about 4.6–4.8% at one book to 1.9% on moneylines, 2.9% on spreads and 3.4% on totals, below Pinnacle's own 3.1%. Prices adding to less than 100% across two books appeared 18 times in 13 games, all moneylines and mostly involving Bookmaker; the only one our collector could check, it never saw.",
+    exploratory: [
+      "The frozen engine found positive value in 13 pairs in 5 games; none landed. Seven paired Caesars totals 2–3 points off the market, the dead-market pattern MS-054 found.",
+      "A first smoke run counted 0.5-point gaps, where one side can at best push; they are not middles, and the full run excludes them.",
+    ],
+    report: `${REPO}/research/reports/middles-2026.md`,
+    sample: { n: 814, unit: "middle pairs" },
+  },
 ];
 
 const FOOTBALL_REPORTS = `${REPO}/apps/football/reports`;
