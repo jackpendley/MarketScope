@@ -224,3 +224,12 @@ export const isModeKey = (v: unknown): v is ModeKey => typeof v === "string" && 
 
 export const signed = (x: number, digits = 2) =>
   `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toFixed(digits)}`;
+
+/** ADR-089 amendment: a forward test counts only positions placed within this long of the quote they use. */
+export const MAX_PLACEMENT_LAG_MS = 12 * 3_600_000;
+
+/** Whether a position counts in the forward evaluation: placed promptly after the quote it used. The first
+ *  opener positions (2026-12-21) used quotes seen days earlier, before the strategy existed. */
+export function evaluable(r: Pick<PaperPositionRow, "placedAt" | "quoteObservedAt">): boolean {
+  return Date.parse(r.placedAt) - Date.parse(r.quoteObservedAt) <= MAX_PLACEMENT_LAG_MS;
+}

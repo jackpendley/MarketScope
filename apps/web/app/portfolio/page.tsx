@@ -9,6 +9,7 @@ import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
 import {
   equityByDay,
+  evaluable,
   isModeKey,
   MODES,
   signed,
@@ -55,8 +56,11 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
     throw err;
   }
 
-  const summaries = summarise(rows);
-  const { points, strategies } = equityByDay(rows);
+  // Positions placed long after the quote they used don't count in the forward test (ADR-089 amendment).
+  const late = rows.filter((r) => !evaluable(r));
+  const counted = rows.filter(evaluable);
+  const summaries = summarise(counted);
+  const { points, strategies } = equityByDay(counted);
   const labels = Object.fromEntries(STRATEGIES.map((s) => [s.id, s.label]));
   const synthetic = rows.some((r) => r.mode === "synthetic");
   const reconstructed = rows.some((r) => r.mode === "reconstructed");
@@ -110,6 +114,14 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
           Games played before the paper job started were filled in afterwards by the same rules,
           using only snapshots stored at least 10 minutes before kickoff. Live positions are placed
           before kickoff by the scheduled job.
+        </Notice>
+      )}
+
+      {late.length > 0 && (
+        <Notice title={`${late.length} position${late.length === 1 ? "" : "s"} not counted.`}>
+          These were placed more than 12 hours after the quote they use (the first model-edge
+          positions on 2026-12-21 used quotes seen before the strategy existed), so they are listed
+          but left out of the summaries and the equity curve (ADR-089).
         </Notice>
       )}
 

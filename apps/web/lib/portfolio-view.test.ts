@@ -4,6 +4,7 @@ import {
   equityByDay,
   pairTeasers,
   straightUnits,
+  evaluable,
   STRATEGIES,
   strategyInfo,
   summarise,
@@ -136,5 +137,18 @@ describe("portfolio view", () => {
       "F10",
     ]);
     expect(strategyInfo("unknown").label).toBe("unknown");
+  });
+
+  it("counts only positions placed within 12 hours of their quote (ADR-089)", () => {
+    expect(
+      evaluable(
+        row({ quoteObservedAt: "2026-12-21T00:00:00.000Z", placedAt: "2026-12-21T06:00:00.000Z" }),
+      ),
+    ).toBe(true);
+    expect(
+      evaluable(
+        row({ quoteObservedAt: "2026-12-09T03:40:00.000Z", placedAt: "2026-12-21T05:00:00.000Z" }),
+      ),
+    ).toBe(false);
   });
 });
