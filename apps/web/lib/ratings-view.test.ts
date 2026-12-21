@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { RatingRow } from "@marketscope/db";
 import {
+  freshnessText,
   isSyntheticVersion,
   playcallerTag,
   parseRatingsQuery,
@@ -111,5 +112,19 @@ describe("playcallerTag", () => {
     expect(playcallerTag("direct | rule", "offense").label).toBe("calls offense");
     expect(playcallerTag("direct | rule", "defense").label).toBe("calls defense (assumed)");
     expect(playcallerTag(null, "offense").label).toBe("calls offense");
+  });
+});
+
+describe("freshnessText", () => {
+  it("says when the ratings were rebuilt and the last game in them", () => {
+    expect(
+      freshnessText("2026-12-20T23:05:00.000Z", {
+        awayTeam: "SF",
+        homeTeam: "LA",
+        kickoffUtc: "2026-12-20T21:25:00.000Z",
+      }),
+    ).toBe("Updated Dec 20, 6:05 PM EST · through SF at LA");
+    expect(freshnessText("2026-12-20T23:05:00.000Z", null)).toBe("Updated Dec 20, 6:05 PM EST");
+    expect(freshnessText(null, null)).toBeNull();
   });
 });

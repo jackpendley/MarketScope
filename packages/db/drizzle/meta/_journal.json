@@ -176,6 +176,13 @@
       "when": 1797803073855,
       "tag": "0024_news_feeds",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797809281833,
+      "tag": "0025_espn_fantasy_status",
+      "breakpoints": true
     }
   ]
 }

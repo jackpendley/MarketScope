@@ -317,3 +317,52 @@ def test_news_logs_each_new_state_once_and_moves_last_seen(conn):
                           ORDER BY first_seen_at""").fetchall()
     assert got == [("Questionable", "00-1", t1, t2), ("Active", None, t3, t3)]
     assert conn.execute("SELECT count(*) FROM nfl_news_polls").fetchone()[0] == 3
+
+
+def test_kickoff_windows_find_due_games_and_wait_for_inactives(conn):
+    from datetime import timedelta
+
+    from marketscope_football.kickoff import due, ready
+    from marketscope_football.news import COLUMNS
+    from marketscope_football.store import insert_predictions, log_news
+
+    upsert_teams(conn, TEAMS)
+    kick = datetime(2026, 9, 11, 0, 35, tzinfo=timezone.utc)
+    upsert_games(conn, [game(home_score=None, away_score=None)])
+    early = kick - timedelta(minutes=150)
+    assert due(conn, early) == []  # more than two hours out
+    t = kick - timedelta(minutes=95)
+    assert [g[0] for g in due(conn, t)] == ["2026_01_SF_LA"]
+    games = due(conn, t)
+    assert ready(conn, games, t) == []  # no inactives yet
+    # ESPN flags inactives for one team, then the other.
+    def inactive(key, team, at):
+        r = dict.fromkeys(COLUMNS)
+        r.update({"source": "espn", "player_key": key, "player_name": key, "team": team, "status": "Out",
+                  "fantasy_status": "INACTIVE", "source_updated_at": at})
+        return r
+    log_news(conn, "espn", [inactive("a", "LA", t - timedelta(minutes=2))], t)
+    assert ready(conn, games, t) == []
+    log_news(conn, "espn", [inactive("a", "LA", t - timedelta(minutes=2)),
+                            inactive("b", "SF", t - timedelta(minutes=1))], t + timedelta(seconds=1))
+    assert ready(conn, games, t + timedelta(seconds=1)) == ["2026_01_SF_LA"]
+    # At kickoff - 50 a game is ready whether or not inactives appeared.
+    assert ready(conn, games, kick - timedelta(minutes=50)) == ["2026_01_SF_LA"]
+    # Once the shown version has an estimate inside the window, the game is done.
+    row = {"game_id": "2026_01_SF_LA", "kickoff_utc": kick, "home_team": "LA", "away_team": "SF",
+           "expected_margin": 2.5, "expected_total": 45.0, "home_score": 23.75, "away_score": 21.25, "p_home": 0.58,
+           "home_qb": "00-1", "away_qb": "00-2", "home_qb_p": 1.0, "away_qb_p": 1.0, "contributions": {}}
+    insert_predictions(conn, [row], "ratings-v1.1", kick - timedelta(minutes=80))
+    assert due(conn, t) == []
+
+
+def test_postgame_marks_a_release_processed_once(conn):
+    from marketscope_football.postgame import key_for, processed
+    from marketscope_football.db import claim_run, finish_run
+
+    key = key_for(2026, "2026-12-20T22:01:23Z")
+    assert key == "postgame:2026:2026-12-20T22:01:23Z" and not processed(conn, key)
+    claim = claim_run(conn, key, "postgame")
+    assert not processed(conn, key)  # started, not finished
+    finish_run(conn, claim.run_id, 0, "nflverse pbp release")
+    assert processed(conn, key)

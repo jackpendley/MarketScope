@@ -11,7 +11,8 @@ ESPN = {"injuries": [{"id": "15", "displayName": "Synthetic Dolphins", "injuries
                                 "team": {"abbreviation": "MIA"},
                                 "links": [{"href": "https://www.espn.com/nfl/player/_/id/111/able-passer"}]}},
     {"id": "2", "status": "Injured Reserve", "date": "2026-12-12T23:12Z", "shortComment": "x" * 400,
-     "details": {"type": "Knee - MCL", "detail": "Sprain", "returnDate": "2027-01-10"},
+     "details": {"type": "Knee - MCL", "detail": "Sprain", "returnDate": "2027-01-10",
+                 "fantasyStatus": {"abbreviation": "IR"}},
      "athlete": {"displayName": "Big Tackle Jr.", "position": {"abbreviation": "OT"}, "team": {"abbreviation": "LAR"},
                  "links": [{"href": "https://www.espn.com/nfl/player/_/id/222/big-tackle"}]}},
     {"id": "3", "status": "Out", "date": None, "details": {}, "athlete": {"displayName": "No Link", "links": []}},
@@ -41,6 +42,7 @@ def test_espn_rows_keep_status_injury_return_date_and_a_short_note():
     assert b["team"] == "LA" and b["gsis_id"] == "00-0000002"  # LAR -> LA; matched by team and name, Jr. dropped
     assert b["injury"] == "Knee - MCL Sprain" and b["return_date"] == date(2027, 1, 10)
     assert len(b["note"]) == news.NOTE_MAX
+    assert b["fantasy_status"] == "IR" and a["fantasy_status"] is None
 
 
 def test_sleeper_rows_keep_rostered_qbs_and_injured_players():
@@ -57,3 +59,6 @@ def test_the_state_hash_changes_with_status_or_note_but_not_with_ids():
     assert news.content_hash({**r, "gsis_id": "00-1"}) == h
     assert news.content_hash({**r, "status": "Out"}) != h
     assert news.content_hash({**r, "note": "new note"}) != h
+    # Fantasy status joins the hash only when set, so entries logged before it existed keep theirs.
+    assert news.content_hash({**r, "fantasy_status": None}) == h
+    assert news.content_hash({**r, "fantasy_status": "INACTIVE"}) != h

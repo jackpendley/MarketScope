@@ -1,0 +1,89 @@
+"""Game-day timing (ratings-v1.2's timing addendum, design_v1_2_timing.py; ADR-084): which games need a
+post-inactives estimate now, and which are ready for it.
+
+Inactives are announced 90 minutes before kickoff. ESPN's injuries feed marks them (fantasy status
+INACTIVE) within minutes, and `kickoff.yml` polls it every 10 minutes while a game is inside
+POLL_MINUTES of kickoff. A game is ready once ESPN shows inactives for both teams dated at or after
+kickoff - INACTIVES_FROM_MINUTES, or at kickoff - LATEST_MINUTES regardless. Every live version is then
+estimated in one run (`ingest predictions --games ...`), so the versions stay paired in time.
+
+Light on purpose: only psycopg and the standard library, so the workflow's check step needs no other
+dependencies.
+
+    DATABASE_URL=... python -m marketscope_football.kickoff due      # games to poll for (ids)
+    DATABASE_URL=... python -m marketscope_football.kickoff ready    # games ready to estimate (ids)
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+from datetime import datetime, timedelta, timezone
+
+from .db import connect
+from .ratings.design_v1_2_timing import INACTIVE_STATUS, INACTIVES_FROM_MINUTES, LATEST_MINUTES
+
+POLL_MINUTES = 120
+SHOWN_VERSION = "ratings-v1.1"  # a game is done once the shown version has a post-inactives estimate
+
+
+def due(conn, now: datetime) -> list[tuple[str, datetime, str, str]]:
+    """Games kicking off within POLL_MINUTES that have no estimate made after their inactives window
+    opened: (game_id, kickoff, home, away)."""
+    return conn.execute(
+        """SELECT g.game_id, g.kickoff_utc, g.home_team, g.away_team
+           FROM nfl_games g
+           WHERE g.home_score IS NULL AND g.kickoff_utc > %(now)s
+             AND g.kickoff_utc <= %(now)s + make_interval(mins => %(poll)s)
+             AND NOT EXISTS (SELECT 1 FROM model_predictions p
+                             WHERE p.game_id = g.game_id AND p.model_version = %(v)s
+                               AND p.predicted_at >= g.kickoff_utc - make_interval(mins => %(from)s))
+           ORDER BY g.kickoff_utc, g.game_id""",
+        {"now": now, "poll": POLL_MINUTES, "v": SHOWN_VERSION, "from": INACTIVES_FROM_MINUTES}).fetchall()
+
+
+def ready(conn, games: list[tuple[str, datetime, str, str]], now: datetime) -> list[str]:
+    """Of `games`, those whose inactives are out for both teams (ESPN, latest poll) or that have reached
+    kickoff - LATEST_MINUTES."""
+    out = []
+    for gid, kickoff, home, away in games:
+        opens = kickoff - timedelta(minutes=INACTIVES_FROM_MINUTES)
+        if now < opens:
+            continue
+        if now >= kickoff - timedelta(minutes=LATEST_MINUTES):
+            out.append(gid)
+            continue
+        teams = {t for (t,) in conn.execute(
+            """WITH poll AS (SELECT max(polled_at) AS at FROM nfl_news_polls WHERE source = 'espn')
+               SELECT DISTINCT n.team FROM nfl_news_status n, poll
+               WHERE n.source = 'espn' AND n.last_seen_at = poll.at AND n.fantasy_status = %s
+                 AND n.source_updated_at >= %s AND n.team IN (%s, %s)""",
+            (INACTIVE_STATUS, opens, home, away)).fetchall()}
+        if teams == {home, away}:
+            out.append(gid)
+    return out
+
+
+def _emit(name: str, ids: list[str]) -> None:
+    value = ",".join(ids)
+    print(f"{name}: {value or '(none)'}")
+    if path := os.environ.get("GITHUB_OUTPUT"):
+        with open(path, "a") as f:
+            f.write(f"{name}={value}\n")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("command", choices=["due", "ready"])
+    args = ap.parse_args()
+    now = datetime.now(timezone.utc)
+    with connect() as conn:
+        games = due(conn, now)
+        if args.command == "due":
+            _emit("due", [g[0] for g in games])
+        else:
+            _emit("ready", ready(conn, games, now))
+
+
+if __name__ == "__main__":
+    main()

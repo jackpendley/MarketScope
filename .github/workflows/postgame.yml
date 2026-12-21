@@ -1,0 +1,72 @@
+name: Post-game refresh
+
+# Ratings refreshed as soon as games end (ADR-084). Every 15 minutes on game days, a fast check (psycopg
+# only) asks GitHub when nflverse last rebuilt this season's play-by-play. nflverse rebuilds it within
+# about 15-35 minutes of each game window ending. If that time is new to us: schedules (final scores),
+# team-game stats, ratings, projections and next estimates, then the time is marked processed. A week
+# counts game by game, so the ratings include every game whose play-by-play is in.
+# Shares the football-data concurrency group, so it never overlaps a full run.
+on:
+  schedule:
+    - cron: "2,17,32,47 * * * 0,1,2,4,5,6"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: football-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      GITHUB_TOKEN: ${{ github.token }}
+    defaults:
+      run:
+        working-directory: apps/football
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: apps/football/requirements.txt
+      - name: New play-by-play?
+        id: due
+        run: |
+          pip install --quiet "psycopg[binary]"
+          PYTHONPATH=src python -m marketscope_football.postgame due
+      - name: Install
+        if: steps.due.outputs.key != ''
+        run: pip install -r requirements.txt
+      - name: Restore play-by-play and ratings caches
+        if: steps.due.outputs.key != ''
+        uses: actions/cache@v6
+        with:
+          path: |
+            apps/football/.cache/pbp
+            apps/football/.cache/ratings
+          key: football-v3-${{ github.run_id }}
+          restore-keys: football-v3-
+      - name: Schedules and results
+        if: steps.due.outputs.key != ''
+        run: PYTHONPATH=src python -m marketscope_football.ingest schedules --seasons current
+      - name: Team-game stats
+        if: steps.due.outputs.key != ''
+        run: PYTHONPATH=src python -m marketscope_football.ingest team-stats --seasons current --refresh
+      - name: Ratings
+        if: steps.due.outputs.key != ''
+        run: PYTHONPATH=src python -m marketscope_football.ingest ratings
+      - name: Projections
+        if: steps.due.outputs.key != ''
+        run: PYTHONPATH=src python -m marketscope_football.ingest projections
+      - name: Estimates for the coming games
+        if: steps.due.outputs.key != ''
+        run: PYTHONPATH=src python -m marketscope_football.ingest predictions --job-key "predictions:postgame:${{ steps.due.outputs.key }}"
+      - name: Mark processed
+        if: steps.due.outputs.key != ''
+        run: PYTHONPATH=src python -m marketscope_football.postgame done --key "${{ steps.due.outputs.key }}"

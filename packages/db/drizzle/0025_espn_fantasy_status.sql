@@ -1,0 +1,1 @@
+ALTER TABLE "nfl_news_status" ADD COLUMN "fantasy_status" text;

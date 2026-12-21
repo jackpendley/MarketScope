@@ -1889,3 +1889,39 @@ Both use v1.1's three-game window, so nothing else changes. Report: `apps/footba
 A failing feed no longer blocks the other one; the job logs what it got and then fails loudly. To stop: `gh variable delete NEWS_ESPN`.
 
 **Consequences.** Late rulings and ESPN's estimated returns reach the injuries page within about an hour. Polling from now on also gives the forward record ratings-v1.2 needs: each source's lead over nflverse, and how often each names the actual starter.
+
+## ADR-084 — Game-day timing: post-inactives estimates and ratings after every game window (2026-12-20)
+
+**Context.** Jack, on ratings-v1.2's 6-hour chart lead: "injury news is released before kickoff ... we need to ensure this is accounted for, and the model should refresh when the final game for the day concludes."
+
+**NFL timing (research, 2026-12-20):**
+
+- **Final injury report** with game statuses: Friday for a Sunday game, Saturday for Monday, Wednesday for Thursday ([2015 policy](https://operations.nfl.com/media/1818/2015-injury-report-policy.pdf), [2016 update](https://operations.nfl.com/updates/football-ops/2016-nfl-injury-report-policy)). Later changes come as club updates.
+- **Transactions** (activations from injured reserve, practice-squad elevations): by 4 pm ET the day before the game ([CBA Art. 33 §5](https://overthecap.com/collective-bargaining-agreement/article/33/section/5)).
+- **Inactives:** announced 90 minutes before kickoff.
+  - ESPN's injuries feed marks them with `details.fantasyStatus = INACTIVE` within minutes: on 2026-12-20, 80 flags were dated 16:xx UTC, T−90 for the 18:00 kickoffs.
+  - nflverse's weekly rosters record them as `INA` for every game since 2016.
+- **nflverse play-by-play** is rebuilt per game window, about 35 minutes after the early window ended on 2026-12-20. nflverse's [schedule](https://nflreadr.nflverse.com/articles/nflverse_data_schedule.html) says within about 15 minutes of a game. Stat corrections land by Wednesday.
+
+**Decision.**
+
+- **The v1.2 timing addendum** (`ratings/design_v1_2_timing.py`, 1b7a780, before any fit):
+  - estimates at every run, plus a post-inactives estimate per kickoff window;
+  - charts and news used up to the estimate time;
+  - inactives count for v1.2: ESPN live, nflverse `INA` in history.
+  - v1 and v1.1 are unchanged.
+- **`kickoff.yml`** (every 10 minutes; check step `kickoff.py`, psycopg only): for games within 2 hours of kickoff that have no estimate since kickoff − 100 minutes, it
+  1. polls ESPN;
+  2. estimates every live version for the games that are ready: inactives out for both teams, or kickoff − 50 at the latest (`ingest predictions --games`). The database still refuses any estimate at or after kickoff.
+- **`postgame.yml`** (every 15 minutes, Thursday to Tuesday UTC; check step `postgame.py`): when nflverse's `play_by_play_<season>` release timestamp is new to us, it runs schedules, team-game stats, ratings, projections and the next estimates, then records the timestamp in `nfl_ingest_runs` (`postgame:<season>:<timestamp>`).
+  - A week counts game by game (`complete_slots`), so the ratings include every game whose play-by-play is in.
+  - It shares the football-data concurrency group, so it never overlaps a full run.
+- **Freshness on the site:** `/ratings` and `/projections` show "Updated {time} · through {last game}" (`ratingFreshness`: `rating_snapshots.computed_at`, `season_projections.computed_at`, the latest game with team-game stats).
+- **`nfl_news_status.fantasy_status`** (migration 0025) keeps ESPN's flag. It joins the state hash only when set, so earlier rows keep their hashes.
+
+**Consequences.**
+
+- Expected latency: ratings about 30–60 minutes after each window's last game, including the day's last game.
+- Every game gets a post-inactives estimate from each live version, so v1.2's gate 2 compares simultaneous estimates.
+- GitHub can delay scheduled runs by 5–15 minutes. The windows (T−100 to T−50 for the estimate, every 10 minutes) absorb that.
+- If delays prove worse, an external scheduler calling `workflow_dispatch` (as fantasy-copilot uses cron-job.org) needs a token secret, so it needs Jack's approval first.

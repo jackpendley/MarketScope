@@ -1,5 +1,6 @@
 // View logic for the MarketScope Ratings pages (MS-033). Pure: no Next.js or database imports.
-import type { RatingRow, RatingWeek } from "@marketscope/db";
+import type { Freshness, RatingRow, RatingWeek } from "@marketscope/db";
+import { formatTimestamp } from "@/lib/time";
 
 export const SORT_KEYS = [
   "adjEm",
@@ -160,4 +161,12 @@ export function playcallerTag(basis: string | null, side: "offense" | "defense")
       note: "Sources say two coaches split the calls; this is the one reported as primary.",
     };
   return { label, note: null };
+}
+
+/** "Updated Dec 20, 6:05 PM EST · through SF at LA": when the ratings were rebuilt and the latest final
+ *  game in them (ADR-084: refreshed after each game window). */
+export function freshnessText(at: string | null, through: Freshness["through"]): string | null {
+  if (!at) return null;
+  const last = through ? ` · through ${through.awayTeam} at ${through.homeTeam}` : "";
+  return `Updated ${formatTimestamp(at)}${last}`;
 }

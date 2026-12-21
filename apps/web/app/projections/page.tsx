@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
-import { projectionsForWeek, projectionWeeks, ratingVersion } from "@marketscope/db";
+import {
+  projectionsForWeek,
+  projectionWeeks,
+  ratingFreshness,
+  ratingVersion,
+} from "@marketscope/db";
 import { DataUnavailable, Notice } from "@/components/data-states";
 import { groupByDivision, oddsText, oddsTone, winRange } from "@/lib/projections-view";
 import {
@@ -11,6 +16,7 @@ import {
   resolveWeek,
   signed,
   weekLabel,
+  freshnessText,
 } from "@/lib/ratings-view";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
@@ -49,8 +55,11 @@ export default async function ProjectionsPage(props: PageProps<"/projections">) 
     else {
       const weeks = await projectionWeeks(db, version);
       const at = resolveWeek(weeks, q);
-      const rows = at ? await projectionsForWeek(db, { version, ...at }) : [];
-      data = { version, weeks, at, rows };
+      const [rows, fresh] = await Promise.all([
+        at ? projectionsForWeek(db, { version, ...at }) : Promise.resolve([]),
+        ratingFreshness(db, version),
+      ]);
+      data = { version, weeks, at, rows, fresh };
     }
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
@@ -69,7 +78,7 @@ export default async function ProjectionsPage(props: PageProps<"/projections">) 
     );
   }
 
-  const { version, weeks, at, rows } = data;
+  const { version, weeks, at, rows, fresh } = data;
   const seasons = [...new Set(weeks.map((w) => w.season))].reverse();
   const seasonWeeks = weeks.filter((w) => w.season === at.season);
   const groups = groupByDivision(rows, q.conference);
@@ -152,6 +161,9 @@ export default async function ProjectionsPage(props: PageProps<"/projections">) 
         <span className="text-xs text-subtle">
           {at.season} · {weekLabel(at.season, at.week)} · {rows[0]?.gamesPlayed ?? 0} games final ·
           model {version}
+          {freshnessText(fresh.projectionsAt, fresh.through) && (
+            <> · {freshnessText(fresh.projectionsAt, fresh.through)}</>
+          )}
         </span>
       </form>
 
