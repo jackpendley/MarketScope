@@ -433,6 +433,7 @@ Jack's request (2026-12-20): injuries on every matchup, news into the model as f
   - [ ] live beside v1.1 (news inputs read point in time from `nfl_news_status`);
   - [ ] gate 2 at 40 forward games.
 - [x] **MS-065 Player quality for non-QBs, pre-registered** (ADR-082: receivers by target share pass, barely; RBs by touches fail): value skill players by what they do (target share, receiving and rushing EPA), not only snap share. Linemen have no free quality data.
+- [ ] **MS-066 Player value for every position, pre-registered** (`ratings/design_ms066.py`): OL by market prior and pass/run-block plus-minus (snaps × team pressure), front seven by pressures and stops, DBs by coverage, WR/TE by air yards / WOPR / expected points / efficiency, RBs by expected points and rush yards over expected, QB CPOE and pressure-to-sack, kicker value, team pressure and explosive-play features; one choice per group in-sample (2018–22), tested on 2023–24; OL checked against participation plus-minus and ESPN win rates (paid gate if weak); then ratings-v1.3.
 - [x] **Injuries view, round 2** (ADR-081): significant absences sorted by value when playing, that value beside the estimate's term, and Part C's return rates instead of "eligible to return".
 
 ## Out of scope until the core works
