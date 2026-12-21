@@ -20,6 +20,10 @@
     {
       "addendum": "X-D4-8",
       "reason": "MS-068 system 8 is a hindsight bound, registered as never a system."
+    },
+    {
+      "addendum": "Z",
+      "reason": "MS-074 is descriptive: its registered middle selection finds 11 pairs in 5 games (1 corroborable), too few for any powered claim; counting every candidate would only test the margin, whose sign is known."
     }
   ],
   "tests": [

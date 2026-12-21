@@ -1358,6 +1358,92 @@ anyone could be sure to take):
 intervals and make no claim. Nothing here is advice or a strategy. A confirmed Y1 is a statement about how
 closing prices are calibrated, and the fair-value engine's Shin choice would be re-checked against it.
 
+## Addendum Z (2026-12-21): MS-074 locks, middles and best-price hold, 2026 (descriptive)
+
+Committed before any MS-074 code was written. No candidate has been joined to a result or to a closing
+price. Only prices at decision times were read:
+
+- **Middle candidates:** 3,677 pair-horizons across 205 games. 2,636 are 0.5-point gaps and 855 are
+  1-point gaps. Their break-even landing rate has a median of 6.9%.
+- **Locks:** 18, all moneylines.
+- **Median best-price hold:** 1.9% on moneylines, 2.9% on spreads, 3.4% on totals.
+- **Engine-selected middles:** the frozen engine (v3) selects 11 middle pairs in 5 games. Only 1 has both
+  legs at books our collector also records.
+
+Known going in:
+
+- **Retail prices against the sharp books:** MS-054 found retail prices above the sharp consensus at +2.2%
+  in discovery, but the result did not hold on prices our collector also saw (Addendum S). Dead markets
+  listed as live manufacture apparent value (MS-058).
+- **Value of a middle:** a middle is worth exactly the sum of its two positions. It changes the variance,
+  not the cost.
+
+The question, from the two quant notes behind Phase 17 (ADR-090): how often do NFL books leave
+cross-book locks and middles open, how large and how lasting are they, and how much margin is left once
+the best price is taken on each side?
+
+**Data.**
+
+- **Source:** the research lake, 2026 regular-season games final at the run.
+- **Decision times:** d = kickoff − h for h ∈ {48, 24, 6, 1}.
+- **Line at d:** each book's main line under the dead-market rules (`mainline.pick_main`, coherent).
+- **Books:**
+  - hold and locks: the retail books (DraftKings, FanDuel, Caesars, Hard Rock) plus Pinnacle, Circa and
+    Bookmaker;
+  - middle legs: the retail books only, as in MS-054.
+  - Exchanges are left out: their fees and matching make "price" a different thing (MS-051).
+
+**Z1, best-price hold.**
+
+- For each game, market, d and exact line quoted by at least two books: the sum of 1/best decimal price
+  on each side, minus 1. That is the margin left after taking the best price on each side
+  (`compareIdenticalMarketPrices`' rule: same event, market, selection and point).
+- Reported against each book's own median margin, by market, horizon and number of books.
+
+**Z2, locks** (best-price hold below 0):
+
+- **Count and size:** the return locked, 1/sum − 1.
+- **Which books.**
+- **How long both prices stood together:** from the later of the two prices' change times until either
+  changed, or kickoff.
+- **Corroboration:** whether our collector's snapshots show both prices within that span (Addendum S's
+  test, for DraftKings, FanDuel and Hard Rock).
+- A lock is not called an arbitrage. Limits, fills and delays decide whether it could be taken.
+
+**Z3, middles.**
+
+- **Candidate:** two retail books at the same d, side 1 at book A and side 2 at book B, such that both can
+  win. Totals: over a at A, under b at B, with b > a. Spreads: home +x at A, away −y at B, with x > y.
+- **Filters:**
+  - both lines within 3 points of Pinnacle's main line at d (larger gaps are dead markets that survived the
+    rules);
+  - both prices from −200 to +200;
+  - each pair counted once, at its earliest d.
+- **Described:**
+  - counts, gaps, and whether the gap spans 3, 7 (spreads) or 41–47 (totals);
+  - the pair's break-even landing rate (`quant.middle_break_even`);
+  - how long the pair stood.
+- **After the descriptive tables, scored once:**
+  - the realized landing rate and return per pair against the mean break-even, by gap and key number;
+  - the value per pair against the sharp books' own prices at both exact lines at the close (both legs on
+    half-point lines; Addendum R's direct scoring);
+  - the engine-selected pairs, listed one by one.
+
+**Why there is no claim rule.** The registered selection (the engine's value of the pair above 0 at d)
+finds 11 pairs in 5 games across 14 weeks, and 1 with both legs corroborable. No test on that sample could
+detect an effect of plausible size: a pair's value spreads 3–5% per unit, and five games are five
+clusters. Counting every candidate instead would test the margin itself, whose sign is known.
+Addendum Z therefore registers no claim. The trials ledger lists it as not a test, with this reason.
+Every number is reported with a game-clustered 95% interval (2,000 resamples, seed 2026) and labeled
+descriptive.
+
+**Weeks.** The first run covers games final in the lake at that time. A second run after week 18 updates
+the tables. Neither run can turn into a claim.
+
+**Product.** If the hold figures are stable across the two runs, game pages may show "best-price hold" as
+a descriptive number next to the existing books. It is never labeled arbitrage and never called a
+recommendation.
+
 ## Standing rule (2026-12-21): a power statement in every new addendum (MS-070, ADR-092)
 
 From now on every addendum states, before any data is touched:
