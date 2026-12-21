@@ -2492,7 +2492,7 @@ So, for line shopping, the new venue mostly confirms the price rather than impro
 
 **Consequences.**
 
-- MS-075b, K1's stale-price test on Polymarket, needs an addendum with a power check first. It is likely underpowered on this evidence.
+- **MS-075b is not registered** (power check, added the same day). On decision-time prices only, a moneyline analogue of K1 finds 985 cases in 186 games. Measured after the fee against Pinnacle's no-vig price at that moment, which the rule could see, they are already worth a median −3.3%, and only 8% are above 0. K1 scores value at Pinnacle's close, which its current price forecasts closely, so the sign is known in advance. Registering the test would add a foregone result to the ledger, the reasoning Addendum Z used. No close or result was read. The runner reproduces the check.
 - Polymarket can join MS-073's venue secondaries in a later run.
 - If Polymarket's terms change, or it objects, the add-on directory is deleted and nothing else depends on it.
 
