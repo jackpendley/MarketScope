@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { GENERATED_RESULTS, generatedPrimary, MARKET_STUDIES, STUDIES } from "./research-studies";
+import {
+  GENERATED_RESULTS,
+  generatedPrimary,
+  MARKET_STUDIES,
+  MODEL_STUDIES,
+  STUDIES,
+} from "./research-studies";
 
 const num = (s: string) => Number(s.replace("−", "-"));
 
@@ -40,11 +46,13 @@ describe("research studies", () => {
   });
 
   it("gives every completed study a primary estimate inside its interval and a report", () => {
-    for (const s of [...STUDIES, ...MARKET_STUDIES].filter(
+    for (const s of [...STUDIES, ...MARKET_STUDIES, ...MODEL_STUDIES].filter(
       (x) => x.status !== "waiting for data",
     )) {
       expect(s.primary, s.id).not.toBeNull();
-      expect(s.report, s.id).toMatch(/^https:\/\/github\.com\/.+\/research\/reports\/.+\.md$/);
+      expect(s.report, s.id).toMatch(
+        /^https:\/\/github\.com\/.+\/(research|apps\/football)\/reports\/.+\.md$/,
+      );
       const [lo = NaN, hi = NaN] = s.primary!.interval.split(" to ").map(num);
       const est = num(s.primary!.estimate);
       expect(lo, s.id).toBeLessThanOrEqual(est);
@@ -86,7 +94,10 @@ describe("research studies", () => {
   });
 
   it("never uses wagering language", () => {
-    const text = JSON.stringify([...STUDIES, ...MARKET_STUDIES]).toLowerCase();
+    // The words on the cards (report links are file paths, e.g. ms068-model-edge.md).
+    const text = JSON.stringify(
+      [...STUDIES, ...MARKET_STUDIES, ...MODEL_STUDIES].map((s) => ({ ...s, report: null })),
+    ).toLowerCase();
     for (const word of [/\bbet(s|ting|tor)?\b/, /\bpicks?\b/, /\bedge\b/, /\blocks?\b/])
       expect(text).not.toMatch(word);
   });

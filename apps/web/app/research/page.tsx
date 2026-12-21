@@ -9,6 +9,7 @@ import {
 } from "@/lib/evidence";
 import {
   MARKET_STUDIES,
+  MODEL_STUDIES,
   PREREGISTRATION,
   STUDIES,
   type Study,
@@ -136,7 +137,7 @@ function StudyCard({ s }: { s: Study }) {
 }
 
 function EvidenceLadder() {
-  const levels = levelCounts([...STUDIES, ...MARKET_STUDIES]);
+  const levels = levelCounts([...STUDIES, ...MARKET_STUDIES, ...MODEL_STUDIES]);
   return (
     <section
       aria-labelledby="evidence-ladder"
@@ -169,7 +170,7 @@ function EvidenceLadder() {
 }
 
 export default function ResearchPage() {
-  const counts = [...STUDIES, ...MARKET_STUDIES].reduce<Record<string, number>>(
+  const counts = [...STUDIES, ...MARKET_STUDIES, ...MODEL_STUDIES].reduce<Record<string, number>>(
     (acc, s) => ({ ...acc, [s.status]: (acc[s.status] ?? 0) + 1 }),
     {},
   );
@@ -190,7 +191,8 @@ export default function ResearchPage() {
           betting advice.
         </p>
         <p className="text-sm text-muted">
-          {STUDIES.length + MARKET_STUDIES.length} studies: {counts["claim"] ?? 0} claim
+          {STUDIES.length + MARKET_STUDIES.length + MODEL_STUDIES.length} studies:{" "}
+          {counts["claim"] ?? 0} claim
           {(counts["claim"] ?? 0) === 1 ? "" : "s"} met, {counts["discovery claim"] ?? 0} discovery
           claims awaiting confirmation, {counts["no claim"] ?? 0} no claim,{" "}
           {counts["inconclusive"] ?? 0} inconclusive, {counts["waiting for data"] ?? 0} waiting for
@@ -234,6 +236,21 @@ export default function ResearchPage() {
           market moving toward MarketScope&apos;s own ratings early in the week (M3), was the same
           size on the held-out weeks but its interval reached zero, so it is not confirmed.
         </p>
+      </section>
+      <section className="space-y-3" aria-labelledby="model-studies">
+        <h2 id="model-studies" className="text-lg font-semibold tracking-tight">
+          Model and player studies
+        </h2>
+        <p className="max-w-3xl text-sm text-muted">
+          Each pre-registered before it was computed and judged out of sample: does a change make
+          the model estimates more accurate, and what does the model know that the line doesn&apos;t
+          yet? Hypothetical results are analysis, not advice.
+        </p>
+        <div className="grid gap-4 lg:grid-cols-2">
+          {MODEL_STUDIES.map((s) => (
+            <StudyCard key={s.id} s={s} />
+          ))}
+        </div>
       </section>
       <section className="space-y-3" aria-labelledby="football">
         <h2 id="football" className="text-lg font-semibold tracking-tight">

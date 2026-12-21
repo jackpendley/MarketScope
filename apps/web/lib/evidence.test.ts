@@ -8,9 +8,9 @@ import {
   powerSentence,
   sampleOf,
 } from "./evidence";
-import { MARKET_STUDIES, STUDIES, type Study } from "./research-studies";
+import { MARKET_STUDIES, MODEL_STUDIES, STUDIES, type Study } from "./research-studies";
 
-const ALL = [...STUDIES, ...MARKET_STUDIES];
+const ALL = [...STUDIES, ...MARKET_STUDIES, ...MODEL_STUDIES];
 const card = (id: string) => ALL.find((s) => s.id === id)!;
 
 describe("parsing card numbers", () => {

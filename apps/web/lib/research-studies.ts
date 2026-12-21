@@ -754,3 +754,127 @@ export const MARKET_STUDIES: Study[] = [
     report: `${REPO}/research/reports/weather-timing-discovery.md`,
   },
 ];
+
+const FOOTBALL_REPORTS = `${REPO}/apps/football/reports`;
+
+// Phase 16 model and player studies (MS-063–068, ADRs 080–091), each pre-registered before it was computed.
+// Model studies are judged against ratings-v1.1 or v1.2 out of sample; MS-067 and MS-068 use the rolling-origin
+// protocol (test seasons 2019–26, intervals from resampling whole seasons).
+export const MODEL_STUDIES: Study[] = [
+  {
+    id: "MS-063",
+    title: "Quarterbacks and missing starters",
+    question:
+      "Do the model and the closing line under-adjust when a team's starting QB is out or many starters are missing?",
+    window: "2016–24; factors fitted 2016–22, tested 2023–24",
+    status: "no claim",
+    primary: {
+      label: "Actual minus closing margin, starting QB missing (points)",
+      estimate: "−0.27",
+      interval: "−1.31 to +0.73",
+    },
+    finding:
+      "Teams missing their starting QB went 224–334 straight up but 285–263 against the close: the line prices it. The model needs no extra QB penalty. A new QB–head coach pairing passed the factor rule and is part of ratings-v1.2.",
+    exploratory: [
+      "Teams with six or more starters out went 36% straight up and 50% against the close.",
+      "The QB–play-caller pairing also passed the rule but failed its sensitivity on sourced play-callers.",
+    ],
+    sample: { n: 559, unit: "games" },
+    report: `${FOOTBALL_REPORTS}/ms063-qbs-and-starters.md`,
+  },
+  {
+    id: "MS-064",
+    title: "Long absences and returns",
+    question:
+      "Does counting an absence until the ratings have learned it, and crediting returns, beat a three-game window?",
+    window: "2016–22 fit, 2023–24 test (570 games)",
+    status: "no claim",
+    primary: {
+      label: "Δ margin MAE vs ratings-v1.1",
+      estimate: "−0.056",
+      interval: "−0.114 to +0.001",
+    },
+    finding:
+      "It passed its adoption rule (both errors lower) but the interval touches zero, and 2025–26 show no gain. It is part of ratings-v1.2. Players on injured reserve who weren't designated to return played their first eligible game 14% of the time.",
+    exploratory: ["Without the return credit: −0.032 (−0.057 to −0.005)."],
+    sample: { n: 570, unit: "games" },
+    report: `${FOOTBALL_REPORTS}/ms064-long-absences.md`,
+  },
+  {
+    id: "MS-065",
+    title: "Receivers by target share",
+    question: "Does target share value a missing receiver better than snap share?",
+    window: "2016–22 fit, 2023–24 test (570 games)",
+    status: "no claim",
+    primary: {
+      label: "Δ margin MAE vs ratings-v1.1",
+      estimate: "−0.006",
+      interval: "−0.025 to +0.012",
+    },
+    finding:
+      "Target share passed its rule by a hair and is part of ratings-v1.2. By targets, a WR1 such as Puka Nacua is worth about 1.9 points when he plays, against 0.8 by snaps. Running backs by touch share failed.",
+    exploratory: [],
+    sample: { n: 570, unit: "games" },
+    report: `${FOOTBALL_REPORTS}/ms065-usage-shares.md`,
+  },
+  {
+    id: "MS-066",
+    title: "Advanced data for every position",
+    question:
+      "Do free advanced stats (Next Gen Stats, PFR, contracts, expected points) value players better, group by group?",
+    window: "2018–22 fit, 2023–24 test (570 games)",
+    status: "claim",
+    primary: {
+      label: "Δ log loss, offensive line by pass-protection plus-minus",
+      estimate: "−0.0021",
+      interval: "−0.0040 to −0.0003",
+    },
+    finding:
+      "Only the offensive line's pass-protection plus-minus passed; it agrees with an on-field lineup plus-minus at r = +0.41. Receiver efficiency, QB CPOE, defensive measures, kickers and team pressure didn't. Built into a full version (ratings-v1.3) it failed its first gate.",
+    exploratory: ["Δ margin MAE for the line measure: −0.028 (−0.062 to +0.006)."],
+    sample: { n: 570, unit: "games" },
+    report: `${FOOTBALL_REPORTS}/ms066-player-value.md`,
+  },
+  {
+    id: "MS-067",
+    title: "Player value for every position",
+    question:
+      "What is each player worth in points above replacement, from who was on the field, and does it improve the model?",
+    window: "Lineups 2016–25; test seasons 2019–26 (2,182 games)",
+    status: "no claim",
+    primary: {
+      label: "Δ margin MAE vs ratings-v1.2 (season blocks)",
+      estimate: "−0.005",
+      interval: "−0.096 to +0.075",
+    },
+    finding:
+      "A lineup plus-minus with box-score priors gives every player a value in points per game above replacement and wins above replacement. The model's weight on it moves toward the expected −1 as seasons accumulate (+0.17 in 2019, −0.89 in 2026), so the values are on the right scale, but the gain isn't significant yet.",
+    exploratory: [
+      "Box-score model vs lineup plus-minus on the held-out 2023–25 seasons: QB r = +0.70, WR +0.42, OL +0.41, defenders about +0.2.",
+      "Lineups 2023–25: FTN Data via nflverse (CC-BY-SA 4.0); player values derived from them are CC-BY-SA 4.0.",
+    ],
+    sample: { n: 2182, unit: "games" },
+    report: `${FOOTBALL_REPORTS}/ms067-player-value.md`,
+  },
+  {
+    id: "MS-068",
+    title: "The model against the line",
+    question:
+      "When the model disagrees with the line, does the line move toward the model, and is the disagreement worth anything at the opener or the close?",
+    window: "Openers 2019–21 and 2026 (966 games); closes 2019–26 (2,132 games)",
+    status: "claim",
+    primary: {
+      label: "Move from open to close per point of disagreement (points)",
+      estimate: "+0.38",
+      interval: "+0.16 to +0.58",
+    },
+    finding:
+      "The line moves toward the model in every season, and the closing-line value of taking the model's side at the opener grows with the disagreement (+0.7 points at 1+, +3.3 at 5+). At the close the disagreement is worth nothing. Hypothetical returns at the opener are positive only for disagreements of 5+ points (59 games), so a forward paper test runs now.",
+    exploratory: [
+      "Quarter-Kelly sizing from a calibrated cover probability: +11% per unit staked against −1.9% flat (descriptive, hypothetical).",
+      "A line-movement model predicts the move's direction 64% of the time on moves of half a point or more.",
+    ],
+    sample: { n: 966, unit: "games" },
+    report: `${REPO}/research/reports/ms068-model-edge.md`,
+  },
+];
