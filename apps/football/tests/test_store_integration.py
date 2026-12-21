@@ -197,6 +197,11 @@ def test_rating_snapshots_replace_one_model_version(conn):
     assert replace_rating_snapshots(conn, frame.iloc[[0]], "kalman-v0") == 1
     rows = conn.execute("SELECT team, adj_em, sos FROM rating_snapshots ORDER BY team").fetchall()
     assert rows == [("LA", 3.5, None)]
+    # Only the seasons a frame covers are replaced: an archive season survives the daily rebuild.
+    assert replace_rating_snapshots(conn, frame.assign(season=2010), "kalman-v0") == 2
+    assert replace_rating_snapshots(conn, frame.iloc[[1]], "kalman-v0") == 1
+    rows = conn.execute("SELECT season, team FROM rating_snapshots ORDER BY season, team").fetchall()
+    assert rows == [(2010, "LA"), (2010, "SF"), (2026, "SF")]
 
 
 def test_predictions_are_append_only_and_must_precede_kickoff(conn):

@@ -106,3 +106,26 @@ def test_classic_kenpom_recovers_multiplicative_strengths():
 
 def test_pythag_share():
     assert pythag_share(30, 20, 2.0) == pytest.approx(900 / 1300)
+
+
+def test_archive_seam_and_completeness():
+    import pandas as pd
+    import pytest
+
+    from marketscope_football.ratings.archive import ARCHIVE_SEASONS, archive_rows, seam
+
+    def frame(seasons, shift=0.0):
+        rows = [{"season": s, "week": w, "team": f"T{t:02d}", "adj_em": t + shift, "adj_em_rank": 32 - t}
+                for s in seasons for w in (0, 1) for t in range(32)]
+        return pd.DataFrame(rows)
+
+    std = frame([2016, 2017])
+    ext = pd.concat([frame(ARCHIVE_SEASONS), frame([2016, 2017], shift=0.01)])
+    check = seam(ext, std)
+    assert check["rows"] == len(std) and check["rank_changes"] == 0
+    assert check["max_abs"] == pytest.approx(0.01) and check["max_abs_first_season"] == pytest.approx(0.01)
+    assert set(archive_rows(ext)["season"]) == set(ARCHIVE_SEASONS)
+    with pytest.raises(ValueError, match="missing"):
+        seam(ext[ext["season"] != 2017], std)
+    with pytest.raises(ValueError, match="32 teams"):
+        archive_rows(ext[~((ext["season"] == 2005) & (ext["team"] == "T03"))])
