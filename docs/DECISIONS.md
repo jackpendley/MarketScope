@@ -2300,3 +2300,32 @@ The first `place-openers` run placed 13 positions using first quotes from 2026-1
 - On real 2026 positions (228 counted), only F1, F2 and F7 have enough weeks to resample. Their 90% ranges span roughly ±12 to ±15 units around records near −2.
 - No strategy's defensible hit rate reaches break-even, so even "Kelly at the defensible rate" is 0 everywhere. Sizing at the raw record would stake up to the 2% cap on short hot streaks (F5, F10), which is the point of showing both.
 - The bootstrap assumes the future looks like this season's weeks. The page says it shows luck within the record, not a forecast.
+
+## ADR-098 — MS-073: no favourite–longshot bias detected at the NFL close; Shin stays (2026-12-21)
+
+**Context.**
+
+- **Origin:** one of the two quant notes behind Phase 17 (ADR-090) names the favourite–longshot bias as the commonest mispricing in betting markets, where longshots are overpriced and favourites underpriced.
+- **What MarketScope assumed:** the fair-value engine devigs with Shin (MS-053). Shin assumes that margin sits more heavily on the longshot, but MarketScope had never checked whether NFL closing prices are calibrated across the range.
+
+**Decision and result.** Addendum Y was pre-registered and merged (#135) before any price was joined to a result. The runner (`run_longshot.py`) was committed before its first run.
+
+- **Y1 calibration slope** (logistic, home win on logit of Shin's probability; 1 means calibrated):
+  - 1.030 in 2016–22 (1,895 games; season-block 0.947 to 1.118): no claim.
+  - 1.035 in 2023–26 (1,075 games; week-block 0.879 to 1.215).
+  - Discovery made no claim, so confirmation is a second estimate, not a test.
+  - Favourites priced at 75% won about 75.5% of the time. Any bias is smaller than the study could detect (a slope change of about 0.18).
+- **Descriptive results:**
+  - **Devig methods:** Shin and power fit results slightly better than proportional devig in both periods, within noise. Shin stays the engine's method.
+  - **Price bands:** the 2016–22 bands that looked mispriced (60–70% favourites short by 5 points, 70–80% over by 4) reversed in 2023–26.
+  - **Return at the close:** backing every side priced 30% or less lost 16.6% and 6.9%, against 6.6% and 9.8% at fair prices. That is not a strategy.
+  - **Ten 2026 venues** (104 games all priced):
+    - slopes 1.02–1.11, each interval about ±0.5;
+    - median margins: exchanges 0.5–1.0%, Pinnacle 2.7%, Circa and Bookmaker 3.5%, US retail 4.1–4.3%.
+- **Reporting note on the interval:** the seven-season block interval ran narrower than the week-block one. The report notes that a few-block bootstrap tends to run narrow, and that the week-block interval is the cautious reading. The verdict is the same either way. This supports Addendum Y's rule of week-blocks below seven seasons.
+
+**Consequences.**
+
+- **Registry:** Y1 is recorded as run, with no claim (69 registered, 68 run, 13 claims).
+- **`/research`:** a Y1 card. The page's study counts are now computed from the card lists, because the hand-written count had gone stale.
+- **What it does not say:** "no bias detected" is not "no bias". A slope near 1.03 in both periods is consistent with a small bias that a decade of NFL games cannot resolve. Polymarket joins Y5 if MS-075 is approved.

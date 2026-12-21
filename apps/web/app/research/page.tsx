@@ -219,9 +219,10 @@ export default function ResearchPage() {
       <div className="space-y-2">
         <h1 className="text-xl font-semibold tracking-tight">Research</h1>
         <p className="max-w-3xl text-sm text-muted">
-          Twenty-four pre-registered studies, each with one primary question: fifteen on the betting
-          market itself and nine on football. The questions, data windows, decision rules and
-          minimum sample sizes were{" "}
+          {STUDIES.length + MARKET_STUDIES.length + MODEL_STUDIES.length} pre-registered studies,
+          each with one primary question: {MARKET_STUDIES.length} on the betting market itself and{" "}
+          {STUDIES.length + MODEL_STUDIES.length} on football and the model. The questions, data
+          windows, decision rules and minimum sample sizes were{" "}
           <a href={PREREGISTRATION} className="text-accent hover:underline">
             pre-registered
           </a>{" "}
