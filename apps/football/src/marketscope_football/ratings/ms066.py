@@ -506,8 +506,8 @@ def main() -> None:
           "- Standardization by the previous season: a source's first season (PFR 2018) has multipliers of 1.",
           "- The ridge plus-minus standardizes within its own window.", "",
           "## External checks of the OL and front-seven measures", "",
-          "Pending: the participation plus-minus and ESPN win-rate correlations run in `research/` (research-only data) "
-          "and are reported in ADR-086.", ""]
+          "In `reports/ms066-external-checks.md` (`research_only/ms066_external.py`; research-only data, never in the "
+          "product): each free OL measure against a play-level pass-protection plus-minus from on-field lineups.", ""]
     args.out.write_text("\n".join(L))
     print("\n".join(L[:20]))
 
