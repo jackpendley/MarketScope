@@ -2639,3 +2639,20 @@ At that rate most kickoff windows would get no post-inactives estimate: Monday n
 - The champion-lens question is closed for now: rested or backup QBs don't explain why our end-of-season #1 differs from the champion. The NFL bracket's noise and the filter's deliberately slow learning (ADR-099) do.
 
 **Consequences.** The ledger counts MS-078 as two candidates, one kept (K2). K1 is counted as not kept even though it ties the rule, because it chose the reference itself.
+
+## ADR-108 — An owner role, My books, and personal bet views (MS-092; amends ADR-051 and ADR-096) (2026-12-21)
+
+**Context.** Jack wants to shop every available book, see just his own, and use the research on his own bets. ADR-051 and ADR-096 ban recommendations and real stake sizes everywhere on the site. Those rules protect a public portfolio project with invited readers. They don't need to bind Jack's own account.
+
+**Decision** (approved by Jack with the Phase 19 plan).
+
+- **Owner role.** `auth_users.role` is `member` or `owner`. Only the account CLI sets it (`users set-role`). Better Auth doesn't know the column, so no endpoint can write it (tested). `currentOwnerId()` reads it from the database on every call, so a change applies at once.
+- **What changes for the owner only:** pages may show bets worth considering, suggested stakes and his real bets. Each one carries its evidence level, quote age and "estimate" label. A price older than 30 minutes is marked for rechecking and never shows a stake.
+- **What doesn't change:** members and any public view get analysis only. ADR-051's wording rules and ADR-096's level-4 rule for published sizing still hold there. Every page, action and query with personal data checks the owner on the server.
+- **`user_books`** records which books are registered, limited or not wanted. Until any is marked, My books means the five board books.
+- **`/shop`** (every signed-in account) shows the best price at each exact line from the newest snapshot, with the margin the two best prices still leave. Exchanges rank after fees (`decimalAfterFees`, the Addendum K rules), assuming posted prices are before fees, because The Odds API doesn't say. The My books view is the owner's.
+
+**Consequences.**
+
+- `/shop` states prices, not value: the best price can still be a bad bet. Value needs a fair price, which comes with MS-095.
+- The manual refresh button is deferred. The site would need the Odds API key as a new hosting secret, which needs Jack's approval. The credit cap stays at 400 until then.

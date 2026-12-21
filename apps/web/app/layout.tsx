@@ -13,6 +13,7 @@ export const metadata: Metadata = {
 // Only built features are links; planned sections are shown as clearly unavailable.
 const NAV: { label: string; href?: string }[] = [
   { label: "Odds Board", href: "/nfl" },
+  { label: "Line Shop", href: "/shop" },
   { label: "Market Replay", href: "/replay" },
   { label: "Ratings", href: "/ratings" },
   { label: "Matchups", href: "/matchups" },
