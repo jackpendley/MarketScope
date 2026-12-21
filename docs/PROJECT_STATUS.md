@@ -1,10 +1,23 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-21 (session 5, later: American spelling sweep, MS-067 QB diagnostics, MS-067b, MS-068 confirmed on free 2022–24 openers; earlier: news feeds, game-day timing, ratings-v1.2 live as a candidate, MS-063–068 studies, player value for every position, the model against the line, the kickoff-window fix). A parallel session works Phase 17 (MS-069+): ADR numbers are split, odd from 093 for this line of work and even from 092 for Phase 17._
+_Rewrite this file at the end of every session. Last updated: 2026-12-21 (session 6: Phase 18, MS-076a–c and MS-077: a season-aware week picker, champion and playoff badges, the ratings archive back to 2003, and the champion-lens study; session 5: American spelling sweep, MS-067/067b, MS-068 confirmed, news feeds, game-day timing, ratings-v1.2 candidate). Parallel sessions share this repo. **ADR numbers are split:** this line of work takes 099, 103, 107, … (≡ 3 mod 4), the kickoff/operations session takes 101, 105, …, and Phase 17 (MS-069+) keeps the even numbers._
 
 ## Current milestone
 
-**Phase 16 (ROADMAP): injuries, news, player value and the model against the market (MS-061–068).**
+**Phase 18 (ROADMAP): the champion lens (MS-076, MS-077), done 2026-12-21.**
+
+- **MS-076a (#144, ADR-097):** the Season/Week pickers on `/ratings`, `/projections`, `/matchups` and team pages follow the chosen season (`components/season-week-picker.tsx`). A past season opens on its final snapshot (after the Super Bowl). A hidden `from` field keeps it working without JavaScript.
+- **MS-076b (#146):** completed seasons show each playoff team's exit round ("★ Champion", "Lost SB", …) from `seasonOutcomes` (`nfl_games` finals, franchise-mapped), on every week of that season. They are hindsight labels; the ratings stay point-in-time.
+- **MS-076c (#148):** ratings archive 2003–15 (`ingest ratings-archive`). The filter burns in from 2002 with frozen params and writes only 2003–15. The stored 2016+ ratings are unchanged. The extended replay differs from them by up to 0.15 AdjEM in 2016 (special teams' slow carryover from the 2012 start), under 0.002 from 2023; tolerance 0.2. Production holds 2003–2026 for v1, v1.1 and v1.2, plus nflverse schedules 2003–15 (3,471 games). Game context stays 2016+ (`CONTEXT_FROM`: old stadiums aren't in the venue list).
+- **MS-077 (#149 pre-registration, Addendum AB; #151 results, ADR-099), descriptive:**
+  - Before the playoffs the champion ranked top 5 in 15 of 23 seasons, #1 in 2: about as well as Elo, SRS and point differential (within noise).
+  - After the Super Bowl our #1 is the champion 8 of 23 times against Elo's 17: tables built on results count the playoff wins themselves (KenPom's pattern).
+  - On all 265 playoff games the models are within noise of each other, and the close is best.
+  - The pre-playoff simulation gave the eventual champion 13.5% on average, against a uniform 8.0%.
+  - No rating changes (Jack's decision: the champion is an evaluation lens only). Lead for later: in 7 of 14 missed champions, someone other than the main QB started the last regular-season game.
+  - Report `apps/football/reports/champion-lens.md`; card on `/research` (34 studies now).
+
+**Phase 16: injuries, news, player value and the model against the market (MS-061–068).**
 
 - **Live now:**
   - ratings-v1.1 is shown. ratings-v1.2 (ADR-085) runs as a candidate in every run; gate 2 comes after 40 forward games.
@@ -302,9 +315,9 @@ _Rewrite this file at the end of every session. Last updated: 2026-12-21 (sessio
 
 ## Tests
 
-- **Football pytest:** 185 (unit, plus integration against the migrated test DB).
+- **Football pytest:** 194+ (unit, plus integration against the migrated test DB).
 - **Research pytest:** 387, including the Phase 17 quant tests.
-- **TS:** db 63, shared (incl. the pricing fixture), collector 92, web 160+ (unit + integration), e2e 66.
+- **TS:** db 63, shared (incl. the pricing fixture), collector 92, web 160+ (unit + integration), e2e 68 (the season-switch and champion tests from MS-076).
 
 ## Quotas
 
@@ -315,6 +328,7 @@ _Rewrite this file at the end of every session. Last updated: 2026-12-21 (sessio
 
 - **Size:** 186 MB of Supabase's 500 MB (2026-10-22: `line_moves` 69 MB, `odds_observations` 57 MB); earlier breakdown: 181 MB: `line_moves` 69 MB (books 23 MB, exchanges about 46 MB), the other odds tables ≈ 75 MB, football tables ≈ 20 MB, auth and the rest small.
 - **Migrations:** 0000–0027 (0025 ESPN fantasy status; 0026 `model_predictions.estimate_kind`; 0027 `paper_positions.stake`; 0020 adds the `partial` ingestion status; 0021 adds prediction provenance; 0022 adds play-by-play starters to `nfl_games`; 0023 adds `nfl_game_availability`; 0024 adds its value and return-rate columns and the news tables).
+- **Ratings archive:** `rating_snapshots` holds 2003–2026 for ratings-v1, v1.1 and v1.2 (16,864 rows per version on 2026-12-21); `nfl_games` holds 2003+ (2003–15 for the archive and studies; football context, weather and injuries stay 2016+).
 - **Research lake (local):** dataset `lake-d8c16c6a2c57a5d7` (211 files), backed up to the private `lake-snapshots` bucket and restore-verified on 2026-12-20; `lake verify` checks every file hash. The confirmation records cite `lake-587e825f59f93bd9`. Discovery cards cite `lake-2d40bfbafd04b8f2` (93 fixtures).
 
 ## Waiting on Jack
@@ -342,6 +356,11 @@ _Rewrite this file at the end of every session. Last updated: 2026-12-21 (sessio
 - **GitHub occasionally never builds a PR's merge ref** (#100: mergeable stayed UNKNOWN, no CI). Closing and reopening didn't help, and neither did an empty commit; a new PR from a new branch did.
 
 ## Next task
+
+- **Champion lens follow-ups (Phase 18, only if Jack wants them):**
+  - add 2026 to MS-077's tables once its Super Bowl is final (rerun `ratings.champion_study`; descriptive, so no new registration);
+  - a pre-registered "rested or returning starter" factor: measure its base rate among all contenders first, then the factor rule on all games;
+  - optional season projections for 2003–15 (`ingest projections`, about 2 more minutes).
 
 0. **ratings-v1.4 pre-registration** from MS-067b's C3 (forecast-value availability; QB term stays EPA-based), then the player-value site pages (forecast value headline, season value as a within-position ranking).
 
