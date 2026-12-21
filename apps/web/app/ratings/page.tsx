@@ -9,6 +9,7 @@ import {
   type RatingRow,
 } from "@marketscope/db";
 import { DataUnavailable, Notice } from "@/components/data-states";
+import { SeasonWeekPicker } from "@/components/season-week-picker";
 import {
   fixed,
   freshnessText,
@@ -18,6 +19,7 @@ import {
   rankText,
   record,
   resolveWeek,
+  seasonOptions,
   signed,
   sortRatings,
   weekLabel,
@@ -103,8 +105,6 @@ export default async function RatingsPage(props: PageProps<"/ratings">) {
     q.sort,
   );
   const n = rows.length;
-  const seasons = [...new Set(weeks.map((w) => w.season))].reverse();
-  const seasonWeeks = weeks.filter((w) => w.season === at.season);
   const href = (patch: Record<string, string | number | null>) => {
     const p = new URLSearchParams();
     const merged = { season: at.season, week: at.week, sort: q.sort, conf: q.conference, ...patch };
@@ -137,34 +137,12 @@ export default async function RatingsPage(props: PageProps<"/ratings">) {
         action="/ratings"
         className="flex flex-wrap items-end gap-x-5 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm"
       >
-        <label className="flex flex-col gap-1">
-          <span className="text-xs text-muted">Season</span>
-          <select
-            name="season"
-            defaultValue={String(at.season)}
-            className="rounded border border-line bg-canvas px-2 py-1"
-          >
-            {seasons.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-xs text-muted">Ratings after</span>
-          <select
-            name="week"
-            defaultValue={String(at.week)}
-            className="rounded border border-line bg-canvas px-2 py-1"
-          >
-            {seasonWeeks.map((w) => (
-              <option key={w.week} value={w.week}>
-                {weekLabel(w.season, w.week)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SeasonWeekPicker
+          options={seasonOptions(weeks, (s) => resolveWeek(weeks, { season: s, week: null })?.week)}
+          season={at.season}
+          week={at.week}
+          weekLabel="Ratings after"
+        />
         <label className="flex flex-col gap-1">
           <span className="text-xs text-muted">Conference</span>
           <select

@@ -56,6 +56,16 @@ describe("week selection", () => {
     expect(resolveMatchupWeek(weeks, { season: null, week: null }, null)).toEqual(weeks[2]);
     expect(resolveMatchupWeek([], { season: null, week: null }, cur)).toBeNull();
   });
+  it("opens a past season on its first week and the current season on the current week", () => {
+    const two = [{ season: 2025, week: 1 }, { season: 2025, week: 22 }, ...weeks];
+    const cur = { season: 2026, week: 6 };
+    expect(resolveMatchupWeek(two, { season: 2025, week: null }, cur)).toEqual(two[0]);
+    expect(resolveMatchupWeek(two, { season: 2026, week: null }, cur)).toEqual(cur);
+    expect(parseWeekQuery({ season: "2025", week: "6", from: "2026" })).toEqual({
+      season: 2025,
+      week: null,
+    });
+  });
 });
 
 describe("formatting", () => {

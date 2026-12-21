@@ -1,18 +1,16 @@
 // View logic for the Matchups page, the game-page model panel and the /model scorecard (MS-033b).
 // Pure: no Next.js or database imports.
 import type { RatingWeek, ScoredEstimate } from "@marketscope/db";
+import { parseSeasonWeek } from "@/lib/ratings-view";
 
-const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-const int = (v: string | undefined) => (v !== undefined && /^\d{1,4}$/.test(v) ? Number(v) : null);
+/** The requested season and week (a changed season drops the old week; see parseSeasonWeek). */
+export const parseWeekQuery = parseSeasonWeek;
 
-export function parseWeekQuery(sp: Record<string, string | string[] | undefined>): {
-  season: number | null;
-  week: number | null;
-} {
-  return { season: int(one(sp.season)), week: int(one(sp.week)) };
-}
-
-/** The requested week if offered; else the current (next unplayed) week; else the latest. */
+/**
+ * The requested week if offered. Otherwise, within a requested season: the current (next
+ * unplayed) week if it is that season, else the season's first week (a past season's schedule
+ * starts at Week 1). With no season: the current week, else the latest.
+ */
 export function resolveMatchupWeek(
   weeks: RatingWeek[],
   q: { season: number | null; week: number | null },
@@ -20,7 +18,12 @@ export function resolveMatchupWeek(
 ): RatingWeek | null {
   const find = (w: { season: number | null; week: number | null } | null) =>
     w ? weeks.find((x) => x.season === w.season && x.week === w.week) : undefined;
-  return find(q) ?? find(current) ?? weeks.at(-1) ?? null;
+  const exact = find(q);
+  if (exact) return exact;
+  const inSeason = weeks.filter((w) => w.season === q.season);
+  if (inSeason.length)
+    return (current?.season === q.season ? find(current) : undefined) ?? inSeason[0]!;
+  return find(current) ?? weeks.at(-1) ?? null;
 }
 
 /** "KC by 3.5" from an expected home margin; "Even" inside a twentieth of a point. */

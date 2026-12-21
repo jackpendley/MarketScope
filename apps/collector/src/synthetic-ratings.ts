@@ -1,5 +1,5 @@
-// SYNTHETIC MarketScope Ratings for demo/e2e databases (MS-033): eight teams, four weekly snapshots,
-// played and upcoming games, coaching staff, pre-kickoff model estimates, QB names, closing lines
+// SYNTHETIC MarketScope Ratings for demo/e2e databases (MS-033): eight teams, four weekly snapshots
+// (plus a finished prior season of snapshots, weeks 0-22), played and upcoming games, coaching staff, pre-kickoff model estimates, QB names, closing lines
 // and a one-time test record. Every value is generated (model_version "synthetic-demo"), so the UI
 // shows its synthetic-data banner. Never real model output.
 //
@@ -221,7 +221,27 @@ export async function seedSyntheticRatings(db: Database, now: Date): Promise<num
       });
     }
   }
-  await db.insert(ratingSnapshots).values(snaps);
+  // A finished prior season (preseason through the Super Bowl, weeks 0-22 of an 18-week season), so
+  // the season picker and past-season views have something to switch to. Same synthetic shape.
+  const prior = snaps
+    .filter((s) => s.week === 3)
+    .flatMap((s) =>
+      Array.from({ length: 23 }, (_, week) => {
+        const games = Math.min(week, 17) + (week > 18 && s.adjEmRank <= 4 ? week - 18 : 0);
+        const wins = Math.max(0, Math.min(games, Math.round(games * (0.5 + s.adjEm / 20))));
+        return {
+          ...s,
+          season: season - 1,
+          week,
+          adjEmSe: Math.max(1.2, 2.6 - 0.07 * week),
+          games,
+          wins,
+          losses: games - wins,
+          remainingGames: Math.max(0, 17 - games),
+        };
+      }),
+    );
+  await db.insert(ratingSnapshots).values([...prior, ...snaps]);
 
   // Synthetic season projections per snapshot week: smooth functions of the synthetic ratings (not
   // simulated), with divisions summing to one and win distributions binomial over 17 games.

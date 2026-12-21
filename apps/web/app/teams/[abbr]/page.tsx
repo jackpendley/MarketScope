@@ -15,6 +15,7 @@ import {
 import { DataUnavailable, Notice } from "@/components/data-states";
 import { RatingTrend } from "@/components/rating-trend";
 import { SeasonOutlook } from "@/components/season-outlook";
+import { SeasonWeekPicker } from "@/components/season-week-picker";
 import {
   fixed,
   isSyntheticVersion,
@@ -24,6 +25,7 @@ import {
   rankText,
   record,
   resolveWeek,
+  seasonOptions,
   signed,
   weekLabel,
   playcallerTag,
@@ -162,7 +164,6 @@ export default async function TeamPage(props: PageProps<"/teams/[abbr]">) {
   const r = league.find((x) => x.team === team);
   if (!r) notFound();
   const n = league.length;
-  const seasons = [...new Set(weeks.map((w) => w.season))].reverse();
   const throughWeek = history.filter((h) => h.week <= at.week);
   const ranks = FACTORS.map((f) => ({
     off: rankBy(league, (x) => x[f.off] as number | null, f.higherOffIsBetter).get(r) ?? null,
@@ -193,21 +194,17 @@ export default async function TeamPage(props: PageProps<"/teams/[abbr]">) {
         <Notice tone="warn" title="Synthetic ratings: demo data, not real model output." />
       )}
 
-      <form method="get" className="flex flex-wrap items-end gap-3 text-sm">
-        <label className="flex flex-col gap-1">
-          <span className="text-xs text-muted">Season</span>
-          <select
-            name="season"
-            defaultValue={String(at.season)}
-            className="rounded border border-line bg-canvas px-2 py-1"
-          >
-            {seasons.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </label>
+      <form
+        method="get"
+        action={`/teams/${team}`}
+        className="flex flex-wrap items-end gap-3 text-sm"
+      >
+        <SeasonWeekPicker
+          options={seasonOptions(weeks, (s) => resolveWeek(weeks, { season: s, week: null })?.week)}
+          season={at.season}
+          week={at.week}
+          weekLabel="Ratings after"
+        />
         <button
           type="submit"
           className="rounded border border-line bg-surface-raised px-3 py-1 hover:border-accent"

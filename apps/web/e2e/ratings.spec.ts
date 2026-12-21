@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { SYNTHETIC_SEASON } from "./synthetic-season";
 
 // The e2e database holds SYNTHETIC ratings (model_version "synthetic-demo", see
-// apps/collector/src/synthetic-ratings.ts): eight teams, weekly snapshots 0-3.
+// apps/collector/src/synthetic-ratings.ts): eight teams, weekly snapshots 0-3, plus a finished
+// prior season (weeks 0-22).
 test.describe("ratings", () => {
   test("shows the KenPom table with a synthetic banner and labeled model estimates", async ({
     page,
@@ -35,6 +37,29 @@ test.describe("ratings", () => {
     await page.getByRole("button", { name: "Show" }).click();
     await expect(page).toHaveURL(/week=0/);
     await expect(page.getByText(/· Preseason ·/)).toBeVisible();
+  });
+
+  test("switching the season offers that season's weeks and opens its final snapshot", async ({
+    page,
+  }) => {
+    await page.goto("/ratings");
+    const week = page.getByLabel("Ratings after");
+    await expect(week.locator("option")).toHaveCount(4); // the current season: preseason to week 3
+    await page.locator("select[name=season]").selectOption(String(SYNTHETIC_SEASON - 1));
+    await expect(page).toHaveURL(new RegExp(`season=${SYNTHETIC_SEASON - 1}&week=22`));
+    await expect(week.locator("option")).toHaveCount(23);
+    await expect(week.locator("option").last()).toHaveText("Super Bowl");
+    await expect(week).toHaveValue("22");
+    await expect(page.getByText(/· Super Bowl ·/)).toBeVisible();
+    // Choosing a week navigates by itself, and keeps the season.
+    await week.selectOption({ label: "Wild Card" });
+    await expect(page).toHaveURL(new RegExp(`season=${SYNTHETIC_SEASON - 1}&week=19`));
+  });
+
+  test("without JavaScript a changed season drops the old season's week", async ({ page }) => {
+    // What the plain form submits: the current season's week 3 with the season switched.
+    await page.goto(`/ratings?from=${SYNTHETIC_SEASON}&season=${SYNTHETIC_SEASON - 1}&week=3`);
+    await expect(page.getByText(/· Super Bowl ·/)).toBeVisible();
   });
 
   test("a team page shows ratings, the trend, Five Factors, schedule estimates and staff", async ({

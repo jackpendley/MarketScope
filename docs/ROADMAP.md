@@ -472,6 +472,20 @@ Jack's decisions:
 - [x] **MS-074 Locks, middles and best-price hold, pre-registered** (Addendum Z, descriptive; ADR-100): best-price hold 1.9% / 2.9% / 3.4% (moneyline / spread / total) against 4.6–4.8% at one book; 18 moneyline locks in 13 games, none verified; 814 middle pairs landed 4.1% against an 8.2% break-even, −3.7% per unit at the sharp close. Second run after week 18; a best-price hold figure on game pages only if it holds.
 - [ ] **MS-075 Polymarket in the research lake:** terms check for Jack first; then an adapter, coverage and K1's stale-price test on the new venue.
 
+## Phase 18 — The champion lens (MS-076–077, ADR-097+)
+
+Jack's request (2026-12-21): KenPom highlights each season's champion, and its final #1 is usually the champion. Show our ratings the same way and test thoroughly how well they identify the Super Bowl winner. Fix the week picker, which offered only 2026's weeks after a season switch.
+
+Jack's decisions:
+
+- **History:** the archive and the study go back to 2003 (the filter starts in 2002, the first 32-team season).
+- **Tuning:** the champion is an evaluation lens only. Changes reach the displayed rating only through factors that pass the existing gates on all games (rule 8).
+
+- [x] **MS-076a Season-aware pickers** (ADR-097): every season's own weeks; a past season opens on its final snapshot (matchups: Week 1); works without JavaScript.
+- [ ] **MS-076b Champion and playoff results:** a playoff-result badge (Champion, Lost SB, Conf, Div, WC) and a highlighted champion row on every week of a completed season, labeled as the season's outcome shown for hindsight comparison.
+- [ ] **MS-076c Ratings archive 2003–2015:** frozen ratings-v1.1 params, filter from 2002; stored 2016+ snapshots unchanged (convergence checked).
+- [ ] **MS-077 Do the ratings find the champion?** A pre-registered addendum: a descriptive champion rank by checkpoint against benchmarks; the predictive endpoints (all playoff games, and bracket P(champion) from pre-playoff ratings) with a power statement; diagnostics feed candidate factors only through the gates.
+
 ## Out of scope until the core works
 
 Props, alternate lines, live betting, bet placement, other leagues, betting splits, CLV tracking, and alerts. (Sharp-book references are done: Pinnacle is a reference book since MS-022.) See spec §5 "Future releases".

@@ -12,6 +12,7 @@ import {
 } from "@marketscope/db";
 import type { ConsensusResult } from "@marketscope/shared";
 import { DataUnavailable, Notice } from "@/components/data-states";
+import { SeasonWeekPicker } from "@/components/season-week-picker";
 import { ConsensusValue, ContributionBars, ExpectedQbs } from "@/components/model-estimate";
 import { cardText, teamAvailability } from "@/lib/injuries-view";
 import {
@@ -23,7 +24,7 @@ import {
   resolveMatchupWeek,
   spreadText,
 } from "@/lib/model-view";
-import { isSyntheticVersion, signed, weekLabel } from "@/lib/ratings-view";
+import { isSyntheticVersion, seasonOptions, signed, weekLabel } from "@/lib/ratings-view";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
 import { loadConsensus } from "@/lib/server/games";
@@ -238,7 +239,7 @@ export default async function MatchupsPage(props: PageProps<"/matchups">) {
           ),
         ),
       ]);
-      data = { version, weeks, at, games, consensus, absences };
+      data = { version, weeks, current, at, games, consensus, absences };
     }
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
@@ -257,9 +258,7 @@ export default async function MatchupsPage(props: PageProps<"/matchups">) {
     );
   }
 
-  const { version, weeks, at, games, consensus, absences } = data;
-  const seasons = [...new Set(weeks.map((w) => w.season))].reverse();
-  const seasonWeeks = weeks.filter((w) => w.season === at.season);
+  const { version, weeks, current, at, games, consensus, absences } = data;
   const byExcitement = [...games].sort(
     (a, b) =>
       (excitement(gameQuality(b.homeRank, b.awayRank, b.teams), b.estimate?.pHome ?? null) ?? -1) -
@@ -294,34 +293,14 @@ export default async function MatchupsPage(props: PageProps<"/matchups">) {
         action="/matchups"
         className="flex flex-wrap items-end gap-x-5 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm"
       >
-        <label className="flex flex-col gap-1">
-          <span className="text-xs text-muted">Season</span>
-          <select
-            name="season"
-            defaultValue={String(at.season)}
-            className="rounded border border-line bg-canvas px-2 py-1"
-          >
-            {seasons.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-xs text-muted">Week</span>
-          <select
-            name="week"
-            defaultValue={String(at.week)}
-            className="rounded border border-line bg-canvas px-2 py-1"
-          >
-            {seasonWeeks.map((w) => (
-              <option key={w.week} value={w.week}>
-                {weekLabel(w.season, w.week)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SeasonWeekPicker
+          options={seasonOptions(
+            weeks,
+            (s) => resolveMatchupWeek(weeks, { season: s, week: null }, current)?.week,
+          )}
+          season={at.season}
+          week={at.week}
+        />
         <button
           type="submit"
           className="rounded border border-line bg-surface-raised px-3 py-1 hover:border-accent"
