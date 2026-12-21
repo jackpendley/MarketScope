@@ -401,6 +401,18 @@ def test_the_latest_fallback_and_nothing_at_or_after_kickoff(conn):
     conn.rollback()
 
 
+def test_the_watcher_sees_the_next_unplayed_kickoff(conn):
+    """kickoff.yml's watcher keeps running while a kickoff is within 12 hours (ADR-101)."""
+    from datetime import timedelta
+
+    from marketscope_football.kickoff import WATCH_MINUTES, next_kickoff_minutes
+
+    kick = _kickoff_setup(conn)
+    assert next_kickoff_minutes(conn, kick - timedelta(minutes=95)) == 95
+    assert next_kickoff_minutes(conn, kick - timedelta(hours=13)) > WATCH_MINUTES
+    assert next_kickoff_minutes(conn, kick + timedelta(minutes=1)) is None  # nothing after it
+
+
 def test_postgame_marks_a_release_processed_once(conn):
     from marketscope_football.postgame import key_for, processed
     from marketscope_football.db import claim_run, finish_run

@@ -19,6 +19,7 @@ on:
 
 permissions:
   contents: read
+  actions: write # starts kickoff.yml, the game-day watcher (ADR-101)
 
 concurrency:
   group: news-feeds
@@ -52,3 +53,8 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Poll
         run: PYTHONPATH=src python -m marketscope_football.ingest news --sources "$SOURCES"
+      - name: Start the kickoff watcher (ADR-101; it stops at once if no kickoff is within 12 hours)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run kickoff.yml --ref main || echo "::warning::could not start the kickoff watcher"

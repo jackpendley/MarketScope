@@ -2495,3 +2495,31 @@ So, for line shopping, the new venue mostly confirms the price rather than impro
 - MS-075b, K1's stale-price test on Polymarket, needs an addendum with a power check first. It is likely underpowered on this evidence.
 - Polymarket can join MS-073's venue secondaries in a later run.
 - If Polymarket's terms change, or it objects, the add-on directory is deleted and nothing else depends on it.
+
+## ADR-101 — Kickoff windows run as a game-day watcher, because GitHub drops scheduled runs (2026-12-21)
+
+**Context.** ADR-084's `kickoff.yml` ran every 10 minutes from GitHub's scheduler. On 2026-12-21 GitHub fired 3 of about 110 of those triggers in 19 hours. Every scheduled workflow lost runs:
+
+- hourly news: 3 of about 19;
+- odds collection: 2 of 4;
+- postgame: 2.
+
+At that rate most kickoff windows would get no post-inactives estimate: Monday night, four games on Christmas, and the full slate on the 27th. An external scheduler (cron-job.org or Supabase pg_cron calling `workflow_dispatch`) needs a GitHub token stored outside the repo, which is Jack's call.
+
+**Decision.** `kickoff.yml` becomes a game-day watcher that needs no new secret or service:
+
+- **The loop:** one run checks every 10 minutes:
+  - which games are due, ready and to be estimated, as ADR-084;
+  - whether nflverse has new play-by-play, starting `postgame.yml` when it does.
+- **When it stops:** once no kickoff is within 12 hours (`kickoff next`).
+- **Handover:** before the job's time limit (about 5.5 hours) it dispatches a fresh run of itself. `workflow_dispatch` is the one event the workflow's own token may trigger.
+- **What starts it:** its own crons (twice an hour), `football-data.yml` and `news.yml` (each dispatches it at the end of every run), or a manual dispatch. One trigger firing on a game day is enough.
+- **Concurrency:** one watcher at a time; a dispatch while one runs waits, then exits if nothing is near.
+- **Caches:** it restores the play-by-play and ratings caches read-only, so estimates don't re-download history.
+
+**Consequences.**
+
+- The kickoff timing no longer depends on GitHub honoring a 10-minute cron.
+- A game day now has a runner working for several hours, which is free for a public repository and used only while a kickoff is within 12 hours.
+- **Still exposed:** hourly news and the 4-a-day odds collection still lose runs.
+- **If GitHub stops firing triggers almost entirely,** the external scheduler (one token, Jack's approval) is the next step.

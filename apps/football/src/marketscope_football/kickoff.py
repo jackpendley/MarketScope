@@ -12,6 +12,12 @@ dependencies.
 
     DATABASE_URL=... python -m marketscope_football.kickoff due      # games to poll for (ids)
     DATABASE_URL=... python -m marketscope_football.kickoff ready    # games ready to estimate (ids)
+    DATABASE_URL=... python -m marketscope_football.kickoff next     # minutes to the next kickoff (the watcher)
+
+GitHub drops most high-frequency scheduled runs (2026-12-21: 3 of about 110 ten-minute triggers fired in 19
+hours), so kickoff.yml is a game-day watcher: one run loops every 10 minutes while a kickoff is within
+WATCH_MINUTES, and hands over to a fresh run (workflow_dispatch, which the workflow's own token may trigger)
+before the job's time limit. Any trigger that does fire starts it.
 """
 
 from __future__ import annotations
@@ -24,6 +30,7 @@ from .db import connect
 from .ratings.design_v1_2_timing import INACTIVE_STATUS, INACTIVES_FROM_MINUTES, LATEST_MINUTES
 
 POLL_MINUTES = 120
+WATCH_MINUTES = 12 * 60  # the watcher keeps running while a kickoff is this close
 SHOWN_VERSION = "ratings-v1.1"  # a game is done once the shown version has a post-inactives estimate
 
 
@@ -67,6 +74,13 @@ def ready(conn, games: list[tuple[str, datetime, str, str]], now: datetime) -> l
     return out
 
 
+def next_kickoff_minutes(conn, now: datetime) -> int | None:
+    """Whole minutes until the next kickoff of a game without a final score (None if none is scheduled)."""
+    row = conn.execute("SELECT min(kickoff_utc) FROM nfl_games WHERE home_score IS NULL AND kickoff_utc > %s",
+                       (now,)).fetchone()
+    return None if row is None or row[0] is None else int((row[0] - now).total_seconds() // 60)
+
+
 def _emit(name: str, ids: list[str]) -> None:
     value = ",".join(ids)
     print(f"{name}: {value or '(none)'}")
@@ -77,10 +91,14 @@ def _emit(name: str, ids: list[str]) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["due", "ready"])
+    ap.add_argument("command", choices=["due", "ready", "next"])
     args = ap.parse_args()
     now = datetime.now(timezone.utc)
     with connect() as conn:
+        if args.command == "next":
+            m = next_kickoff_minutes(conn, now)
+            _emit("next", [] if m is None else [str(m)])
+            return
         games = due(conn, now)
         if args.command == "due":
             _emit("due", [g[0] for g in games])
