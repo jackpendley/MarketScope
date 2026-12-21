@@ -263,7 +263,11 @@ test.describe("research", () => {
     await expect(
       page.getByRole("article", { name: /Y1 Favorite–longshot bias at the close/ }),
     ).toContainText("0.947 to 1.118");
-    await expect(page.getByText(/^33 pre-registered studies/)).toBeVisible();
+    await expect(page.getByText(/^34 pre-registered studies/)).toBeVisible();
+    // MS-077 (Addendum AB): the champion lens, descriptive.
+    await expect(
+      page.getByRole("article", { name: /MS-077 Do the ratings find the champion/ }),
+    ).toContainText("−0.57 to +0.15");
     // Phase 16's model and player studies (MS-063–068).
     await expect(
       page.getByRole("article", { name: /MS-068 The model against the line/ }),
