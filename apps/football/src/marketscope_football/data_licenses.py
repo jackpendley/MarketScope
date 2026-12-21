@@ -4,8 +4,10 @@
 - model-input: may feed a model; derived values may be shown, the raw tables are never republished.
   Next Gen Stats (NFL terms: personal, non-commercial), PFR-derived tables (Sports-Reference data-use
   policy), OverTheCap contracts, ffverse expected points, ESPN and Sleeper feeds.
-- research-only: never in the product or the database (CLAUDE.md rule 5): FTN charting and FTN-sourced
-  participation (CC-BY-SA 4.0), hand-copied article tables.
+- share-alike: FTN charting and FTN-sourced participation (CC-BY-SA 4.0). Since ADR-088 they may feed models
+  and the site, attributed "FTN Data via nflverse"; values derived from them are published under CC-BY-SA;
+  raw tables are never republished.
+- research-only: never in the product or the database: hand-copied article tables (ESPN win rates).
 
 A test checks that every player_data loader is registered and that no product module calls a
 research-only loader.
@@ -13,7 +15,7 @@ research-only loader.
 
 from __future__ import annotations
 
-CC_BY, MODEL_INPUT, RESEARCH_ONLY = "cc-by", "model-input", "research-only"
+CC_BY, MODEL_INPUT, SHARE_ALIKE, RESEARCH_ONLY = "cc-by", "model-input", "share-alike", "research-only"
 
 LOADERS = {
     # ratings/player_data.py (MS-066)
@@ -28,4 +30,4 @@ LOADERS = {
     "kicks": CC_BY,
 }
 
-RESEARCH_ONLY_CALLS = ("load_ftn_charting", "load_participation")
+RESEARCH_ONLY_CALLS: tuple[str, ...] = ()  # FTN loaders moved to share-alike (ADR-088); none left in code

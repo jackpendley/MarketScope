@@ -2132,3 +2132,20 @@ Unchanged:
 - MS-068's quarter-Kelly (`ms068.kelly_fraction`, ADR-089) is left as registered; `test_quant.py` checks that it equals `kelly(p, d, fraction=0.25, cap=0.02)` on a grid of probabilities.
 - A deliberate change to a formula means regenerating the fixture and saying why in the PR.
 - Sizing output anywhere is hypothetical analysis, never advice (ADR-051).
+
+## ADR-088 — FTN data allowed in models and on the site, share-alike (2026-12-21)
+
+**Context.** FTN's charting and its participation data (on-field players, 2023 on) are CC-BY-SA 4.0. CLAUDE.md rule 5 kept them local, research only. Player value for every position (MS-067) needs on-field lineups. NGS-sourced lineups end in 2022; FTN's cover 2023–25. Jack chose to allow them (2026-12-21).
+
+**Decision.**
+
+- **Use:** FTN data may feed models and appear on the site, attributed "FTN Data via nflverse".
+- **Licence of derived values:** values derived from FTN data (player values) are published under CC-BY-SA 4.0, as share-alike requires, and say so where they appear.
+- **Raw data:** raw FTN tables are never republished.
+- **Code:** `data_licenses.py` gains a `share-alike` class, and FTN loaders are no longer forbidden in product code. ESPN's hand-copied article tables stay research only.
+
+**Consequences.** MS-067 can build lineup plus-minus values for 2016–25 and use them in the model and on team and player pages. The site's attribution and the player-value pages must carry the CC-BY-SA notice.
+
+## ADR-089 amendment — the forward test's first batch (2026-12-21)
+
+The first `place-openers` run placed 13 positions using first quotes from 2026-12-09 to 12-16, before the strategy existed. The model inputs are point in time (rating snapshots usable at each quote), but the positions were placed after the fact. The forward evaluation therefore counts only positions placed within 12 hours of their quote (`placed_at − quote_observed_at ≤ 12 h`). The paper job runs after every collection, so later positions meet that easily. Live positions can't be deleted, so the first batch stays, excluded from the evaluation.
