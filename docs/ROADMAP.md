@@ -468,7 +468,7 @@ Jack's decisions:
   - a week-block bootstrap fan of units and drawdowns on `/portfolio` (2,000 resamples, seeded; at least 4 weeks and 20 results);
   - a `/methods` page: the five-question check linked to where the site answers each, the evidence ladder, and a calculator on user-entered numbers only (devig three ways, EV and Kelly less model error, positions needed, combo margin, middle break-even).
 - [x] **MS-073 Favorite–longshot bias, pre-registered** (Addendum Y, ADR-098): no bias detected at the NFL close. Calibration slope 1.030 (0.947–1.118) in 2016–22 and 1.035 (0.879–1.215) in 2023–26, against a minimum detectable change of about 0.18; Shin stays the engine's devig; ten 2026 venues described (exchanges keep 0.5–1.0% margin, US retail 4.1–4.3%).
-- [ ] **MS-074 Locks, middles and best-price hold, pre-registered** (Addendum Z): descriptive hold and gap-aware lock durations; middles scored against the sharp books' own prices.
+- [x] **MS-074 Locks, middles and best-price hold, pre-registered** (Addendum Z, descriptive; ADR-100): best-price hold 1.9% / 2.9% / 3.4% (moneyline / spread / total) against 4.6–4.8% at one book; 18 moneyline locks in 13 games, none verified; 814 middle pairs landed 4.1% against an 8.2% break-even, −3.7% per unit at the sharp close. Second run after week 18; a best-price hold figure on game pages only if it holds.
 - [ ] **MS-075 Polymarket in the research lake:** terms check for Jack first; then an adapter, coverage and K1's stale-price test on the new venue.
 
 ## Out of scope until the core works

@@ -258,12 +258,12 @@ test.describe("research", () => {
       .getByRole("link", { name: "Research" })
       .click();
     await expect(page.getByRole("heading", { name: "Research", level: 1 })).toBeVisible();
-    await expect(page.locator("article[aria-labelledby^='study-']")).toHaveCount(32);
+    await expect(page.locator("article[aria-labelledby^='study-']")).toHaveCount(33);
     // MS-073 (Addendum Y): a slope card judged against 1, not 0.
     await expect(
       page.getByRole("article", { name: /Y1 Favorite–longshot bias at the close/ }),
     ).toContainText("0.947 to 1.118");
-    await expect(page.getByText(/^32 pre-registered studies/)).toBeVisible();
+    await expect(page.getByText(/^33 pre-registered studies/)).toBeVisible();
     // Phase 16's model and player studies (MS-063–068).
     await expect(
       page.getByRole("article", { name: /MS-068 The model against the line/ }),
