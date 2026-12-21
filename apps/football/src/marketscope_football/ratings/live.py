@@ -52,7 +52,8 @@ def build_model(games: pd.DataFrame, sigma: float, refresh: bool | set[int] = Fa
         from .factors import FactorTable
         from .v1_2_inputs import MEM_FEATURES, PAIRING, v12_table
 
-        avail = FactorTable(v12_table(games, last, starters, spec.inactives, injuries, refresh), [*MEM_FEATURES, PAIRING])
+        avail = FactorTable(v12_table(games, last, starters, spec.inactives, injuries, refresh, ol_pm=spec.ol_pm),
+                            [*MEM_FEATURES, PAIRING])
     else:
         avail = AvailabilityAdjuster(availability_inputs(games, last, refresh, spec))
     model = cls(name or spec.version, teams, (units, st, layer), obs, sf, wf, sigma,
