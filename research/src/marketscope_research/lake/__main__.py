@@ -5,6 +5,7 @@
     python -m marketscope_research.lake status            # fixtures, rows and the dataset ID
     python -m marketscope_research.lake verify            # every file's hash against the manifest
     python -m marketscope_research.lake manifest-upgrade  # fill manifest v2 fields for older fixtures
+    ODDSPAPI_API_KEY=... python -m marketscope_research.lake addon-build --venue polymarket [--limit N]  # ADR-102
     python -m marketscope_research.lake snapshot --to DIR # self-describing archive (refuses if not verified)
     python -m marketscope_research.lake restore --from TAR --to DIR
     SUPABASE_URL=... SUPABASE_STORAGE_KEY=... python -m marketscope_research.lake push   # private bucket (ADR-073)
@@ -28,6 +29,7 @@ from pathlib import Path
 import pandas as pd
 
 from ..data import _frame, connect as db_connect
+from . import addons
 from . import check as lake_check
 from . import remote as lake_remote
 from . import store
@@ -124,6 +126,9 @@ def main() -> None:
     b.add_argument("--from", dest="frm", default="2026-09-01T00:00:00Z")
     b.add_argument("--to", default=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
     b.add_argument("--limit", type=int)
+    ab = sub.add_parser("addon-build")
+    ab.add_argument("--venue", required=True, choices=sorted(addons.VENUES))
+    ab.add_argument("--limit", type=int)
     sub.add_parser("check")
     sub.add_parser("status")
     sub.add_parser("verify")
@@ -153,6 +158,11 @@ def main() -> None:
         return
     if args.command == "build":
         sys.exit(build(args))
+    if args.command == "addon-build":
+        key = os.environ.get("ODDSPAPI_API_KEY")
+        if not key:
+            raise SystemExit("Set ODDSPAPI_API_KEY.")
+        sys.exit(1 if addons.build(args.venue, Client(key), log, args.limit) else 0)
     if args.command == "check":
         dsn = os.environ.get("STUDY_DATABASE_URL")
         if not dsn:
@@ -160,7 +170,7 @@ def main() -> None:
         print(lake_check.report(dsn))
         return
     if args.command == "verify":
-        problems = store.verify()
+        problems = store.verify() + [p for v in addons.VENUES for p in addons.verify(v)]
         print("\n".join(problems) if problems else "ok: every file matches the manifest")
         sys.exit(1 if problems else 0)
     if args.command == "manifest-upgrade":
@@ -175,6 +185,11 @@ def main() -> None:
     m = store.read_manifest()
     did = store.dataset_id(m) if m["file_sha256"].notna().all() else "unknown (run manifest-upgrade)"
     print(f"{len(m)} fixtures, {int(m['rows'].sum()) if len(m) else 0} rows, dataset {did}, lake at {store.lake_dir()}")
+    for v in addons.VENUES:
+        a = addons.read_manifest(v)
+        if len(a):
+            print(f"add-on {v}: {len(a)} fixtures, {int(a['rows'].sum())} rows, "
+                  f"{int((a['outcomes_missing'] != '').sum())} with an outcome missing, dataset {addons.dataset_id(v)}")
 
 
 if __name__ == "__main__":

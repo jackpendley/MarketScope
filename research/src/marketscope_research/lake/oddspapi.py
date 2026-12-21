@@ -45,11 +45,15 @@ class Client:
                     raise OddsPapiError(f"GET {path} failed: network error") from None
         raise OddsPapiError(f"GET {path} failed after retries")
 
-    def historical_to_file(self, fixture_id: str, bookmakers: list[str], dest: Path) -> Path:
-        """Free endpoint. Streams the response to `dest` (atomic rename when complete)."""
+    def historical_to_file(self, fixture_id: str, bookmakers: list[str], dest: Path,
+                           outcome_id: int | None = None) -> Path:
+        """Free endpoint. Streams the response to `dest` (atomic rename when complete). Some venues
+        (Polymarket, Betfair Exchange) are served one outcome per call: pass `outcome_id` and one book."""
         tmp = dest.with_suffix(".part")
-        with self._open("/v4/historical-odds", {"fixtureId": fixture_id, "bookmakers": ",".join(bookmakers)}) as r, \
-                open(tmp, "wb") as f:
+        params = {"fixtureId": fixture_id, "bookmakers": ",".join(bookmakers)}
+        if outcome_id is not None:
+            params["outcomeId"] = outcome_id
+        with self._open("/v4/historical-odds", params) as r, open(tmp, "wb") as f:
             shutil.copyfileobj(r, f, length=1 << 20)
         tmp.replace(dest)
         return dest
