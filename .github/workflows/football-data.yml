@@ -29,6 +29,7 @@ on:
 
 permissions:
   contents: read
+  actions: write # starts kickoff.yml, the game-day watcher (ADR-097)
 
 concurrency:
   group: football-data
@@ -109,3 +110,8 @@ jobs:
         if: env.INJURIES_ONLY != 'true'
         continue-on-error: true
         run: PYTHONPATH=src python -m marketscope_football.coaching_build --check
+      - name: Start the kickoff watcher (ADR-097; it stops at once if no kickoff is within 12 hours)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run kickoff.yml --ref main || echo "::warning::could not start the kickoff watcher"
