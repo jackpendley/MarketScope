@@ -137,7 +137,7 @@ function StudyCard({ s }: { s: Study }) {
 }
 
 function EvidenceLadder() {
-  const levels = levelCounts([...STUDIES, ...MARKET_STUDIES]);
+  const levels = levelCounts([...STUDIES, ...MARKET_STUDIES, ...MODEL_STUDIES]);
   return (
     <section
       aria-labelledby="evidence-ladder"

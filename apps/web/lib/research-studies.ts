@@ -779,6 +779,7 @@ export const MODEL_STUDIES: Study[] = [
       "Teams with six or more starters out went 36% straight up and 50% against the close.",
       "The QB–play-caller pairing also passed the rule but failed its sensitivity on sourced play-callers.",
     ],
+    sample: { n: 559, unit: "games" },
     report: `${FOOTBALL_REPORTS}/ms063-qbs-and-starters.md`,
   },
   {
@@ -796,6 +797,7 @@ export const MODEL_STUDIES: Study[] = [
     finding:
       "It passed its adoption rule (both errors lower) but the interval touches zero, and 2025–26 show no gain. It is part of ratings-v1.2. Players on injured reserve who weren't designated to return played their first eligible game 14% of the time.",
     exploratory: ["Without the return credit: −0.032 (−0.057 to −0.005)."],
+    sample: { n: 570, unit: "games" },
     report: `${FOOTBALL_REPORTS}/ms064-long-absences.md`,
   },
   {
@@ -812,6 +814,7 @@ export const MODEL_STUDIES: Study[] = [
     finding:
       "Target share passed its rule by a hair and is part of ratings-v1.2. By targets, a WR1 such as Puka Nacua is worth about 1.9 points when he plays, against 0.8 by snaps. Running backs by touch share failed.",
     exploratory: [],
+    sample: { n: 570, unit: "games" },
     report: `${FOOTBALL_REPORTS}/ms065-usage-shares.md`,
   },
   {
@@ -829,6 +832,7 @@ export const MODEL_STUDIES: Study[] = [
     finding:
       "Only the offensive line's pass-protection plus-minus passed; it agrees with an on-field lineup plus-minus at r = +0.41. Receiver efficiency, QB CPOE, defensive measures, kickers and team pressure didn't. Built into a full version (ratings-v1.3) it failed its first gate.",
     exploratory: ["Δ margin MAE for the line measure: −0.028 (−0.062 to +0.006)."],
+    sample: { n: 570, unit: "games" },
     report: `${FOOTBALL_REPORTS}/ms066-player-value.md`,
   },
   {
@@ -849,6 +853,7 @@ export const MODEL_STUDIES: Study[] = [
       "Box-score model vs lineup plus-minus on the held-out 2023–25 seasons: QB r = +0.70, WR +0.42, OL +0.41, defenders about +0.2.",
       "Lineups 2023–25: FTN Data via nflverse (CC-BY-SA 4.0); player values derived from them are CC-BY-SA 4.0.",
     ],
+    sample: { n: 2182, unit: "games" },
     report: `${FOOTBALL_REPORTS}/ms067-player-value.md`,
   },
   {
@@ -869,6 +874,7 @@ export const MODEL_STUDIES: Study[] = [
       "Quarter-Kelly sizing from a calibrated cover probability: +11% per unit staked against −1.9% flat (descriptive, hypothetical).",
       "A line-movement model predicts the move's direction 64% of the time on moves of half a point or more.",
     ],
+    sample: { n: 966, unit: "games" },
     report: `${REPO}/research/reports/ms068-model-edge.md`,
   },
 ];
