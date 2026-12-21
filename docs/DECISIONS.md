@@ -2550,3 +2550,29 @@ At that rate most kickoff windows would get no post-inactives estimate: Monday n
 - **Next candidate, if Jack wants it:** a pre-registered "rested or returning starter" factor. Down-weight a team-game whose starting QB isn't the team's main starter in the final regular-season weeks (point in time from starters), tested on all games by the factor rule. Its base rate among all contenders must be measured first: the 7 of 14 here has no comparison yet.
 
 **Consequences.** The honest answer to "does the model find the champion?": as well as Elo, SRS and point differential before the playoffs, within noise. That's top 5 two times in three, a favorite about once in six. A single-elimination bracket of 12–14 teams keeps it from doing much better. The KenPom-style final table is a hindsight display, and the site labels it that way.
+
+## ADR-105 — ratings-v1.4 fails gate 1: player value doesn't help the full model (2026-12-21)
+
+**Context.** ratings-v1.4 (design_v1_4.py, f24e417) is v1.2 with its four memory-matched availability features replaced by one player-value term, MS-067b's C3. That term passed its rule twice under the rolling-origin protocol, with no significant gain (ADR-091, ADR-093).
+
+- **Frozen values:** `ratings/player_values_v1_4.json` (MS-067b's forecast values 2017–2026, CC-BY-SA 4.0), built from code 3151521.
+- **Fit:** the layer was fitted on 2017–22.
+- **Report:** `apps/football/reports/ratings-v1.4.md`.
+
+**Result: gate 1 failed.**
+
+- **2023–24, paired against v1.2:** Δ margin MAE +0.113 (+0.016 to +0.214), Δ log loss +0.0050 (−0.0007 to +0.0106). The harness reproduces the fitted layer.
+- **Reported, labeled:** 2025 +0.008 and 2026 to date +0.104.
+- **The fitted value weight is −0.59,** the same as C3's 2023 weight, so the feature matches the study's.
+
+**Why it can differ from C3 (not tested).**
+
+- C3 refitted v1.2's other weights jointly with the value term for each test season, on seasons up to the one before. v1.4's layer is frozen on 2017–22.
+- v1.4 drops 2016 from the fit, and its home weight falls from +0.27 to +0.07.
+- The full model loses what the component gained, as with ratings-v1.3 (ADR-087).
+
+**Decision.**
+
+- ratings-v1.4 is a published null. Its params and simulation files are removed and it isn't run live. The code and the frozen values stay, as with v1.3.
+- v1.2 remains the live candidate. No further player-value version is pre-registered now: two rule-passes without significance, then a failed gate, is the honest summary.
+- The frozen values remain useful for the site's player-value pages (forecast value per player), which don't depend on the model using them.

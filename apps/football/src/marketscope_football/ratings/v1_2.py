@@ -35,19 +35,25 @@ from .factors import RecordingKalman
 from .live import build_model
 from .margin_dist import MarginDistribution, fit_scale
 from .project import rating_error_variance
-from .v1_2_inputs import MEM_FEATURES, PAIRING
+from .v1_2_inputs import AVAIL_VALUE, MEM_FEATURES, PAIRING
 from .version import V1_1, V1_2, params_sha256, variant
 
 ROOT = Path(__file__).resolve().parents[3]
 REPORT = ROOT / "reports" / "ratings-v1.2.md"
 RECORDS = ROOT / "reports" / "model_runs"
 COLS = [*FEATURES, "qb", *MEM_FEATURES, PAIRING]
+COLS_V1_4 = [*FEATURES, "qb", AVAIL_VALUE, PAIRING]  # ratings-v1.4: one player-value availability term
 
 
-def base_params() -> dict:
-    """v1.1's parameters with a zero placeholder layer over v1.2's features (for recording them)."""
+def cols_for(spec) -> list[str]:
+    return COLS_V1_4 if spec.player_value else COLS
+
+
+def base_params(cols: list[str] = COLS) -> dict:
+    """v1.1's parameters with a zero placeholder layer over a version's features (v1.2's by default; for recording
+    them)."""
     p = copy.deepcopy(json.loads(V1_1.params_path.read_text()))
-    p["model"]["game"]["w"] = dict.fromkeys(COLS, 0.0)
+    p["model"]["game"]["w"] = dict.fromkeys(cols, 0.0)
     return p
 
 
@@ -65,9 +71,10 @@ def fit_params(games: pd.DataFrame, sigma: float, spec=V1_2, seasons=LIKELIHOOD_
                ) -> tuple[dict, pd.DataFrame, np.ndarray]:
     """The game layer refitted by OLS on `seasons` over the version's recorded features (v1.2's design
     step 7; ratings-v1.3 reuses it on 2018-22, design_v1_3.py)."""
-    params = base_params()
+    cols = cols_for(spec)
+    params = base_params(cols)
     X = recorded_matrix(games, sigma, params, list(seasons), spec)
-    A = X[COLS + ["home"]].to_numpy(float)
+    A = X[cols + ["home"]].to_numpy(float)
     y = X["actual_margin"].to_numpy(float)
     beta, *_ = np.linalg.lstsq(A, y, rcond=None)
     e = y - A @ beta
@@ -75,7 +82,7 @@ def fit_params(games: pd.DataFrame, sigma: float, spec=V1_2, seasons=LIKELIHOOD_
     se = np.sqrt(np.diag(bread @ (A.T @ (A * (e ** 2)[:, None])) @ bread) * len(y) / (len(y) - A.shape[1]))
     v11 = json.loads(V1_1.params_path.read_text())["model"]
     l11 = GameLayer(**v11["game"])
-    layer = GameLayer(l11.n_pass, l11.n_rush, l11.n_drives, {c: float(b) for c, b in zip(COLS, beta[:-1])},
+    layer = GameLayer(l11.n_pass, l11.n_rush, l11.n_drives, {c: float(b) for c, b in zip(cols, beta[:-1])},
                       float(beta[-1]), l11.total_a, l11.total_b)
     m = params["model"]
     m["game"] = asdict(layer)
@@ -85,8 +92,8 @@ def fit_params(games: pd.DataFrame, sigma: float, spec=V1_2, seasons=LIKELIHOOD_
     m["margin_dist"] = {"scale": dist.scale, "weights": dist.weights, "shape_scale_close": md["shape_scale_close"],
                         "adopted": md["adopted"], "fit": {"games": int(len(X)), "scale_refit": f"{span} in-sample margins",
                                                           "shape": "ratings-v1 (1999-2015 closes)"}}
-    m["meta"]["selection"] = {"final_features": COLS, "in_sample_mae": float(np.mean(np.abs(e))),
-                              "hc1_se": {c: float(s) for c, s in zip(COLS + ["home"], se)},
+    m["meta"]["selection"] = {"final_features": cols, "in_sample_mae": float(np.mean(np.abs(e))),
+                              "hc1_se": {c: float(s) for c, s in zip(cols + ["home"], se)},
                               "note": f"{design.split(' ')[0]}: {spec.version}'s features, refitted by OLS on {span}"}
     m["meta"]["v1_2" if spec is V1_2 else spec.version.removeprefix("ratings-").replace(".", "_")] = {"design": design}
     return params, X, se

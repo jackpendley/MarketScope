@@ -966,6 +966,13 @@
       "candidates": 2,
       "kept": 1,
       "what": "C3 availability with forecast values passes the rule (not significant); C3b QB term from player value fails"
+    },
+    {
+      "milestone": "ratings-v1.4",
+      "adr": "ADR-105",
+      "candidates": 1,
+      "kept": 0,
+      "what": "Gate 1 on 2023–24 against v1.2 (player-value availability term): fails"
     }
   ]
 }
