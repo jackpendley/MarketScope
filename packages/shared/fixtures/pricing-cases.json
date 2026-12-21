@@ -585,6 +585,48 @@
       "published": 1700,
       "tolerance": 25,
       "source": "Goaty/@holyliquidd, The Quantitative Edge in Sports Pricing (X, 2026-12-17)"
+    },
+    {
+      "id": "se-from-interval-r1",
+      "fn": "standard_error_from_interval",
+      "args": [-0.26, 0.28],
+      "value": 0.13775763336965657,
+      "source": "MarketScope (no published example)"
+    },
+    {
+      "id": "se-from-interval-s1",
+      "fn": "standard_error_from_interval",
+      "args": [0.68, 0.798],
+      "value": 0.030102593958554583,
+      "source": "MarketScope (no published example)"
+    },
+    {
+      "id": "mde-r1",
+      "fn": "minimum_detectable_effect",
+      "args": [0.13775763336965657],
+      "value": 0.3859397493306556,
+      "source": "MarketScope (no published example)"
+    },
+    {
+      "id": "mde-half-point",
+      "fn": "minimum_detectable_effect",
+      "args": [0.25510672846232696],
+      "value": 0.7147032395012141,
+      "source": "MarketScope (no published example)"
+    },
+    {
+      "id": "sample-multiplier-r1",
+      "fn": "sample_multiplier",
+      "args": [0.13775763336965657, 0.03],
+      "value": 165.49943345934366,
+      "source": "MarketScope (no published example)"
+    },
+    {
+      "id": "sample-multiplier-at-mde",
+      "fn": "sample_multiplier",
+      "args": [0.13775763336965657, 0.3859397493306556],
+      "value": 1.0,
+      "source": "MarketScope (no published example)"
     }
   ]
 }

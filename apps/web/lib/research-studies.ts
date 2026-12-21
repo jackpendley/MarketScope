@@ -43,6 +43,9 @@ export type Study = {
   /** Weeks 7–14 (Addendum V): the registered primaries re-scored once on held-out games. */
   confirmations?: Confirmation[];
   confirmationReport?: string;
+  /** The sample behind the primary, for the power line (MS-070). Cards with runner-recorded results
+   * fall back to the runner's games or positions. */
+  sample?: { n: number; unit: string };
 };
 
 type GeneratedResult = {
@@ -111,6 +114,7 @@ export const STUDIES: Study[] = [
     question: "Is the market consensus more accurate at kickoff than six days out?",
     window: "2026 regular season, 77 games",
     status: "no claim",
+    sample: { n: 77, unit: "games" },
     primary: {
       label: "Error 6 days out minus error at the close (points)",
       estimate: "+0.03",
@@ -141,6 +145,7 @@ export const STUDIES: Study[] = [
       "Does the injury part of the model's estimate, from final injury reports, predict results against the closing line?",
     window: "2016–24 regular seasons, 2,367 games",
     status: "no claim",
+    sample: { n: 2367, unit: "games" },
     primary: {
       label: "Result vs the close, per point of the model's injury adjustment",
       estimate: "+0.11",
@@ -160,6 +165,7 @@ export const STUDIES: Study[] = [
       "Does the consensus move between six days out and kickoff when a starter who played last week is ruled Out?",
     window: "2026 weeks 1–6, 77 games, 80 events",
     status: "claim",
+    sample: { n: 77, unit: "games" },
     primary: {
       label: "Line move toward the opponent, per newly-out starter (points)",
       estimate: "+0.40",
@@ -179,6 +185,7 @@ export const STUDIES: Study[] = [
     question: "Is forecast wind under- or over-priced in closing totals?",
     window: "2024–26, 534 outdoor games",
     status: "inconclusive",
+    sample: { n: 534, unit: "games" },
     primary: {
       label: "Actual minus closing total, per mph of forecast wind",
       estimate: "−0.08",
@@ -198,6 +205,7 @@ export const STUDIES: Study[] = [
       "When MarketScope Ratings disagree with the closing line, does the result lean toward the ratings?",
     window: "2016–24 regular seasons",
     status: "no claim",
+    sample: { n: 2367, unit: "games" },
     primary: {
       label: "Result vs the close, per point of rating gap",
       estimate: "+0.12",
@@ -216,6 +224,7 @@ export const STUDIES: Study[] = [
     question: "Does the market overrate teams that have won more than their play deserved?",
     window: "2016–24, from week 5",
     status: "no claim",
+    sample: { n: 1796, unit: "games" },
     primary: {
       label: "Result vs the close, per win of luck difference",
       estimate: "−0.02",
@@ -234,6 +243,7 @@ export const STUDIES: Study[] = [
       "Does blending the model's win probability with the closing market beat the market alone?",
     window: "2023–24, 570 games (walk-forward)",
     status: "no claim",
+    sample: { n: 570, unit: "games" },
     primary: {
       label: "Blend Brier minus close Brier",
       estimate: "+0.0026",
@@ -253,6 +263,7 @@ export const STUDIES: Study[] = [
       "Does an offense keep more of its level into next season when its play-caller stays, holding the QB fixed?",
     window: "2016–24, 256 team-season pairs",
     status: "no claim",
+    sample: { n: 256, unit: "team-season pairs" },
     primary: {
       label: "Extra carryover with the same play-caller",
       estimate: "+0.02",
@@ -279,6 +290,7 @@ export const MARKET_STUDIES: Study[] = [
       "When Pinnacle and a US retail book make the same spread change within an hour, which one changes first?",
     window: "2026 weeks 1–6, 91 games, 216 matched Pinnacle–retail changes",
     status: "claim",
+    sample: { n: 91, unit: "games" },
     primary: {
       label: "Share of matched changes where Pinnacle moved first (claim if above 0.5)",
       estimate: "0.741",
@@ -310,6 +322,7 @@ export const MARKET_STUDIES: Study[] = [
       "A minute after Pinnacle moves, a retail book still shows the old number on the side Pinnacle moved toward. Does taking it beat Pinnacle's close?",
     window: "2026 weeks 1–6, 1,450 cases in 89 games",
     status: "claim",
+    sample: { n: 89, unit: "games" },
     primary: {
       label: "Mean closing-line value (points)",
       estimate: "+0.44",
@@ -353,6 +366,7 @@ export const MARKET_STUDIES: Study[] = [
       "When three of seven books move the spread the same way within ten minutes, does Pinnacle keep moving that way until kickoff?",
     window: "2026 weeks 1–6, 120 episodes",
     status: "claim",
+    sample: { n: 120, unit: "episodes" },
     primary: {
       label: "Pinnacle's further move to the close, in the steam direction (points)",
       estimate: "+0.17",
@@ -384,6 +398,7 @@ export const MARKET_STUDIES: Study[] = [
     window:
       "2026 weeks 3–6, walk-forward (each week predicted from earlier weeks), 244 game-horizons",
     status: "no claim",
+    sample: { n: 244, unit: "game-horizons" },
     primary: {
       label: "Log loss, model minus class-frequency baseline (negative = better)",
       estimate: "+0.417",
@@ -412,6 +427,7 @@ export const MARKET_STUDIES: Study[] = [
       "Can a model find retail numbers whose price beats Pinnacle's no-vig close, once the value of each half-point (3 and 7 above all) is counted?",
     window: "2026 weeks 3–6, walk-forward, 1,892 book-side-horizons",
     status: "no claim",
+    sample: { n: 1892, unit: "book-side-horizons" },
     primary: {
       label: "Mean value per unit of the model's selections (Pinnacle's no-vig close)",
       estimate: "+0.000",
@@ -438,6 +454,7 @@ export const MARKET_STUDIES: Study[] = [
       "When teams file game-status designations (by 4 pm ET, two days before most games), does Pinnacle move on starters newly ruled Out?",
     window: "2026 weeks 2–6, 76 games, 95 newly-out starters",
     status: "no claim",
+    sample: { n: 76, unit: "games" },
     primary: {
       label: "Pinnacle's move inside the report window per net newly-out starter (points)",
       estimate: "+0.02",
@@ -466,6 +483,7 @@ export const MARKET_STUDIES: Study[] = [
       "When Pinnacle moves on injury news inside the report window, are the retail numbers left behind worth taking at their price?",
     window: "2026 weeks 2–6, 18 cases (gate: 50)",
     status: "inconclusive",
+    sample: { n: 18, unit: "cases" },
     primary: {
       label: "Mean price-aware value per unit of the lagging numbers",
       estimate: "−0.003",
@@ -494,6 +512,7 @@ export const MARKET_STUDIES: Study[] = [
       "When a retail book first posts a game at a better number than Pinnacle's at that moment, is it worth taking at its price?",
     window: "2026 weeks 1–6, 21 openers (books mostly open at Pinnacle's number)",
     status: "no claim",
+    sample: { n: 21, unit: "openers" },
     primary: {
       label: "Mean value per unit against Pinnacle's no-vig close",
       estimate: "−0.023",
@@ -517,6 +536,7 @@ export const MARKET_STUDIES: Study[] = [
       "A minute after Pinnacle moves a total, a retail book still shows the old one. Is it worth taking at its price?",
     window: "2026 weeks 1–6, 1,286 cases",
     status: "no claim",
+    sample: { n: 1286, unit: "cases" },
     primary: {
       label: "Mean value per unit against Pinnacle's no-vig close",
       estimate: "−0.018",
@@ -545,6 +565,7 @@ export const MARKET_STUDIES: Study[] = [
       "On Novig, ProphetX and Kalshi, where other traders set the price and margins are thin, is an old line left up after Pinnacle moves worth taking after fees?",
     window: "2026 weeks 1–6, 1,715 cases with at least 100 available",
     status: "no claim",
+    sample: { n: 1715, unit: "cases" },
     primary: {
       label: "Mean value per unit after fees (Pinnacle's no-vig close)",
       estimate: "−0.012",
@@ -609,6 +630,7 @@ export const MARKET_STUDIES: Study[] = [
       "If each six-point teaser leg is priced with the fair-value model instead of Wong's fixed ranges, do the selected legs clear the −125 break-even (74.5%)?",
     window: "2023–25 out of sample, 243 legs (model fitted on earlier seasons only)",
     status: "no claim",
+    sample: { n: 243, unit: "legs" },
     primary: {
       label: "Win rate of model-selected legs (claim if above 0.745)",
       estimate: "0.745",

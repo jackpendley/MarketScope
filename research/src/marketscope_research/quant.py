@@ -221,6 +221,32 @@ def trades_needed(edge: float, sd: float, z: float = 2.33) -> float:
     return (z * sd / edge) ** 2
 
 
+Z_95 = 1.959963984540054  # two-sided 5%
+Z_POWER_80 = 0.8416212335729143  # 80% power
+
+
+def standard_error_from_interval(low: float, high: float, z: float = Z_95) -> float:
+    """Standard error implied by a symmetric 95% interval: (high - low) / (2 * 1.96)."""
+    if not (high > low and z > 0):
+        raise ValueError("need high > low and z > 0")
+    return (high - low) / (2 * z)
+
+
+def minimum_detectable_effect(se: float, z_alpha: float = Z_95, z_power: float = Z_POWER_80) -> float:
+    """Smallest true effect a test with this standard error detects with 80% power (two-sided 5%)."""
+    if se <= 0:
+        raise ValueError("standard error must be positive")
+    return (z_alpha + z_power) * se
+
+
+def sample_multiplier(se: float, effect: float, z_alpha: float = Z_95, z_power: float = Z_POWER_80) -> float:
+    """How many times larger the sample must be to detect `effect` with 80% power, assuming the
+    standard error shrinks with the square root of the sample: ((z_a + z_b) * se / effect)^2."""
+    if effect <= 0:
+        raise ValueError("effect must be positive")
+    return (minimum_detectable_effect(se, z_alpha, z_power) / effect) ** 2
+
+
 # --- checks --------------------------------------------------------------------------------------
 
 def _check_p(p: float) -> None:

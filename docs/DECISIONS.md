@@ -2185,3 +2185,38 @@ The first `place-openers` run placed 13 positions using first quotes from 2026-1
   - all carry the CC-BY-SA notice for FTN-derived values.
 
 **Consequences.** Jack now has a points-based value for every player at every position, built from who was on the field. The data supports it as a measurement: values are on the points scale and the QB and offense values are stable. It doesn't yet support it as a forecasting gain beyond v1.2's simpler availability term.
+
+## ADR-092 — Evidence levels and power on every research card (MS-070) (2026-12-21)
+
+**Context.** One of the two quant notes (ADR-090) ranks evidence in four levels. Many `/research` results end "inconclusive" or "no claim" without saying whether the sample could ever have found the effect. The ROADMAP plan had the runners record `sd`, `n` and power fields. That means re-running every registered runner, and with the lake rebuilt since, the registered numbers could move.
+
+**Decision.**
+
+- **Derived, not re-run.** `apps/web/lib/evidence.ts` reads only what each card already shows:
+  - status, estimate, 95% interval and threshold;
+  - confirmations;
+  - its sample: a new `sample` field on hand-entered cards, else the runner's recorded games or positions.
+
+  The standard error is (high − low)/3.92. That is approximate for percentile-bootstrap intervals, and the page says so.
+
+- **Power line.** The minimum detectable effect (80% power, two-sided 5%) = 2.80 × SE. For results whose interval contains the threshold, it adds the sample needed to detect an effect the size of the estimate: n × (2.80·SE/|estimate − threshold|)², assuming SE ∝ 1/√n. Above 100 times the sample, it says "out of reach".
+- **Ladder** (`EVIDENCE_LEVELS`):
+  - 0: not measured;
+  - 1: no claim;
+  - 2: discovery (the card's registered claim was met, t ≥ 1.96);
+  - 3: strong discovery (t ≥ 3, the many-tests bar);
+  - 4: confirmed out of sample (a registered confirmation met and surviving Holm).
+
+  Levels follow the card's own status, never the interval alone. A result withdrawn after checks (A1, C2) stays at 1 even though its interval excludes zero.
+
+- **Shared maths.** `standardErrorFromInterval`, `minimumDetectableEffect` and `sampleMultiplier` join the quant core in both languages, held to the fixture (68 cases).
+- **Standing rule.** Every new addendum states the effect worth finding, its noise, the sample it needs, and whether the window can reach it (`research/PREREGISTRATION.md`, after Addendum X).
+
+**Result on today's cards:**
+
+- level 4: S1, S2, S3; level 2: R2w;
+- the rest are at 1;
+- R4 would need about 9,700 games to detect an effect its size;
+- R1, R5, R7, M2, I2 and W2 estimate effects too small to ever detect.
+
+**Consequences.** The ladder is the bar a strategy must clear before any sizing in MS-072. A Kelly stake is only computed for a result at level 4.

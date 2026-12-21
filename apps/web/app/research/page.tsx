@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  EVIDENCE_LEVELS,
+  evidenceFor,
+  levelCounts,
+  powerSentence,
+  type EvidenceLevel,
+} from "@/lib/evidence";
+import {
   MARKET_STUDIES,
   PREREGISTRATION,
   STUDIES,
@@ -17,6 +24,32 @@ const STATUS_STYLE: Record<StudyStatus, string> = {
   inconclusive: "border-warn/40 bg-warn/10 text-warn",
   "waiting for data": "border-line bg-surface text-subtle",
 };
+
+const LEVEL_STYLE: Record<EvidenceLevel, string> = {
+  0: "border-line text-subtle",
+  1: "border-line text-muted",
+  2: "border-accent/40 text-accent",
+  3: "border-accent/60 text-accent",
+  4: "border-best/50 text-best",
+};
+
+function EvidenceRow({ s }: { s: Study }) {
+  const e = evidenceFor(s);
+  if (e.level === 0) return null;
+  const power = powerSentence(e);
+  return (
+    <div className="space-y-1 text-xs" data-testid={`evidence-${s.id}`}>
+      <span
+        className={`inline-block rounded border px-2 py-0.5 font-medium ${LEVEL_STYLE[e.level]}`}
+        title={EVIDENCE_LEVELS[e.level].meaning}
+      >
+        Evidence level {e.level} of 4: {EVIDENCE_LEVELS[e.level].label}
+        {e.notConfirmed ? " · not confirmed on held-out weeks" : ""}
+      </span>
+      {power && <p className="text-muted">{power}</p>}
+    </div>
+  );
+}
 
 function StudyCard({ s }: { s: Study }) {
   return (
@@ -42,6 +75,7 @@ function StudyCard({ s }: { s: Study }) {
           </span>
         </div>
       )}
+      <EvidenceRow s={s} />
       {s.confirmations && s.confirmations.length > 0 && (
         <div className="space-y-2 rounded border border-accent/30 bg-accent/5 px-3 py-2 text-sm">
           <span className="block text-xs font-medium uppercase tracking-wide text-muted">
@@ -101,6 +135,39 @@ function StudyCard({ s }: { s: Study }) {
   );
 }
 
+function EvidenceLadder() {
+  const levels = levelCounts([...STUDIES, ...MARKET_STUDIES]);
+  return (
+    <section
+      aria-labelledby="evidence-ladder"
+      className="max-w-3xl space-y-2 rounded-lg border border-line bg-surface px-4 py-3"
+    >
+      <h2 id="evidence-ladder" className="text-sm font-semibold">
+        How strong is each result?
+      </h2>
+      <p className="text-sm text-muted">
+        Every card shows its level on a four-step ladder. A result moves up one step at a time, and
+        only the top step counts as evidence of something real. Each card also says how large an
+        effect its sample could detect, and for open questions, how much more data would settle
+        them. Both are read from the card&apos;s own 95% interval (an approximation for bootstrap
+        intervals), so no registered number changes.
+      </p>
+      <ol className="space-y-1 text-sm">
+        {([1, 2, 3, 4] as const).map((l) => (
+          <li key={l}>
+            <span className="font-medium">
+              {l}. {EVIDENCE_LEVELS[l].label}
+            </span>{" "}
+            <span className="text-muted">
+              ({levels[l]} {levels[l] === 1 ? "study" : "studies"}): {EVIDENCE_LEVELS[l].meaning}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 export default function ResearchPage() {
   const counts = [...STUDIES, ...MARKET_STUDIES].reduce<Record<string, number>>(
     (acc, s) => ({ ...acc, [s.status]: (acc[s.status] ?? 0) + 1 }),
@@ -130,6 +197,7 @@ export default function ResearchPage() {
           data.
         </p>
       </div>
+      <EvidenceLadder />
       <section className="space-y-3" aria-labelledby="sharp-market">
         <h2 id="sharp-market" className="text-lg font-semibold tracking-tight">
           Sharp-market studies

@@ -19,8 +19,11 @@ import {
   lockSum,
   logLoss,
   middleBreakEven,
+  minimumDetectableEffect,
   powerK,
+  sampleMultiplier,
   shinZ,
+  standardErrorFromInterval,
   tradesNeeded,
   tStat,
 } from "./pricing";
@@ -58,6 +61,9 @@ const FUNCTIONS: Record<string, (...args: any[]) => number | number[]> = {
   brier_skill: brierSkill,
   t_stat: tStat,
   trades_needed: tradesNeeded,
+  standard_error_from_interval: standardErrorFromInterval,
+  minimum_detectable_effect: minimumDetectableEffect,
+  sample_multiplier: sampleMultiplier,
 };
 
 const cases = contract.cases as Case[];
