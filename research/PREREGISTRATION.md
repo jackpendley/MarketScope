@@ -1252,6 +1252,112 @@ intervals; seasons as stated):
 portfolio as a hypothetical strategy with price-aware CLV. Nothing here is advice. Positive discovery that
 is underpowered on 2022–25 is the case for buying The Odds API's 2020–25 history (Jack's gate).
 
+## Addendum Y (2026-12-21): MS-073 favourite–longshot bias at the NFL close, 2016–2026
+
+Committed before any MS-073 code was written and before any price was joined to a result. Only prices were
+read:
+
+- **Coverage:** nflverse closing moneylines exist for every final game 2016–2026 except one 2017 game and
+  the 2026 games not yet final.
+- **Margin:** the two prices add to 102.3–104.7% for 98% of games (median 102.9%). One 2020 close adds to
+  less than 100%: it has no margin to remove and is excluded.
+- **Spread of devigged probabilities:** the logit of the home side's Shin probability has an SD of 0.87.
+- **Lake:** ten venues have moneylines for 209 games of 2026.
+- **Power:** the figures below were computed from those prices alone, with results simulated from the
+  prices themselves.
+
+Known going in:
+
+- the fair-value engine chose Shin over multiplicative and power devig on 2026 sharp prices (MS-053);
+- by construction, Shin and power move margin off the favourite and onto the longshot (`test_fair_value`).
+
+Nothing here has looked at whether favourites actually win more often than their prices say.
+
+The question, from the two quant notes behind Phase 17 (ADR-090): do NFL closing moneylines overprice
+longshots and underprice favourites? If so, where does the margin sit, and is the bias large enough to
+survive the price?
+
+**Data.**
+
+- **Games:** every final NFL game (regular season and playoffs) with both nflverse closing moneylines and a
+  margin (implied probabilities adding to more than 1). Ties are excluded.
+- **Fair probability:** p, the home side's Shin probability from the two closing prices (`quant.devig`,
+  the engine's method). The outcome is the home team winning.
+- **Discovery: 2016–22** (1,904 games).
+- **Confirmation: 2023–26** (1,078 games final today; at confirmation, every game final before that run).
+- **Order of runs:**
+  - Discovery runs first and its report is committed.
+  - Confirmation then runs the same code, unchanged.
+  - The runner refuses results from 2023 on in the discovery phase.
+
+**Intervals.**
+
+- **Seven or more seasons:** a season-block bootstrap (the evaluation protocol; 2,000 resamples, seed 2026).
+- **Fewer than seven seasons:** a bootstrap of whole season-weeks.
+
+  With four seasons, a season-block bootstrap has only 35 distinct resamples, and its percentile interval
+  stops being a 95% interval. Games in one week share weather, news and market conditions, so the week is
+  the cluster.
+
+- **Labels:** 2025 and 2026 are labelled, and confirmation is also reported without 2026, which is
+  incomplete.
+
+**Y1, calibration slope (primary).**
+
+- **Model:** a logistic regression of home win on logit(p), with an intercept.
+- **Reading the slope b:**
+  - b > 1 is the favourite–longshot bias: favourites win more often than their price says, longshots less.
+  - b < 1 is the reverse.
+  - The intercept measures any home bias left after devig.
+- **Discovery:** claim if the season-block 95% interval of b excludes 1. The direction is reported.
+- **Confirmation:** met if the week-block 95% interval of b on 2023–26 excludes 1 in the discovered
+  direction. It is a family of one, so Holm leaves it unchanged.
+
+**Y2, where the margin sits** (descriptive, no claim):
+
+- mean log loss and Brier score of the multiplicative, power and Shin probabilities, with intervals for
+  the differences;
+- the calibration slope of each method.
+
+**Y3, calibration by price** (descriptive): the favourite's win rate minus its Shin probability, with
+intervals, in favourite-probability bands 50–60%, 60–70%, 70–80% and 80%+.
+
+**Y4, is the bias a strategy?** (descriptive, at the nflverse closing price; a close is not a price
+anyone could be sure to take):
+
+- return per unit backing every side with Shin p ≥ 0.70;
+- return per unit backing every side with Shin p ≤ 0.30;
+- each beside the return a fair price would give (−1.8% and −6.6% in discovery: Shin's margin split).
+
+**Y5, venues in 2026** (descriptive):
+
+- **Price used:** each lake venue's last active moneyline before kickoff, on the games every venue priced:
+  Pinnacle, Circa, Caesars, DraftKings, FanDuel, Hard Rock, Bookmaker, Kalshi, Novig and ProphetX.
+- **Devig:** Shin where the two prices carry a margin; otherwise multiplicative normalisation (exchange
+  prices can add to 100% or less).
+- **Measures:** Y1's slope and Y3's bands per venue, with week-block intervals.
+- **Home and away:** taken from the lake's existing mapping (MS-054's), checked against the nflverse close.
+- **Polymarket** joins after MS-075 if Jack approves its terms.
+
+**Power.**
+
+- **Y1:**
+  - **Discovery:** the slope's standard error from the prices is about 0.065, so the minimum effect
+    detectable at 80% power is about 0.18. That is a slope of 1.18 (favourites priced at 70% winning about
+    73%) or 0.82. The season-block interval is wider than this.
+  - **Confirmation:** SE 0.086, minimum detectable effect about 0.24.
+  - **What this means:** a real but smaller bias will probably be missed, so a result without a claim will
+    be reported as "not detected at this power", not as "no bias".
+- **Y2:** if Shin's probabilities were exactly right, its log loss would beat multiplicative's by about
+  0.0001 per game in discovery, against a standard error of 0.0003. That is why Y2 makes no claim.
+- **Y4:** detectable returns are about 5.5 points (favourites) and 19 points (longshots) in discovery. A
+  plausible bias cannot clear the margin by that much at this sample size, so Y4 is descriptive.
+- **Y5:** about 200 games per venue gives a slope SE near 0.17. It is descriptive only.
+
+**Registry.** Y1 is the only claim rule (`trials_registry.json`, ADR-094). Y2–Y5 are reported with
+intervals and make no claim. Nothing here is advice or a strategy. A confirmed Y1 is a statement about how
+closing prices are calibrated, and the fair-value engine's Shin choice would be re-checked against it.
+
 ## Standing rule (2026-12-21): a power statement in every new addendum (MS-070, ADR-092)
 
 From now on every addendum states, before any data is touched:
