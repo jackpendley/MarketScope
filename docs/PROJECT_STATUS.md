@@ -1,6 +1,6 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-21 (session 5: news feeds, game-day timing, ratings-v1.2 live as a candidate, MS-063–068 studies, player value for every position, the model against the line, the kickoff-window fix). A parallel session works Phase 17 (MS-069+): ADR numbers are split, odd from 093 for this line of work and even from 092 for Phase 17._
+_Rewrite this file at the end of every session. Last updated: 2026-12-21 (session 5, later: American spelling sweep, MS-067 QB diagnostics, MS-067b, MS-068 confirmed on free 2022–24 openers; earlier: news feeds, game-day timing, ratings-v1.2 live as a candidate, MS-063–068 studies, player value for every position, the model against the line, the kickoff-window fix). A parallel session works Phase 17 (MS-069+): ADR numbers are split, odd from 093 for this line of work and even from 092 for Phase 17._
 
 ## Current milestone
 
@@ -25,6 +25,9 @@ _Rewrite this file at the end of every session. Last updated: 2026-12-21 (sessio
   - the line moves toward the model from the opener (+0.38 per point, every season), and CLV grows with the disagreement;
   - hypothetical returns are positive only at 5+ points (59 games).
   - The forward test runs in the paper portfolio: `place-openers`, strategies `model-edge-open-3/-5/-prop`, stake column (migration 0027). It counts only positions placed within 12 h of their quote, so the first 13 are excluded.
+- **QB diagnostics → MS-067b (ADR-091 amendment, ADR-093):** MS-067's values are forecast-scale (on the points scale out of sample, compressed ~3.7× in-season). MS-067b's season value fixes the Tagovailoa artifact (21st, Mahomes 4th) but is still compressed 2.8× for QBs; C3 (forecast-value availability) passes the rule, not significant; C3b (QB term from player value) fails. ratings-v1.4 is to be pre-registered from C3 only.
+- **MS-068 confirmation (Addendum AA, ADR-095):** free 2022–25 openers. AusSportsBetting's spreadsheet (Jack downloaded it; bet365 2022–24 eligible, betr 2025 not) and one approved ESPN pull (~850 requests; ESPN BET openers from Nov 2023; 2025 ineligible). E2 (the line moves toward the model, +0.23) and D3 (line-move CLV +0.8 to +1.2) confirmed on 2022–24; E2-5 (return at 5+) not (+7.9%, 77 bets). Bridge: the effect needs early openers. The Odds API ($59) stays optional, for Pinnacle openers at a fixed lead time.
+- **American spelling** across the repo (#137); CLAUDE.md carries the rule.
 - **Evaluation protocol** (a9d5b45): rolling origin with test seasons 2019–26 and season-block intervals, for every new study.
 - **/research** shows MS-063–068 cards on the MS-070 evidence ladder.
 - **Phase 17 (parallel session):** MS-069 quant core (ADR-090), MS-070 evidence layer (ADR-092), MS-071 trials ledger (ADR-094) and MS-072 sizing and risk (ADR-096: hypothetical quarter-Kelly at the record and at the defensible rate, sized only at level 4, so 0 today; a week-block bootstrap fan on `/portfolio`; the `/methods` page and calculator) and MS-073 favorite–longshot (Addendum Y, ADR-098: no bias detected at the close, slope 1.03 in both periods) and MS-074 locks and middles (Addendum Z, descriptive, ADR-100: shopping cuts the margin to 1.9–3.4%; middles land 4.1% against an 8.2% break-even; locks unverified) merged. The ledger: 69 registered claim rules, 68 run, 13 claims against about 1.7 expected by chance, 4 confirmed (S1, S2, S3, S2b), 3 not, 6 waiting (R2w and MS-068). **Every new addendum adds its rules to `research/trials_registry.json`** (a test fails otherwise). MS-074's second run is due after week 18; MS-075 planned: Polymarket lake after Jack approves its terms.
@@ -339,6 +342,8 @@ _Rewrite this file at the end of every session. Last updated: 2026-12-21 (sessio
 - **GitHub occasionally never builds a PR's merge ref** (#100: mergeable stayed UNKNOWN, no CI). Closing and reopening didn't help, and neither did an empty commit; a new PR from a new branch did.
 
 ## Next task
+
+0. **ratings-v1.4 pre-registration** from MS-067b's C3 (forecast-value availability; QB term stays EPA-based), then the player-value site pages (forecast value headline, season value as a within-position ranking).
 
 1. **After Christmas (2026-12-25/26):** check every game got one `post_inactives` estimate per live version, between its inactives and kickoff. Check that ratings refreshed after each window.
 2. **ratings-v1.4 pre-registration:** v1.2 with MS-067's player-value availability term; rolling-origin gate 1; live as a candidate.

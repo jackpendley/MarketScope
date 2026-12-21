@@ -45,16 +45,26 @@ def test_registry_is_consistent():
 def test_confirmed_claims_match_the_confirmation_family():
     """The registry's confirmed claims are exactly the family's claims that survive Holm."""
     survived = {k.split()[-1] for k, v in FAMILY.items() if v.get("claimed") and v.get("holm")}
-    confirmed = {t["id"] for t in REG["tests"] if t["confirmation"] == "met"}
+    confirmed = {t["id"] for t in REG["tests"] if t["confirmation"] == "met" and not t.get("confirmed_by")}
     assert confirmed == survived
+
+
+def test_later_confirmations_match_their_run_records():
+    """A claim confirmed by a later addendum (confirmed_by) says what that runner's run record says."""
+    records = {"AA": store.REPO / "research/reports/ms068-confirmation.run.json"}
+    for t in REG["tests"]:
+        if t.get("confirmed_by"):
+            rec = json.loads(records[t["confirmed_by"]].read_text())
+            met = rec["family"][f"{t['confirmed_by']}-{t['id']}"]["met"]
+            assert t["confirmation"] == ("met" if met else "not met"), t["id"]
 
 
 def test_summary_counts():
     s = trials.summarize(REG)
-    assert (s["registered"], s["run"], s["claims"]) == (74, 68, 13)
-    assert s["confirmed"] == ["S1", "S2", "S3", "S2b"]
-    assert set(s["not_confirmed"]) == {"MS-057", "C2", "A1"}
-    assert s["expected_by_chance"] == pytest.approx(67 * 0.025, abs=0.05)
+    assert (s["registered"], s["run"], s["claims"]) == (74, 73, 17)
+    assert s["confirmed"] == ["S1", "S2", "S3", "S2b", "E2", "D3-0.5", "D3-1.0", "D3-1.5"]
+    assert set(s["not_confirmed"]) == {"MS-057", "C2", "A1", "E2-5"}
+    assert s["expected_by_chance"] == pytest.approx(72 * 0.025, abs=0.05)
     assert s["model_gates"] == {"studies": 11, "candidates": 36, "kept": 9}
 
 

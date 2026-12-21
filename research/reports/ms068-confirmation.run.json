@@ -1,0 +1,85 @@
+{
+  "corrections": [],
+  "family": {
+    "AA-D3-0.5": {
+      "hi": 1.0403215785459237,
+      "holm": 0.0,
+      "lo": 0.5779639088248028,
+      "met": true,
+      "n": 489,
+      "p": 0.0,
+      "value": 0.8241308793456033
+    },
+    "AA-D3-1.0": {
+      "hi": 1.299247104247104,
+      "holm": 0.0,
+      "lo": 0.5869360902255639,
+      "met": true,
+      "n": 248,
+      "p": 0.0,
+      "value": 0.9616935483870968
+    },
+    "AA-D3-1.5": {
+      "hi": 1.8094837198929519,
+      "holm": 0.002,
+      "lo": 0.47188420421075594,
+      "met": true,
+      "n": 107,
+      "p": 0.001,
+      "value": 1.1869158878504673
+    },
+    "AA-E2": {
+      "hi": 0.31187390248654945,
+      "holm": 0.0,
+      "lo": 0.1540133623474085,
+      "met": true,
+      "n": 854,
+      "p": 0.0,
+      "value": 0.2313694170569079
+    },
+    "AA-E2-5": {
+      "hi": 0.27401660839160824,
+      "holm": 0.402,
+      "lo": -0.11590909090909089,
+      "met": false,
+      "n": 77,
+      "p": 0.402,
+      "value": 0.07910271546635184
+    }
+  },
+  "generated_at": "2026-12-21T18:56:21+00:00",
+  "git_commit": "bbc8686605eff8f59b0fd69fca5066b1c339d478",
+  "git_dirty": false,
+  "inputs": [
+    {
+      "games": 3033,
+      "seasons": [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+      "table": "nfl_games"
+    },
+    {
+      "file": "fixtures/aussportsbetting/local/nfl.xlsx",
+      "games": 2969
+    },
+    {
+      "dir": "fixtures/espn/local",
+      "games": 626
+    }
+  ],
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "primary": {
+    "2022": "AusSportsBetting",
+    "2023": "AusSportsBetting",
+    "2024": "AusSportsBetting"
+  },
+  "python": "3.11.6",
+  "study": "ms068-confirmation",
+  "variants_tested": 5
+}

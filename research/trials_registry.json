@@ -617,8 +617,9 @@
       "phase": "single",
       "run": true,
       "claim": true,
-      "confirmation": "pending",
-      "note": "2019–21 and 2026; forward paper test running (ADR-089)."
+      "confirmation": "met",
+      "note": "2019–21 and 2026; forward paper test running (ADR-089). Addendum AA (2022–24): met.",
+      "confirmed_by": "AA"
     },
     {
       "id": "E2-1",
@@ -673,8 +674,9 @@
       "phase": "single",
       "run": true,
       "claim": true,
-      "confirmation": "pending",
-      "note": "59 bets; season-block p unreliable with four clusters (ADR-089)."
+      "confirmation": "not met",
+      "note": "59 bets; season-block p unreliable with four clusters (ADR-089). Addendum AA (2022–24): not met.",
+      "confirmed_by": "AA"
     },
     {
       "id": "D3-0.5",
@@ -685,7 +687,9 @@
       "phase": "single",
       "run": true,
       "claim": true,
-      "confirmation": "pending"
+      "confirmation": "met",
+      "confirmed_by": "AA",
+      "note": "Addendum AA (2022–24): met."
     },
     {
       "id": "D3-1.0",
@@ -696,7 +700,9 @@
       "phase": "single",
       "run": true,
       "claim": true,
-      "confirmation": "pending"
+      "confirmation": "met",
+      "confirmed_by": "AA",
+      "note": "Addendum AA (2022–24): met."
     },
     {
       "id": "D3-1.5",
@@ -707,7 +713,9 @@
       "phase": "single",
       "run": true,
       "claim": true,
-      "confirmation": "pending"
+      "confirmation": "met",
+      "confirmed_by": "AA",
+      "note": "Addendum AA (2022–24): met."
     },
     {
       "id": "D4-1",
@@ -805,9 +813,10 @@
       "name": "The market moves toward the model from the opener (2022–25 confirmation)",
       "kind": "primary",
       "phase": "confirmation",
-      "run": false,
-      "claim": false,
-      "confirmation": "none"
+      "run": true,
+      "claim": true,
+      "confirmation": "none",
+      "note": "Slope +0.231 (+0.154 to +0.312) on 2022–24 (AusSportsBetting/bet365 openers; 2025 ineligible). Bridge on 2019–21 with the same source: +0.010; ESPN BET openers: +0.055."
     },
     {
       "id": "AA-E2-5",
@@ -816,9 +825,10 @@
       "name": "Return betting |edge| ≥ 5 at the opener (2022–25 confirmation)",
       "kind": "family",
       "phase": "confirmation",
-      "run": false,
+      "run": true,
       "claim": false,
-      "confirmation": "none"
+      "confirmation": "none",
+      "note": "+7.9% (−11.6% to +27.4%), 77 bets: underpowered, as registered."
     },
     {
       "id": "AA-D3-0.5",
@@ -827,9 +837,10 @@
       "name": "CLV betting the predicted move when |prediction| ≥ 0.5 (2022–25 confirmation)",
       "kind": "family",
       "phase": "confirmation",
-      "run": false,
-      "claim": false,
-      "confirmation": "none"
+      "run": true,
+      "claim": true,
+      "confirmation": "none",
+      "note": "CLV +0.82 points (+0.58 to +1.04)."
     },
     {
       "id": "AA-D3-1.0",
@@ -838,9 +849,10 @@
       "name": "CLV betting the predicted move when |prediction| ≥ 1.0 (2022–25 confirmation)",
       "kind": "family",
       "phase": "confirmation",
-      "run": false,
-      "claim": false,
-      "confirmation": "none"
+      "run": true,
+      "claim": true,
+      "confirmation": "none",
+      "note": "CLV +0.96 points (+0.59 to +1.30)."
     },
     {
       "id": "AA-D3-1.5",
@@ -849,9 +861,10 @@
       "name": "CLV betting the predicted move when |prediction| ≥ 1.5 (2022–25 confirmation)",
       "kind": "family",
       "phase": "confirmation",
-      "run": false,
-      "claim": false,
-      "confirmation": "none"
+      "run": true,
+      "claim": true,
+      "confirmation": "none",
+      "note": "CLV +1.19 points (+0.47 to +1.81)."
     }
   ],
   "best_of": [
