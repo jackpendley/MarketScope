@@ -7,6 +7,7 @@ import {
   FIXES_PROFILE,
   importLineMoves,
   lineMovesJobKey,
+  thinStoredExchangeMoves,
 } from "./line-moves-import";
 import { importFixture } from "./oddspapi-import";
 import type { OddsPapiFixture } from "./providers/oddspapi/client";
@@ -359,5 +360,31 @@ describe("crossCheckSnapshots", () => {
     await sql`UPDATE line_moves SET price1 = -150 WHERE bookmaker_key = 'pinnacle' AND market_type = 'h2h'`;
     const pinnacle = (await crossCheckSnapshots(db)).find((r) => r.bookmakerKey === "pinnacle")!;
     expect(pinnacle.matched).toBeLessThan(pinnacle.snapshots);
+  });
+});
+
+describe("thinning stored exchange moves", () => {
+  it("keeps the last row per 15 minutes for exchanges only, and only with apply", async () => {
+    await importLineMoves({ db, client: fakeClient(), markets }, fixture);
+    await importLineMoves({ db, client: fakeClient(), markets }, fixture, EXCHANGES_PROFILE);
+    const [ex] = await sql<{ event_id: string }[]>`
+      DELETE FROM line_moves WHERE bookmaker_key IN ('novig', 'prophetx', 'kalshi') RETURNING event_id`;
+    const books = await db.$count(lineMoves);
+    const times = ["12:00:00", "12:07:00", "12:14:59.999", "12:15:00", "13:00:00"];
+    for (const book of ["novig", "pinnacle"])
+      for (const t of times)
+        await sql`INSERT INTO line_moves (event_id, bookmaker_key, market_type, changed_at, point, price1, price2, source)
+          VALUES (${ex!.event_id}, ${book}, 'totals', ${`2026-10-05T${t}Z`}, 44.5, -110, -110, 'oddspapi')`;
+
+    const expected = [{ bookmakerKey: "novig", before: 5, kept: 3 }];
+    expect(await thinStoredExchangeMoves(db)).toEqual(expected);
+    expect(await db.$count(lineMoves)).toBe(books + 10); // a report deletes nothing
+
+    expect(await thinStoredExchangeMoves(db, { apply: true })).toEqual(expected);
+    const left = await sql<{ t: string }[]>`
+      SELECT to_char(changed_at AT TIME ZONE 'UTC', 'HH24:MI:SS.MS') AS t FROM line_moves
+      WHERE bookmaker_key = 'novig' ORDER BY changed_at`;
+    expect(left.map((r) => r.t)).toEqual(["12:14:59.999", "12:15:00.000", "13:00:00.000"]);
+    expect(await db.$count(lineMoves)).toBe(books + 5 + 3); // Pinnacle keeps every change
   });
 });

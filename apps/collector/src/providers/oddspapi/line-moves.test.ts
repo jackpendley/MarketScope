@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deriveLineMoves, ghostFixRows, lineAt, type LineMove } from "./line-moves";
+import { deriveLineMoves, ghostFixRows, lineAt, thinToGrid, type LineMove } from "./line-moves";
 import {
   deriveObservations,
   type OddsPapiEntry,
@@ -342,5 +342,44 @@ describe("cross-check with the snapshot transform", () => {
     });
     expect(lineAt(exact, "pinnacle", "totals", "2026-10-11T09:05:00Z")?.price1).toBeNull();
     expect(lineAt(exact, "pinnacle", "totals", "2026-10-11T09:15:00Z")?.price1).toBe(-105);
+  });
+});
+
+describe("thinToGrid", () => {
+  const row = (
+    changedAt: string,
+    price1: number | null,
+    over: Partial<LineMove> = {},
+  ): LineMove => ({
+    bookmakerKey: "novig",
+    market: "spreads",
+    changedAt,
+    point: price1 === null ? null : -3,
+    price1,
+    price2: price1 === null ? null : -110,
+    limit1: null,
+    limit2: null,
+    ...over,
+  });
+  const GRID = 15 * 60_000;
+
+  it("keeps the last real change of each step, suspensions included, in order", () => {
+    const rows = [
+      row("2026-10-11T12:00:00.000Z", 101),
+      row("2026-10-11T12:14:59.999Z", 102),
+      row("2026-10-11T12:15:00.000Z", 103), // a step starts exactly on the quarter hour
+      row("2026-10-11T12:20:00.000Z", null),
+      row("2026-10-11T13:40:00.000Z", 104),
+    ];
+    expect(thinToGrid(rows, GRID)).toEqual([rows[1], rows[3], rows[4]]);
+  });
+
+  it("thins each book and market separately", () => {
+    const rows = [
+      row("2026-10-11T12:00:00.000Z", 101),
+      row("2026-10-11T12:01:00.000Z", 101, { market: "totals", point: 44.5 }),
+      row("2026-10-11T12:02:00.000Z", 101, { bookmakerKey: "kalshi" }),
+    ];
+    expect(thinToGrid(rows, GRID)).toEqual(rows);
   });
 });

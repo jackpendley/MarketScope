@@ -489,6 +489,26 @@ Jack's decisions:
 - [x] **MS-077 Do the ratings find the champion?** (Addendum AB, ADR-099: the champion was top 5 before the playoffs in 15 of 23 seasons, #1 in 2; final #1 in 8 vs Elo 17, because results-based tables count the playoff wins; playoff games within noise across models). A pre-registered addendum: a descriptive champion rank by checkpoint against benchmarks; the predictive endpoints (all playoff games, and bracket P(champion) from pre-playoff ratings) with a power statement; diagnostics feed candidate factors only through the gates.
 - [ ] **MS-078 Backup-QB games in the rating filters** (pre-registered in `ratings/design_ms078.py` before any computation): down-weight unit observations from team-games the established QB didn't start (K1 all, K2 the last two regular-season weeks); rolling origin 2019–26 against ratings-v1.1; kept only for a new pre-registered version. Runner and results next.
 
+## Phase 19 — Every Arizona book, line shopping and +EV tests (MS-090–096, ADR-106+)
+
+Jack's request (2026-12-21): comprehensive book coverage, line shopping across every book and prediction market he can use in Arizona, and research-backed +EV strategies.
+
+Jack's decisions:
+
+- **Cost:** free first. The Odds API's $59 plan only if a confirmed strategy needs it (gate after MS-095).
+- **Books:** filter by any book, plus a "My books" view. Research always considers every book.
+- **Bets and stakes** may be shown on his own account only. The rule change lands with MS-092.
+- **Markets:** spreads, totals and moneylines first, core props after.
+
+- [x] **MS-090 Storage** (ADR-106): exchange line moves every 15 minutes, the full history archived and verified; database size on `/data`. Thinning the rows already in production needs Jack's approval.
+- [ ] **MS-091 All Arizona books, free:** one book catalog with Arizona status; theScore, BetRivers, Bally, Kalshi and ProphetX in the live feed at the same 3 credits; 2026 backfill of the new books in the lake; `/data` separates "not posted yet" from "missing".
+- [ ] **MS-092 My books and `/shop`:** owner role, registered books, best price per exact line with fees and quote age.
+- [ ] **MS-093 Portfolio at real prices:** every book's price stored with each position; a price selector; a log of real bets.
+- [ ] **MS-094 Strategy tests, pre-registered:** crossed +EV, consensus outlier, Pinnacle lean, teaser price shopping, low hold and middles.
+- [ ] **MS-095 +EV finder and game brief** (owner only), with a bonus and boost calculator.
+- [ ] **Paid-data gate:** buy only for a confirmed strategy that needs fresher quotes, live Caesars and Fanatics if OddsPapi declines polling, or props.
+- [ ] **MS-096 Core props** (after the gate).
+
 ## Out of scope until the core works
 
 Props, alternate lines, live betting, bet placement, other leagues, betting splits, CLV tracking, and alerts. (Sharp-book references are done: Pinnacle is a reference book since MS-022.) See spec §5 "Future releases".

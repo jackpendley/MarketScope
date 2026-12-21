@@ -102,3 +102,13 @@ export function collectionStatus(
     ageMinutes: Math.round(ageMinutes),
   };
 }
+
+/** The hosting plan's database limit (Supabase free plan, checked 2026-12-21). */
+export const DATABASE_LIMIT_MB = 500;
+const DATABASE_WARN_SHARE = 0.8;
+
+export function databaseUsage(bytes: number): { mb: number; share: number; nearLimit: boolean } {
+  const mb = bytes / 1024 ** 2; // as Postgres' pg_size_pretty counts
+  const share = mb / DATABASE_LIMIT_MB;
+  return { mb: Math.round(mb), share, nearLimit: share >= DATABASE_WARN_SHARE };
+}

@@ -1,7 +1,7 @@
 """MS-051 exchanges, price-aware with fees (research/PREREGISTRATION.md Addendum K). Read-only.
 
     STUDY_DATABASE_URL=... .venv/bin/python -m marketscope_research.run_exchanges --phase discovery \
-        --out reports/exchanges-discovery.md
+        --out reports/exchanges-discovery.md --exchange-moves ARCHIVE.parquet
 
 Analysis of closing-line value at Pinnacle's no-vig close, after exchange fees. Not betting advice.
 """
@@ -12,6 +12,7 @@ import argparse
 import os
 import subprocess
 from datetime import datetime, timezone
+from pathlib import Path
 
 import pandas as pd
 
@@ -27,7 +28,9 @@ from .run_football_studies import table
 NAMES = {"novig": "Novig", "prophetx": "ProphetX", "kalshi": "Kalshi"}
 
 
-def load(conn, start: pd.Timestamp, end: pd.Timestamp):
+def load(conn, start: pd.Timestamp, end: pd.Timestamp, exchange_moves: Path | str | None = None):
+    """`exchange_moves`: the archive of the exchanges' full moves (lake/archive_moves.py). line_moves keeps them
+    only every 15 minutes since ADR-106, so reproducing this study needs the archive; Pinnacle stays in the table."""
     games = _frame(conn, """
         SELECT e.id::text AS event_id, e.commence_time_utc AS kickoff, g.week
         FROM nfl_games g JOIN events e ON e.id = g.event_id
@@ -38,8 +41,13 @@ def load(conn, start: pd.Timestamp, end: pd.Timestamp):
         SELECT event_id::text, bookmaker_key, market_type, changed_at, point::float8 AS point, price1, price2,
                limit1::float8 AS limit1, limit2::float8 AS limit2
         FROM line_moves WHERE market_type IN ('spreads', 'totals') AND event_id = ANY(%s::uuid[])
-          AND bookmaker_key IN ('pinnacle', 'novig', 'prophetx', 'kalshi')""", (list(games["event_id"]),))
+          AND bookmaker_key = ANY(%s)""",
+                   (list(games["event_id"]), ["pinnacle"] if exchange_moves else ["pinnacle", *ex.EXCHANGES]))
     moves["changed_at"] = pd.to_datetime(moves["changed_at"], utc=True)
+    if exchange_moves:
+        a = pd.read_parquet(exchange_moves, columns=list(moves.columns))
+        a = a[a["event_id"].isin(games["event_id"]) & a["market_type"].isin(["spreads", "totals"])]
+        moves = pd.concat([moves, a], ignore_index=True)
     history = _frame(conn, """
         SELECT nflverse_close_home_spread::float8 AS home_line, nflverse_close_total::float8 AS total,
                (home_score - away_score)::float8 AS margin, (home_score + away_score)::float8 AS points
@@ -52,6 +60,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--phase", choices=["discovery", "confirmation"], default="discovery")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--exchange-moves", help="archive of the exchanges' full moves (needed since ADR-106)")
     args = ap.parse_args()
     dsn = os.environ.get("STUDY_DATABASE_URL")
     if not dsn:
@@ -59,7 +68,7 @@ def main() -> None:
     start, end = ((pd.Timestamp("2026-09-01", tz="UTC"), sm.DISCOVERY_END) if args.phase == "discovery"
                   else (sm.DISCOVERY_END, sm.CONFIRMATION_END))
     with connect(dsn) as conn:
-        games, moves, history = load(conn, start, end)
+        games, moves, history = load(conn, start, end, args.exchange_moves)
     kicks = games.set_index("event_id")["kickoff"]
     st_tables, tt_tables = ml.margin_tables(history), ot.total_tables(history)
 

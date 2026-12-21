@@ -1,13 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
-import { footballDataStatus, gameCoverage, latestCompletedRun, recentRuns } from "@marketscope/db";
+import {
+  databaseBytes,
+  footballDataStatus,
+  gameCoverage,
+  latestCompletedRun,
+  recentRuns,
+} from "@marketscope/db";
 import { formatAge } from "@marketscope/shared";
 import { DataUnavailable, Notice } from "@/components/data-states";
 import {
   collectionStatus,
   COVERAGE_COLUMNS,
   coverageCell,
+  DATABASE_LIMIT_MB,
+  databaseUsage,
   FEED_COLUMNS,
   SOURCE_LABELS,
   summarizeCoverage,
@@ -41,20 +49,22 @@ export default async function DataCoveragePage() {
     const db = getDb();
     const from = new Date(now.getTime() - 150 * DAY).toISOString();
     const to = new Date(now.getTime() + 14 * DAY).toISOString();
-    const [rows, latest, runs, football] = await Promise.all([
+    const [rows, latest, runs, football, bytes] = await Promise.all([
       gameCoverage(db, { from, to, feedColumns: FEED_COLUMNS, limit: MAX_GAMES }),
       latestCompletedRun(db),
       recentRuns(db, 12),
       footballDataStatus(db, { from, to, limit: 20 }),
+      databaseBytes(db),
     ]);
-    data = { rows, latest, runs, football };
+    data = { rows, latest, runs, football, bytes };
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
       return <DataUnavailable />;
     throw err;
   }
 
-  const { rows, latest, runs, football } = data;
+  const { rows, latest, runs, football, bytes } = data;
+  const storage = databaseUsage(bytes);
   const summary = summarizeCoverage(rows);
   const health = collectionStatus(latest, now);
 
@@ -133,7 +143,7 @@ export default async function DataCoveragePage() {
         <h2 id="summary" className="text-sm font-medium uppercase tracking-wide text-muted">
           Stored history
         </h2>
-        <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-3 md:grid-cols-5">
           <Stat label="Games with history" value={summary.games.toLocaleString()}>
             {summary.gamesBySource.map(([source, n]) => (
               <div key={source}>
@@ -154,6 +164,15 @@ export default async function DataCoveragePage() {
             value={summary.consensusEligibleGames.toLocaleString()}
           >
             At least 3 board books posted a spread
+          </Stat>
+          <Stat label="Database size" value={`${storage.mb} MB`}>
+            {storage.nearLimit ? (
+              <span className="text-warn">
+                ▲ {pct(storage.share)} of the plan&apos;s {DATABASE_LIMIT_MB} MB
+              </span>
+            ) : (
+              `${pct(storage.share)} of the plan's ${DATABASE_LIMIT_MB} MB`
+            )}
           </Stat>
         </dl>
       </section>

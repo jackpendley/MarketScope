@@ -81,3 +81,11 @@ export async function datasetFreshness(
     },
   };
 }
+
+/** Size of the whole database on disk, in bytes (the number a hosting plan's limit applies to). */
+export async function databaseBytes(db: Database): Promise<number> {
+  const [row] = await db.execute<{ bytes: string }>(
+    sql`SELECT pg_database_size(current_database())::text AS bytes`,
+  );
+  return Number(row!.bytes);
+}
