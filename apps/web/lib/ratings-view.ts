@@ -2,6 +2,10 @@
 import type { Freshness, RatingRow, RatingWeek } from "@marketscope/db";
 import { formatTimestamp } from "@/lib/time";
 
+/** The last season of the ratings archive (MS-076c/d): 2003–15 replay the frozen ratings from 2002,
+ * with no quarterback or injury terms (those data start in 2009–12). */
+export const ARCHIVE_LAST_SEASON = 2015;
+
 export const SORT_KEYS = [
   "adjEm",
   "adjO",

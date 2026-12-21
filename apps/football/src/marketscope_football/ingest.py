@@ -9,6 +9,7 @@
     DATABASE_URL=... .venv/bin/python -m marketscope_football.ingest weather    --seasons 2024-2026 [--recent] [--dry-run]
     DATABASE_URL=... .venv/bin/python -m marketscope_football.ingest news       [--sources espn,sleeper] [--dry-run]
     DATABASE_URL=... .venv/bin/python -m marketscope_football.ingest ratings-archive [--dry-run]  (2003-15, once)
+    DATABASE_URL=... .venv/bin/python -m marketscope_football.ingest projections-archive [--dry-run]  (2003-15, once)
 
 `--seasons` accepts `2016-2026`, `2025,2026` or `current`. Every run claims a job key first
 (see db.py), so a repeated or overlapping run is harmless.
@@ -477,6 +478,37 @@ def ingest_projections(dry_run: bool, job_key: str | None, history_sims: int = 2
             lambda conn: (replace_season_projections(conn, frame, spec.version), f"wrote {len(frame)} projections"))
 
 
+def ingest_projections_archive(dry_run: bool, job_key: str | None, sims: int = 2000) -> None:
+    """Season projections for the 2003-15 archive (MS-076d): the shown version's unit filters replayed
+    from 2002 (archive.ArchiveRatings: no QB or availability terms, like the archive's ratings),
+    simulated before week 1 and after every regular-season week. Writes only 2003-15."""
+    from .eval.run_benchmarks import prepare
+    from .ratings.archive import ARCHIVE_BURN_IN_FROM, ARCHIVE_SEASONS, archive_model
+    from .ratings.observations import load_observations
+    from .ratings.project import load_sim_params, season_projections
+    from .ratings.version import shown_spec
+
+    spec = shown_spec()
+    games, sigma, _ = prepare()
+    games = games[games["season"] <= ARCHIVE_SEASONS[-1]]
+    obs = load_observations(list(range(ARCHIVE_BURN_IN_FROM, ARCHIVE_SEASONS[-1] + 1)), "model")
+    model = archive_model(games, obs, spec, sigma)
+    frame = season_projections(model, games, obs, set(ARCHIVE_SEASONS), sims, load_sim_params(spec)["game_scale"],
+                               burn_in_from=ARCHIVE_BURN_IN_FROM)
+    frame = frame[frame["season"].isin(ARCHIVE_SEASONS)]
+    per = frame.groupby(["season", "week"]).size()
+    if set(frame["season"]) != set(ARCHIVE_SEASONS) or (per != 32).any():
+        raise SystemExit("projections archive incomplete: every season and 32 teams per week expected")
+    print(f"projections archive {spec.version}: {len(frame)} rows, {len(per)} season-weeks "
+          f"{ARCHIVE_SEASONS[0]}-{ARCHIVE_SEASONS[-1]}")
+    if dry_run:
+        return
+    digest = hashlib.sha256(pd.util.hash_pandas_object(
+        frame.drop(columns=["win_dist"]).round(9).astype(str), index=False).values.tobytes()).hexdigest()[:12]
+    run_job(job_key or f"projections-archive:{digest}", "projections", f"{spec.version} archive sha:{digest}",
+            lambda conn: (replace_season_projections(conn, frame, spec.version), f"wrote {len(frame)} projections"))
+
+
 def ingest_model_runs(dry_run: bool, job_key: str | None) -> None:
     """Load the committed evaluation records (reports/model_runs/*.json) into model_runs (idempotent)."""
     import json
@@ -496,7 +528,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="dataset", required=True)
     for name in ("schedules", "team-stats", "snaps", "injuries", "coaching", "context", "weather", "ratings",
-                 "ratings-archive", "predictions", "model-runs", "projections", "news"):
+                 "ratings-archive", "predictions", "model-runs", "projections", "projections-archive", "news"):
         p = sub.add_parser(name)
         p.add_argument("--seasons", default="current")
         p.add_argument("--dry-run", action="store_true")
@@ -529,6 +561,8 @@ def main() -> None:
         ingest_predictions(args.dry_run, args.job_key, game_ids=args.games.split(",") if args.games else None)
     elif args.dataset == "projections":
         ingest_projections(args.dry_run, args.job_key)
+    elif args.dataset == "projections-archive":
+        ingest_projections_archive(args.dry_run, args.job_key)
     elif args.dataset == "model-runs":
         ingest_model_runs(args.dry_run, args.job_key)
     elif args.dataset == "news":

@@ -129,3 +129,19 @@ def test_archive_seam_and_completeness():
         seam(ext[ext["season"] != 2017], std)
     with pytest.raises(ValueError, match="32 teams"):
         archive_rows(ext[~((ext["season"] == 2005) & (ext["team"] == "T03"))])
+
+
+def test_archive_model_replays_before_the_standard_burn_in_and_drops_qb_terms():
+    """ArchiveRatings (MS-076d) observes seasons before BURN_IN_FROM and keeps only the rating channels."""
+    from types import SimpleNamespace
+
+    from marketscope_football.ratings import archive
+    from marketscope_football.ratings.design import BURN_IN_FROM
+
+    calls = []
+    model = archive.ArchiveRatings.__new__(archive.ArchiveRatings)
+    model.engine = SimpleNamespace(begin=lambda s, w: calls.append(("begin", s, w)),
+                                   observe=lambda g: calls.append(("observe", g.game_id)))
+    slot = pd.DataFrame({"season": [BURN_IN_FROM - 9], "week": [3], "game_id": ["g1"]})
+    model.update(slot)
+    assert calls == [("begin", BURN_IN_FROM - 9, 3), ("observe", "g1")]

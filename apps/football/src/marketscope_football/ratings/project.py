@@ -134,14 +134,15 @@ def summary_frame(season: int, week: int, inp: SeasonInputs, res) -> pd.DataFram
 def season_projections(model: KalmanRatings, games: pd.DataFrame, obs: pd.DataFrame, seasons: set[int],
                        n_sims: int, game_scale: float | None, uncertainty: bool = True,
                        include_unobserved_finals: bool = False, on_inputs=None,
-                       latest_sims: int | None = None) -> pd.DataFrame:
+                       latest_sims: int | None = None, burn_in_from: int = BURN_IN_FROM) -> pd.DataFrame:
     """Replay the model and simulate each season in `seasons` before week 1 (week 0) and after every
     completed regular-season week. `include_unobserved_finals` (live) also counts final results whose
     play-by-play isn't in yet in the last projection of the latest season. `on_inputs(season, week,
     inputs)` lets the evaluation inspect or replace inputs (e.g. a no-ratings baseline). `latest_sims`
-    overrides `n_sims` for the latest season (more precision where people look)."""
+    overrides `n_sims` for the latest season (more precision where people look). `burn_in_from` is the
+    first season replayed (the 2003-15 archive starts in 2002, archive.ArchiveRatings)."""
     table = outcome_table(model, game_scale)
-    done = complete_slots(games[games["margin"].notna() & (games["season"] >= BURN_IN_FROM)], obs)
+    done = complete_slots(games[games["margin"].notna() & (games["season"] >= burn_in_from)], obs)
     observed: set[str] = set()
     frames, current = [], None
     latest = max(seasons)

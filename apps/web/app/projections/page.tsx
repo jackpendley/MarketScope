@@ -13,6 +13,7 @@ import { PlayoffBadge, PlayoffLegend } from "@/components/playoff-badge";
 import { SeasonWeekPicker } from "@/components/season-week-picker";
 import { groupByDivision, oddsText, oddsTone, winRange } from "@/lib/projections-view";
 import {
+  ARCHIVE_LAST_SEASON,
   isSyntheticVersion,
   parseRatingsQuery,
   record,
@@ -107,6 +108,15 @@ export default async function ProjectionsPage(props: PageProps<"/projections">) 
       {isSyntheticVersion(version) && (
         <Notice tone="warn" title="Synthetic projections: demo data, not real model output.">
           This database holds generated projections for development and testing.
+        </Notice>
+      )}
+
+      {at.season <= ARCHIVE_LAST_SEASON && (
+        <Notice title="Archive season: simulated from the ratings alone.">
+          Seasons 2003–{ARCHIVE_LAST_SEASON} replay the same frozen ratings from 2002. Quarterbacks,
+          injury reports and resting starters aren&apos;t modeled here (those data start in
+          2009–12), and the simulation was backtested on 2016–24, not on these seasons. At the end
+          of each regular season it reproduces every real playoff field.
         </Notice>
       )}
 

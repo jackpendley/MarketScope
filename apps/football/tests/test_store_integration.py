@@ -272,6 +272,22 @@ def test_season_projections_replace_one_model_version_and_check_probabilities(co
     conn.rollback()
 
 
+def test_season_projections_replace_only_the_seasons_in_the_frame(conn):
+    """The daily rebuild (2016+) leaves the 2003-15 archive alone, and the archive leaves 2016+ (MS-076d)."""
+    from marketscope_football.store import replace_season_projections
+    import pandas as pd
+
+    upsert_teams(conn, TEAMS)
+    row = {"week": 6, "sims": 2000, "games_played": 90, "strength": 2.5, "mean_wins": 10.4, "win_dist": [1.0],
+           "playoff_p": 0.8, "division_p": 0.5, "seed1_p": 0.2, "conf_p": 0.15, "sb_p": 0.08, "team": "LA"}
+    replace_season_projections(conn, pd.DataFrame([{**row, "season": 2007}]), "ratings-v1.1")
+    replace_season_projections(conn, pd.DataFrame([{**row, "season": 2016}, {**row, "season": 2026}]), "ratings-v1.1")
+    replace_season_projections(conn, pd.DataFrame([{**row, "season": 2016, "sb_p": 0.5}]), "ratings-v1.1")
+    rows = conn.execute("SELECT season, sb_p FROM season_projections ORDER BY season").fetchall()
+    assert rows == [(2007, 0.08), (2016, 0.5), (2026, 0.08)]
+    conn.rollback()
+
+
 def test_play_by_play_starters_fill_both_sides_by_franchise_and_only_change_what_differs(conn):
     from marketscope_football.store import update_game_starters
 
