@@ -2599,3 +2599,24 @@ At that rate most kickoff windows would get no post-inactives estimate: Monday n
 
 - **Dropping exchange rows entirely:** the replay page would lose them, for about 35 MB more.
 - **Supabase Pro ($25 a month):** not needed yet; it stays the fallback.
+
+## ADR-107 — More books in the live feed; the consensus stays the original five (MS-091) (2026-12-21)
+
+**Context.** Caesars showed 0% live coverage: its feed key (`williamhill_us`) needs a paid Odds API plan, so it used a request slot and returned nothing. A request costs 3 credits for up to ten books, and we sent six. Jack wants every book he can use in Arizona for line shopping.
+
+**Decision.**
+
+- **Live feed:** Caesars' key is dropped. theScore Bet (`espnbet`), BetRivers, Bally Bet, Kalshi and ProphetX are added, for ten keys at the same 3 credits. A live run on 2026-12-21 returned the first three for all 17 listed games and the exchanges for 16. Caesars' history still comes from OddsPapi.
+- **The consensus and signals are frozen on the five board books** (`BOARD_BOOKS`; a test pins them). The added books (`SHOPPING_BOOKS`) are for comparison and coverage only. Three places read every stored book and are now guarded:
+  - `computeSignals` ignores them, per-book signals included.
+  - `buildEventBoard` reads only its own feeds, also when finding the newest snapshot.
+  - The research snapshot loaders are pinned to the board feeds and Pinnacle, which are all the books stored before this change. Registered studies keep their exact inputs.
+- **`/data` separates "not posted yet" from "missing".** A book is judged from its first quote for a game. BetMGM's 57% average was mostly games it hadn't opened yet, not lost data. A new table shows each book by time to kickoff, for each market, and says which books the plan can't provide.
+- **2026 history** for bet365, Fanatics, theScore, BetRivers, Bally Bet, BetMGM, Desert Diamond and Betfred goes into the research lake as the `arizona` add-on. The core dataset ID is unchanged.
+- **Arizona status** comes from news and review sites, because the Department of Gaming's operator list couldn't be read. It is labeled as reported, never as official.
+
+**Consequences.**
+
+- BetRivers, Bally Bet and Desert Diamond appear to share an odds supplier. Studies must not count them as independent prices.
+- Polymarket US is left out for now. Its live key works, but the ten slots are full, and one game's history is about half a gigabyte to download.
+- No Hard Rock Arizona (`hardrockbet_az`) quote has been stored since October. Its slot is the first to reuse.

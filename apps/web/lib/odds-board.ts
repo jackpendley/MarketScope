@@ -85,7 +85,11 @@ const ROW_ORDER: { market: Market; selection: Selection }[] = [
 ];
 
 export function buildEventBoard(input: BoardInput, books: readonly BoardBook[]): EventBoard {
-  const { event, quotes } = input;
+  const { event } = input;
+  // Only the board's own feeds count, even for "newest snapshot": other collected books (ADR-107)
+  // must not make a column stale or enter the consensus.
+  const boardFeeds = new Set(books.flatMap((b) => b.feeds));
+  const quotes = input.quotes.filter((q) => boardFeeds.has(q.bookmakerKey));
   const issues = input.issues ?? [];
   const isLive = quotes.some((q) => q.isLive);
   const latestObservedAt = quotes.reduce<string | null>(

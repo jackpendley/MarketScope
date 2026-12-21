@@ -92,7 +92,7 @@ describe("normalizeEventOdds — synthetic-evt-001 (BUF home vs MIA)", () => {
   it("reports the missing book and the missing market instead of inventing them", () => {
     expect(issues).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ code: "BOOKMAKER_MISSING", bookmakerKey: "williamhill_us" }),
+        expect.objectContaining({ code: "BOOKMAKER_MISSING", bookmakerKey: "espnbet" }),
         expect.objectContaining({
           code: "MARKET_MISSING",
           bookmakerKey: "betmgm",
@@ -100,7 +100,7 @@ describe("normalizeEventOdds — synthetic-evt-001 (BUF home vs MIA)", () => {
         }),
       ]),
     );
-    expect(quotes.some((q) => q.bookmakerKey === "williamhill_us")).toBe(false);
+    expect(quotes.some((q) => q.bookmakerKey === "espnbet")).toBe(false);
     expect(find(quotes, "betmgm", "totals", "OVER")).toBeUndefined();
   });
 
@@ -154,9 +154,16 @@ describe("normalizeEventOdds — synthetic-evt-002 (data-quality problems)", () 
     );
   });
 
-  it("reports both absent target books", () => {
+  it("reports every absent target book", () => {
     const missing = issues.filter((i) => i.code === "BOOKMAKER_MISSING").map((i) => i.bookmakerKey);
-    expect(missing.sort()).toEqual(["hardrockbet_az", "williamhill_us"]);
+    expect(missing.sort()).toEqual([
+      "ballybet",
+      "betrivers",
+      "espnbet",
+      "hardrockbet_az",
+      "kalshi",
+      "prophetx",
+    ]);
   });
 });
 

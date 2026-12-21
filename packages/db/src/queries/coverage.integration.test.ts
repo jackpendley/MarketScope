@@ -1,8 +1,8 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { createDb } from "../client";
-import { events, ingestionRuns, marketSignals, oddsObservations } from "../schema";
+import { events, ingestionRuns, lineMoves, marketSignals, oddsObservations } from "../schema";
 import { resetDatabase, TEST_DATABASE_URL } from "../testing";
-import { gameCoverage } from "./coverage";
+import { gameCoverage, leadTimeCoverage } from "./coverage";
 
 const { db, sql, close } = createDb(TEST_DATABASE_URL, { max: 2 });
 afterAll(() => close());
@@ -96,12 +96,61 @@ describe("gameCoverage", () => {
       firstObservedAt: "2026-10-16T00:00:00.000Z",
       lastObservedAt: "2026-10-16T12:00:00.000Z",
       snapshotsByColumn: { draftkings: 3, fanduel: 1, hardrock: 2 },
+      // Hard Rock first posted in the second of three snapshots, and FanDuel then dropped out.
+      snapshotsSincePosted: { draftkings: 3, fanduel: 2, hardrock: 2 },
+      minuteColumns: [],
       signals: 1,
     });
+  });
+
+  it("names the columns with minute-level history", async () => {
+    const eventId = await setup();
+    await db.insert(lineMoves).values(
+      ["draftkings", "hardrockbet"].map((bookmakerKey) => ({
+        eventId,
+        bookmakerKey,
+        marketType: "spreads" as const,
+        changedAt: "2026-10-16T01:00:00Z",
+        point: -3,
+        price1: -110,
+        price2: -110,
+        source: "oddspapi",
+      })),
+    );
+    const [row] = await gameCoverage(db, window);
+    expect(row!.minuteColumns.sort()).toEqual(["draftkings", "hardrock"]);
   });
 
   it("only includes games kicking off in the window", async () => {
     await setup();
     expect(await gameCoverage(db, { ...window, from: "2026-10-19T00:00:00Z" })).toEqual([]);
+  });
+});
+
+describe("leadTimeCoverage", () => {
+  const args = { from: window.from, to: window.to, feedColumns: FEEDS };
+
+  it("separates posted, not posted yet, and missing", async () => {
+    await setup();
+    const rows = await leadTimeCoverage(db, { ...args, now: "2026-10-19T00:00:00Z" });
+    // All three snapshots are 53 to 65 hours before kickoff: bucket 1 (24 to 72 hours).
+    const cell = (column: string, market: string) =>
+      rows.find((r) => r.column === column && r.market === market && r.bucket === 1);
+    expect(cell("draftkings", "spreads")).toMatchObject({ posted: 3, notYet: 0, missing: 0 });
+    // Judged only from its own first snapshot: posted once, then dropped out.
+    expect(cell("fanduel", "spreads")).toMatchObject({ posted: 1, notYet: 0, missing: 1 });
+    expect(cell("betmgm", "h2h")).toMatchObject({ posted: 1, missing: 1 });
+    // The game kicked off and DraftKings never posted a moneyline: missing.
+    expect(cell("draftkings", "h2h")).toMatchObject({ posted: 0, notYet: 0, missing: 3 });
+  });
+
+  it("calls a market a book may still post 'not yet' while the game is ahead", async () => {
+    await setup();
+    const rows = await leadTimeCoverage(db, { ...args, now: "2026-10-16T13:00:00Z" });
+    expect(rows.find((r) => r.column === "draftkings" && r.market === "h2h")).toMatchObject({
+      posted: 0,
+      notYet: 3,
+      missing: 0,
+    });
   });
 });

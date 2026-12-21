@@ -1,6 +1,9 @@
+import { COLLECTED_BOOKMAKER_KEYS } from "@marketscope/shared";
 import type { LatestQuoteRow } from "@marketscope/db";
 import { describe, expect, it } from "vitest";
 import { computeCoverage, feedCoverage, toApiQuotes } from "./game-data";
+
+const SHOPPING = ["espnbet", "betrivers", "ballybet", "kalshi", "prophetx"];
 
 const OLD = "2026-10-16T01:00:00.000Z";
 const NEW = "2026-10-16T07:00:00.000Z";
@@ -33,7 +36,7 @@ describe("computeCoverage", () => {
     expect(computeCoverage(rows)).toEqual({
       latestObservedAt: NEW,
       feedsInLatestSnapshot: ["draftkings"],
-      feedsMissing: ["fanduel", "betmgm", "williamhill_us", "hardrockbet_az", "hardrockbet"],
+      feedsMissing: ["fanduel", "betmgm", "hardrockbet_az", "hardrockbet", ...SHOPPING],
     });
   });
 
@@ -64,7 +67,7 @@ describe("feedCoverage", () => {
   });
 
   it("lists every collected feed", () => {
-    expect(coverage).toHaveLength(6);
+    expect(coverage).toHaveLength(COLLECTED_BOOKMAKER_KEYS.length);
   });
 });
 

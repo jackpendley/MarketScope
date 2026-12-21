@@ -1,7 +1,10 @@
-// Bookmakers come in two layers:
+// Bookmakers come in layers:
 // - Feeds: provider bookmaker keys we request and store separately (never merged).
-// - Board books: the five columns on the odds board. Each column lists its feeds in
+// - Board books: the five columns on the odds board, and the ONLY books behind the consensus and
+//   signals. Frozen (ADR-107): registered studies depend on them. Each column lists its feeds in
 //   preference order and displays the first one present for a given event.
+// - Shopping books: other books collected for price comparison and coverage. They never enter the
+//   consensus or signals.
 //
 // Hard Rock: the Arizona feed returned no NFL games on 2026-10-16, while the
 // multi-state `hardrockbet` feed did. We collect both (6 keys still count as one
@@ -18,12 +21,20 @@ export interface BookmakerInfo {
   paidPlanOnly: boolean;
 }
 
+/**
+ * Whether a bettor in Arizona can use a book, from news and review sites (checked 2026-12-21): the
+ * Department of Gaming's own operator list could not be read. Confirm in the app before relying on it.
+ * - reported: listed among Arizona's sportsbooks.
+ * - contested: a prediction market reported live in Arizona while the state disputes its legality.
+ * - blocked: reported as unavailable in Arizona.
+ */
+export type ArizonaStatus = "reported" | "contested" | "blocked";
+
 /** Every feed the collector requests. Keep ≤ 10 so a request costs one region-equivalent. */
 export const COLLECTED_BOOKMAKERS: readonly BookmakerInfo[] = [
   { key: "draftkings", displayName: "DraftKings", regionHint: "us", paidPlanOnly: false },
   { key: "fanduel", displayName: "FanDuel", regionHint: "us", paidPlanOnly: false },
   { key: "betmgm", displayName: "BetMGM", regionHint: "us", paidPlanOnly: false },
-  { key: "williamhill_us", displayName: "Caesars", regionHint: "us", paidPlanOnly: true },
   {
     key: "hardrockbet_az",
     displayName: "Hard Rock Bet (AZ)",
@@ -36,9 +47,23 @@ export const COLLECTED_BOOKMAKERS: readonly BookmakerInfo[] = [
     regionHint: "us2",
     paidPlanOnly: false,
   },
+  // Shopping books (ADR-107). They fill the request up to ten keys, so they cost no extra credits.
+  { key: "espnbet", displayName: "theScore Bet", regionHint: "us2", paidPlanOnly: false },
+  { key: "betrivers", displayName: "BetRivers", regionHint: "us", paidPlanOnly: false },
+  { key: "ballybet", displayName: "Bally Bet", regionHint: "us2", paidPlanOnly: false },
+  { key: "kalshi", displayName: "Kalshi (exchange)", regionHint: "us_ex", paidPlanOnly: false },
+  { key: "prophetx", displayName: "ProphetX (exchange)", regionHint: "us_ex", paidPlanOnly: false },
 ];
 
 export const COLLECTED_BOOKMAKER_KEYS: readonly string[] = COLLECTED_BOOKMAKERS.map((b) => b.key);
+
+/**
+ * Books the live feed can't give us on the free plan. Their history comes from OddsPapi. Caesars was
+ * requested until 2026-12-21, but the free plan never returned it (ADR-107).
+ */
+export const HISTORY_ONLY_BOOKMAKERS: readonly BookmakerInfo[] = [
+  { key: "williamhill_us", displayName: "Caesars", regionHint: "us", paidPlanOnly: true },
+];
 
 /**
  * Reference books: stored for research (e.g. a sharp market for comparison) but never part
@@ -66,15 +91,9 @@ export const LINE_MOVE_ONLY_BOOKMAKERS: readonly BookmakerInfo[] = [
     regionHint: "oddspapi",
     paidPlanOnly: false,
   },
-  // Exchanges (MS-051): top-of-book prices set by other traders, low margin.
+  // Exchange (MS-051): top-of-book prices set by other traders, low margin. Kalshi and ProphetX have
+  // moves too, and are collected live.
   { key: "novig", displayName: "Novig (exchange)", regionHint: "oddspapi", paidPlanOnly: false },
-  {
-    key: "prophetx",
-    displayName: "ProphetX (exchange)",
-    regionHint: "oddspapi",
-    paidPlanOnly: false,
-  },
-  { key: "kalshi", displayName: "Kalshi (exchange)", regionHint: "oddspapi", paidPlanOnly: false },
 ];
 
 export interface BoardBook {
@@ -84,7 +103,7 @@ export interface BoardBook {
   feeds: readonly string[];
 }
 
-/** The five columns of the personalized odds board, in display order. */
+/** The five columns of the odds board, in display order. Frozen: see the note at the top. */
 export const BOARD_BOOKS: readonly BoardBook[] = [
   { id: "draftkings", displayName: "DraftKings", feeds: ["draftkings"] },
   { id: "fanduel", displayName: "FanDuel", feeds: ["fanduel"] },
@@ -93,10 +112,41 @@ export const BOARD_BOOKS: readonly BoardBook[] = [
   { id: "hardrock", displayName: "Hard Rock Bet", feeds: ["hardrockbet_az", "hardrockbet"] },
 ];
 
+/** Books collected for price comparison and coverage only: never in the consensus or signals. */
+export const SHOPPING_BOOKS: readonly BoardBook[] = [
+  { id: "thescore", displayName: "theScore Bet", feeds: ["espnbet"] },
+  { id: "betrivers", displayName: "BetRivers", feeds: ["betrivers"] },
+  { id: "ballybet", displayName: "Bally Bet", feeds: ["ballybet"] },
+  { id: "kalshi", displayName: "Kalshi", feeds: ["kalshi"] },
+  { id: "prophetx", displayName: "ProphetX", feeds: ["prophetx"] },
+];
+
+export const SHOPPING_FEED_KEYS: ReadonlySet<string> = new Set(
+  SHOPPING_BOOKS.flatMap((b) => b.feeds),
+);
+
+/** By board or shopping book id. */
+export const ARIZONA_STATUS: Readonly<Record<string, ArizonaStatus>> = {
+  draftkings: "reported",
+  fanduel: "reported",
+  betmgm: "reported",
+  caesars: "reported",
+  hardrock: "reported",
+  thescore: "reported",
+  betrivers: "reported",
+  ballybet: "reported",
+  kalshi: "contested",
+  prophetx: "contested",
+};
+
+/** Every book with stored prices, each key once. */
+export const KNOWN_BOOKMAKERS: readonly BookmakerInfo[] = [
+  ...COLLECTED_BOOKMAKERS,
+  ...HISTORY_ONLY_BOOKMAKERS,
+  ...REFERENCE_BOOKMAKERS,
+  ...LINE_MOVE_ONLY_BOOKMAKERS,
+];
+
 export function getBookmakerInfo(key: string): BookmakerInfo | undefined {
-  return (
-    COLLECTED_BOOKMAKERS.find((b) => b.key === key) ??
-    REFERENCE_BOOKMAKERS.find((b) => b.key === key) ??
-    LINE_MOVE_ONLY_BOOKMAKERS.find((b) => b.key === key)
-  );
+  return KNOWN_BOOKMAKERS.find((b) => b.key === key);
 }

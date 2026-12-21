@@ -15,13 +15,7 @@ import {
   lineMoves,
   type Database,
 } from "@marketscope/db";
-import {
-  BOARD_BOOKS,
-  COLLECTED_BOOKMAKERS,
-  LINE_MOVE_ONLY_BOOKMAKERS,
-  nflSeasonForKickoff,
-  REFERENCE_BOOKMAKERS,
-} from "@marketscope/shared";
+import { BOARD_BOOKS, KNOWN_BOOKMAKERS, nflSeasonForKickoff } from "@marketscope/shared";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { silentLogger, type Logger } from "./log";
 import type { OddsPapiClient, OddsPapiFixture } from "./providers/oddspapi/client";
@@ -224,14 +218,12 @@ export async function importLineMoves(
       await tx
         .insert(bookmakers)
         .values(
-          [...COLLECTED_BOOKMAKERS, ...REFERENCE_BOOKMAKERS, ...LINE_MOVE_ONLY_BOOKMAKERS].map(
-            (b) => ({
-              key: b.key,
-              displayName: b.displayName,
-              regionHint: b.regionHint,
-              isPrimary: primaryFeeds.has(b.key),
-            }),
-          ),
+          KNOWN_BOOKMAKERS.map((b) => ({
+            key: b.key,
+            displayName: b.displayName,
+            regionHint: b.regionHint,
+            isPrimary: primaryFeeds.has(b.key),
+          })),
         )
         .onConflictDoNothing({ target: bookmakers.key });
 

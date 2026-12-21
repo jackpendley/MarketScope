@@ -46,7 +46,7 @@ test.describe("game detail and history", () => {
     await gameTables(page).first().getByRole("link").first().click();
     await expect(page).toHaveURL(/\/nfl\/games\/[0-9a-f-]{36}$/);
     await expect(page.getByRole("heading", { name: "Feed coverage" })).toBeVisible();
-    await expect(page.getByRole("row", { name: /Caesars williamhill_us/ })).toContainText(
+    await expect(page.getByRole("row", { name: /theScore Bet espnbet/ })).toContainText(
       "never returned",
     );
 
@@ -243,7 +243,14 @@ test.describe("data coverage", () => {
     // Coverage is text, not color alone: every cell is a percentage or an em dash.
     const cells = await table.locator("tbody td span").allInnerTexts();
     expect(cells.length).toBeGreaterThan(0);
-    for (const c of cells) expect(c).toMatch(/^(\d{1,3}%|—)$/);
+    for (const c of cells) expect(c).toMatch(/^(\d{1,3}%|min|—)$/);
+
+    // Live coverage by time to kickoff: the plan's gap is explained, and markets switch by link.
+    const books = page.getByRole("table", { name: /per book and time to kickoff/ });
+    await expect(books.getByRole("row", { name: /Caesars/ })).toContainText("Not on our live data");
+    await expect(books.getByRole("row", { name: /DraftKings/ })).toContainText("%");
+    await page.getByRole("navigation", { name: "Market" }).getByRole("link").nth(1).click();
+    await expect(page).toHaveURL(/market=/);
 
     await table.getByRole("link", { name: "Replay →" }).first().click();
     await expect(page.getByRole("heading", { name: /Market replay/ })).toBeVisible();

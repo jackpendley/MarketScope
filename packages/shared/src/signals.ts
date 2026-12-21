@@ -3,7 +3,7 @@
 // Signals DESCRIBE observable market behavior. They do not claim professional betting
 // activity and are not betting recommendations. See docs/SIGNAL_DEFINITIONS.md.
 
-import { BOARD_BOOKS, type BoardBook } from "./bookmakers";
+import { BOARD_BOOKS, SHOPPING_FEED_KEYS, type BoardBook } from "./bookmakers";
 import type { Market, Selection } from "./domain";
 import { buildBookSeries, type HistoryObservation } from "./history";
 import { describeMovement } from "./replay";
@@ -127,7 +127,9 @@ export function computeSignals(
   observations: readonly SignalObservation[],
   { books = BOARD_BOOKS }: { books?: readonly BoardBook[] } = {},
 ): SignalDetection[] {
-  const pregame = observations.filter((o) => !o.isLive);
+  // Shopping books never raise signals, per-book ones included: v1 signals are defined on the board
+  // books and Pinnacle, and adding a feed must not change them (ADR-107).
+  const pregame = observations.filter((o) => !o.isLive && !SHOPPING_FEED_KEYS.has(o.bookmakerKey));
   return [
     ...perFeedSignals(pregame),
     ...divergenceSignals(pregame, books),

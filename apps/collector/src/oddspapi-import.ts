@@ -13,12 +13,7 @@ import {
   oddsObservations,
   type Database,
 } from "@marketscope/db";
-import {
-  BOARD_BOOKS,
-  COLLECTED_BOOKMAKERS,
-  nflSeasonForKickoff,
-  REFERENCE_BOOKMAKERS,
-} from "@marketscope/shared";
+import { BOARD_BOOKS, KNOWN_BOOKMAKERS, nflSeasonForKickoff } from "@marketscope/shared";
 import { and, eq, ne, sql } from "drizzle-orm";
 import { silentLogger, type Logger } from "./log";
 import type { OddsPapiClient, OddsPapiFixture } from "./providers/oddspapi/client";
@@ -125,7 +120,7 @@ export async function importFixture(
       await tx
         .insert(bookmakers)
         .values(
-          [...COLLECTED_BOOKMAKERS, ...REFERENCE_BOOKMAKERS].map((b) => ({
+          KNOWN_BOOKMAKERS.map((b) => ({
             key: b.key,
             displayName: b.displayName,
             regionHint: b.regionHint,
