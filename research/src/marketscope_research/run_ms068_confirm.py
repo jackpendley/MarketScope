@@ -72,7 +72,7 @@ def espn_openers(games: pd.DataFrame, book: str = ESPN_BOOK) -> pd.DataFrame:
 
 def eligibility(src: pd.DataFrame, games: pd.DataFrame, seasons) -> dict:
     """season -> (close agreement within 0.5, opener coverage, eligible)."""
-    j = games.merge(src, on="game_id", how="left")
+    j = games.merge(src[["game_id", "open_home_spread", "close_home_spread"]], on="game_id", how="left")
     j["nfl"] = -j["nflverse_close_home_spread"]
     out = {}
     for s in seasons:
