@@ -2599,3 +2599,22 @@ At that rate most kickoff windows would get no post-inactives estimate: Monday n
 
 - **Dropping exchange rows entirely:** the replay page would lose them, for about 35 MB more.
 - **Supabase Pro ($25 a month):** not needed yet; it stays the fallback.
+
+## ADR-103 — MS-078: the rating filters already treat backup-QB games about right (2026-12-21)
+
+**Context.** MS-077's diagnostics (ADR-099) suggested that games started by someone other than the main QB, through rest or injury, might drag a contender's rating. Jack said yes to testing it as a factor. The exposure base rate was measured first and weakened the lead: 30% of champions and 27% of playoff teams ended the regular season with a different starter. The design was pre-registered in `ratings/design_ms078.py` (#156) before any computation. Report: `apps/football/reports/ms078-backup-qb.md`.
+
+**Results** (rolling origin 2019–26, 2,183 games, against ratings-v1.1 refitted the same way):
+
+- **Exposure:** 15.9% of 2016–26 team-games (K1, any start by someone other than the established QB); 2.1% in the last two regular-season weeks (K2).
+- **K1:** the filters' likelihood chose no down-weighting (KAPPA 1) in all eight test seasons. A backup's game is as informative about the team as any other: injuries and QB changes often last, and the QB layer already adjusts the game estimate when the starter returns. K1 is identical to ratings-v1.1. It passes the rule only trivially, so there is nothing to carry forward.
+- **K2:** KAPPA 1.5 in six of eight seasons. Δ margin MAE −0.0029 (−0.0069 to +0.0010), Δ log loss −0.0002 (−0.0005 to +0.0001). It passes the rule (both at most 0) but isn't significant (Holm p 0.30). Without 2025–26: −0.0044 (−0.0084 to −0.0008), Holm p 0.066. The effect is a tenth of the 0.035 the design could detect.
+- **The champion lens:** under K2 the end-of-regular-season champion ranks barely move (2017 PHI 4 → 3, 2024 PHI 5 → 6). Top 3 goes from 4 to 5 of 10 seasons; #1 is unchanged.
+
+**Decision.**
+
+- No change to the displayed rating.
+- K2 is eligible for a future pre-registered ratings version, as MS-064 and MS-065 were for v1.2. It should be bundled only with other changes, because on its own it is too small to see.
+- The champion-lens question is closed for now: rested or backup QBs don't explain why our end-of-season #1 differs from the champion. The NFL bracket's noise and the filter's deliberately slow learning (ADR-099) do.
+
+**Consequences.** The ledger counts MS-078 as two candidates, one kept (K2). K1 is counted as not kept even though it ties the rule, because it chose the reference itself.
