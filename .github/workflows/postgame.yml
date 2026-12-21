@@ -54,7 +54,8 @@ jobs:
           restore-keys: football-v3-
       - name: Schedules and results
         if: steps.due.outputs.key != ''
-        run: PYTHONPATH=src python -m marketscope_football.ingest schedules --seasons current
+        # Keyed by the release, not the day: the daily key would skip later windows' final scores.
+        run: PYTHONPATH=src python -m marketscope_football.ingest schedules --seasons current --job-key "schedules:postgame:${{ steps.due.outputs.key }}"
       - name: Team-game stats
         if: steps.due.outputs.key != ''
         run: PYTHONPATH=src python -m marketscope_football.ingest team-stats --seasons current --refresh
