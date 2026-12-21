@@ -107,3 +107,37 @@ def test_connect_without_addons_has_empty_addon_views(tmp_path):
     con = store.connect(tmp_path)
     assert con.execute("select count(*) from addon_entries").fetchone()[0] == 0
     assert con.execute("select count(*) from entries_all").fetchone()[0] == 3
+
+
+class FakeBooks:
+    """Up to three books per call; Desert Diamond was never listed, which fails its whole group."""
+
+    def __init__(self):
+        self.calls = []
+
+    def historical_to_file(self, fixture_id, bookmakers, dest: Path, outcome_id=None):
+        assert len(bookmakers) <= 3 and outcome_id is None
+        self.calls.append(tuple(bookmakers))
+        if "desertdiamond" in bookmakers:
+            raise OddsPapiError("GET /v4/historical-odds failed: HTTP 404 not found")
+        history = {"markets": {"141": {"outcomes": {o: {"players": {"0": [entry("2026-10-10T08:00:00.000Z", 1.9)]}}
+                                                    for o in ("141", "142")}}}}
+        listed = [b for b in bookmakers if b != "thescore"]  # answered, but without any entries
+        dest.write_text(json.dumps({"fixtureId": fixture_id, "bookmakers": {b: history for b in listed}}))
+        return dest
+
+
+def test_book_groups_store_every_listed_book_and_name_the_missing(tmp_path):
+    core_lake(tmp_path)
+    before = store.dataset_id(store.read_manifest(tmp_path))
+    client, (_, log) = FakeBooks(), logs()
+    assert addons.build("arizona", client, log, limit=1, root=tmp_path, now=pd.Timestamp("2026-12-01", tz="UTC")) == 0
+    assert client.calls[-3:] == [("desertdiamond", "betfred"), ("desertdiamond",), ("betfred",)]
+    m = addons.read_manifest("arizona", tmp_path).iloc[0]
+    assert m["outcomes_present"] == "ballybet,bet365,betfred,betmgm,betrivers,fanatics"
+    assert m["outcomes_missing"] == "desertdiamond,thescore"
+    assert m["rows"] == 12
+    assert store.dataset_id(store.read_manifest(tmp_path)) == before
+    assert addons.verify("arizona", tmp_path) == []
+    assert not list((tmp_path / "addons/arizona/raw").glob("*.json"))
+

@@ -1,4 +1,4 @@
-"""Venue add-ons to the research lake (MS-075, ADR-102).
+"""Venue add-ons to the research lake (MS-075, ADR-102; book groups MS-091).
 
 A venue that OddsPapi serves one outcome per call (Polymarket) is stored beside the core dataset, never
 inside it: rewriting the core fixture files would change the dataset ID that every frozen study cites.
@@ -30,7 +30,14 @@ from .parse import stream_entries
 
 # Moneyline only (market 141; outcome 141 is participant 1, the home team, 142 the away team). Spreads
 # and totals need one call per handicap per side; a later addendum can add them at Pinnacle's main line.
-VENUES: dict[str, dict] = {"polymarket": {"book": "polymarket", "requests": [(141, 141), (141, 142)]}}
+VENUES: dict[str, dict] = {
+    "polymarket": {"book": "polymarket", "requests": [(141, 141), (141, 142)]},
+    # Sportsbooks an Arizona bettor may use that the core dataset lacks (MS-091): full ladders, every main
+    # market, three books per call like the core. `outcomes_present`/`outcomes_missing` hold book names here.
+    # BetRivers, Bally and Desert Diamond share one odds supplier, so they are not independent prices.
+    "arizona": {"groups": [["bet365", "fanatics", "thescore"], ["betrivers", "ballybet", "betmgm"],
+                           ["desertdiamond", "betfred"]]},
+}
 
 COLUMNS = ["fixture_id", "rows", "outcomes_present", "outcomes_missing", "first_entry", "last_entry",
            "file_sha256", "catalog_sha256", "schema_version", "transform_version", "requests", "built_at"]
@@ -57,8 +64,9 @@ def record(venue: str, row: dict, root: Path | None = None) -> None:
 
 def facts(venue: str, fixture_id: str, root: Path | None = None) -> dict:
     path = venue_dir(venue, root) / f"fixture={fixture_id}.parquet"
-    t = pq.read_table(path, columns=["outcome_id", "created_at"]).to_pandas()
-    return {"rows": len(t), "outcomes_present": ",".join(str(o) for o in sorted(t["outcome_id"].unique())),
+    part = "book" if "groups" in VENUES[venue] else "outcome_id"
+    t = pq.read_table(path, columns=[part, "created_at"]).to_pandas()
+    return {"rows": len(t), "outcomes_present": ",".join(str(o) for o in sorted(t[part].unique())),
             "first_entry": t["created_at"].min().isoformat() if len(t) else None,
             "last_entry": t["created_at"].max().isoformat() if len(t) else None,
             "file_sha256": store.sha256_file(path)}
@@ -96,6 +104,26 @@ def no_history(err: OddsPapiError) -> bool:
     return "HTTP 404" in text or "NOT_FOUND" in text or "No odds" in text or "no data" in text.lower()
 
 
+def fetch_groups(client, fixture_id: str, groups: list[list[str]], raw: Path) -> tuple[list[Path], list[str]]:
+    """Histories for each group of books. If a group has no history (one unlisted book can fail the whole
+    call), its books are asked for one at a time, and those without any are returned as missing."""
+    paths, missing = [], []
+    for i, group in enumerate(groups):
+        try:
+            paths.append(client.historical_to_file(fixture_id, group, raw / f"{fixture_id}-g{i}.json"))
+        except OddsPapiError as err:
+            if not no_history(err):
+                raise
+            for book in group:
+                try:
+                    paths.append(client.historical_to_file(fixture_id, [book], raw / f"{fixture_id}-{book}.json"))
+                except OddsPapiError as one:
+                    if not no_history(one):
+                        raise
+                    missing.append(book)
+    return paths, missing
+
+
 def build(venue: str, client, log: Callable[..., None], limit: int | None = None,
           root: Path | None = None, now: pd.Timestamp | None = None) -> int:
     """Fetch the venue's history for every core fixture that has kicked off and is not yet recorded.
@@ -104,7 +132,11 @@ def build(venue: str, client, log: Callable[..., None], limit: int | None = None
     spec = VENUES[venue]
     core = store.read_manifest(root)
     catalog_sha = store.catalog_sha256(pd.read_parquet(root / "markets.parquet"))
-    main_ids = {m for m, _ in spec["requests"]}
+    groups = spec.get("groups")
+    requests = spec.get("requests", [])
+    books = {b for g in groups for b in g} if groups else {spec["book"]}
+    main_ids = (set(pd.read_parquet(root / "markets.parquet")["market_id"]) if groups
+                else {m for m, _ in requests})
     now = now or pd.Timestamp.now(tz="UTC")
     done = set(read_manifest(venue, root)["fixture_id"])
     todo = core[(pd.to_datetime(core["kickoff"], utc=True) < now) & ~core["fixture_id"].isin(done)]
@@ -116,7 +148,9 @@ def build(venue: str, client, log: Callable[..., None], limit: int | None = None
     for f in todo.itertuples():
         try:
             paths, missing = [], []
-            for market, outcome in spec["requests"]:
+            if groups:
+                paths, missing = fetch_groups(client, f.fixture_id, groups, raw)
+            for market, outcome in requests:
                 dest = raw / f"{f.fixture_id}-{market}-{outcome}.json"
                 try:
                     paths.append(client.historical_to_file(f.fixture_id, [spec["book"]], dest, outcome_id=outcome))
@@ -128,16 +162,18 @@ def build(venue: str, client, log: Callable[..., None], limit: int | None = None
             def stream():
                 for path in paths:
                     with open(path, "rb") as fh:
-                        yield from (e for e in stream_entries(fh, main_ids, f.kickoff) if e.book == spec["book"])
+                        yield from (e for e in stream_entries(fh, main_ids, f.kickoff) if e.book in books)
 
             rows = store.write_fixture(f.fixture_id, stream(), root, subdir=f"addons/{venue}")
             for path in paths:
                 path.unlink()
             info = facts(venue, f.fixture_id, root)
             present = set(info["outcomes_present"].split(",")) if info["outcomes_present"] else set()
-            missing += [f"{m}:{o}" for m, o in spec["requests"] if str(o) not in present and f"{m}:{o}" not in missing]
+            missing = (sorted(books - present) if groups else
+                       missing + [f"{m}:{o}" for m, o in requests
+                                  if str(o) not in present and f"{m}:{o}" not in missing])
             record(venue, {"fixture_id": f.fixture_id, **info, "outcomes_missing": ",".join(missing),
-                           "catalog_sha256": catalog_sha, "requests": json.dumps(spec["requests"])}, root)
+                           "catalog_sha256": catalog_sha, "requests": json.dumps(groups or requests)}, root)
             log("addon.fixture", venue=venue, fixture=f.fixture_id, rows=rows, missing=",".join(missing))
         except (OddsPapiError, ValueError) as err:
             failed += 1
