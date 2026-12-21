@@ -440,7 +440,9 @@ Jack's request (2026-12-20): injuries on every matchup, news into the model as f
 - [x] **MS-068 Model edge, line movement and systems, pre-registered** (Addendum X; ADR-089): no value against the close; the market moves toward the model from the opener (+0.38 per point, every season); CLV grows with the edge; profit only at edges ≥ 5 on 59 bets, unconfirmed.
   - [x] paper strategies at the first quote (edge ≥ 3 and ≥ 5, edge-proportional stakes; migration 0027 stake), placed after each collection; evaluated on positions placed within 12 h of their quote;
   - [ ] The Odds API 2020–25 openers (paid gate: Jack's decision).
-- [ ] **MS-067 Player value (WAR) for every position** (`ratings/design_ms067.py`): FTN allowed (ADR-088); lineup plus-minus 2016–25 with box-score priors, box-score model for in-season values, test in the availability layer under the rolling-origin protocol.
+- [x] **MS-067 Player value (WAR) for every position** (`ratings/design_ms067.py`; ADR-091: values on the points scale, weight → −1 with more seasons; −0.005, not significant): FTN allowed (ADR-088); lineup plus-minus 2016–25 with box-score priors, box-score model for in-season values, test in the availability layer under the rolling-origin protocol.
+- [ ] **ratings-v1.4, pre-registered before it is fitted:** v1.2 with the player-value availability term (ADR-091); rolling-origin gate 1; live as a candidate.
+- [ ] **Player value on the site (C4):** "Players by value" on team pages, `/players/[id]`, value in the injuries view, CC-BY-SA notice.
 - [x] **Injuries view, round 2** (ADR-081): significant absences sorted by value when playing, that value beside the estimate's term, and Part C's return rates instead of "eligible to return".
 
 ## Phase 17 — The quantitative method layer (MS-069–075, ADR-090+)

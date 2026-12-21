@@ -2149,3 +2149,39 @@ Unchanged:
 ## ADR-089 amendment — the forward test's first batch (2026-12-21)
 
 The first `place-openers` run placed 13 positions using first quotes from 2026-12-09 to 12-16, before the strategy existed. The model inputs are point in time (rating snapshots usable at each quote), but the positions were placed after the fact. The forward evaluation therefore counts only positions placed within 12 hours of their quote (`placed_at − quote_observed_at ≤ 12 h`). The paper job runs after every collection, so later positions meet that easily. Live positions can't be deleted, so the first batch stays, excluded from the evaluation.
+
+## ADR-091 — Player value for every position: values in real points, no significant gain yet (MS-067) (2026-12-21)
+
+**Context.** Jack asked for each player's value (points and wins above replacement, win probability added) for every position, evaluated on 2016–2026. MS-067 was pre-registered in `ratings/design_ms067.py` (ef9a2ac) and scored under the rolling-origin protocol (a9d5b45). FTN lineups 2023–25 are used under ADR-088. Report: `apps/football/reports/ms067-player-value.md` (code 94d7824). Values are in a local table, `fixtures/model/local/ms067_values.parquet`.
+
+**Results.**
+
+- **C1, lineup plus-minus:**
+  - 343,513 plays with all 22 players.
+  - Ridge λ = 3000 chosen by grouped cross-validation in every window (inside the grid).
+  - Points per win: 35.3.
+- **C2, box-score model.** Correlation with the plus-minus on the held-out FTN seasons 2023–25:
+  - QB +0.70, WR +0.42, OL +0.41, TE +0.36, RB +0.25, DL +0.22, LB +0.21, DB +0.19.
+  - Year to year: OL 0.73, LB 0.66, TE 0.50, QB 0.44, DL 0.43, DB 0.42, WR 0.40, RB 0.25.
+  - Offense, and the line, is measured best. Defenders' value is the least stable and the least explained by box scores.
+- **Leaders look sensible.**
+  - QB: Mahomes, Tagovailoa, Prescott, Love, Allen.
+  - WR: Chase, Nacua, Smith-Njigba.
+  - DB: Kyle Hamilton.
+  - Values are conservative: the heavy shrinkage puts the best QB at about +3 points per game above replacement (1.3 WAR). Charting-based systems give elite QBs several WAR.
+- **C3, the model test: passes the rule, not significant.**
+  - Pooled 2019–26 (2,182 games) against ratings-v1.2 refitted the same way: Δ margin MAE −0.005 (season blocks −0.096 to +0.075), Δ log loss −0.0011.
+  - The value term's fitted weight moves toward its expected −1 as training seasons accumulate: +0.17 (2019), +0.12, −0.21, −0.69, −0.72, −0.57, −0.81, −0.89 (2026).
+  - So with enough seasons, a point of missing player value costs about a point of margin: the values are on the right scale.
+
+**Decision.**
+
+- **ratings-v1.4 to be pre-registered** from this: v1.2 with the player-value availability term in place of the four group features, its weight fitted on 2017–25.
+  - Precedent (v1.3, ADR-087): a full version can lose what a component gains. So v1.4's gate 1 is the same rolling-origin comparison, and its test is forward.
+- **Site (C4):**
+  - team pages get a "Players by value" table;
+  - a player page shows value by season (points per game above replacement, WAR, WPA per game);
+  - the injuries view's "worth X pts when he plays" uses player value;
+  - all carry the CC-BY-SA notice for FTN-derived values.
+
+**Consequences.** Jack now has a points-based value for every player at every position, built from who was on the field. The data supports it as a measurement: values are on the points scale and the QB and offense values are stable. It doesn't yet support it as a forecasting gain beyond v1.2's simpler availability term.
