@@ -1,0 +1,22 @@
+"""Every advanced-data loader has a licence class, and research-only sources never reach product code."""
+
+import inspect
+from pathlib import Path
+
+from marketscope_football import data_licenses as dl
+from marketscope_football.ratings import player_data
+
+SRC = Path(dl.__file__).parent
+
+
+def test_every_player_data_loader_is_registered():
+    loaders = {n for n, f in inspect.getmembers(player_data, inspect.isfunction)
+               if f.__module__ == player_data.__name__ and not n.startswith("_")}
+    assert loaders == set(dl.LOADERS)
+    assert set(dl.LOADERS.values()) <= {dl.CC_BY, dl.MODEL_INPUT}
+
+
+def test_no_product_module_reads_a_research_only_source():
+    offenders = [str(p.relative_to(SRC)) for p in SRC.rglob("*.py") if p.name != "data_licenses.py"
+                 and any(call in p.read_text() for call in dl.RESEARCH_ONLY_CALLS)]
+    assert offenders == []
