@@ -1153,3 +1153,93 @@ games gave a coefficient of +0.006 (+0.001 to +0.012) for a model that was pure 
   between the model and the game. So the permutation distribution measures exactly the bias the test
   exposed.
 - Everything else in Addendum V is unchanged.
+
+## Addendum X (2026-12-21): MS-068 model edge, line movement and systems, 2016–2026
+
+Committed before any MS-068 code that touches outcomes was written and before any edge, move, cover or
+return was computed. Only data coverage was checked: Sportsbook Reviews' archive (open and close, 2016–21)
+matches all 1,622 games, and its close is within 0.5 points of nflverse's for 90–96% of games (67% in 2021),
+with the same favourite in 99%+. Scoring follows the evaluation protocol fixed earlier the same day
+(`apps/football/.../ratings/evaluation_protocol.py`): rolling origin, test seasons 2019–2026, season-block
+bootstrap for claims, Holm within each family, 2025 and 2026 labelled and also reported without them.
+
+Known going in:
+- the model's P(cover the close) is worse than a coin flip (ADR-038);
+- market ML found no exploitable value (MS-046);
+- MS-057's slope (the market moving toward the ratings from 6 days out) was +0.116 in discovery and +0.122
+  (−0.003 to +0.229) in confirmation, on 2026 only, and taking the model's side early was −1.0% and −0.1%.
+
+Jack's question: when the model disagrees with the line by several points (Lions +4.5, model Lions by
+0.7), is that value, and can the size of the disagreement size a bet?
+
+**Lines.**
+- **Close:** nflverse's close for every game (as a home margin).
+- **Open:** Sportsbook Reviews' "Open" for 2016–21 (local, research only), and for 2026 Pinnacle's line at
+  kickoff − 6 days from `line_moves` (MS-057's decision time).
+- **2022–25** have no free openers. Open-based tests use 2019–21 and 2026; close-based tests use 2019–26.
+- Prices are −110 on both sides when the source has none.
+
+**Model margins** (out of sample: each test season's layer is fitted only on earlier seasons):
+- **Open-time margin:** ratings only (unit channels, special teams, home), OLS on 2016…s−1 of the
+  walk-forward rating features. No QB or injury input: the week's news isn't known at the opener.
+- **Close-time margin:** ratings-v1.2's full layer (QB, inactives, availability, pairing), OLS on 2016…s−1
+  of v1.2's recorded features. Its inputs are the final report and the inactive lists, known by kickoff.
+- **Edge** = model margin − market home margin. Positive favours the home side. The bet side is the
+  edge's sign.
+
+**E1, edge against the close** (2019–26, about 2,200 games; Jack's example at the close):
+- **Primary:** logistic slope of "home covers the close" on the close-time edge (pushes excluded). Claim if
+  the season-block interval is above 0.
+- **Family E1-k:** cover rate and return at −110 betting the edge's side when |edge| ≥ k,
+  k ∈ {1, 2, 3, 4, 5}. Claim per k if the season-block interval of the return is above 0, after Holm.
+
+**E2, edge at the opener** (2019–21 and 2026; the realistic form of the Lions example: the number is bet
+when it is posted):
+- **Primary:** OLS slope of the move (close − open) on the open-time edge, MS-057's test on four seasons.
+  Claim if the season-block interval is above 0.
+- **Family E2-k,** k ∈ {1, 2, 3, 4, 5}, betting the edge's side at the opener:
+  - mean CLV in points (close − open in the bet's favour);
+  - cover rate and return at −110 at the opening number.
+
+  Claim per k on the return (season-block, Holm). CLV is reported, but CLV is not profit.
+
+**E3, sizing** (descriptive; no claim):
+- **Calibration:** P(cover at the opener | edge) by logistic regression, rolling origin.
+- **Stakes compared:** flat 1 unit; proportional to |edge| (1 unit per 3 points, capped at 2); quarter-Kelly
+  from the calibrated probability at −110, capped at 2% of the bankroll, never negative.
+- **Reported per rule:** return, maximum drawdown and log growth.
+- Edge is called a confidence score only if E2's slope, or the calibration slope on the same seasons,
+  excludes 0.
+
+**D3, line-movement model** (2019–21 and 2026):
+- **Target:** the move, close − open (home margin points).
+- **Features known at the opener:**
+  - open-time edge, open spread and open total;
+  - distance to 3 and 7;
+  - home favourite, division game, rest difference, primetime, week;
+  - each team's last result against the close (margin − closing margin of its previous game).
+- **Models:** ridge regression and gradient boosting (scikit-learn, fixed hyperparameters: ridge α = 10;
+  HistGradientBoosting with depth 3, 200 iterations, learning rate 0.05), rolling origin.
+- **Baselines:** no move; the same models without the model-edge feature.
+- **Primary:** mean CLV of betting the predicted move's side at the opener when |predicted move| ≥ m,
+  m ∈ {0.5, 1, 1.5}, boosting model. Claim if the season-block interval is above 0, after Holm over m.
+- **Secondary (reported):** move MAE against both baselines, directional accuracy on |move| ≥ 0.5, cover rate
+  and return at the opener.
+
+**D4, systems catalogue** (each a fixed rule; return at −110 and CLV; Holm across the eight; season-block
+intervals; seasons as stated):
+1. Open-time edge ≥ 3 whose side crosses 3 or 7 between the opener and the model margin (2019–21, 2026).
+2. Home underdog at the close with close-time edge ≥ 3 for it (2019–26).
+3. Divisional underdog with close-time edge ≥ 3 (2019–26).
+4. The line moved ≥ 1 point against the model from open to close, and the close-time edge is still ≥ 3:
+   bet at the close (2019–21, 2026).
+5. Total: v1.2's expected total − the opening total ≥ 3, side over or under (2019–21, 2026; Sportsbook
+   Reviews' total open).
+6. Primetime underdog with close-time edge ≥ 2 (2019–26).
+7. A favourite of 7+ at the close with close-time edge ≥ 3 against it (2019–26).
+8. Open-time edge ≥ 3 for the side the line then moved toward by ≥ 1 point, bet at the opener
+   (2019–21, 2026). This is a hindsight upper bound, labelled as such and never a system.
+
+**Forward (D5, after the report).** Every rule with a claim, and E2-3 regardless, is added to the paper
+portfolio as a hypothetical strategy with price-aware CLV. Nothing here is advice. Positive discovery that
+is underpowered on 2022–25 is the case for buying The Odds API's 2020–25 history (Jack's gate).
