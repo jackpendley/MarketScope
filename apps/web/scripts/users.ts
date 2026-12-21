@@ -5,13 +5,21 @@
 //   pnpm --filter @marketscope/web users create --username jack --email jack@example.com
 //   pnpm --filter @marketscope/web users reset-password --user jack
 //   pnpm --filter @marketscope/web users sign-out --user jack
+//   pnpm --filter @marketscope/web users set-role --user jack --role owner   # personal pages (ADR-108)
 //
 // Uses DATABASE_URL (apps/web/.env.local unless set in the environment). Passwords are typed at a
 // hidden prompt, or piped with --password-stdin; never pass them as arguments (shell history).
 
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
-import { createDb, deleteAccountSessions, findAccount, listAccounts } from "@marketscope/db";
+import {
+  ACCOUNT_ROLES,
+  createDb,
+  deleteAccountSessions,
+  findAccount,
+  listAccounts,
+  setAccountRole,
+} from "@marketscope/db";
 import { createAccount, createAuth, resetPassword } from "../lib/auth-config";
 import { PASSWORD_RULE } from "../lib/password-policy";
 
@@ -22,6 +30,7 @@ const { positionals, values } = parseArgs({
     email: { type: "string" },
     name: { type: "string" },
     user: { type: "string" },
+    role: { type: "string" },
     "password-stdin": { type: "boolean", default: false },
     yes: { type: "boolean", default: false },
   },
@@ -88,7 +97,7 @@ async function main() {
       console.log(`${rows.length} account(s) at ${host}`);
       for (const r of rows)
         console.log(
-          `  ${r.username ?? "–"}\t${r.email}\tcreated ${r.createdAt.toISOString().slice(0, 10)}\t${r.activeSessions} active session(s)`,
+          `  ${r.username ?? "–"}\t${r.email}\t${r.role}\tcreated ${r.createdAt.toISOString().slice(0, 10)}\t${r.activeSessions} active session(s)`,
         );
     } else if (command === "create") {
       if (!values.username || !values.email)
@@ -118,9 +127,17 @@ async function main() {
       console.log(
         `Signed ${u.username} out of ${gone} session(s) (cached cookies expire within 5 minutes).`,
       );
+    } else if (command === "set-role") {
+      const role = ACCOUNT_ROLES.find((r) => r === values.role);
+      if (!values.user || !role)
+        throw new Error("set-role needs --user (username or email) and --role member|owner.");
+      const u = await findUser(values.user);
+      await confirm(host);
+      await setAccountRole(db, u.id, role);
+      console.log(`${u.username} is now ${role} at ${host}.`);
     } else {
       console.log(
-        "Usage: users list | create --username U --email E [--name N] | reset-password --user U | sign-out --user U",
+        "Usage: users list | create --username U --email E [--name N] | reset-password --user U | sign-out --user U | set-role --user U --role member|owner",
       );
       process.exitCode = 1;
     }

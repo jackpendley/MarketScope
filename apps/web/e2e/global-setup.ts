@@ -42,4 +42,11 @@ export default async function globalSetup() {
       stdio: ["pipe", "inherit", "inherit"],
     },
   );
+  // The e2e account is the owner, so the personal pages are covered (ADR-108).
+  execFileSync(
+    "pnpm",
+    // prettier-ignore
+    ["--filter", "@marketscope/web", "-s", "users", "set-role", "--user", E2E_USER.username, "--role", "owner", "--yes"],
+    { cwd: root, env: { ...process.env, DATABASE_URL: url }, stdio: "inherit" },
+  );
 }

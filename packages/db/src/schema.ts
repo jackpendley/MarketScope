@@ -1107,18 +1107,52 @@ export const nflNewsPolls = pgTable(
 // tables use mode "date" timestamps.
 const authTs = () => timestamp({ withTimezone: true, mode: "date" });
 
-export const authUsers = pgTable("auth_users", {
-  id: text().primaryKey(),
-  name: text().notNull(),
-  email: text().notNull().unique(),
-  emailVerified: boolean().notNull().default(false),
-  image: text(),
-  /** Login name (lower-cased by Better Auth); displayUsername keeps the original casing. */
-  username: text().unique(),
-  displayUsername: text(),
-  createdAt: authTs().notNull().defaultNow(),
-  updatedAt: authTs().notNull().defaultNow(),
-}).enableRLS();
+/** "owner" sees the personal pages (ADR-108); every other account is a "member" of the research site. */
+export const ACCOUNT_ROLES = ["member", "owner"] as const;
+export type AccountRole = (typeof ACCOUNT_ROLES)[number];
+
+export const authUsers = pgTable(
+  "auth_users",
+  {
+    id: text().primaryKey(),
+    name: text().notNull(),
+    email: text().notNull().unique(),
+    emailVerified: boolean().notNull().default(false),
+    image: text(),
+    /** Login name (lower-cased by Better Auth); displayUsername keeps the original casing. */
+    username: text().unique(),
+    displayUsername: text(),
+    /** Set only by the account CLI. Better Auth doesn't know this column, so no endpoint can write it. */
+    role: text({ enum: ACCOUNT_ROLES }).notNull().default("member"),
+    createdAt: authTs().notNull().defaultNow(),
+    updatedAt: authTs().notNull().defaultNow(),
+  },
+  (t) => [check("auth_users_valid_role", sql`${t.role} IN ('member', 'owner')`)],
+).enableRLS();
+
+export const USER_BOOK_STATUSES = ["registered", "limited", "not_interested"] as const;
+export type UserBookStatus = (typeof USER_BOOK_STATUSES)[number];
+
+/** Which books an account holder can bet at (ADR-108). A book without a row is simply available. */
+export const userBooks = pgTable(
+  "user_books",
+  {
+    userId: text()
+      .notNull()
+      .references(() => authUsers.id, { onDelete: "cascade" }),
+    /** A MY_BOOK_OPTIONS id (packages/shared): one per book, not per feed. */
+    bookId: text().notNull(),
+    status: text({ enum: USER_BOOK_STATUSES }).notNull(),
+    updatedAt: authTs().notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.bookId] }),
+    check(
+      "user_books_valid_status",
+      sql`${t.status} IN ('registered', 'limited', 'not_interested')`,
+    ),
+  ],
+).enableRLS();
 
 export const authSessions = pgTable(
   "auth_sessions",

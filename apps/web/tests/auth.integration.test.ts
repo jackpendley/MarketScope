@@ -1,11 +1,19 @@
 // Site accounts against the test database, through Better Auth's real request handler:
 // hashing, sign-in by username or email, generic failures, rate limiting, disabled sign-up,
 // and password resets that sign the user out everywhere.
-import { authAccounts, authSessions, createDb } from "@marketscope/db";
+import {
+  authAccounts,
+  authSessions,
+  createDb,
+  listUserBooks,
+  replaceUserBooks,
+  setAccountRole,
+} from "@marketscope/db";
 import { resetDatabase, TEST_DATABASE_URL } from "@marketscope/db/testing";
 import { randomBytes, randomUUID } from "node:crypto";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { createAccount, createAuth, resetPassword, SIGN_IN_LIMIT } from "@/lib/auth-config";
+import { ownerId } from "@/lib/server/owner";
 
 const { db, sql, close } = createDb(TEST_DATABASE_URL, { max: 2 });
 afterAll(() => close());
@@ -163,5 +171,53 @@ describe("site accounts", () => {
     expect(((await weak.json()) as { code?: string }).code).toBe("PASSWORD_POLICY");
     expect((await change("Q".padEnd(12, "x"))).status).toBe(400); // no special character
     expect((await change(NEW_PASSWORD)).status).toBe(200);
+  });
+});
+
+describe("the owner role (ADR-108)", () => {
+  let userId: string;
+  beforeEach(async () => {
+    await resetDatabase(sql);
+    userId = await createAccount(auth, USER);
+  });
+  const signedIn = async () => {
+    const res = await post("/sign-in/username", { username: "jack_p", password: USER.password });
+    const cookie = (res.headers.get("set-cookie") ?? "")
+      .split(/,(?=\s*[\w.-]+=)/)
+      .map((c) => c.split(";")[0])
+      .join("; ");
+    return new Headers({ cookie, origin: ORIGIN });
+  };
+
+  it("new accounts are members, and only the owner is recognized, with no lag either way", async () => {
+    const headers = await signedIn();
+    expect(await ownerId(auth, db, headers)).toBeNull();
+    await setAccountRole(db, userId, "owner");
+    expect(await ownerId(auth, db, headers)).toBe(userId); // same session, no new sign-in
+    await setAccountRole(db, userId, "member");
+    expect(await ownerId(auth, db, headers)).toBeNull();
+    expect(await ownerId(auth, db, new Headers())).toBeNull(); // signed out
+  });
+
+  it("a signed-in member can't make themselves the owner", async () => {
+    const headers = await signedIn();
+    headers.set("content-type", "application/json");
+    headers.set("x-forwarded-for", "192.0.2.77");
+    await auth.handler(
+      new Request(`${ORIGIN}/api/auth/update-user`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ name: "x", role: "owner" }),
+      }),
+    );
+    expect(await ownerId(auth, db, headers)).toBeNull();
+  });
+
+  it("saving books replaces the whole list", async () => {
+    await replaceUserBooks(db, userId, { kalshi: "registered", betmgm: "limited" });
+    await replaceUserBooks(db, userId, { kalshi: "limited" });
+    expect(await listUserBooks(db, userId)).toEqual({ kalshi: "limited" });
+    await replaceUserBooks(db, userId, {});
+    expect(await listUserBooks(db, userId)).toEqual({});
   });
 });

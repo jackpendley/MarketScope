@@ -125,6 +125,18 @@ export const SHOPPING_FEED_KEYS: ReadonlySet<string> = new Set(
   SHOPPING_BOOKS.flatMap((b) => b.feeds),
 );
 
+/** Every book a user can mark as theirs. The last group has no live prices on our plan yet. */
+export const MY_BOOK_OPTIONS: readonly { id: string; displayName: string; live: boolean }[] = [
+  ...[...BOARD_BOOKS, ...SHOPPING_BOOKS].map((b) => ({
+    id: b.id,
+    displayName: b.displayName,
+    live: b.feeds.some((f) => COLLECTED_BOOKMAKER_KEYS.includes(f)),
+  })),
+  { id: "bet365", displayName: "bet365", live: false },
+  { id: "fanatics", displayName: "Fanatics", live: false },
+  { id: "polymarket_us", displayName: "Polymarket US", live: false },
+];
+
 /** By board or shopping book id. */
 export const ARIZONA_STATUS: Readonly<Record<string, ArizonaStatus>> = {
   draftkings: "reported",

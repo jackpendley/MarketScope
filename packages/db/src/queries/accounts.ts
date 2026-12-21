@@ -1,13 +1,20 @@
 // Site accounts (MS-038): the few queries the account CLI needs. Sign-in, sessions and password
 // changes go through Better Auth, which reads and writes these tables itself.
 
-import { eq, or, sql } from "drizzle-orm";
+import { and, eq, or, sql } from "drizzle-orm";
 import type { Database } from "../client";
-import { authSessions, authUsers } from "../schema";
+import {
+  authSessions,
+  authUsers,
+  userBooks,
+  type AccountRole,
+  type UserBookStatus,
+} from "../schema";
 
 export type AccountRow = {
   username: string | null;
   email: string;
+  role: AccountRole;
   createdAt: Date;
   activeSessions: number;
 };
@@ -17,6 +24,7 @@ export async function listAccounts(db: Database): Promise<AccountRow[]> {
     .select({
       username: authUsers.displayUsername,
       email: authUsers.email,
+      role: authUsers.role,
       createdAt: authUsers.createdAt,
       activeSessions: sql<number>`(SELECT count(*)::int FROM auth_sessions s WHERE s.user_id = ${authUsers.id} AND s.expires_at > now())`,
     })
@@ -44,4 +52,46 @@ export async function deleteAccountSessions(db: Database, userId: string): Promi
     .where(eq(authSessions.userId, userId))
     .returning({ id: authSessions.id });
   return gone.length;
+}
+
+/** Is this account the owner, as stored now (never from a cached session)? */
+export async function isOwner(db: Database, userId: string): Promise<boolean> {
+  const [u] = await db
+    .select({ id: authUsers.id })
+    .from(authUsers)
+    .where(and(eq(authUsers.id, userId), eq(authUsers.role, "owner")));
+  return u !== undefined;
+}
+
+export async function setAccountRole(
+  db: Database,
+  userId: string,
+  role: AccountRole,
+): Promise<void> {
+  await db.update(authUsers).set({ role }).where(eq(authUsers.id, userId));
+}
+
+/** Book id → status, for the books this account has marked. */
+export async function listUserBooks(
+  db: Database,
+  userId: string,
+): Promise<Record<string, UserBookStatus>> {
+  const rows = await db
+    .select({ bookId: userBooks.bookId, status: userBooks.status })
+    .from(userBooks)
+    .where(eq(userBooks.userId, userId));
+  return Object.fromEntries(rows.map((r) => [r.bookId, r.status]));
+}
+
+/** Replace this account's marked books with exactly these. */
+export async function replaceUserBooks(
+  db: Database,
+  userId: string,
+  books: Readonly<Record<string, UserBookStatus>>,
+): Promise<void> {
+  await db.transaction(async (tx) => {
+    await tx.delete(userBooks).where(eq(userBooks.userId, userId));
+    const rows = Object.entries(books).map(([bookId, status]) => ({ userId, bookId, status }));
+    if (rows.length > 0) await tx.insert(userBooks).values(rows);
+  });
 }
