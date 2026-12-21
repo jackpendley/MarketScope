@@ -797,6 +797,61 @@
       "claim": false,
       "confirmation": "none",
       "note": "No claim: slope 1.030 (0.947–1.118) in 2016–22; 1.035 (0.879–1.215) in 2023–26. Y2–Y5 descriptive."
+    },
+    {
+      "id": "AA-E2",
+      "addendum": "AA",
+      "milestone": "MS-068",
+      "name": "The market moves toward the model from the opener (2022–25 confirmation)",
+      "kind": "primary",
+      "phase": "confirmation",
+      "run": false,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "AA-E2-5",
+      "addendum": "AA",
+      "milestone": "MS-068",
+      "name": "Return betting |edge| ≥ 5 at the opener (2022–25 confirmation)",
+      "kind": "family",
+      "phase": "confirmation",
+      "run": false,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "AA-D3-0.5",
+      "addendum": "AA",
+      "milestone": "MS-068",
+      "name": "CLV betting the predicted move when |prediction| ≥ 0.5 (2022–25 confirmation)",
+      "kind": "family",
+      "phase": "confirmation",
+      "run": false,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "AA-D3-1.0",
+      "addendum": "AA",
+      "milestone": "MS-068",
+      "name": "CLV betting the predicted move when |prediction| ≥ 1.0 (2022–25 confirmation)",
+      "kind": "family",
+      "phase": "confirmation",
+      "run": false,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "AA-D3-1.5",
+      "addendum": "AA",
+      "milestone": "MS-068",
+      "name": "CLV betting the predicted move when |prediction| ≥ 1.5 (2022–25 confirmation)",
+      "kind": "family",
+      "phase": "confirmation",
+      "run": false,
+      "claim": false,
+      "confirmation": "none"
     }
   ],
   "best_of": [

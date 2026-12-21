@@ -1463,3 +1463,71 @@ not amended.
 
 Every new addendum also adds its claim rules to `research/trials_registry.json` in the same commit,
 before any data is touched (MS-071, ADR-094). The ledger on `/research` counts them.
+
+## Addendum AA (2026-12-21): MS-068 confirmation on 2022–25 openers from free sources
+
+Committed before any 2022–25 edge, move, cover, return or CLV was computed, and before any opener from the new
+sources was compared with a model margin or an outcome. Jack chose free sources first over The Odds API (about $59).
+
+What was checked, lines and coverage only (aggregates; raw data local and never committed):
+
+- **AusSportsBetting `nfl.xlsx`** (downloaded by Jack, research only). Open, min, max and close for every game since 2012. Sources per its notes: Pinnacle 2014 to February 2018, bet365 September 2018 to February 2025, betr from
+  September 2025. All 2,970 games 2016–26 match nflverse.
+  - Its close agrees with nflverse's within 0.5 points for 85–98% of games in 2016–24, but only 57% in 2025 and
+    55% in 2026 (betr).
+  - Its 2026 opener sits about 2 points from Pinnacle's line at every lead time from 1 to 8 days.
+  - Against Sportsbook Reviews' opener (2016–21): within 0.5 points for 46–75% of games. Open-to-close distance
+    1.1–1.4 points against Sportsbook Reviews' 1.3–2.2, so the two "opens" are taken at different times.
+- **ESPN's per-game odds** (one throttled pull approved by Jack): each book's open and close from November 2023
+  (ESPN BET through 2025, DraftKings in 2026, several books in late 2023), none before.
+- **Pinnacle at kickoff − 6 days** (MS-068's 2026 opener): 0.78 points from the close on average.
+- **Model margins** (MS-068's export, unchanged): open-time and close-time margins exist for every 2022–25 game.
+
+**Openers for 2022–25.**
+
+- **A source-season is eligible** if its close agrees with nflverse's within 0.5 points for at least 85% of games
+  and it has an opener for at least 90% of games. This is decided on lines only, before any analysis.
+- **Primary:** AusSportsBetting for 2022, 2023 and 2024 (bet365). For 2025, ESPN BET's open if eligible, else 2025
+  is left out.
+- **Sensitivity (reported):** ESPN BET's open in place of AusSportsBetting wherever both exist (November 2023 on),
+  and AusSportsBetting's 2025 (betr) whether eligible or not.
+- **Prices:** −110 on both sides, as Addendum X. AusSportsBetting's own opening prices are reported as a sensitivity.
+
+**Bridge (reported, not a test).** E2, E2-5 and D3 re-estimated on 2019–21 with AusSportsBetting's opener in place of
+Sportsbook Reviews'. It shows how much the result depends on which "open" is used, since the confirmation's openers
+come from a different source than the discovery's.
+
+**The confirmation family** (pooled 2022–25 under the primary openers; the code and parameters of Addendum X,
+unchanged):
+
+- **AA-E2:** OLS slope of the move (nflverse close − open) on the open-time edge. Confirmed if the 95% interval is
+  above 0.
+- **AA-E2-5:** return at −110 betting the open-time edge's side at the opener when |edge| ≥ 5. Confirmed if the
+  interval is above 0.
+- **AA-D3-m,** m ∈ {0.5, 1.0, 1.5}: mean CLV (points) of betting the boosting model's predicted move side at the
+  opener when |predicted move| ≥ m. Confirmed if the interval is above 0.
+  - Each test season s is fitted on every earlier season with an eligible opener: Sportsbook Reviews 2016–21, then
+    the primary sources.
+  - Features and fixed hyperparameters as Addendum X.
+
+**Intervals and multiplicity.**
+
+- **Bootstrap:** clustered by season-week, 2,000 resamples, seed 2026. Four seasons are too few clusters for a
+  season-block interval to carry a claim (ADR-089), so the season-block interval is reported beside it.
+- **Holm** across the five at α = 0.05. A Holm-surviving interval in the registered direction is "met". Anything
+  else is "not met"; a null is underpowered, not a refutation.
+- **Power, stated in advance:** E2-5 expects about 60 bets (about 15 a season). The smallest return it can confirm
+  is about +25%.
+
+**Reported (no claim):**
+
+- each season separately;
+- all opener seasons pooled (2019–25 and 2026);
+- the sensitivity sources;
+- E1 at the close for 2022–25, as in Addendum X.
+
+**After the run:**
+
+- The trials registry's `confirmation` field for E2, E2-5 and D3-* is set from this addendum.
+- The forward paper test continues either way.
+- If the result is unclear or the sources disagree, The Odds API's Pinnacle openers are the next step (Jack's gate).
