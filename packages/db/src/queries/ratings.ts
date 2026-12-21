@@ -188,6 +188,7 @@ const EXIT: Record<string, PlayoffResult> = {
  * How each playoff team's season ended, from the final scores of the season's playoff games:
  * the Super Bowl winner is the champion, every other playoff team is named by the round it lost.
  * Empty until the season's Super Bowl is final, so an unfinished season never shows results.
+ * Teams are keyed by franchise (2016's OAK is LV), as rating snapshots are.
  * This is the season's outcome (hindsight), never an input to any rating.
  */
 export async function seasonOutcomes(
@@ -201,11 +202,15 @@ export async function seasonOutcomes(
     homeScore: number;
     awayScore: number;
   }>(sql`
-    SELECT game_type AS "gameType", home_team AS "homeTeam", away_team AS "awayTeam",
-           home_score AS "homeScore", away_score AS "awayScore"
-    FROM nfl_games
-    WHERE season = ${season} AND game_type IN ('WC', 'DIV', 'CON', 'SB')
-      AND home_score IS NOT NULL AND away_score IS NOT NULL
+    SELECT g.game_type AS "gameType",
+           COALESCE(ht.franchise, g.home_team) AS "homeTeam",
+           COALESCE(awt.franchise, g.away_team) AS "awayTeam",
+           g.home_score AS "homeScore", g.away_score AS "awayScore"
+    FROM nfl_games g
+    LEFT JOIN nfl_teams ht ON ht.abbr = g.home_team
+    LEFT JOIN nfl_teams awt ON awt.abbr = g.away_team
+    WHERE g.season = ${season} AND g.game_type IN ('WC', 'DIV', 'CON', 'SB')
+      AND g.home_score IS NOT NULL AND g.away_score IS NOT NULL
   `);
   const out = new Map<string, PlayoffResult>();
   const sb = games.find((g) => g.gameType === "SB");

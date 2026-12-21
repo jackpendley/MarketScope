@@ -192,16 +192,16 @@ describe("seasonOutcomes", () => {
   });
 
   it("names the champion and each playoff team's exit round once the Super Bowl is final", async () => {
-    await db.insert(nflTeams).values(["KC", "LV", "DEN", "LAC", "SF"].map((t) => team(t)));
     await db
-      .insert(nflGames)
-      .values([
-        game("REG", 17, "KC", "LAC", 31, 21),
-        game("WC", 18, "DEN", "LAC", 20, 17),
-        game("DIV", 19, "KC", "DEN", 30, 10),
-        game("CON", 20, "KC", "LV", 35, 24),
-        game("SB", 21, "SF", "KC", null, null),
-      ]);
+      .insert(nflTeams)
+      .values([...["KC", "LV", "DEN", "LAC", "SF"].map((t) => team(t)), team("OAK", "LV")]);
+    await db.insert(nflGames).values([
+      game("REG", 17, "KC", "LAC", 31, 21),
+      game("WC", 18, "DEN", "LAC", 20, 17),
+      game("DIV", 19, "KC", "DEN", 30, 10),
+      game("CON", 20, "KC", "OAK", 35, 24), // the season's abbreviation; keyed by franchise
+      game("SB", 21, "SF", "KC", null, null),
+    ]);
     // Before the Super Bowl is final the season shows no results at all.
     expect((await seasonOutcomes(db, 2019)).size).toBe(0);
     await sql`UPDATE nfl_games SET home_score = 20, away_score = 31 WHERE game_type = 'SB'`;
