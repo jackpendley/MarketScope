@@ -356,6 +356,8 @@ Jack doesn't write code for the project. These are the ideas he should be able t
 - Opponent adjustment (classic KenPom iteration vs state-space filter): Phase 9
 - Walk-forward evaluation, ablations, and why the closing line is the benchmark: Phase 9
 - Event studies (injury news, weather): Phase 10
+- Devig methods (multiplicative, power, Shin), EV, Kelly and fractional Kelly; one specification in two languages held to a shared fixture: Phase 17
+- Power and sample size, multiple testing and best-of-N nulls, bootstrap and Monte Carlo risk, the favourite–longshot bias: Phase 17
 
 ## Phase 13 — Real value on NFL spreads, totals and moneylines (MS-052+, ADR-061)
 
@@ -440,6 +442,31 @@ Jack's request (2026-12-20): injuries on every matchup, news into the model as f
   - [ ] The Odds API 2020–25 openers (paid gate: Jack's decision).
 - [ ] **MS-067 Player value (WAR) for every position:** FTN allowed (ADR-088 to write); lineup plus-minus 2016–25 with box-score priors, box-score model for in-season values, test in the availability layer under the rolling-origin protocol.
 - [x] **Injuries view, round 2** (ADR-081): significant absences sorted by value when playing, that value beside the estimate's term, and Part C's return rates instead of "eligible to return".
+
+## Phase 17 — The quantitative method layer (MS-069–075, ADR-090+)
+
+Prompted by two quant notes Jack shared (2026-12-20): Jasper Bell, "How to Use Statistics to Win on Prediction Markets", and Goaty/@holyliquidd, "The Quantitative Edge in Sports Pricing". About 70% of their method is already here. Phase 17 adds the rest:
+
+- sizing and risk;
+- power and sample size;
+- a count of every test;
+- two studies and a new prediction-market venue.
+
+Jack's decisions:
+
+- **Sizing:** research plus an educational calculator.
+- **Polymarket:** research lake only, after a terms check.
+
+- [x] **MS-069 Shared quant core** (ADR-090): `pricing.ts` and `quant.py`, one API, held to the 62-case `pricing-cases.json` (every worked example in both notes) in Vitest and pytest.
+- [ ] **MS-070 Evidence layer:** power, minimum detectable effect and an evidence ladder (win rate → profit → edge with t ≥ 3 → CLV plus out of sample) on every `/research` card; every new addendum states the expected edge and the n it needs.
+- [ ] **MS-071 Trials ledger:** every registered test counted (Addenda A onward), claims vs the number expected by chance, and a best-of-N null for the systems catalogues.
+- [ ] **MS-072 Sizing and risk:**
+  - fractional-Kelly overlays on the paper portfolio (hypothetical, capped per game and week, Kelly at the edge you can defend);
+  - a bootstrap fan of outcomes and drawdowns on `/portfolio`;
+  - a `/methods` primer and calculator, user-entered numbers only.
+- [ ] **MS-073 Favourite–longshot bias, pre-registered** (Addendum Y): calibration slope of outcomes on devigged closing moneylines, 2016–22 discovery, 2023–26 held out; venue secondaries from the lake.
+- [ ] **MS-074 Locks, middles and best-price hold, pre-registered** (Addendum Z): descriptive hold and gap-aware lock durations; middles scored against the sharp books' own prices.
+- [ ] **MS-075 Polymarket in the research lake:** terms check for Jack first; then an adapter, coverage and K1's stale-price test on the new venue.
 
 ## Out of scope until the core works
 

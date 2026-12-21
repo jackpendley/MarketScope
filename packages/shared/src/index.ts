@@ -1,6 +1,7 @@
 export * from "./domain";
 export * from "./bookmakers";
 export * from "./odds";
+export * from "./pricing";
 export * from "./format";
 export * from "./compare";
 export * from "./season";
