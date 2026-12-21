@@ -210,7 +210,7 @@ def d4(df: pd.DataFrame) -> list:
         b["ret"] = M.result(b["actual_margin"].to_numpy(), b[line].to_numpy(), b["side"].to_numpy())
         if close is not None:
             b["clv"] = M.clv(b[line].to_numpy(), b[close].to_numpy(), b["side"].to_numpy())
-        rows.append({"name": name, "seasons": seasons, "n": len(b), "cover": cover_rate(b), **M.season_block(b, mean("ret")),
+        rows.append({"name": name, "span": seasons, "n": len(b), "cover": cover_rate(b), **M.season_block(b, mean("ret")),
                      "clv": M.season_block(b, mean("clv")) if close is not None else None, "hindsight": hindsight})
 
     s_o = np.sign(op["edge_open"])
@@ -233,7 +233,7 @@ def d4(df: pd.DataFrame) -> list:
     diff = tb["side"] * (tb["actual_total"] - tb["open_total"])
     tb["ret"] = np.where(diff > 0, M.WIN, np.where(diff < 0, -1.0, 0.0))
     tb["clv"] = tb["side"] * (tb["close_total"] - tb["open_total"])
-    rows.append({"name": "5. Model total vs the opening total ≥ 3 (over/under)", "seasons": "2019–21", "n": len(tb),
+    rows.append({"name": "5. Model total vs the opening total ≥ 3 (over/under)", "span": "2019–21", "n": len(tb),
                  "cover": cover_rate(tb), **M.season_block(tb, mean("ret")), "clv": M.season_block(tb, mean("clv")),
                  "hindsight": False})
     sel = (cl["edge_close"].abs() >= 2) & dog & (cl["primetime"] > 0)
@@ -248,6 +248,28 @@ def d4(df: pd.DataFrame) -> list:
     for r in rows:
         r["holm"] = adj.get(r["name"])
     return rows
+
+
+def robustness(df: pd.DataFrame) -> list[str]:
+    """Reported beside the rule, not part of it: open-line tests have only four seasons, too few clusters for
+    the season-block bootstrap to give a reliable p-value, so the per-season values and a game bootstrap are
+    shown for the slope and the main opener rows."""
+    d = df[df["season"].isin(OPEN_TEST) & df["open_line"].notna() & df["close_line"].notna()]
+    L = ["Robustness (reported, not part of the rule). With four seasons the season-block bootstrap has too few "
+         "clusters for a reliable p-value, so each season is shown and a game bootstrap beside it:", "",
+         "| Season | Games | Slope of move on edge | CLV, \\|edge\\| ≥ 3 | Return, \\|edge\\| ≥ 3 | Return, \\|edge\\| ≥ 5 (bets) |",
+         "|---|---|---|---|---|---|"]
+    for s, g in d.groupby("season"):
+        b3, b5 = M.bets(g, "edge_open", "open_line", 3, "close_line"), M.bets(g, "edge_open", "open_line", 5, "close_line")
+        L.append(f"| {s} | {len(g)} | {M.ols_slope(g['edge_open'].to_numpy(), g['move'].to_numpy()):+.3f} | "
+                 f"{b3['clv'].mean():+.2f} | {100 * b3['ret'].mean():+.1f}% | {100 * b5['ret'].mean():+.1f}% ({len(b5)}) |")
+    sl = M.game_boot(d, lambda x: M.ols_slope(x["edge_open"].to_numpy(), x["move"].to_numpy()))
+    b3 = M.bets(d, "edge_open", "open_line", 3, "close_line")
+    b5 = M.bets(d, "edge_open", "open_line", 5, "close_line")
+    r3, r5 = M.game_boot(b3, mean("ret")), M.game_boot(b5, mean("ret"))
+    L += ["", f"Game bootstrap: slope {sl[0]:+.3f} to {sl[1]:+.3f}; return at \\|edge\\| ≥ 3 {100 * r3[0]:+.1f}% to "
+              f"{100 * r3[1]:+.1f}%; at \\|edge\\| ≥ 5 {100 * r5[0]:+.1f}% to {100 * r5[1]:+.1f}% ({len(b5)} bets)."]
+    return L
 
 
 def main() -> None:
@@ -277,7 +299,7 @@ def main() -> None:
          *[f"| {s} | {int(r.games)} | {int(r.with_open)} |" for s, r in cov.iterrows()], "",
          "## E1: model edge against the close (2019–26)", "",
          f"Primary, logistic slope of \"home covers\" on the edge: {ci(s1, 4)} per point of edge, {s1['n']} games: "
-         f"**{claim(s1)}**.", "",
+         f"{claim(s1)}.", "",
          "| Bet the edge's side when \\|edge\\| ≥ | Bets | Cover rate | Return per bet | Holm p | Without 2025–26 | |",
          "|---|---|---|---|---|---|---|"]
     for r in r1:
@@ -285,7 +307,8 @@ def main() -> None:
                  f"{claim(r, r['holm'])} |")
     L += ["", "## E2: model edge at the opener (2019–21, 2026)", "",
           f"Primary, OLS slope of the move (close − open) on the opener-time edge: {ci(s2, 3)} points per point of edge, "
-          f"{s2['n']} games: **{claim(s2)}** (MS-057's 2026 slope was +0.122).", "",
+          f"{s2['n']} games: {claim(s2)} (MS-057's 2026 slope was +0.122).", "",
+          *robustness(df), ""
           "| \\|edge\\| ≥ | Bets | CLV (points) | Cover rate at the opener | Return per bet | Holm p | |",
           "|---|---|---|---|---|---|---|"]
     for r in r2:
@@ -307,7 +330,7 @@ def main() -> None:
     L += ["", "## D4: systems catalogue", "",
           "| System | Seasons | Bets | Cover rate | Return per bet | CLV (points) | Holm p | |", "|---|---|---|---|---|---|---|---|"]
     for r in r4:
-        L.append(f"| {r['name']} | {r['seasons']} | {r['n']} | {r['cover']:.1%} | {ci(r, pct=True)} | "
+        L.append(f"| {r['name']} | {r['span']} | {r['n']} | {r['cover']:.1%} | {ci(r, pct=True)} | "
                  f"{ci(r['clv'], 2) if r['clv'] else '–'} | {'–' if r['holm'] is None else format(r['holm'], '.3f')} | "
                  f"{'hindsight' if r['hindsight'] else claim(r, r['holm'])} |")
     L += ["", "A claim needs the season-block interval above 0 and, within a family, a Holm p ≤ 0.05. Break-even at −110 "
