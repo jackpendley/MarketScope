@@ -2358,3 +2358,32 @@ The first `place-openers` run placed 13 positions using first quotes from 2026-1
 - `/research` gains a card. The site's wording guard bans "lock", so the card says "prices adding to less than 100% across books".
 - A second run after week 18 updates the tables. Game pages show "best-price hold" only if it holds then, and only descriptively.
 - The teaching point: a middle is worth the sum of its two positions. Shopping for price is real value; overlapping lines are not.
+
+## ADR-093 — Season value and forecast value; player value doesn't replace the QB term (MS-067b) (2026-12-21)
+
+**Context.** The MS-067 QB diagnostics (ADR-091 amendment) found that MS-067's values are forecast-scale and that Tagovailoa's 2025 rank came from an equally weighted three-season window. MS-067b was pre-registered in `ratings/design_ms067b.py` (e1e3d0c) before any value was computed. It gives each player a season value (what he did) and a forecast value (what to expect), and runs the QB test (C3b) that MS-067 promised but never computed. Report: `apps/football/reports/ms067b-player-value.md` (code a55f97f).
+
+**Results.**
+
+- **C3, availability from forecast values: passes the rule, not significant.**
+  - Δ margin MAE −0.001 (season blocks −0.094 to +0.079); Δ log loss −0.0008.
+  - The weight again moves toward −1: +0.05 in 2019, −0.87 in 2026.
+  - The out-of-sample selection kept equal season weights in most seasons (a decay of 0.75 only in 2023–24), so the forecast value is close to MS-067's. Weighting recent seasons more didn't predict the next season better.
+- **C3b, the QB term from player value: fails.**
+  - Δ margin MAE +0.005. Δ log loss +0.0020 (+0.0004 to +0.0038): worse than v1.2's EPA-based QB term.
+  - Its weight has the right sign and grows toward +1 (+0.66 in 2019, +0.88 in 2026), but the existing QB term predicts better.
+- **Season value:**
+  - **V1, scale:** QB changes moved offenses 2.81× the values' difference (2.50 to 3.20). That's closer than MS-067's 3.69 but still compressed, so the value is published with the slope beside it (no rescaling).
+  - **Penalties:** cross-validation on a single season picks unstable penalties per group, e.g. QB between 300 and 10,000 across seasons. Groups aren't comparable within a season: in 2025, tight ends got 1,000 and receivers 10,000, which likely explains tight-end leaders such as Hunter Henry at 1.8 WAR.
+  - **V2, year to year:** OL +0.55, QB +0.28, WR +0.25, defense about +0.17. A single season is noisy.
+  - **V3:** Mahomes ranks 4th and Tagovailoa 21st of 42 by 2025 season WAR (MS-067's window had them 1st and 2nd). Stafford, Allen, Maye and Mahomes lead at 1.8–2.2 WAR.
+
+**Decision.**
+
+- **ratings-v1.4:** pre-register it from C3 only (v1.2 with the forecast-value availability term; the QB term stays EPA-based), as a live candidate with its own gate. The rule passed twice (MS-067, MS-067b), but the gain is tiny; the forward test decides.
+- **On the site:**
+  - **Forecast value is the headline number.** It's on the points scale out of sample (ADR-091 amendment).
+  - **Season value is shown as a ranking within position**, labeled "relative; compressed about 2.8× for QBs". No cross-position WAR comparisons from it.
+- **Not pursued:** rescaling after the fact (not registered), and season penalties chosen one season at a time. A fixed penalty per group, chosen on pooled seasons, would be a new pre-registration if Jack wants a descriptive WAR on the points scale.
+
+**Consequences.** The Tagovailoa artifact is explained and fixed in the season view. Mahomes's forecast value stays modest, because forecasts regress hard. The QB term in the model stays EPA-based.
