@@ -753,6 +753,31 @@ export const MARKET_STUDIES: Study[] = [
     ],
     report: `${REPO}/research/reports/weather-timing-discovery.md`,
   },
+  {
+    id: "Y1",
+    title: "Favourite–longshot bias at the close",
+    question:
+      "Do NFL closing moneylines overprice longshots and underprice favourites, as the favourite–longshot bias would have it?",
+    window:
+      "Every final game with nflverse closing moneylines: discovery 2016–22 (1,895 games), confirmation 2023–26 (1,075)",
+    status: "no claim",
+    primary: {
+      label:
+        "Calibration slope of home wins on the logit of Shin's probability, 2016–22 (1 = calibrated; above 1 = the bias)",
+      estimate: "1.030",
+      interval: "0.947 to 1.118",
+      threshold: 1,
+    },
+    finding:
+      "No bias detected in either period. The slope was 1.030 in 2016–22 and 1.035 in 2023–26 (0.879 to 1.215, week-blocks): favourites priced at 75% won about 75.5% of the time. The study could only detect a slope change of about 0.18, so a small bias is not ruled out. Shin's and power's probabilities fit results slightly better than proportional devig in both periods, but within noise. The bands that looked mispriced in 2016–22 (60–70% favourites short by 5 points, 70–80% over by 4) reversed in 2023–26: noise, as four bands and no claim rule would suggest.",
+    exploratory: [
+      "At the closing price, every side priced 30% or less returned −16.6% in 2016–22 and −6.9% in 2023–26, against −6.6% and −9.8% if prices were fair. Sides priced 70% or more returned +1.7% and −4.5%. Hypothetical, at a price nobody could be sure to take.",
+      "2026 venues (104 games all ten priced): slopes from 1.02 (Circa) to 1.11 (Pinnacle), each interval about ±0.5. Exchanges kept 0.5–1.0% of margin; the US retail books 4.1–4.3%.",
+    ],
+    report: `${REPO}/research/reports/favourite-longshot-discovery.md`,
+    confirmationReport: `${REPO}/research/reports/favourite-longshot-confirmation.md`,
+    sample: { n: 1895, unit: "games" },
+  },
 ];
 
 const FOOTBALL_REPORTS = `${REPO}/apps/football/reports`;

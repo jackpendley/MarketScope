@@ -789,10 +789,10 @@
       "name": "Closing moneylines overprice longshots (calibration slope ≠ 1)",
       "kind": "primary",
       "phase": "discovery",
-      "run": false,
+      "run": true,
       "claim": false,
       "confirmation": "none",
-      "note": "Discovery 2016–22, confirmation 2023–26 (week-block). Y2–Y5 are descriptive."
+      "note": "No claim: slope 1.030 (0.947–1.118) in 2016–22; 1.035 (0.879–1.215) in 2023–26. Y2–Y5 descriptive."
     }
   ],
   "best_of": [

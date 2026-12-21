@@ -42,6 +42,7 @@ describe("research studies", () => {
       "C2",
       "A1",
       "F1",
+      "Y1",
     ]);
   });
 
