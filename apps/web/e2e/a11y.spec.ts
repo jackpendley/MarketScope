@@ -19,6 +19,7 @@ const STATIC_PAGES = [
   "/research",
   "/systems",
   "/portfolio",
+  "/methods",
   "/ml-lab",
 ];
 

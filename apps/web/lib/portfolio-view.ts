@@ -18,6 +18,8 @@ export interface StrategyInfo {
   group: Group;
   /** The backtest verdict this strategy carries into the forward test. */
   backtest: string;
+  /** Its backtest's level on the /research evidence ladder (ADR-092). Sizing needs level 4 (ADR-096). */
+  evidence: 1 | 2 | 3 | 4;
 }
 
 export const STRATEGIES: readonly StrategyInfo[] = [
@@ -26,12 +28,14 @@ export const STRATEGIES: readonly StrategyInfo[] = [
     label: `Wong ${v}: ${wong.variants[v].label}`,
     group: "Wong teasers" as const,
     backtest: v === "V0" ? "no claim (primary)" : "secondary",
+    evidence: 1 as const,
   })),
   {
     id: "wong-model",
     label: "Wong 2.0: legs priced by the fair-value engine",
     group: "Wong teasers" as const,
     backtest: "no claim (2023–25 at break-even)",
+    evidence: 1,
   },
   // MS-068's forward test (ADR-089): the ratings-only model vs our first quote of each game.
   {
@@ -39,29 +43,34 @@ export const STRATEGIES: readonly StrategyInfo[] = [
     label: "Model edge ≥ 3 at our first quote",
     group: "Model edge at the opener" as const,
     backtest: "no claim (2019–21, 2026: +3.9%, CLV +1.4 pts)",
+    evidence: 1,
   },
   {
     id: "model-edge-open-5",
     label: "Model edge ≥ 5 at our first quote",
     group: "Model edge at the opener" as const,
     backtest: "claim, small sample (59 bets: +26%, CLV +3.3 pts)",
+    // E2-5 met its rule once and waits for the forward test: a discovery (trials ledger).
+    evidence: 2,
   },
   {
     id: "model-edge-open-prop",
     label: "Model edge ≥ 1 at our first quote, staked |edge| / 3 (max 2)",
     group: "Model edge at the opener" as const,
     backtest: "descriptive (+3.4% per unit staked)",
+    evidence: 1,
   },
   ...catalogue.systems.map((s) => ({
     id: s.id,
     label: `${s.id} ${s.label}`,
     group: "System catalogue" as const,
     backtest: s.supported ? "supported" : "no claim",
+    evidence: (s.supported ? 2 : 1) as 1 | 2,
   })),
 ];
 const INFO = new Map(STRATEGIES.map((s) => [s.id, s]));
 export const strategyInfo = (id: string): StrategyInfo =>
-  INFO.get(id) ?? { id, label: id, group: "System catalogue", backtest: "–" };
+  INFO.get(id) ?? { id, label: id, group: "System catalogue", backtest: "–", evidence: 1 };
 
 export function profit(price: number): number {
   return price < 0 ? 100 / -price : price / 100;
@@ -116,22 +125,30 @@ export function pairTeasers(legs: readonly PaperPositionRow[]): Teaser[] {
   return out.sort((a, b) => a.settledAt.localeCompare(b.settledAt));
 }
 
-/** One settled unit result in time order, for summaries and the equity curve. */
-interface Settlement {
+/** One settled unit result in time order, for summaries, the equity curve and the risk bootstrap. */
+export interface Settlement {
   at: string;
+  /** Season-week, the bootstrap's cluster. */
+  week: string;
   units: number;
   /** Units risked. */
   staked: number;
 }
 
-function settlements(strategy: string, rows: readonly PaperPositionRow[]): Settlement[] {
+export function settlements(strategy: string, rows: readonly PaperPositionRow[]): Settlement[] {
   if (strategy.startsWith("wong-"))
     return pairTeasers(rows)
       .filter((t) => t.units !== null)
-      .map((t) => ({ at: t.settledAt, units: t.units!, staked: 1 }));
+      .map((t) => ({ at: t.settledAt, week: `${t.season}-${t.week}`, units: t.units!, staked: 1 }));
   return rows
-    .map((r) => ({ at: r.kickoffUtc, units: straightUnits(r), staked: r.stake ?? 1 }))
-    .filter((s): s is Settlement => s.units !== null);
+    .map((r) => ({
+      at: r.kickoffUtc,
+      week: `${r.season}-${r.week}`,
+      units: straightUnits(r),
+      staked: r.stake ?? 1,
+    }))
+    .filter((s): s is Settlement => s.units !== null)
+    .sort((a, b) => a.at.localeCompare(b.at));
 }
 
 export interface StrategySummary {

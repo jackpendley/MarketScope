@@ -43,7 +43,7 @@ The developer (Jack) is building it to move into a backend/full-stack software e
 
 - "First observed" is not the opening line, and "last observed pregame" is not the closing line. A line change happened somewhere in the interval `(prev_observed_at, observed_at]`, not at an exact moment.
 - Missing data is shown as missing. Never carry prices forward across gaps or treat missing as unchanged.
-- Signals describe observable evidence. They may say a sharp book (Pinnacle or Circa) moved first, but never claim "sharp money" as a statement about who bet, and they never recommend bets. Research pages may report backtests, ROI and closing-line value (CLV) as analysis; paper results are always labelled hypothetical (ADR-051).
+- Signals describe observable evidence. They may say a sharp book (Pinnacle or Circa) moved first, but never claim "sharp money" as a statement about who bet, and they never recommend bets. Research pages may report backtests, ROI and closing-line value (CLV) as analysis; paper results are always labelled hypothetical (ADR-051). Sizing is shown only as hypothetical analysis and applied only to results confirmed out of sample (level 4); the `/methods` calculator takes only numbers the reader types, never a board quote or signal (ADR-096).
 
 **Football and model rules (ADR-028):**
 

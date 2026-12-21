@@ -23,6 +23,7 @@ const NAV: { label: string; href?: string }[] = [
   { label: "Systems", href: "/systems" },
   { label: "Portfolio", href: "/portfolio" },
   { label: "ML Lab", href: "/ml-lab" },
+  { label: "Methods", href: "/methods" },
 ];
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

@@ -249,6 +249,19 @@ export function sampleMultiplier(
   return (minimumDetectableEffect(se, zAlpha, zPower) / effect) ** 2;
 }
 
+/**
+ * Wilson score lower bound of a hit rate: the rate you can defend from `wins` in `n`, rather than
+ * the rate you observed. z = 1.96 gives a two-sided 95% interval's lower end.
+ */
+export function wilsonLower(wins: number, n: number, z = Z_95): number {
+  if (!(n > 0) || wins < 0 || wins > n) throw new RangeError("need 0 <= wins <= n and n > 0");
+  const p = wins / n;
+  const z2 = z * z;
+  const centre = p + z2 / (2 * n);
+  const spread = z * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n));
+  return (centre - spread) / (1 + z2 / n);
+}
+
 // --- helpers ------------------------------------------------------------------------------------
 
 const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
