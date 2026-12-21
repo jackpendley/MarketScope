@@ -1,10 +1,23 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-21 (session 6: Phase 18, MS-076a–c and MS-077: a season-aware week picker, champion and playoff badges, the ratings archive back to 2003, and the champion-lens study; session 5: American spelling sweep, MS-067/067b, MS-068 confirmed, news feeds, game-day timing, ratings-v1.2 candidate). Parallel sessions share this repo. **ADR numbers are split:** this line of work takes 099, 103, 107, … (≡ 3 mod 4), the kickoff/operations session takes 101, 105, …, and Phase 17 (MS-069+) keeps the even numbers._
+_Rewrite this file at the end of every session. Last updated: 2026-12-21, after consolidating the parallel sessions (Phases 16–18 closed out, Phase 19 started). **ADR numbering is sequential again:** take the next free number when a PR merges (latest: ADR-106; ADR-104 was never used, a leftover of the old split)._
+
+## Sessions and ownership (2026-12-21)
+
+Jack ran four sessions at once on 2026-12-21; they were consolidated so that every result is merged and every follow-up is written here or in the ROADMAP. At consolidation: 0 open PRs, every merged branch deleted; the only active branch is Phase 19's.
+
+| Line of work                                                        | Status                                | Open items                                                                                                         |
+| ------------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Ratings, live pipeline and forward tests (Phase 16)                 | continues                             | ratings-v1.2 gate 2 (40 forward games); MS-068 forward test; MS-062 source leads; the Christmas multi-window check |
+| Phase 19: every Arizona book, line shopping, +EV tests (MS-090–096) | continues (worktree `MarketScope-ev`) | MS-091 onward (ROADMAP Phase 19)                                                                                   |
+| Phase 17: quant method layer (MS-069–075)                           | done and closed                       | dated follow-ups below                                                                                             |
+| Phase 18: champion lens (MS-076–078)                                | done and closed                       | 2026 added to MS-077 after the Super Bowl                                                                          |
 
 ## Current milestone
 
-**Phase 18 (ROADMAP): the champion lens (MS-076, MS-077), done 2026-12-21.**
+**Phase 19 (ROADMAP), started 2026-12-21:** MS-090 is merged (ADR-106: exchange line moves kept every 15 minutes, the full history archived and verified first, so MS-051 stays reproducible with `run_exchanges --exchange-moves FILE`; database size on `/data`). Production was at 452 MB of the 500 MB free plan before the thinning: avoid large new tables or backfills without checking `/data`.
+
+**Phase 18: the champion lens (MS-076–078), done 2026-12-21.**
 
 - **MS-076a (#144, ADR-097):** the Season/Week pickers on `/ratings`, `/projections`, `/matchups` and team pages follow the chosen season (`components/season-week-picker.tsx`). A past season opens on its final snapshot (after the Super Bowl). A hidden `from` field keeps it working without JavaScript.
 - **MS-076b (#146):** completed seasons show each playoff team's exit round ("★ Champion", "Lost SB", …) from `seasonOutcomes` (`nfl_games` finals, franchise-mapped), on every week of that season. They are hindsight labels; the ratings stay point-in-time.
@@ -16,12 +29,26 @@ _Rewrite this file at the end of every session. Last updated: 2026-12-21 (sessio
   - The pre-playoff simulation gave the eventual champion 13.5% on average, against a uniform 8.0%.
   - No rating changes (Jack's decision: the champion is an evaluation lens only). Lead for later: in 7 of 14 missed champions, someone other than the main QB started the last regular-season game.
   - Report `apps/football/reports/champion-lens.md`; card on `/research` (34 studies now).
+- **MS-076d (#155):** projections for the 2003–15 archive (`ingest projections-archive`, written to production; `/projections` labels them as ratings-only).
+- **MS-078 (#156 pre-registration, #159 results, ADR-103):** backup-QB games in the rating filters. K1 chose no down-weighting (KAPPA 1) in all 8 test seasons, identical to v1.1; K2 (last two regular-season weeks) passes the rule at −0.003 MAE but isn't significant (Holm p 0.30). No rating change; K2 is eligible only bundled into a future pre-registered version. Report `reports/ms078-backup-qb.md`; `/research` card (35 studies).
+
+**Phase 17: the quantitative method layer (MS-069–075), done 2026-12-21.** From two public quant notes (Jack's X posts):
+
+- MS-069 shared quant core: `pricing.ts` and `quant.py` held to one parity fixture (ADR-090).
+- MS-070 evidence ladder and power on every `/research` card (ADR-092).
+- MS-071 trials ledger: 74 registered, 73 run, 17 claims against about 1.8 by chance, 8 confirmed (ADR-094).
+- MS-072 hypothetical quarter-Kelly sizing at evidence level 4 only (0 today), the `/portfolio` risk fan and the `/methods` calculator (ADR-096).
+- MS-073 no favorite–longshot bias at the close, slope 1.03 in both periods (Addendum Y, ADR-098).
+- MS-074 best-price hold 1.9–3.4% against 4.6–4.8% at one book; middles land 4.1% against an 8.2% break-even; locks unverified (Addendum Z, descriptive, ADR-100).
+- MS-075 Polymarket moneylines as a research-lake add-on via OddsPapi's free history, local research only and never on the site (Jack's decision after the terms check, ADR-102); almost never the best price after its fee; its K1 test not registered (a power check showed the sign).
 
 **Phase 16: injuries, news, player value and the model against the market (MS-061–068).**
 
 - **Live now:**
   - ratings-v1.1 is shown. ratings-v1.2 (ADR-085) runs as a candidate in every run; gate 2 comes after 40 forward games.
-  - `kickoff.yml` writes a post-inactives estimate per window (ADR-084). Only `estimate_kind = post_inactives` closes a window (migration 0026; the bug was found by Jack's assistant Dot).
+  - Kickoff windows run as a looping game-day watcher (ADR-101), because GitHub fired 3 of about 110 ten-minute triggers on 2026-12-21. It writes a post-inactives estimate per window (ADR-084); only `estimate_kind = post_inactives` closes a window (migration 0026; the bug was found by Jack's assistant Dot). Hourly news and odds collection still lose scheduled runs; an external scheduler (token secret, Jack's approval) is the fallback.
+  - ratings-v1.4 (v1.2 + forecast-value availability) failed gate 1 (ADR-105: +0.113 MAE on 2023–24), a published null; v1.2 stays the live candidate.
+  - **Player value on the site** (#157): `/players`, `/players/[id]` and team pages, written daily by `ingest player-values` (football-data.yml) from the CC-BY-SA files `ratings/season_values_ms067b.json` and `player_values_v1_4.json`; migration 0028 applied to production (13,758 season rows, 2,174 forecast rows).
   - `postgame.yml` refreshes ratings, projections and estimates when nflverse publishes play-by-play.
   - Free news: ESPN hourly (`NEWS_ESPN=on`, ADR-083) and Sleeper daily.
 - **MS-063–066 (ADRs 080, 082, 086):**
@@ -38,12 +65,11 @@ _Rewrite this file at the end of every session. Last updated: 2026-12-21 (sessio
   - the line moves toward the model from the opener (+0.38 per point, every season), and CLV grows with the disagreement;
   - hypothetical returns are positive only at 5+ points (59 games).
   - The forward test runs in the paper portfolio: `place-openers`, strategies `model-edge-open-3/-5/-prop`, stake column (migration 0027). It counts only positions placed within 12 h of their quote, so the first 13 are excluded.
-- **QB diagnostics → MS-067b (ADR-091 amendment, ADR-093):** MS-067's values are forecast-scale (on the points scale out of sample, compressed ~3.7× in-season). MS-067b's season value fixes the Tagovailoa artifact (21st, Mahomes 4th) but is still compressed 2.8× for QBs; C3 (forecast-value availability) passes the rule, not significant; C3b (QB term from player value) fails. ratings-v1.4 is to be pre-registered from C3 only.
+- **QB diagnostics → MS-067b (ADR-091 amendment, ADR-093):** MS-067's values are forecast-scale (on the points scale out of sample, compressed ~3.7× in-season). MS-067b's season value fixes the Tagovailoa artifact (21st, Mahomes 4th) but is still compressed 2.8× for QBs; C3 (forecast-value availability) passes the rule, not significant; C3b (QB term from player value) fails. ratings-v1.4 was pre-registered from C3 only and failed gate 1 (ADR-105).
 - **MS-068 confirmation (Addendum AA, ADR-095):** free 2022–25 openers. AusSportsBetting's spreadsheet (Jack downloaded it; bet365 2022–24 eligible, betr 2025 not) and one approved ESPN pull (~850 requests; ESPN BET openers from Nov 2023; 2025 ineligible). E2 (the line moves toward the model, +0.23) and D3 (line-move CLV +0.8 to +1.2) confirmed on 2022–24; E2-5 (return at 5+) not (+7.9%, 77 bets). Bridge: the effect needs early openers. The Odds API ($59) stays optional, for Pinnacle openers at a fixed lead time.
 - **American spelling** across the repo (#137); CLAUDE.md carries the rule.
 - **Evaluation protocol** (a9d5b45): rolling origin with test seasons 2019–26 and season-block intervals, for every new study.
 - **/research** shows MS-063–068 cards on the MS-070 evidence ladder.
-- **Phase 17 (parallel session):** MS-069 quant core (ADR-090), MS-070 evidence layer (ADR-092), MS-071 trials ledger (ADR-094) and MS-072 sizing and risk (ADR-096: hypothetical quarter-Kelly at the record and at the defensible rate, sized only at level 4, so 0 today; a week-block bootstrap fan on `/portfolio`; the `/methods` page and calculator) and MS-073 favorite–longshot (Addendum Y, ADR-098: no bias detected at the close, slope 1.03 in both periods) and MS-074 locks and middles (Addendum Z, descriptive, ADR-100: shopping cuts the margin to 1.9–3.4%; middles land 4.1% against an 8.2% break-even; locks unverified) merged. The ledger: 69 registered claim rules, 68 run, 13 claims against about 1.7 expected by chance, 4 confirmed (S1, S2, S3, S2b), 3 not, 6 waiting (R2w and MS-068). **Every new addendum adds its rules to `research/trials_registry.json`** (a test fails otherwise). MS-075a merged (ADR-102): Polymarket moneylines in the lake as an add-on, by Jack's decision after the terms check; after its fee it is almost never the best price. MS-075b closed without registering: a power check on decision-time prices shows K1 on Polymarket has a known sign (cases worth −3.3% when taken). Phase 17 is complete apart from MS-074's second run after week 18.
 
 ## Done so far
 
@@ -316,7 +342,7 @@ _Rewrite this file at the end of every session. Last updated: 2026-12-21 (sessio
 ## Tests
 
 - **Football pytest:** 194+ (unit, plus integration against the migrated test DB).
-- **Research pytest:** 387, including the Phase 17 quant tests.
+- **Research pytest:** 427+, including the Phase 17 quant, lake add-on and study tests.
 - **TS:** db 63, shared (incl. the pricing fixture), collector 92, web 160+ (unit + integration), e2e 68 (the season-switch and champion tests from MS-076).
 
 ## Quotas
@@ -326,15 +352,18 @@ _Rewrite this file at the end of every session. Last updated: 2026-12-21 (sessio
 
 ## Data (production, Supabase)
 
-- **Size:** 186 MB of Supabase's 500 MB (2026-10-22: `line_moves` 69 MB, `odds_observations` 57 MB); earlier breakdown: 181 MB: `line_moves` 69 MB (books 23 MB, exchanges about 46 MB), the other odds tables ≈ 75 MB, football tables ≈ 20 MB, auth and the rest small.
-- **Migrations:** 0000–0027 (0025 ESPN fantasy status; 0026 `model_predictions.estimate_kind`; 0027 `paper_positions.stake`; 0020 adds the `partial` ingestion status; 0021 adds prediction provenance; 0022 adds play-by-play starters to `nfl_games`; 0023 adds `nfl_game_availability`; 0024 adds its value and return-rate columns and the news tables).
+- **Size:** 452 MB of Supabase's 500 MB on 2026-12-21 before MS-090's exchange thinning (rehearsed: 371 → 252 MB for `line_moves`); see `/data` for the current figure. Earlier: 186 MB (2026-10-22: `line_moves` 69 MB, `odds_observations` 57 MB); earlier breakdown: 181 MB: `line_moves` 69 MB (books 23 MB, exchanges about 46 MB), the other odds tables ≈ 75 MB, football tables ≈ 20 MB, auth and the rest small.
+- **Migrations:** 0000–0028 (0028 player values; 0025 ESPN fantasy status; 0026 `model_predictions.estimate_kind`; 0027 `paper_positions.stake`; 0020 adds the `partial` ingestion status; 0021 adds prediction provenance; 0022 adds play-by-play starters to `nfl_games`; 0023 adds `nfl_game_availability`; 0024 adds its value and return-rate columns and the news tables).
 - **Ratings archive:** `rating_snapshots` holds 2003–2026 for ratings-v1, v1.1 and v1.2 (16,864 rows per version on 2026-12-21); `nfl_games` holds 2003+ (2003–15 for the archive and studies; football context, weather and injuries stay 2016+).
-- **Research lake (local):** dataset `lake-d8c16c6a2c57a5d7` (211 files), backed up to the private `lake-snapshots` bucket and restore-verified on 2026-12-20; `lake verify` checks every file hash. The confirmation records cite `lake-587e825f59f93bd9`. Discovery cards cite `lake-2d40bfbafd04b8f2` (93 fixtures).
+- **Research lake (local):** core dataset `lake-d8c16c6a2c57a5d7` (211 files) plus the Polymarket add-on `polymarket-0233646d9adc1971` (209 games, moneylines; `addons/polymarket/`, not in snapshots; rebuild with `lake addon-build --venue polymarket`), backed up to the private `lake-snapshots` bucket and restore-verified on 2026-12-20; `lake verify` checks every file hash. The confirmation records cite `lake-587e825f59f93bd9`. Discovery cards cite `lake-2d40bfbafd04b8f2` (93 fixtures).
 
-## Waiting on Jack
+## Waiting on Jack (parked until he decides)
 
-- **Paid opener history** (ADR-089): The Odds API 2020–25, about $119 for one month, would double MS-068's opener seasons (four now).
-- **External scheduler**, only if GitHub delays the kickoff windows badly: cron-job.org calling `workflow_dispatch` needs a token secret.
+- **Paid opener history** (ADR-089, ADR-095): The Odds API, $59–119 for one month, only for Pinnacle openers at a fixed lead time; MS-068 is already confirmed on free 2022–24 openers.
+- **External scheduler** for hourly news and odds runs that GitHub drops (needs a token secret).
+- **Best-price hold on game pages** (MS-074), after its second run.
+- **Polymarket anywhere on the site:** not allowed (ADR-102); research lake only.
+- **MS-048** live collector and alerts (needs a near-real-time feed), **MS-049** reverse line movement (needs licensed splits), **X API** for reporters' posts (MS-062, only if the free feeds leave a measured gap).
 
 ## Known issues / open decisions
 
@@ -357,21 +386,16 @@ _Rewrite this file at the end of every session. Last updated: 2026-12-21 (sessio
 
 ## Next task
 
-- **Champion lens follow-ups (Phase 18; Jack said yes to all three, 2026-12-21):**
-  - done: projections for 2003–15 (MS-076d, `ingest projections-archive`, written to production; `/projections` labels them as ratings-only);
-  - pre-registered: MS-078 backup-QB games in the rating filters (`ratings/design_ms078.py`). **Next: its runner** (`ratings.ms078`), the results ADR (103) and the `model_gates` ledger entry;
-  - after Super Bowl LXI (mid-February 2027): add 2026 to MS-077 (rerun `ratings.champion_study` with 2026 in `SEASONS`, labeled as an extension of Addendum AB).
+**Dated (owner: whichever session is open then; commands in CLAUDE.md):**
 
-0. **ratings-v1.4 pre-registration** from MS-067b's C3 (forecast-value availability; QB term stays EPA-based), then the player-value site pages (forecast value headline, season value as a within-position ranking).
+- **After Christmas (2026-12-25/26):** check every game got one `post_inactives` estimate per live version between its inactives and kickoff, and that ratings refreshed after each window.
+- **After week 18 (about 2027-01-11):** the ROADMAP's Phase 17 checklist: refresh the lake (`lake build`, `lake addon-build --venue polymarket`, `lake verify`); MS-074's second run (update ADR-100); MS-073's Y5 venues with Polymarket (exploratory); MS-056's confirmation; MS-035's gates (R3 wind, live R2).
+- **After Super Bowl LXI (mid-February 2027):** add 2026 to MS-077: rerun `ratings.champion_study` with 2026 in `SEASONS`, labeled as an extension of Addendum AB.
 
-1. **After Christmas (2026-12-25/26):** check every game got one `post_inactives` estimate per live version, between its inactives and kickoff. Check that ratings refreshed after each window.
-2. **ratings-v1.4 pre-registration:** v1.2 with MS-067's player-value availability term; rolling-origin gate 1; live as a candidate.
-3. **Player value on the site (C4):** "Players by value" on team pages, `/players/[id]`, value in the injuries view, the CC-BY-SA notice.
-4. **Forward evaluation:**
-   - v1.2's gate 2 at 40 forward games;
-   - the model-edge paper strategies (positions placed within 12 h only);
-   - each feed's lead over nflverse and its starter accuracy.
-5. **MS-056 confirmation after week 18** (about 2027-01-12).
-6. **Model cards** as forward-test games accumulate.
+**Ongoing:**
 
-**Pre-registration default:** rolling origin 2019–26 (evaluation protocol), season-block intervals, Holm within families.
+1. **Forward evaluation:** ratings-v1.2's gate 2 at 40 forward games; the model-edge paper strategies (positions placed within 12 h only; sized only if confirmed); each news feed's lead over nflverse and its starter accuracy (MS-062).
+2. **Phase 19:** MS-091 onward, as in the ROADMAP.
+3. **Model cards** as forward-test games accumulate.
+
+**Pre-registration default:** rolling origin 2019–26 (evaluation protocol), season-block intervals, Holm within families, confirmation on weeks 7–18 (standing rule), a power statement in every addendum (ADR-092), and every new test added to `research/trials_registry.json`.
