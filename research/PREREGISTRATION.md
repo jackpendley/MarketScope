@@ -1268,3 +1268,6 @@ From now on every addendum states, before any data is touched:
 The `/research` cards show every primary's minimum detectable effect, read from its interval, so a
 result that could never have been detected is visible as such. Addenda A–X predate this rule and are
 not amended.
+
+Every new addendum also adds its claim rules to `research/trials_registry.json` in the same commit,
+before any data is touched (MS-071, ADR-094). The ledger on `/research` counts them.

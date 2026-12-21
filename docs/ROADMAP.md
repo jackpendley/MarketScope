@@ -461,7 +461,7 @@ Jack's decisions:
 
 - [x] **MS-069 Shared quant core** (ADR-090): `pricing.ts` and `quant.py`, one API, held to the 62-case `pricing-cases.json` (every worked example in both notes) in Vitest and pytest.
 - [x] **MS-070 Evidence layer** (ADR-092): every `/research` card shows its evidence level (no claim → discovery → strong discovery → confirmed out of sample) and its power (minimum detectable effect; the sample an open question would need), derived from the card's own interval with no re-runs; a standing pre-registration rule requires a power statement in every new addendum.
-- [ ] **MS-071 Trials ledger:** every registered test counted (Addenda A onward), claims vs the number expected by chance, and a best-of-N null for the systems catalogues.
+- [x] **MS-071 Trials ledger** (ADR-094): `research/trials_registry.json` counts every registered claim rule (68; 67 run; 13 claims against ~1.7 expected by chance; 4 confirmed, 3 not, 6 waiting), test-guarded against PREREGISTRATION.md and the confirmation family; best-of-N nulls for the systems catalogues; ratings factor gates counted separately (34 candidates, 8 kept); shown on `/research`.
 - [ ] **MS-072 Sizing and risk:**
   - fractional-Kelly overlays on the paper portfolio (hypothetical, capped per game and week, Kelly at the edge you can defend);
   - a bootstrap fan of outcomes and drawdowns on `/portfolio`;

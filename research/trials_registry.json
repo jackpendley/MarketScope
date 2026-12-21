@@ -1,0 +1,876 @@
+{
+  "description": "Every pre-registered decision rule that can produce a claim (MS-071, ADR-094). Hand-entered from research/PREREGISTRATION.md and checked against its headings by research/tests/test_trials.py. A rule counts once, where it was registered. Exploratory and descriptive results are not tests. claim: the registered claim rule was met where it was first scored. confirmation: met / not met on a registered held-out sample, pending, or none registered.",
+  "not_tests": [
+    {
+      "addendum": "M",
+      "reason": "Fair-value engine v2: model selection, no claim rule."
+    },
+    {
+      "addendum": "R",
+      "reason": "Corrections to P and Q before confirmation; no new rule."
+    },
+    {
+      "addendum": "T",
+      "reason": "Fair-value engine v3: model selection, no claim rule."
+    },
+    {
+      "addendum": "W",
+      "reason": "Correction to Addendum V's criterion; no new rule."
+    },
+    {
+      "addendum": "X-D4-8",
+      "reason": "MS-068 system 8 is a hindsight bound, registered as never a system."
+    }
+  ],
+  "tests": [
+    {
+      "id": "R1",
+      "addendum": "base",
+      "milestone": "MS-035",
+      "name": "Consensus more accurate at the close than 6 days out",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "R2",
+      "addendum": "base",
+      "milestone": "MS-035",
+      "name": "Injury-news event study (2026 live)",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Deferred; replaced by R2h and R2w (Addendum B)."
+    },
+    {
+      "id": "R3",
+      "addendum": "base",
+      "milestone": "MS-035",
+      "name": "Wind priced in closing totals",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Inconclusive: its sample gate was not met."
+    },
+    {
+      "id": "R4",
+      "addendum": "base",
+      "milestone": "MS-035",
+      "name": "Ratings carry information beyond the close",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "R5",
+      "addendum": "base",
+      "milestone": "MS-035",
+      "name": "The market overrates lucky teams",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "R6",
+      "addendum": "A",
+      "milestone": "MS-035b",
+      "name": "Model and market blend beats the close",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "none",
+      "note": "The blend was worse."
+    },
+    {
+      "id": "R7",
+      "addendum": "A",
+      "milestone": "MS-035b",
+      "name": "Play-caller continuity, QB held fixed",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "R2h",
+      "addendum": "B",
+      "milestone": "MS-035c",
+      "name": "Final-report absences unpriced in the close",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "R2w",
+      "addendum": "B",
+      "milestone": "MS-035c",
+      "name": "The consensus moves on newly-out starters",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": true,
+      "confirmation": "none",
+      "note": "Single 2026 sample; no held-out confirmation was registered."
+    },
+    {
+      "id": "S1",
+      "addendum": "C",
+      "milestone": "MS-043",
+      "name": "Pinnacle moves first",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": true,
+      "confirmation": "met"
+    },
+    {
+      "id": "S2",
+      "addendum": "C",
+      "milestone": "MS-043",
+      "name": "Stale retail lines carry positive CLV (points)",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": true,
+      "confirmation": "met"
+    },
+    {
+      "id": "S3",
+      "addendum": "C",
+      "milestone": "MS-043",
+      "name": "Steam continues to the close",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": true,
+      "confirmation": "met"
+    },
+    {
+      "id": "S2b",
+      "addendum": "D",
+      "milestone": "MS-043",
+      "name": "S2 at −110 or better (CLV)",
+      "kind": "primary",
+      "phase": "confirmation",
+      "run": true,
+      "claim": true,
+      "confirmation": "met"
+    },
+    {
+      "id": "E-V0",
+      "addendum": "E",
+      "milestone": "MS-044",
+      "name": "Wong teasers beat −125 (2016–25)",
+      "kind": "primary",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "F1",
+      "addendum": "F",
+      "milestone": "MS-045a",
+      "name": "Home underdogs",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "F2",
+      "addendum": "F",
+      "milestone": "MS-045a",
+      "name": "Divisional underdogs",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "F3",
+      "addendum": "F",
+      "milestone": "MS-045a",
+      "name": "Underdogs of 7 or more",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "F4",
+      "addendum": "F",
+      "milestone": "MS-045a",
+      "name": "Off a bye vs a team that is not",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "F5",
+      "addendum": "F",
+      "milestone": "MS-045a",
+      "name": "Home team vs a road team on a short week",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "F6",
+      "addendum": "F",
+      "milestone": "MS-045a",
+      "name": "Home team vs a road team on an early body clock",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "F7",
+      "addendum": "F",
+      "milestone": "MS-045a",
+      "name": "Divisional unders",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "F8",
+      "addendum": "F",
+      "milestone": "MS-045a",
+      "name": "Primetime unders",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "F9",
+      "addendum": "F",
+      "milestone": "MS-045a",
+      "name": "Unders on totals of 50 or more",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "F10",
+      "addendum": "F",
+      "milestone": "MS-045a",
+      "name": "Walk-forward logistic regression",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "G1",
+      "addendum": "G",
+      "milestone": "MS-046",
+      "name": "ML predicts Pinnacle's direction",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "not met"
+    },
+    {
+      "id": "G2",
+      "addendum": "G",
+      "milestone": "MS-046",
+      "name": "ML-selected retail prices have value",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "not met"
+    },
+    {
+      "id": "S2c",
+      "addendum": "H",
+      "milestone": "MS-043",
+      "name": "Stale retail numbers have price-aware value",
+      "kind": "primary",
+      "phase": "confirmation",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "I1",
+      "addendum": "I",
+      "milestone": "MS-047",
+      "name": "Pinnacle prices injury news inside the report window",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "not met"
+    },
+    {
+      "id": "I2",
+      "addendum": "I",
+      "milestone": "MS-047",
+      "name": "Retail lag on injury news has value",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "not met",
+      "note": "Inconclusive: gate not met."
+    },
+    {
+      "id": "I2-difference",
+      "addendum": "I",
+      "milestone": "MS-047",
+      "name": "Injury-window cases beat other stale numbers",
+      "kind": "secondary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "J1",
+      "addendum": "J",
+      "milestone": "MS-050",
+      "name": "Openers better than Pinnacle have value",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "not met"
+    },
+    {
+      "id": "J2",
+      "addendum": "J",
+      "milestone": "MS-050",
+      "name": "Stale totals have value",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "not met"
+    },
+    {
+      "id": "J3",
+      "addendum": "J",
+      "milestone": "MS-050",
+      "name": "Totals better than Pinnacle at fixed horizons",
+      "kind": "secondary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "K1",
+      "addendum": "K",
+      "milestone": "MS-051",
+      "name": "Stale exchange prices have value after fees",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "not met"
+    },
+    {
+      "id": "K2",
+      "addendum": "K",
+      "milestone": "MS-051",
+      "name": "Exchange prices better than Pinnacle at fixed horizons",
+      "kind": "secondary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "K1n",
+      "addendum": "L",
+      "milestone": "MS-051",
+      "name": "Novig stale prices have value",
+      "kind": "primary",
+      "phase": "confirmation",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "K1n-1000",
+      "addendum": "L",
+      "milestone": "MS-051",
+      "name": "Novig stale prices with a 1,000 size floor",
+      "kind": "secondary",
+      "phase": "confirmation",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "W2",
+      "addendum": "N",
+      "milestone": "MS-055a",
+      "name": "Model-selected teaser legs beat 74.5%",
+      "kind": "primary",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "MS-057",
+      "addendum": "O",
+      "milestone": "MS-057",
+      "name": "The market moves toward the model from 6 days out",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": true,
+      "confirmation": "not met"
+    },
+    {
+      "id": "MS-057-value",
+      "addendum": "O",
+      "milestone": "MS-057",
+      "name": "The model's side 6 days out has value",
+      "kind": "secondary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "C1",
+      "addendum": "P",
+      "milestone": "MS-054",
+      "name": "Moneyline against the book's own spread",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "not met",
+      "note": "The opposite of the hypothesis."
+    },
+    {
+      "id": "C2",
+      "addendum": "P",
+      "milestone": "MS-054",
+      "name": "Retail prices above the sharp consensus, same line",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": true,
+      "confirmation": "not met",
+      "note": "Positive as registered (+3.6%); weakened by ghost markets and engine tails (ADR-064); Addendum S's corroborated primary did not confirm."
+    },
+    {
+      "id": "A1",
+      "addendum": "Q",
+      "milestone": "MS-055b",
+      "name": "Alternate lines above the sharp consensus",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": true,
+      "confirmation": "not met",
+      "note": "+4.3% as registered, withdrawn as an engine-tail artifact (ADR-064)."
+    },
+    {
+      "id": "C2-corroborated",
+      "addendum": "S",
+      "milestone": "MS-054",
+      "name": "B confirmation on independently seen prices",
+      "kind": "primary",
+      "phase": "confirmation",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "F1-wind",
+      "addendum": "U",
+      "milestone": "MS-056",
+      "name": "Positions on weather-forecast revisions",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "pending",
+      "note": "Discovery inconclusive (2 games); confirmation after week 18."
+    },
+    {
+      "id": "MS-057-baseline",
+      "addendum": "V",
+      "milestone": "MS-057",
+      "name": "The model coefficient beyond the market's earlier closes",
+      "kind": "secondary",
+      "phase": "confirmation",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "E1",
+      "addendum": "X",
+      "milestone": "MS-068",
+      "name": "The edge against the close predicts covers",
+      "kind": "primary",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "E1-1",
+      "addendum": "X",
+      "milestone": "MS-068",
+      "name": "Return betting |edge| ≥ 1 at the close",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "E1-2",
+      "addendum": "X",
+      "milestone": "MS-068",
+      "name": "Return betting |edge| ≥ 2 at the close",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "E1-3",
+      "addendum": "X",
+      "milestone": "MS-068",
+      "name": "Return betting |edge| ≥ 3 at the close",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "E1-4",
+      "addendum": "X",
+      "milestone": "MS-068",
+      "name": "Return betting |edge| ≥ 4 at the close",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "E1-5",
+      "addendum": "X",
+      "milestone": "MS-068",
+      "name": "Return betting |edge| ≥ 5 at the close",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "E2",
+      "addendum": "X",
+      "milestone": "MS-068",
+      "name": "The market moves toward the model from the opener",
+      "kind": "primary",
+      "phase": "single",
+      "run": true,
+      "claim": true,
+      "confirmation": "pending",
+      "note": "2019–21 and 2026; forward paper test running (ADR-089)."
+    },
+    {
+      "id": "E2-1",
+      "addendum": "X",
+      "milestone": "MS-068",
+      "name": "Return betting |edge| ≥ 1 at the opener",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "E2-2",
+      "addendum": "X",
+      "milestone": "MS-068",
+      "name": "Return betting |edge| ≥ 2 at the opener",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "E2-3",
+      "addendum": "X",
+      "milestone": "MS-068",
+      "name": "Return betting |edge| ≥ 3 at the opener",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "E2-4",
+      "addendum": "X",
+      "milestone": "MS-068",
+      "name": "Return betting |edge| ≥ 4 at the opener",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "E2-5",
+      "addendum": "X",
+      "milestone": "MS-068",
+      "name": "Return betting |edge| ≥ 5 at the opener",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": true,
+      "confirmation": "pending",
+      "note": "59 bets; season-block p unreliable with four clusters (ADR-089)."
+    },
+    {
+      "id": "D3-0.5",
+      "addendum": "X",
+      "milestone": "MS-068",
+      "name": "CLV betting the predicted move when |prediction| ≥ 0.5",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": true,
+      "confirmation": "pending"
+    },
+    {
+      "id": "D3-1.0",
+      "addendum": "X",
+      "milestone": "MS-068",
+      "name": "CLV betting the predicted move when |prediction| ≥ 1.0",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": true,
+      "confirmation": "pending"
+    },
+    {
+      "id": "D3-1.5",
+      "addendum": "X",
+      "milestone": "MS-068",
+      "name": "CLV betting the predicted move when |prediction| ≥ 1.5",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": true,
+      "confirmation": "pending"
+    },
+    {
+      "id": "D4-1",
+      "addendum": "X",
+      "milestone": "MS-068",
+      "name": "Open edge ≥ 3 crossing 3 or 7",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "D4-2",
+      "addendum": "X",
+      "milestone": "MS-068",
+      "name": "Home underdog with close edge ≥ 3",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "D4-3",
+      "addendum": "X",
+      "milestone": "MS-068",
+      "name": "Divisional underdog with close edge ≥ 3",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "D4-4",
+      "addendum": "X",
+      "milestone": "MS-068",
+      "name": "Line moved ≥ 1 against the model, close edge still ≥ 3",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "D4-5",
+      "addendum": "X",
+      "milestone": "MS-068",
+      "name": "Model total vs the opening total ≥ 3",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "D4-6",
+      "addendum": "X",
+      "milestone": "MS-068",
+      "name": "Primetime underdog with close edge ≥ 2",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "D4-7",
+      "addendum": "X",
+      "milestone": "MS-068",
+      "name": "Favourite of 7+ with close edge ≥ 3 against it",
+      "kind": "family",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none"
+    }
+  ],
+  "best_of": [
+    {
+      "family": "F1–F10",
+      "addendum": "F",
+      "n": 10,
+      "best": "F8 Primetime unders",
+      "best_z": 1.08,
+      "z_note": "From F8's one-sided exact p = 0.140."
+    },
+    {
+      "family": "MS-068 D4 systems",
+      "addendum": "X",
+      "n": 7,
+      "best": "1. Open edge ≥ 3 crossing 3 or 7",
+      "best_z": 1.76,
+      "z_note": "Approximate: +5.3% over a standard error read from its interval (−1.5% to +10.3%)."
+    }
+  ],
+  "model_gates": [
+    {
+      "milestone": "MS-032a",
+      "adr": "ADR-038",
+      "candidates": 10,
+      "kept": 0,
+      "what": "Situational factors (rest, travel, time zones, altitude, division, coaching changes…)"
+    },
+    {
+      "milestone": "MS-039",
+      "adr": "ADR-050",
+      "candidates": 1,
+      "kept": 0,
+      "what": "ratings-v2, QB-keyed reversion"
+    },
+    {
+      "milestone": "MS-060",
+      "adr": "ADR-077",
+      "candidates": 1,
+      "kept": 1,
+      "what": "ratings-v1.1, who plays (non-inferiority)"
+    },
+    {
+      "milestone": "MS-063",
+      "adr": "ADR-080",
+      "candidates": 6,
+      "kept": 2,
+      "what": "QBs and missing starters; QB pairings (fragile)"
+    },
+    {
+      "milestone": "MS-064",
+      "adr": "ADR-080",
+      "candidates": 1,
+      "kept": 1,
+      "what": "Memory-matched availability"
+    },
+    {
+      "milestone": "MS-065",
+      "adr": "ADR-082",
+      "candidates": 2,
+      "kept": 1,
+      "what": "Receivers by target share (RBs by touches failed)"
+    },
+    {
+      "milestone": "MS-066",
+      "adr": "ADR-086",
+      "candidates": 10,
+      "kept": 1,
+      "what": "Player value by position group (OL pass protection kept)"
+    },
+    {
+      "milestone": "ratings-v1.2",
+      "adr": "ADR-085",
+      "candidates": 1,
+      "kept": 1,
+      "what": "Gate 1 on 2023–24"
+    },
+    {
+      "milestone": "ratings-v1.3",
+      "adr": "ADR-087",
+      "candidates": 1,
+      "kept": 0,
+      "what": "Gate 1 on 2023–24"
+    },
+    {
+      "milestone": "MS-067",
+      "adr": "ADR-091",
+      "candidates": 1,
+      "kept": 1,
+      "what": "Player value in the availability layer (passes the rule, not significant)"
+    }
+  ]
+}

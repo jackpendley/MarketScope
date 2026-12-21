@@ -70,7 +70,9 @@ def lake_dataset(fixture_ids) -> dict:
 
 
 def run_record(study: str, inputs: list[dict], params: list[Path] = (), corrections: list[str] = (),
-               extra: dict | None = None) -> dict:
+               extra: dict | None = None, variants_tested: int | None = None) -> dict:
+    """`variants_tested` (MS-071): how many registered rules, thresholds or variants this run scored,
+    for the trials ledger (research/trials_registry.json)."""
     sha, dirty = git_state()
     versions = {}
     for p in PACKAGES:
@@ -81,7 +83,8 @@ def run_record(study: str, inputs: list[dict], params: list[Path] = (), correcti
     return {"study": study, "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "git_commit": sha, "git_dirty": dirty, "python": platform.python_version(), "packages": versions,
             "inputs": inputs, "params": {p.name: file_sha256(p) for p in params},
-            "corrections": list(corrections), **(extra or {})}
+            "corrections": list(corrections),
+            **({"variants_tested": variants_tested} if variants_tested is not None else {}), **(extra or {})}
 
 
 def write_run_record(report_path: str | Path, record: dict) -> Path:
