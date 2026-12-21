@@ -103,6 +103,10 @@ jobs:
       - name: Season projections (simulated playoff odds, every season from 2016)
         if: env.INJURIES_ONLY != 'true'
         run: PYTHONPATH=src python -m marketscope_football.ingest projections
+      - name: Player values (MS-067b; season values from the committed file, forecast values as of today)
+        if: env.INJURIES_ONLY != 'true'
+        continue-on-error: true
+        run: PYTHONPATH=src python -m marketscope_football.ingest player-values
       - name: Weather forecasts (Open-Meteo, games from 10 days ago to 8 days ahead)
         if: env.INJURIES_ONLY != 'true'
         run: PYTHONPATH=src python -m marketscope_football.ingest weather --seasons "$SEASONS" --recent

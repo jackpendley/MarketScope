@@ -16,6 +16,7 @@ const NAV: { label: string; href?: string }[] = [
   { label: "Market Replay", href: "/replay" },
   { label: "Ratings", href: "/ratings" },
   { label: "Matchups", href: "/matchups" },
+  { label: "Players", href: "/players" },
   { label: "Projections", href: "/projections" },
   { label: "Signal Lab", href: "/signals" },
   { label: "Data", href: "/data" },
@@ -99,8 +100,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <a href="https://open-meteo.com/" className="underline hover:text-muted">
               Open-Meteo
             </a>{" "}
-            (CC-BY 4.0). Coaching staff from Wikipedia and cited news reports. Injury news notes
-            from ESPN and depth charts from Sleeper, attributed where shown.
+            (CC-BY 4.0). Coaching staff from Wikipedia and cited news reports. Player values derived
+            from FTN Data via nflverse lineups (CC-BY-SA 4.0) are published under CC-BY-SA 4.0.
+            Injury news notes from ESPN and depth charts from Sleeper, attributed where shown.
           </p>
           <p>
             Gamble responsibly. 21+ where legal. If you or someone you know has a gambling problem,

@@ -16,6 +16,7 @@ import { recomputeSignals } from "../signals-job";
 import { assertSyntheticTarget, generateSyntheticHistory } from "../synthetic";
 import { seedSyntheticLineMoves } from "../synthetic-line-moves";
 import { seedSyntheticPaper } from "../synthetic-paper";
+import { seedSyntheticPlayerValues } from "../synthetic-players";
 import { seedSyntheticRatings } from "../synthetic-ratings";
 
 const { values } = parseArgs({
@@ -76,6 +77,7 @@ try {
   const ratings = await seedSyntheticRatings(db, new Date());
   jsonLogger.info("seed.ratings", { snapshots: ratings });
   jsonLogger.info("seed.paper", { positions: await seedSyntheticPaper(db) });
+  jsonLogger.info("seed.player_values", { rows: await seedSyntheticPlayerValues(db, new Date()) });
 } finally {
   await close();
 }

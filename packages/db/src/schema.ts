@@ -1177,3 +1177,43 @@ export const authRateLimits = pgTable("auth_rate_limits", {
   count: integer().notNull(),
   lastRequest: bigint({ mode: "number" }).notNull(),
 }).enableRLS();
+
+/** Player value (MS-067b, ADR-093): points per game above replacement for every player, two kinds.
+ *  - season: what he did, a one-season lineup plus-minus (relative within a position; QB values are compressed
+ *    about 2.8x, ADR-093), 2016-25.
+ *  - forecast: what to expect, the frozen three-season window blended with box-score rates over the previous 365
+ *    days (player_values_v1_4.json), recomputed daily for the current season.
+ *  Derived from FTN Data via nflverse (2023-25 lineups), so published under CC-BY-SA 4.0 (ADR-088). Model
+ *  estimates, written by apps/football (`ingest player-values`). */
+export const nflPlayerValues = pgTable(
+  "nfl_player_values",
+  {
+    gsisId: text().notNull(),
+    season: integer().notNull(),
+    kind: text().notNull(),
+    playerName: text().notNull(),
+    /** QB, RB, WR, TE, OL, DL, LB or DB. */
+    positionGroup: text().notNull(),
+    /** The team he played most for that season (forecast: his latest team). */
+    team: text(),
+    /** Plays on the field (season) or snaps in the previous 365 days (forecast). */
+    plays: integer().notNull(),
+    games: integer().notNull(),
+    pointsPerGame: doublePrecision().notNull(),
+    /** Wins above replacement over the season (season values only). */
+    war: doublePrecision(),
+    /** Rank within his position group that season and kind, among players with enough plays (else NULL). */
+    rankInGroup: integer(),
+    asOf: tstz().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.gsisId, t.season, t.kind] }),
+    index("nfl_player_values_board_idx").on(t.season, t.kind, t.positionGroup, t.rankInGroup),
+    index("nfl_player_values_team_idx").on(t.team, t.season, t.kind),
+    check("nfl_player_values_kind", sql`${t.kind} IN ('season', 'forecast')`),
+    check(
+      "nfl_player_values_group",
+      sql`${t.positionGroup} IN ('QB', 'RB', 'WR', 'TE', 'OL', 'DL', 'LB', 'DB')`,
+    ),
+  ],
+).enableRLS();

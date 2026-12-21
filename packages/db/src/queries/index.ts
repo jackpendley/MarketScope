@@ -10,3 +10,4 @@ export * from "./accounts";
 export * from "./line-moves";
 export * from "./paper";
 export * from "./health";
+export * from "./player-values";
