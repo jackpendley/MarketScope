@@ -1,0 +1,2 @@
+ALTER TABLE "model_predictions" ADD COLUMN "estimate_kind" text DEFAULT 'scheduled' NOT NULL;--> statement-breakpoint
+ALTER TABLE "model_predictions" ADD CONSTRAINT "model_predictions_estimate_kind" CHECK ("model_predictions"."estimate_kind" IN ('scheduled', 'post_inactives'));

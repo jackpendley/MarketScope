@@ -958,11 +958,18 @@ export const modelPredictions = pgTable(
     featureSchemaSha256: text(),
     codeSha: text(),
     inputSha256: text(),
+    /** scheduled (daily, post-game) or post_inactives: the estimate made after a kickoff window's
+     *  inactive lists (kickoff.py, ADR-084). A window is done only once a post_inactives estimate exists. */
+    estimateKind: text().notNull().default("scheduled"),
   },
   (t) => [
     primaryKey({ columns: [t.modelVersion, t.gameId, t.predictedAt] }),
     check("model_predictions_before_kickoff", sql`${t.predictedAt} < ${t.kickoffUtc}`),
     check("model_predictions_p_range", sql`${t.pHome} >= 0 AND ${t.pHome} <= 1`),
+    check(
+      "model_predictions_estimate_kind",
+      sql`${t.estimateKind} IN ('scheduled', 'post_inactives')`,
+    ),
     index("model_predictions_game_idx").on(t.gameId),
   ],
 ).enableRLS();

@@ -319,41 +319,81 @@ def test_news_logs_each_new_state_once_and_moves_last_seen(conn):
     assert conn.execute("SELECT count(*) FROM nfl_news_polls").fetchone()[0] == 3
 
 
-def test_kickoff_windows_find_due_games_and_wait_for_inactives(conn):
+def _kickoff_setup(conn):
+    upsert_teams(conn, TEAMS)
+    upsert_games(conn, [game(home_score=None, away_score=None)])
+    return datetime(2026, 9, 11, 0, 35, tzinfo=timezone.utc)
+
+
+def _estimate(kick):
+    return {"game_id": "2026_01_SF_LA", "kickoff_utc": kick, "home_team": "LA", "away_team": "SF",
+            "expected_margin": 2.5, "expected_total": 45.0, "home_score": 23.75, "away_score": 21.25, "p_home": 0.58,
+            "home_qb": "00-1", "away_qb": "00-2", "home_qb_p": 1.0, "away_qb_p": 1.0, "contributions": {}}
+
+
+def _inactive(key, team, at):
+    from marketscope_football.news import COLUMNS
+
+    r = dict.fromkeys(COLUMNS)
+    r.update({"source": "espn", "player_key": key, "player_name": key, "team": team, "status": "Out",
+              "fantasy_status": "INACTIVE", "source_updated_at": at})
+    return r
+
+
+def test_an_ordinary_estimate_before_the_inactives_does_not_close_the_window(conn):
+    """Dot's case (2026-12-21): a scheduled v1.1 estimate at T-95, inactives for both teams at T-90."""
     from datetime import timedelta
 
     from marketscope_football.kickoff import due, ready
-    from marketscope_football.news import COLUMNS
     from marketscope_football.store import insert_predictions, log_news
 
-    upsert_teams(conn, TEAMS)
-    kick = datetime(2026, 9, 11, 0, 35, tzinfo=timezone.utc)
-    upsert_games(conn, [game(home_score=None, away_score=None)])
-    early = kick - timedelta(minutes=150)
-    assert due(conn, early) == []  # more than two hours out
-    t = kick - timedelta(minutes=95)
-    assert [g[0] for g in due(conn, t)] == ["2026_01_SF_LA"]
+    kick = _kickoff_setup(conn)
+    assert due(conn, kick - timedelta(minutes=150)) == []  # more than two hours out
+    insert_predictions(conn, [_estimate(kick)], "ratings-v1.1", kick - timedelta(minutes=95))  # scheduled run
+    t = kick - timedelta(minutes=89)
     games = due(conn, t)
+    assert [g[0] for g in games] == ["2026_01_SF_LA"]  # still due
     assert ready(conn, games, t) == []  # no inactives yet
-    # ESPN flags inactives for one team, then the other.
-    def inactive(key, team, at):
-        r = dict.fromkeys(COLUMNS)
-        r.update({"source": "espn", "player_key": key, "player_name": key, "team": team, "status": "Out",
-                  "fantasy_status": "INACTIVE", "source_updated_at": at})
-        return r
-    log_news(conn, "espn", [inactive("a", "LA", t - timedelta(minutes=2))], t)
-    assert ready(conn, games, t) == []
-    log_news(conn, "espn", [inactive("a", "LA", t - timedelta(minutes=2)),
-                            inactive("b", "SF", t - timedelta(minutes=1))], t + timedelta(seconds=1))
-    assert ready(conn, games, t + timedelta(seconds=1)) == ["2026_01_SF_LA"]
-    # At kickoff - 50 a game is ready whether or not inactives appeared.
-    assert ready(conn, games, kick - timedelta(minutes=50)) == ["2026_01_SF_LA"]
-    # Once the shown version has an estimate inside the window, the game is done.
-    row = {"game_id": "2026_01_SF_LA", "kickoff_utc": kick, "home_team": "LA", "away_team": "SF",
-           "expected_margin": 2.5, "expected_total": 45.0, "home_score": 23.75, "away_score": 21.25, "p_home": 0.58,
-           "home_qb": "00-1", "away_qb": "00-2", "home_qb_p": 1.0, "away_qb_p": 1.0, "contributions": {}}
-    insert_predictions(conn, [row], "ratings-v1.1", kick - timedelta(minutes=80))
-    assert due(conn, t) == []
+    log_news(conn, "espn", [_inactive("a", "LA", kick - timedelta(minutes=90)),
+                            _inactive("b", "SF", kick - timedelta(minutes=90))], t)
+    assert ready(conn, due(conn, t), t) == ["2026_01_SF_LA"]
+
+
+def test_only_a_post_inactives_estimate_closes_the_window_and_retries_skip_it(conn):
+    from datetime import timedelta
+
+    from marketscope_football.kickoff import due
+    from marketscope_football.store import insert_predictions, post_inactives_done
+
+    kick = _kickoff_setup(conn)
+    t = kick - timedelta(minutes=80)
+    # A partial run: v1 wrote its post-inactives estimate, v1.1 (the shown version) didn't.
+    insert_predictions(conn, [_estimate(kick)], "ratings-v1", t, estimate_kind="post_inactives")
+    assert [g[0] for g in due(conn, t)] == ["2026_01_SF_LA"]
+    assert post_inactives_done(conn, "ratings-v1", ["2026_01_SF_LA"]) == {"2026_01_SF_LA"}  # the retry skips v1
+    assert post_inactives_done(conn, "ratings-v1.1", ["2026_01_SF_LA"]) == set()
+    insert_predictions(conn, [_estimate(kick)], "ratings-v1.1", t + timedelta(minutes=10), estimate_kind="post_inactives")
+    assert due(conn, t + timedelta(minutes=10)) == []
+    kinds = conn.execute("SELECT model_version, estimate_kind FROM model_predictions ORDER BY 1").fetchall()
+    assert kinds == [("ratings-v1", "post_inactives"), ("ratings-v1.1", "post_inactives")]
+
+
+def test_the_latest_fallback_and_nothing_at_or_after_kickoff(conn):
+    from datetime import timedelta
+
+    from marketscope_football.kickoff import due, ready
+    from marketscope_football.store import insert_predictions
+
+    kick = _kickoff_setup(conn)
+    t = kick - timedelta(minutes=50)
+    assert ready(conn, due(conn, t), t) == ["2026_01_SF_LA"]  # kickoff - 50: ready without inactives
+    assert due(conn, kick) == [] and due(conn, kick + timedelta(minutes=5)) == []
+    with pytest.raises(psycopg.errors.CheckViolation):
+        insert_predictions(conn, [_estimate(kick)], "ratings-v1.1", kick, estimate_kind="post_inactives")
+    conn.rollback()
+    with pytest.raises(psycopg.errors.CheckViolation):  # only the two kinds exist
+        insert_predictions(conn, [_estimate(kick)], "ratings-v1.1", t, estimate_kind="final")
+    conn.rollback()
 
 
 def test_postgame_marks_a_release_processed_once(conn):

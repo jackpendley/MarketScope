@@ -329,9 +329,10 @@ PROVENANCE_KEYS = ("params_sha256", "feature_schema_sha256", "code_sha", "input_
 
 
 def insert_predictions(conn: psycopg.Connection, rows: list[dict], model_version: str, predicted_at,
-                       provenance: dict | None = None) -> int:
+                       provenance: dict | None = None, estimate_kind: str = "scheduled") -> int:
     """Append-only: one new row per game per run; existing rows are never touched. `provenance` (ADR-074):
-    params, feature-schema and input hashes and the code commit, stored on every row of the run."""
+    params, feature-schema and input hashes and the code commit, stored on every row of the run.
+    `estimate_kind`: scheduled, or post_inactives for a kickoff window's estimate (ADR-084)."""
     import json as _json
 
     prov = {k: (provenance or {}).get(k) for k in PROVENANCE_KEYS}
@@ -339,14 +340,14 @@ def insert_predictions(conn: psycopg.Connection, rows: list[dict], model_version
         cur.executemany(
             """INSERT INTO model_predictions (model_version, game_id, predicted_at, kickoff_utc, home_team, away_team,
                  expected_margin, expected_total, home_score, away_score, p_home, home_qb, away_qb, home_qb_p, away_qb_p,
-                 contributions, params_sha256, feature_schema_sha256, code_sha, input_sha256)
+                 contributions, params_sha256, feature_schema_sha256, code_sha, input_sha256, estimate_kind)
                VALUES (%(model_version)s, %(game_id)s, %(predicted_at)s, %(kickoff_utc)s, %(home_team)s, %(away_team)s,
                  %(expected_margin)s, %(expected_total)s, %(home_score)s, %(away_score)s, %(p_home)s, %(home_qb)s,
                  %(away_qb)s, %(home_qb_p)s, %(away_qb_p)s, %(contributions)s, %(params_sha256)s,
-                 %(feature_schema_sha256)s, %(code_sha)s, %(input_sha256)s)
+                 %(feature_schema_sha256)s, %(code_sha)s, %(input_sha256)s, %(estimate_kind)s)
                ON CONFLICT DO NOTHING""",
             [{**r, **prov, "model_version": model_version, "predicted_at": predicted_at,
-              "contributions": _json.dumps(r["contributions"])} for r in rows],
+              "contributions": _json.dumps(r["contributions"]), "estimate_kind": estimate_kind} for r in rows],
         )
     return len(rows)
 
@@ -387,3 +388,13 @@ def log_news(conn: psycopg.Connection, source: str, rows: list[dict], polled_at:
         cur.execute("INSERT INTO nfl_news_polls (source, polled_at, entries) VALUES (%s, %s, %s)",
                     (source, polled_at, len(rows)))
     return new, len(rows) - new
+
+
+def post_inactives_done(conn: psycopg.Connection, model_version: str, game_ids: list[str]) -> set[str]:
+    """Games that already have this version's post-inactives estimate (a retried kickoff run skips them)."""
+    rows = conn.execute(
+        """SELECT DISTINCT game_id FROM model_predictions
+           WHERE model_version = %s AND estimate_kind = 'post_inactives' AND game_id = ANY(%s)""",
+        (model_version, list(game_ids))).fetchall()
+    return {r[0] for r in rows}
+
