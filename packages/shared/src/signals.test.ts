@@ -277,3 +277,19 @@ describe("D: divergence on a genuine split", () => {
     expect(s.filter((x) => x.type === "book_divergence")).toEqual([]);
   });
 });
+
+describe("shopping books (ADR-107)", () => {
+  it("never change any signal", () => {
+    const board = [0, 6, 12].flatMap((h) =>
+      ["draftkings", "fanduel", "betmgm"].map((b, i) => o(b, h, -3 - h / 6 - i * 0.5, -110 - h)),
+    );
+    const shopping = [0, 6, 12].flatMap((h) =>
+      ["espnbet", "betrivers", "ballybet", "kalshi", "prophetx"].map((b) =>
+        o(b, h, 7 - h, 120 + h),
+      ),
+    );
+    const before = computeSignals(board);
+    expect(before.length).toBeGreaterThan(0);
+    expect(computeSignals([...shopping, ...board])).toEqual(before);
+  });
+});

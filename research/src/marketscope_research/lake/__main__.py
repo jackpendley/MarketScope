@@ -5,7 +5,7 @@
     python -m marketscope_research.lake status            # fixtures, rows and the dataset ID
     python -m marketscope_research.lake verify            # every file's hash against the manifest
     python -m marketscope_research.lake manifest-upgrade  # fill manifest v2 fields for older fixtures
-    ODDSPAPI_API_KEY=... python -m marketscope_research.lake addon-build --venue polymarket [--limit N]  # ADR-102
+    ODDSPAPI_API_KEY=... python -m marketscope_research.lake addon-build --venue {polymarket,arizona} [--limit N]  # ADR-102
     python -m marketscope_research.lake snapshot --to DIR # self-describing archive (refuses if not verified)
     python -m marketscope_research.lake restore --from TAR --to DIR
     SUPABASE_URL=... SUPABASE_STORAGE_KEY=... python -m marketscope_research.lake push   # private bucket (ADR-073)

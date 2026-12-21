@@ -18,6 +18,8 @@ import { GET as getDataHealth } from "@/app/api/health/data/route";
 import { GET as getSignals } from "@/app/api/signals/route";
 import { isConnectionError } from "@/lib/server/api";
 
+const SHOPPING = ["espnbet", "betrivers", "ballybet", "kalshi", "prophetx"];
+
 const { db, sql, close } = createDb(TEST_DATABASE_URL, { max: 2 });
 afterAll(() => close());
 
@@ -139,7 +141,7 @@ describe("GET /api/games", () => {
       coverage: {
         latestObservedAt: NEW_SNAPSHOT,
         feedsInLatestSnapshot: ["draftkings", "betmgm", "hardrockbet"],
-        feedsMissing: ["fanduel", "williamhill_us", "hardrockbet_az"],
+        feedsMissing: ["fanduel", "hardrockbet_az", ...SHOPPING],
       },
     });
   });

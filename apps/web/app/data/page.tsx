@@ -6,9 +6,17 @@ import {
   footballDataStatus,
   gameCoverage,
   latestCompletedRun,
+  leadTimeCoverage,
   recentRuns,
 } from "@marketscope/db";
-import { formatAge } from "@marketscope/shared";
+import {
+  formatAge,
+  isMarket,
+  MARKET_LABELS,
+  MARKETS,
+  type ArizonaStatus,
+  type Market,
+} from "@marketscope/shared";
 import { DataUnavailable, Notice } from "@/components/data-states";
 import {
   collectionStatus,
@@ -17,6 +25,8 @@ import {
   DATABASE_LIMIT_MB,
   databaseUsage,
   FEED_COLUMNS,
+  LEAD_BUCKET_LABELS,
+  leadTimeCells,
   SOURCE_LABELS,
   summarizeCoverage,
   type CoverageLevel,
@@ -38,10 +48,19 @@ const LEVEL_CLASS: Record<CoverageLevel, string> = {
   full: "bg-accent/40 text-fg",
 };
 
+const ARIZONA_LABELS: Record<ArizonaStatus, string> = {
+  reported: "Reported available",
+  contested: "Reported available, legally contested",
+  blocked: "Reported blocked",
+};
+
 const pct = (share: number) => `${Math.round(share * 100)}%`;
 
-export default async function DataCoveragePage() {
+export default async function DataCoveragePage(props: PageProps<"/data">) {
   await connection();
+  const { market: marketParam } = await props.searchParams;
+  const market: Market =
+    typeof marketParam === "string" && isMarket(marketParam) ? marketParam : "spreads";
   const now = new Date();
 
   let data;
@@ -49,21 +68,22 @@ export default async function DataCoveragePage() {
     const db = getDb();
     const from = new Date(now.getTime() - 150 * DAY).toISOString();
     const to = new Date(now.getTime() + 14 * DAY).toISOString();
-    const [rows, latest, runs, football, bytes] = await Promise.all([
+    const [rows, latest, runs, football, bytes, leads] = await Promise.all([
       gameCoverage(db, { from, to, feedColumns: FEED_COLUMNS, limit: MAX_GAMES }),
       latestCompletedRun(db),
       recentRuns(db, 12),
       footballDataStatus(db, { from, to, limit: 20 }),
       databaseBytes(db),
+      leadTimeCoverage(db, { from, to, now: now.toISOString(), feedColumns: FEED_COLUMNS }),
     ]);
-    data = { rows, latest, runs, football, bytes };
+    data = { rows, latest, runs, football, bytes, leads };
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
       return <DataUnavailable />;
     throw err;
   }
 
-  const { rows, latest, runs, football, bytes } = data;
+  const { rows, latest, runs, football, bytes, leads } = data;
   const storage = databaseUsage(bytes);
   const summary = summarizeCoverage(rows);
   const health = collectionStatus(latest, now);
@@ -73,9 +93,9 @@ export default async function DataCoveragePage() {
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Data Coverage</h1>
         <p className="max-w-3xl text-sm text-muted">
-          What history MarketScope holds, where it came from, and how complete it is. Coverage is
-          the share of a game&apos;s pregame snapshots in which a book posted a spread. Counts only:
-          no prices are shown here.
+          What history MarketScope holds, where it came from, and how complete it is. A book is
+          judged from the moment it first posts a game: before that, nothing is missing. Counts
+          only: no prices are shown here.
         </p>
       </div>
 
@@ -163,7 +183,7 @@ export default async function DataCoveragePage() {
             label="Consensus-eligible games"
             value={summary.consensusEligibleGames.toLocaleString()}
           >
-            At least 3 board books posted a spread
+            At least 3 of the 5 consensus books posted a spread
           </Stat>
           <Stat label="Database size" value={`${storage.mb} MB`}>
             {storage.nearLimit ? (
@@ -175,6 +195,102 @@ export default async function DataCoveragePage() {
             )}
           </Stat>
         </dl>
+      </section>
+
+      <section aria-labelledby="books" className="space-y-2">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <h2 id="books" className="text-sm font-medium uppercase tracking-wide text-muted">
+            Live prices by book and time to kickoff
+          </h2>
+          <nav aria-label="Market" className="flex gap-3 text-sm">
+            {MARKETS.map((m) => (
+              <Link
+                key={m}
+                href={`/data?market=${m}#books`}
+                aria-current={m === market ? "page" : undefined}
+                className={m === market ? "font-medium text-fg" : "text-accent hover:underline"}
+              >
+                {MARKET_LABELS[m]}
+              </Link>
+            ))}
+          </nav>
+        </div>
+        <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
+          <table className="w-full min-w-[860px] text-sm">
+            <caption className="sr-only">
+              Share of live snapshots with a price, per book and time to kickoff
+            </caption>
+            <thead>
+              <tr className="text-left text-xs text-muted">
+                <th scope="col" className="px-4 py-2 font-medium">
+                  Book
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  Arizona
+                </th>
+                {LEAD_BUCKET_LABELS.map((l) => (
+                  <th key={l} scope="col" className="px-2 py-2 text-center font-medium">
+                    {l}
+                  </th>
+                ))}
+                <th scope="col" className="px-3 py-2 text-right font-medium">
+                  Games with minute history
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {COVERAGE_COLUMNS.map((c) => (
+                <tr key={c.key} className="border-t border-line/60">
+                  <th scope="row" className="whitespace-nowrap px-4 py-1.5 text-left font-normal">
+                    {c.label}
+                    {c.consensus && <span className="ml-2 text-xs text-subtle">consensus</span>}
+                  </th>
+                  <td className="px-3 py-1.5 text-xs text-muted">
+                    {c.arizona ? ARIZONA_LABELS[c.arizona] : "Reference only"}
+                  </td>
+                  {c.live ? (
+                    leadTimeCells(leads, c.key, market).map((cell, i) => (
+                      <td key={LEAD_BUCKET_LABELS[i]} className="px-1 py-1 text-center text-xs">
+                        {cell.kind === "share" ? (
+                          <span
+                            className={`block rounded px-1.5 py-0.5 tabular-nums ${LEVEL_CLASS[cell.level]}`}
+                          >
+                            {pct(cell.share)}
+                            {cell.notYetShare >= 0.005 && (
+                              <span className="block text-[11px] text-fg">
+                                {pct(cell.notYetShare)} not posted yet
+                              </span>
+                            )}
+                          </span>
+                        ) : (
+                          <span className="text-subtle">
+                            {cell.kind === "not-yet" ? "Not posted yet" : "—"}
+                          </span>
+                        )}
+                      </td>
+                    ))
+                  ) : (
+                    <td
+                      colSpan={LEAD_BUCKET_LABELS.length}
+                      className="px-3 py-1.5 text-center text-xs text-muted"
+                    >
+                      Not on our live data plan. History is imported after each game.
+                    </td>
+                  )}
+                  <td className="px-3 py-1.5 text-right tabular-nums">
+                    {rows.filter((r) => r.minuteColumns.includes(c.key)).length || "—"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-xs text-subtle">
+          Percentages are out of the snapshots after a book first posted the game. A dash means no
+          snapshots yet at that range. Only the five consensus books feed the consensus and signals.
+          Arizona availability comes from news and review sites checked on December 21, 2026, not
+          from the state&apos;s own list: confirm in the app.
+        </p>
       </section>
 
       <section aria-labelledby="football" className="space-y-2">
@@ -245,11 +361,12 @@ export default async function DataCoveragePage() {
             Coverage by game
           </h2>
           <p className="flex flex-wrap items-center gap-2 text-xs text-muted" aria-hidden="true">
-            Share of snapshots with a spread:
+            Share of snapshots with a spread, once posted:
             <span className={`rounded px-1.5 ${LEVEL_CLASS.full}`}>≥ 90%</span>
             <span className={`rounded px-1.5 ${LEVEL_CLASS.partial}`}>50–89%</span>
             <span className={`rounded px-1.5 ${LEVEL_CLASS.low}`}>&lt; 50%</span>
-            <span className={`rounded px-1.5 ${LEVEL_CLASS.none}`}>— not in feed</span>
+            <span className={`rounded px-1.5 ${LEVEL_CLASS.none}`}>min = minute history only</span>
+            <span className={`rounded px-1.5 ${LEVEL_CLASS.none}`}>— none</span>
           </p>
         </div>
 
@@ -259,7 +376,7 @@ export default async function DataCoveragePage() {
           </Notice>
         ) : (
           <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-            <table className="w-full min-w-[960px] text-sm">
+            <table className="w-full min-w-[1280px] text-sm">
               <caption className="sr-only">
                 Pregame spread coverage per game and sportsbook, newest kickoff first
               </caption>
@@ -282,7 +399,7 @@ export default async function DataCoveragePage() {
                       key={c.key}
                       scope="col"
                       className="px-2 py-2 text-center font-medium"
-                      title={c.reference ? "Reference book: stored, never in consensus" : undefined}
+                      title={c.consensus ? undefined : "Stored, never in the consensus"}
                     >
                       {c.label}
                       {c.reference && <span className="block text-[10px] text-subtle">ref.</span>}
@@ -316,21 +433,20 @@ export default async function DataCoveragePage() {
                       {r.snapshots}
                     </td>
                     {COVERAGE_COLUMNS.map((c) => {
-                      const { share, level } = coverageCell(
-                        r.snapshots,
-                        r.snapshotsByColumn[c.key],
-                      );
+                      const since = r.snapshotsSincePosted[c.key] ?? 0;
+                      const { share, level } = coverageCell(since, r.snapshotsByColumn[c.key]);
+                      const minute = r.minuteColumns.includes(c.key);
                       return (
                         <td key={c.key} className="px-1 py-1">
                           <span
                             className={`block rounded px-1.5 py-0.5 text-center text-xs tabular-nums ${LEVEL_CLASS[level]}`}
                             title={
                               level === "none"
-                                ? `${c.label}: no spread quotes stored`
-                                : `${c.label}: ${r.snapshotsByColumn[c.key]} of ${r.snapshots} snapshots`
+                                ? `${c.label}: ${minute ? "minute-level line moves only" : "no spread quotes stored"}`
+                                : `${c.label}: ${r.snapshotsByColumn[c.key]} of ${since} snapshots since it first posted`
                             }
                           >
-                            {level === "none" ? "—" : pct(share)}
+                            {level !== "none" ? pct(share) : minute ? "min" : "—"}
                           </span>
                         </td>
                       );
@@ -368,8 +484,8 @@ export default async function DataCoveragePage() {
         )}
         <p className="text-xs text-subtle">
           Games kicking off in the last 150 days or next 14 days (up to {MAX_GAMES}). Imported games
-          use derived 6-hourly snapshots and exclude BetMGM (ADR-026). Live snapshots lack Caesars
-          on the current data plan.
+          use derived 6-hourly snapshots and exclude BetMGM (ADR-026). theScore, BetRivers, Bally,
+          Kalshi and ProphetX joined the live feed in December 2026.
         </p>
       </section>
     </div>

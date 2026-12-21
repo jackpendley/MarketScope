@@ -5,6 +5,12 @@ from __future__ import annotations
 import pandas as pd
 import psycopg
 
+from .consensus import FEED_TO_BOOK
+
+# What every registered snapshot study was run on: the board feeds and Pinnacle. Books collected since
+# (ADR-107) must not change their inputs.
+STUDY_FEEDS = [*FEED_TO_BOOK, "pinnacle"]
+
 
 def connect(dsn: str) -> psycopg.Connection:
     conn = psycopg.connect(dsn, connect_timeout=15, prepare_threshold=None)
@@ -29,8 +35,9 @@ def load_home_spreads(conn: psycopg.Connection, sources: list[str]) -> pd.DataFr
                bookmaker_updated_at
         FROM odds_observations
         WHERE market_type = 'spreads' AND selection = 'HOME' AND NOT is_live AND source = ANY(%s)
+          AND bookmaker_key = ANY(%s)
         """,
-        (sources,),
+        (sources, STUDY_FEEDS),
     )
     df["observed_at"] = pd.to_datetime(df["observed_at"], utc=True)
     df["bookmaker_updated_at"] = pd.to_datetime(df["bookmaker_updated_at"], utc=True)
@@ -45,8 +52,9 @@ def load_totals(conn: psycopg.Connection, sources: list[str]) -> pd.DataFrame:
         SELECT event_id::text, observed_at, bookmaker_key, point::float8 AS point, source
         FROM odds_observations
         WHERE market_type = 'totals' AND selection = 'OVER' AND NOT is_live AND source = ANY(%s)
+          AND bookmaker_key = ANY(%s)
         """,
-        (sources,),
+        (sources, STUDY_FEEDS),
     )
     df["observed_at"] = pd.to_datetime(df["observed_at"], utc=True)
     return df

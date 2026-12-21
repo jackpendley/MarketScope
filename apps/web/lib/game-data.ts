@@ -3,8 +3,8 @@
 import type { GameRow, LatestQuoteRow } from "@marketscope/db";
 import {
   calculateFreshness,
-  COLLECTED_BOOKMAKERS,
   COLLECTED_BOOKMAKER_KEYS,
+  KNOWN_BOOKMAKERS,
   MARKETS,
   type FreshnessLabel,
   type NormalizedEvent,
@@ -156,10 +156,12 @@ export interface FeedCoverage {
   lastBookUpdateAt: string | null;
 }
 
-/** Per-feed coverage for one game: is each collected feed in the latest snapshot? */
+/** Per-feed coverage for one game: every collected feed, and any other book with stored quotes. */
 export function feedCoverage(rows: readonly LatestQuoteRow[]): FeedCoverage[] {
   const { latestObservedAt } = computeCoverage(rows);
-  return COLLECTED_BOOKMAKERS.map((b) => {
+  const collected = new Set(COLLECTED_BOOKMAKER_KEYS);
+  const stored = new Set(rows.map((r) => r.bookmakerKey));
+  return KNOWN_BOOKMAKERS.filter((b) => collected.has(b.key) || stored.has(b.key)).map((b) => {
     const feedRows = rows.filter((r) => r.bookmakerKey === b.key);
     const lastObservedAt = maxOf(feedRows.map((r) => r.observedAt));
     const newest = feedRows.filter((r) => r.observedAt === lastObservedAt);

@@ -14,6 +14,7 @@ import {
   databaseHasSyntheticData,
   eventSignalObservations,
   gameCoverage,
+  leadTimeCoverage,
   gameObservationStats,
   latestCompletedRun,
   latestQuotesForEvents,
@@ -138,8 +139,22 @@ async function main() {
           hardrockbet_az: "hardrock",
           hardrockbet: "hardrock",
           williamhill_us: "caesars",
+          espnbet: "thescore",
         },
         limit: 400,
+      }),
+    );
+    await step("leadTimeCoverage (Data page, 150 days)", () =>
+      leadTimeCoverage(db, {
+        from: new Date(now - 150 * DAY).toISOString(),
+        to: new Date(now + 14 * DAY).toISOString(),
+        now: new Date(now).toISOString(),
+        feedColumns: {
+          hardrockbet_az: "hardrock",
+          hardrockbet: "hardrock",
+          williamhill_us: "caesars",
+          espnbet: "thescore",
+        },
       }),
     );
     await step("listSignals (Signal Lab, 7 days)", () =>

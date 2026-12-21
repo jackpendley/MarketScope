@@ -1,4 +1,4 @@
-import type { GameCoverageRow, RunSummary } from "@marketscope/db";
+import type { GameCoverageRow, LeadTimeCoverageRow, RunSummary } from "@marketscope/db";
 import { describe, expect, it } from "vitest";
 import {
   collectionStatus,
@@ -6,10 +6,16 @@ import {
   coverageCell,
   databaseUsage,
   FEED_COLUMNS,
+  leadTimeCells,
   summarizeCoverage,
 } from "./coverage-view";
 
+// Unless a test says otherwise, every book posted from the first snapshot on.
 const row = (over: Partial<GameCoverageRow>): GameCoverageRow => ({
+  snapshotsSincePosted: Object.fromEntries(
+    Object.keys(over.snapshotsByColumn ?? {}).map((k) => [k, over.snapshots ?? 10]),
+  ),
+  minuteColumns: [],
   eventId: "e",
   homeTeam: "Buffalo Bills",
   awayTeam: "Miami Dolphins",
@@ -24,13 +30,24 @@ const row = (over: Partial<GameCoverageRow>): GameCoverageRow => ({
 });
 
 describe("coverage columns", () => {
-  it("lists the five board books, then Pinnacle as a reference column", () => {
+  it("lists the board books, the shopping books, then Pinnacle as a reference column", () => {
     expect(COVERAGE_COLUMNS.map((c) => c.key)).toEqual([
       "draftkings",
       "fanduel",
       "betmgm",
       "caesars",
       "hardrock",
+      "thescore",
+      "betrivers",
+      "ballybet",
+      "kalshi",
+      "prophetx",
+      "pinnacle",
+    ]);
+    expect(COVERAGE_COLUMNS.filter((c) => c.consensus)).toHaveLength(5);
+    // Caesars needs a paid plan, so only its imported history exists.
+    expect(COVERAGE_COLUMNS.filter((c) => !c.live).map((c) => c.key)).toEqual([
+      "caesars",
       "pinnacle",
     ]);
     expect(COVERAGE_COLUMNS.at(-1)).toMatchObject({ label: "Pinnacle", reference: true });
@@ -41,6 +58,7 @@ describe("coverage columns", () => {
       hardrockbet_az: "hardrock",
       hardrockbet: "hardrock",
       williamhill_us: "caesars",
+      espnbet: "thescore",
     });
   });
 });
@@ -82,7 +100,7 @@ describe("summarizeCoverage", () => {
       row({
         sources: ["oddspapi"],
         snapshots: 2,
-        snapshotsByColumn: { draftkings: 2, fanduel: 2, pinnacle: 2 },
+        snapshotsByColumn: { draftkings: 2, fanduel: 2, kalshi: 2, pinnacle: 2 },
       }),
     ]);
     expect(s).toMatchObject({
@@ -98,6 +116,51 @@ describe("summarizeCoverage", () => {
     expect(s.columnAverages.draftkings).toBeCloseTo((1 + 0.5 + 1 + 1) / 4);
     expect(s.columnAverages.betmgm).toBe(1);
     expect(s.columnAverages.caesars).toBeNull();
+  });
+});
+
+describe("coverage before a book posts", () => {
+  it("isn't held against the book's average", () => {
+    const s = summarizeCoverage([
+      row({
+        snapshots: 40,
+        snapshotsByColumn: { betmgm: 9 },
+        snapshotsSincePosted: { betmgm: 10 },
+      }),
+    ]);
+    expect(s.columnAverages.betmgm).toBeCloseTo(0.9);
+  });
+});
+
+describe("leadTimeCells", () => {
+  const cell = (over: Partial<LeadTimeCoverageRow>): LeadTimeCoverageRow => ({
+    column: "betmgm",
+    market: "spreads",
+    bucket: 0,
+    posted: 0,
+    notYet: 0,
+    missing: 0,
+    ...over,
+  });
+
+  it("keeps 'not posted yet' apart from missing and from no data", () => {
+    const cells = leadTimeCells(
+      [
+        cell({ bucket: 0, posted: 19, missing: 1 }),
+        cell({ bucket: 3, posted: 4, notYet: 6 }),
+        cell({ bucket: 4, notYet: 12 }),
+        cell({ bucket: 1, market: "totals", missing: 5 }),
+      ],
+      "betmgm",
+      "spreads",
+    );
+    expect(cells).toEqual([
+      { kind: "share", share: 0.95, level: "full", notYetShare: 0 },
+      { kind: "no-data" },
+      { kind: "no-data" },
+      { kind: "share", share: 1, level: "full", notYetShare: 0.6 },
+      { kind: "not-yet" },
+    ]);
   });
 });
 
