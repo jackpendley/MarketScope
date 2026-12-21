@@ -443,7 +443,7 @@ Jack's request (2026-12-20): injuries on every matchup, news into the model as f
 - [x] **MS-067 Player value (WAR) for every position** (`ratings/design_ms067.py`; ADR-091: values on the points scale, weight → −1 with more seasons; −0.005, not significant): FTN allowed (ADR-088); lineup plus-minus 2016–25 with box-score priors, box-score model for in-season values, test in the availability layer under the rolling-origin protocol.
 - [x] **MS-067b, season value and forecast value** (ADR-093: C3 passes, not significant; C3b fails; season value compressed 2.8× for QBs; Tagovailoa 21st) (ADR-091 amendment; pre-registered in `ratings/design_ms067b.py`): season value with a cross-validated penalty per group and replacement from actual backups; forecast value with season weights chosen out of sample; the C3b QB variant computed. Pre-registered first.
 - [x] **MS-068 confirmation on free 2022–25 openers** (Addendum AA, ADR-095): E2 and D3 confirmed on 2022–24; E2-5 not; the effect needs early openers.
-- [ ] **ratings-v1.4, pre-registered before it is fitted:** v1.2 with the forecast-value availability term (ADR-091, ADR-093; the QB term stays EPA-based); rolling-origin gate 1; live as a candidate.
+- [ ] **ratings-v1.4, pre-registered before it is fitted** (`ratings/design_v1_4.py`): v1.2 with the forecast-value availability term (ADR-091, ADR-093; the QB term stays EPA-based); rolling-origin gate 1; live as a candidate.
 - [ ] **Player value on the site (C4):** "Players by value" on team pages, `/players/[id]`, value in the injuries view, CC-BY-SA notice.
 - [x] **Injuries view, round 2** (ADR-081): significant absences sorted by value when playing, that value beside the estimate's term, and Part C's return rates instead of "eligible to return".
 
