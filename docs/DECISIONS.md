@@ -2041,3 +2041,26 @@ A failing feed no longer blocks the other one; the job logs what it got and then
 - Anything that rescues OL-b would be a new pre-registered version. For example: refit only the OL weight with v1.2's other weights fixed, or wait for more seasons of PFR pressure data. Its test would again be forward.
 
 **Consequences.** The one advanced-data measure that passed MS-066 doesn't survive being built into a full version yet. The injuries view and the site are unchanged. The OL plus-minus remains the best free lineman measure we have (r +0.41 with on-field plus-minus) and is available for display or a future version.
+
+## ADR-084 amendment — only a post-inactives estimate closes a kickoff window (2026-12-21)
+
+**Context.** Jack's assistant Dot found it, and the code confirms it. `kickoff.due()` treated a game as done once the shown version had any estimate made after kickoff − 100 minutes. A scheduled run, a post-game refresh or a retry that lands between T−100 and the moment ESPN shows the inactives (T−90 plus ESPN's lag) would have closed the window, and the post-inactives estimate would have been skipped. No game was affected: the workflow had not yet run in a game window. Christmas (three windows) was the first day at risk.
+
+**Decision.**
+
+- **`model_predictions.estimate_kind`** (migration 0026): `scheduled` (default) or `post_inactives`, checked by the database and set at insert.
+- **`ingest predictions --games`** writes `post_inactives`. Within each version it skips games that already have one, so a retry after a partial run writes each version once.
+- **`due()`** counts only `post_inactives` estimates.
+
+Unchanged:
+
+- `ready()`: both teams' ESPN inactive flags dated at or after T−100, or T−50 at the latest;
+- the database's refusal of any estimate at or after kickoff;
+- the scorecard, which still scores each version's last estimate before kickoff, whatever its kind.
+
+**Tests** (synthetic fixtures, test database):
+
+- an ordinary estimate at T−95 followed by inactives at T−90 leaves the game due and then ready;
+- a partial run is completed by the retry without duplicates;
+- the T−50 fallback;
+- nothing is due at or after kickoff, and a write there or of an unknown kind is refused.

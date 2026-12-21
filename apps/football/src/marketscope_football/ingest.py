@@ -32,7 +32,7 @@ from .db import claim_run, connect, fail_run, finish_run
 from .design import STATS_VERSION
 from .linker import match_events
 from .schedules import game_rows, team_rows
-from .store import (apply_injury_plan, log_news, apply_links, final_game_ids, latest_injury_rows, load_games_frame,
+from .store import (apply_injury_plan, log_news, post_inactives_done, apply_links, final_game_ids, latest_injury_rows, load_games_frame,
                     load_link_inputs, replace_coaching_staff, replace_game_context, replace_rating_snapshots, replace_snaps,
                     insert_predictions, replace_game_availability, replace_season_projections, upsert_model_run,
                     replace_team_game_stats, team_kickoffs, update_game_starters, upsert_games, upsert_teams,
@@ -395,9 +395,14 @@ def ingest_predictions(dry_run: bool, job_key: str | None, horizon_days: int = 8
         ids = [r["game_id"] for r in rows]
 
         def write(conn, rows=rows, v=spec.version, prov=prov, view=view, ids=ids):
-            n = insert_predictions(conn, rows, v, now, prov)
+            kind = "scheduled"
+            if game_ids is not None:  # a kickoff window's post-inactives estimate (ADR-084)
+                kind = "post_inactives"
+                done = post_inactives_done(conn, v, ids)  # a retry after a partial run writes each version once
+                rows = [r for r in rows if r["game_id"] not in done]
+            n = insert_predictions(conn, rows, v, now, prov, estimate_kind=kind)
             m = replace_game_availability(conn, v, ids, view, now)
-            return n, f"appended {len(rows)} estimates; {m} availability rows"
+            return n, f"appended {n} {kind} estimates; {m} availability rows"
         default = f"predictions:{now:%Y-%m-%dT%H}" if game_ids is None else f"predictions:window:{now:%Y-%m-%dT%H:%M}"
         run_job((job_key + suffix if job_key else None) or f"{default}{suffix}", "predictions", spec.version, write)
 

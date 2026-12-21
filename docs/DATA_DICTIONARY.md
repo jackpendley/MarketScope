@@ -356,12 +356,13 @@ One row per scored run of a frozen model version, loaded from the committed reco
 
 Append-only model estimates made before kickoff by the daily job (`ingest predictions`), one row per upcoming game (next 8 days) per run. Rows are never updated; a CHECK requires `predicted_at < kickoff_utc`. The scorecard uses each game's last row before kickoff. PK `(model_version, game_id, predicted_at)`. Model estimates, never picks.
 
-| Column                                                          | Definition                                                                                        |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `expected_margin`, `expected_total`, `home_score`, `away_score` | Home margin and total (points). Team scores = (total ± margin) / 2                                |
-| `p_home`                                                        | P(home win) from the key-number margin distribution (ties count half)                             |
-| `home_qb`, `away_qb`, `home_qb_p`, `away_qb_p`                  | Expected starters (gsis id) and the probability each plays (Questionable: 0.64)                   |
-| `contributions`                                                 | Additive parts of the margin: `ratings` (unit channels + special teams), `home`, `qb`, `absences` |
+| Column                                                          | Definition                                                                                                                                                      |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `expected_margin`, `expected_total`, `home_score`, `away_score` | Home margin and total (points). Team scores = (total ± margin) / 2                                                                                              |
+| `p_home`                                                        | P(home win) from the key-number margin distribution (ties count half)                                                                                           |
+| `home_qb`, `away_qb`, `home_qb_p`, `away_qb_p`                  | Expected starters (gsis id) and the probability each plays (Questionable: 0.64)                                                                                 |
+| `contributions`                                                 | Additive parts of the margin: `ratings` (unit channels + special teams), `home`, `qb`, `absences` (ratings-v1.2 adds `context`: the QB–head coach pairing)      |
+| `estimate_kind`                                                 | `scheduled` (daily and post-game runs) or `post_inactives` (a kickoff window's estimate after the inactive lists; only these close a window, ADR-084 amendment) |
 
 ### `nfl_game_availability`: who is missing, behind each estimate (MS-061)
 

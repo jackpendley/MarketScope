@@ -28,8 +28,10 @@ SHOWN_VERSION = "ratings-v1.1"  # a game is done once the shown version has a po
 
 
 def due(conn, now: datetime) -> list[tuple[str, datetime, str, str]]:
-    """Games kicking off within POLL_MINUTES that have no estimate made after their inactives window
-    opened: (game_id, kickoff, home, away)."""
+    """Games kicking off within POLL_MINUTES that have no post-inactives estimate yet: (game_id, kickoff,
+    home, away). Only an estimate written as post_inactives (`ingest predictions --games`) closes a window:
+    a scheduled or post-game run that happens to land after kickoff - INACTIVES_FROM_MINUTES, possibly
+    before the inactive lists are out, does not (found 2026-12-21)."""
     return conn.execute(
         """SELECT g.game_id, g.kickoff_utc, g.home_team, g.away_team
            FROM nfl_games g
@@ -37,6 +39,7 @@ def due(conn, now: datetime) -> list[tuple[str, datetime, str, str]]:
              AND g.kickoff_utc <= %(now)s + make_interval(mins => %(poll)s)
              AND NOT EXISTS (SELECT 1 FROM model_predictions p
                              WHERE p.game_id = g.game_id AND p.model_version = %(v)s
+                               AND p.estimate_kind = 'post_inactives'
                                AND p.predicted_at >= g.kickoff_utc - make_interval(mins => %(from)s))
            ORDER BY g.kickoff_utc, g.game_id""",
         {"now": now, "poll": POLL_MINUTES, "v": SHOWN_VERSION, "from": INACTIVES_FROM_MINUTES}).fetchall()
