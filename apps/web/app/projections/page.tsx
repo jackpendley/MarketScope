@@ -6,8 +6,10 @@ import {
   projectionWeeks,
   ratingFreshness,
   ratingVersion,
+  seasonOutcomes,
 } from "@marketscope/db";
 import { DataUnavailable, Notice } from "@/components/data-states";
+import { PlayoffBadge, PlayoffLegend } from "@/components/playoff-badge";
 import { SeasonWeekPicker } from "@/components/season-week-picker";
 import { groupByDivision, oddsText, oddsTone, winRange } from "@/lib/projections-view";
 import {
@@ -57,11 +59,12 @@ export default async function ProjectionsPage(props: PageProps<"/projections">) 
     else {
       const weeks = await projectionWeeks(db, version);
       const at = resolveWeek(weeks, q);
-      const [rows, fresh] = await Promise.all([
+      const [rows, fresh, outcomes] = await Promise.all([
         at ? projectionsForWeek(db, { version, ...at }) : Promise.resolve([]),
         ratingFreshness(db, version),
+        at ? seasonOutcomes(db, at.season) : Promise.resolve(new Map()),
       ]);
-      data = { version, weeks, at, rows, fresh };
+      data = { version, weeks, at, rows, fresh, outcomes };
     }
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
@@ -80,7 +83,7 @@ export default async function ProjectionsPage(props: PageProps<"/projections">) 
     );
   }
 
-  const { version, weeks, at, rows, fresh } = data;
+  const { version, weeks, at, rows, fresh, outcomes } = data;
   const groups = groupByDivision(rows, q.conference);
   const sims = rows[0]?.sims ?? 0;
 
@@ -145,6 +148,10 @@ export default async function ProjectionsPage(props: PageProps<"/projections">) 
         </span>
       </form>
 
+      {outcomes.size > 0 && (
+        <PlayoffLegend season={at.season} asOf={weekLabel(at.season, at.week)} />
+      )}
+
       <div className="grid gap-4 xl:grid-cols-2">
         {groups.map((g) => (
           <section
@@ -204,7 +211,8 @@ export default async function ProjectionsPage(props: PageProps<"/projections">) 
                           className="hover:text-accent"
                         >
                           {r.fullName}
-                        </Link>
+                        </Link>{" "}
+                        <PlayoffBadge result={outcomes.get(r.team)} />
                       </td>
                       <td className="px-2 py-1 text-right tabular-nums">
                         {r.wins === null

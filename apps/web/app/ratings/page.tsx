@@ -6,9 +6,11 @@ import {
   ratingsForWeek,
   ratingVersion,
   ratingWeeks,
+  seasonOutcomes,
   type RatingRow,
 } from "@marketscope/db";
 import { DataUnavailable, Notice } from "@/components/data-states";
+import { PlayoffBadge, PlayoffLegend } from "@/components/playoff-badge";
 import { SeasonWeekPicker } from "@/components/season-week-picker";
 import {
   fixed,
@@ -76,11 +78,12 @@ export default async function RatingsPage(props: PageProps<"/ratings">) {
     else {
       const weeks = await ratingWeeks(db, version);
       const at = resolveWeek(weeks, q);
-      const [rows, fresh] = await Promise.all([
+      const [rows, fresh, outcomes] = await Promise.all([
         at ? ratingsForWeek(db, { version, ...at }) : Promise.resolve([] as RatingRow[]),
         ratingFreshness(db, version),
+        at ? seasonOutcomes(db, at.season) : Promise.resolve(new Map()),
       ]);
-      data = { version, weeks, at, rows, fresh };
+      data = { version, weeks, at, rows, fresh, outcomes };
     }
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
@@ -99,7 +102,8 @@ export default async function RatingsPage(props: PageProps<"/ratings">) {
     );
   }
 
-  const { version, weeks, at, rows, fresh } = data;
+  const { version, weeks, at, rows, fresh, outcomes } = data;
+  const finished = outcomes.size > 0; // the season's Super Bowl is final
   const shown = sortRatings(
     q.conference ? rows.filter((r) => r.conference === q.conference) : rows,
     q.sort,
@@ -170,6 +174,8 @@ export default async function RatingsPage(props: PageProps<"/ratings">) {
         </span>
       </form>
 
+      {finished && <PlayoffLegend season={at.season} asOf={weekLabel(at.season, at.week)} />}
+
       <div className="overflow-x-auto rounded-lg border border-line bg-surface">
         <table
           className="w-full min-w-[56rem] text-sm"
@@ -180,7 +186,7 @@ export default async function RatingsPage(props: PageProps<"/ratings">) {
               <th scope="col" className="px-2 py-2 text-right font-medium">
                 Rk
               </th>
-              {COLUMNS.map((c) => (
+              {COLUMNS.flatMap((c) => [
                 <th
                   key={c.label}
                   scope="col"
@@ -198,8 +204,18 @@ export default async function RatingsPage(props: PageProps<"/ratings">) {
                   ) : (
                     c.label
                   )}
-                </th>
-              ))}
+                </th>,
+                c.label === "W-L" && finished ? (
+                  <th
+                    key="playoffs"
+                    scope="col"
+                    title="How the season ended (results, shown for hindsight)"
+                    className="px-2 py-2 text-left font-medium"
+                  >
+                    Playoffs
+                  </th>
+                ) : null,
+              ])}
             </tr>
           </thead>
           <tbody>
@@ -208,7 +224,11 @@ export default async function RatingsPage(props: PageProps<"/ratings">) {
                 key={r.team}
                 className="border-b border-line/50 last:border-0 hover:bg-surface-raised"
               >
-                <td className="px-2 py-1 text-right tabular-nums text-muted">{r.adjEmRank}</td>
+                <td
+                  className={`px-2 py-1 text-right tabular-nums text-muted ${outcomes.get(r.team) === "champion" ? "border-l-4 border-l-accent" : ""}`}
+                >
+                  {r.adjEmRank}
+                </td>
                 <td className="whitespace-nowrap px-2 py-1">
                   <Link
                     href={`/teams/${r.team}?season=${at.season}&week=${at.week}`}
@@ -219,6 +239,11 @@ export default async function RatingsPage(props: PageProps<"/ratings">) {
                   <span className="text-xs text-subtle">{r.division}</span>
                 </td>
                 <td className="px-2 py-1 text-right tabular-nums">{record(r)}</td>
+                {finished && (
+                  <td className="px-2 py-1">
+                    <PlayoffBadge result={outcomes.get(r.team)} />
+                  </td>
+                )}
                 <td
                   className={`whitespace-nowrap px-2 py-1 text-right font-medium tabular-nums ${rankTone(r.adjEmRank, n)}`}
                   title={`± ${r.adjEmSe.toFixed(1)} (1 SE)`}

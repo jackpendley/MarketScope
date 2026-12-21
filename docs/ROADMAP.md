@@ -482,7 +482,7 @@ Jack's decisions:
 - **Tuning:** the champion is an evaluation lens only. Changes reach the displayed rating only through factors that pass the existing gates on all games (rule 8).
 
 - [x] **MS-076a Season-aware pickers** (ADR-097): every season's own weeks; a past season opens on its final snapshot (matchups: Week 1); works without JavaScript.
-- [ ] **MS-076b Champion and playoff results:** a playoff-result badge (Champion, Lost SB, Conf, Div, WC) and a highlighted champion row on every week of a completed season, labeled as the season's outcome shown for hindsight comparison.
+- [x] **MS-076b Champion and playoff results** (ADR-097 amendment): a playoff-result badge (Champion, Lost SB, Conf, Div, WC) and a highlighted champion row on every week of a completed season, labeled as the season's outcome shown for hindsight comparison.
 - [ ] **MS-076c Ratings archive 2003–2015:** frozen ratings-v1.1 params, filter from 2002; stored 2016+ snapshots unchanged (convergence checked).
 - [ ] **MS-077 Do the ratings find the champion?** A pre-registered addendum: a descriptive champion rank by checkpoint against benchmarks; the predictive endpoints (all playoff games, and bracket P(champion) from pre-playoff ratings) with a power statement; diagnostics feed candidate factors only through the gates.
 

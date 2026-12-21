@@ -175,6 +175,51 @@ export async function ratingWeeks(db: Database, version: string): Promise<Rating
   return rows.map((r) => ({ season: r.season, week: r.week }));
 }
 
+export type PlayoffResult = "champion" | "lost_sb" | "lost_conf" | "lost_div" | "lost_wc";
+
+const EXIT: Record<string, PlayoffResult> = {
+  WC: "lost_wc",
+  DIV: "lost_div",
+  CON: "lost_conf",
+  SB: "lost_sb",
+};
+
+/**
+ * How each playoff team's season ended, from the final scores of the season's playoff games:
+ * the Super Bowl winner is the champion, every other playoff team is named by the round it lost.
+ * Empty until the season's Super Bowl is final, so an unfinished season never shows results.
+ * This is the season's outcome (hindsight), never an input to any rating.
+ */
+export async function seasonOutcomes(
+  db: Database,
+  season: number,
+): Promise<Map<string, PlayoffResult>> {
+  const games = await db.execute<{
+    gameType: string;
+    homeTeam: string;
+    awayTeam: string;
+    homeScore: number;
+    awayScore: number;
+  }>(sql`
+    SELECT game_type AS "gameType", home_team AS "homeTeam", away_team AS "awayTeam",
+           home_score AS "homeScore", away_score AS "awayScore"
+    FROM nfl_games
+    WHERE season = ${season} AND game_type IN ('WC', 'DIV', 'CON', 'SB')
+      AND home_score IS NOT NULL AND away_score IS NOT NULL
+  `);
+  const out = new Map<string, PlayoffResult>();
+  const sb = games.find((g) => g.gameType === "SB");
+  if (!sb || sb.homeScore === sb.awayScore) return out;
+  for (const g of games) {
+    if (g.homeScore === g.awayScore) continue; // playoff games can't end tied; skip bad rows
+    const [winner, loser] =
+      g.homeScore > g.awayScore ? [g.homeTeam, g.awayTeam] : [g.awayTeam, g.homeTeam];
+    out.set(loser, EXIT[g.gameType]!);
+    if (g.gameType === "SB") out.set(winner, "champion");
+  }
+  return out;
+}
+
 /** The full table for one snapshot, best AdjEM first. */
 export async function ratingsForWeek(
   db: Database,

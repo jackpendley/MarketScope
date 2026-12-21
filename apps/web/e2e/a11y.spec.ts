@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { syntheticGameId } from "./synthetic-season";
+import { SYNTHETIC_SEASON, syntheticGameId } from "./synthetic-season";
 
 // Automated accessibility check (axe-core, WCAG 2.1 A and AA rules) on every page, against the
 // synthetic e2e database. Automated rules catch roughly a third of issues; keyboard and screen
@@ -11,7 +11,9 @@ const STATIC_PAGES = [
   "/signals",
   "/data",
   "/ratings",
+  `/ratings?season=${SYNTHETIC_SEASON - 1}`, // a finished season: champion and playoff badges
   "/teams/KC",
+  `/teams/PHI?season=${SYNTHETIC_SEASON - 1}`,
   "/matchups",
   `/matchups/${syntheticGameId(4, "LV", "LAC")}/injuries`,
   "/model",
