@@ -357,10 +357,10 @@ _Rewrite this file at the end of every session. Last updated: 2026-12-21 (sessio
 
 ## Next task
 
-- **Champion lens follow-ups (Phase 18, only if Jack wants them):**
-  - add 2026 to MS-077's tables once its Super Bowl is final (rerun `ratings.champion_study`; descriptive, so no new registration);
-  - a pre-registered "rested or returning starter" factor: measure its base rate among all contenders first, then the factor rule on all games;
-  - optional season projections for 2003–15 (`ingest projections`, about 2 more minutes).
+- **Champion lens follow-ups (Phase 18; Jack said yes to all three, 2026-12-21):**
+  - done: projections for 2003–15 (MS-076d, `ingest projections-archive`, written to production; `/projections` labels them as ratings-only);
+  - pre-registered: MS-078 backup-QB games in the rating filters (`ratings/design_ms078.py`). **Next: its runner** (`ratings.ms078`), the results ADR (103) and the `model_gates` ledger entry;
+  - after Super Bowl LXI (mid-February 2027): add 2026 to MS-077 (rerun `ratings.champion_study` with 2026 in `SEASONS`, labeled as an extension of Addendum AB).
 
 0. **ratings-v1.4 pre-registration** from MS-067b's C3 (forecast-value availability; QB term stays EPA-based), then the player-value site pages (forecast value headline, season value as a within-position ranking).
 
