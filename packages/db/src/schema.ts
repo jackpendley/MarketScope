@@ -1062,6 +1062,9 @@ export const nflNewsStatus = pgTable(
     returnDate: date({ mode: "string" }),
     /** ESPN's short note (at most 280 characters), which usually names the reporter. */
     note: text(),
+    /** ESPN's fantasy status (INACTIVE marks the game-day inactive list, announced 90 minutes before
+     *  kickoff; also IR, OUT, QUESTIONABLE...). */
+    fantasyStatus: text(),
     /** When the source dated the entry (ESPN). */
     sourceUpdatedAt: tstz(),
     firstSeenAt: tstz().notNull(),

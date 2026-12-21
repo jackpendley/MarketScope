@@ -128,6 +128,44 @@ export async function ratingVersion(db: Database): Promise<string | null> {
   return rows[0]?.model_version ?? null;
 }
 
+export type Freshness = {
+  /** When the version's ratings were last rebuilt with new data. */
+  ratingsAt: string | null;
+  /** When its season projections were last computed. */
+  projectionsAt: string | null;
+  /** The latest final game whose play-by-play is in (the ratings include it). */
+  through: { awayTeam: string; homeTeam: string; kickoffUtc: string } | null;
+};
+
+/** How fresh the ratings and projections are (ADR-084): rebuilt after each game window. */
+export async function ratingFreshness(db: Database, version: string): Promise<Freshness> {
+  const [row] = await db.execute<{
+    ratingsAt: string | null;
+    projectionsAt: string | null;
+    awayTeam: string | null;
+    homeTeam: string | null;
+    kickoffUtc: string | null;
+  }>(sql`
+    SELECT
+      (SELECT ${iso("max(computed_at)")} FROM rating_snapshots WHERE model_version = ${version}) AS "ratingsAt",
+      (SELECT ${iso("max(computed_at)")} FROM season_projections WHERE model_version = ${version}) AS "projectionsAt",
+      g.away_team AS "awayTeam", g.home_team AS "homeTeam", ${iso("g.kickoff_utc")} AS "kickoffUtc"
+    FROM (SELECT 1) one
+    LEFT JOIN LATERAL (
+      SELECT ng.away_team, ng.home_team, ng.kickoff_utc
+      FROM nfl_team_game_stats s JOIN nfl_games ng ON ng.game_id = s.game_id
+      ORDER BY ng.kickoff_utc DESC LIMIT 1
+    ) g ON true`);
+  return {
+    ratingsAt: row?.ratingsAt ?? null,
+    projectionsAt: row?.projectionsAt ?? null,
+    through:
+      row?.awayTeam && row.homeTeam && row.kickoffUtc
+        ? { awayTeam: row.awayTeam, homeTeam: row.homeTeam, kickoffUtc: row.kickoffUtc }
+        : null,
+  };
+}
+
 /** Every (season, week) snapshot of a version, oldest first (week 0 = preseason). */
 export async function ratingWeeks(db: Database, version: string): Promise<RatingWeek[]> {
   const rows = await db.execute<{ season: number; week: number }>(sql`

@@ -388,15 +388,16 @@ Written by `ingest predictions` beside each estimate, per live model version: on
 
 Written by `ingest news` (workflow `news.yml`): ESPN's public injuries feed hourly, Sleeper's player feed daily (ADR-081). One row per distinct state of a player's entry (`UNIQUE (source, player_key, content_hash)`); an unchanged entry only moves `last_seen_at`, so `first_seen_at` is when we first saw that state. `nfl_news_polls` has one row per poll; a source's current view is its rows with `last_seen_at` = its latest `polled_at`. Display only: no model reads them until a version that does is pre-registered.
 
-| Column                          | Definition                                                                                                                      |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `source`, `player_key`          | `espn` or `sleeper`, and the source's player id                                                                                 |
-| `gsis_id`                       | Matched by ESPN id (nflverse players) or team and name (nflverse weekly rosters); null when unmatched                           |
-| `status`                        | ESPN: Out, Questionable, Doubtful, Injured Reserve, Suspension, Active (e.g. after a return). Sleeper: injury or roster status  |
-| `depth_order`                   | Sleeper's QB depth-chart order (1 = starter)                                                                                    |
-| `injury`, `return_date`, `note` | ESPN's injury, its estimated return date (the source's estimate) and short note (≤ 280 characters, usually naming the reporter) |
-| `source_updated_at`             | When ESPN dated the entry                                                                                                       |
-| `first_seen_at`, `last_seen_at` | Our first and latest poll that saw this state                                                                                   |
+| Column                          | Definition                                                                                                                                            |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `source`, `player_key`          | `espn` or `sleeper`, and the source's player id                                                                                                       |
+| `gsis_id`                       | Matched by ESPN id (nflverse players) or team and name (nflverse weekly rosters); null when unmatched                                                 |
+| `status`                        | ESPN: Out, Questionable, Doubtful, Injured Reserve, Suspension, Active (e.g. after a return). Sleeper: injury or roster status                        |
+| `depth_order`                   | Sleeper's QB depth-chart order (1 = starter)                                                                                                          |
+| `injury`, `return_date`, `note` | ESPN's injury, its estimated return date (the source's estimate) and short note (≤ 280 characters, usually naming the reporter)                       |
+| `source_updated_at`             | When ESPN dated the entry                                                                                                                             |
+| `fantasy_status`                | ESPN's fantasy status: `INACTIVE` marks the game-day inactive list (announced 90 minutes before kickoff); also `IR`, `OUT`, `QUESTIONABLE`… (ADR-084) |
+| `first_seen_at`, `last_seen_at` | Our first and latest poll that saw this state                                                                                                         |
 
 ### `season_projections`: simulated season odds (MS-034)
 

@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
-import { ratingsForWeek, ratingVersion, ratingWeeks, type RatingRow } from "@marketscope/db";
+import {
+  ratingFreshness,
+  ratingsForWeek,
+  ratingVersion,
+  ratingWeeks,
+  type RatingRow,
+} from "@marketscope/db";
 import { DataUnavailable, Notice } from "@/components/data-states";
 import {
   fixed,
+  freshnessText,
   isSyntheticVersion,
   parseRatingsQuery,
   rankTone,
@@ -67,8 +74,11 @@ export default async function RatingsPage(props: PageProps<"/ratings">) {
     else {
       const weeks = await ratingWeeks(db, version);
       const at = resolveWeek(weeks, q);
-      const rows = at ? await ratingsForWeek(db, { version, ...at }) : [];
-      data = { version, weeks, at, rows };
+      const [rows, fresh] = await Promise.all([
+        at ? ratingsForWeek(db, { version, ...at }) : Promise.resolve([] as RatingRow[]),
+        ratingFreshness(db, version),
+      ]);
+      data = { version, weeks, at, rows, fresh };
     }
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
@@ -87,7 +97,7 @@ export default async function RatingsPage(props: PageProps<"/ratings">) {
     );
   }
 
-  const { version, weeks, at, rows } = data;
+  const { version, weeks, at, rows, fresh } = data;
   const shown = sortRatings(
     q.conference ? rows.filter((r) => r.conference === q.conference) : rows,
     q.sort,
@@ -176,6 +186,9 @@ export default async function RatingsPage(props: PageProps<"/ratings">) {
         </button>
         <span className="text-xs text-subtle">
           {at.season} · {weekLabel(at.season, at.week)} · model {version}
+          {freshnessText(fresh.ratingsAt, fresh.through) && (
+            <> · {freshnessText(fresh.ratingsAt, fresh.through)}</>
+          )}
         </span>
       </form>
 

@@ -393,20 +393,14 @@ Phase 14 is complete except the first `lake push`, which waits for `SUPABASE_STO
 
 ## Next task
 
-1. **Pre-register ratings-v1.2** before fitting it. Candidates:
-   - MS-064's memory-matched availability as registered (half-life 2, return credit);
-   - MS-065's receiver target shares;
-   - the QB–head coach pairing (play-caller pairing left out, ADR-080);
-   - a 6-hour chart lead;
-   - optionally the free feeds' QB status as an input, tested forward on starter accuracy.
-
-   v1.2 runs live beside v1.1 and is shown only after the forward test.
-
-2. **Measure the free feeds forward:** each source's lead over nflverse, and how often Sleeper/ESPN QB1 names the actual starter.
-3. **MS-056 confirmation after week 18** (about 2027-01-12): `lake build`, `run_weather_timing --phase confirmation`, `run_confirmation_summary`.
-4. **Model cards** as forward-test games accumulate (a v1.1 card at 30 scored games).
-5. **`/research` page:** add MS-063/064/065 cards (`apps/web/lib/research-studies.ts`).
-6. **Optional (Jack):** The Odds API 2020–25 history ($119) for the MS-057 slope (ADR-078).
+1. **Fit ratings-v1.2** (`design_v1_2.py` 02a6963 + timing addendum `design_v1_2_timing.py` 1b7a780): inactives (ESPN live, nflverse INA in history), Sleeper QB1, ESPN statuses, memory-matched availability with receiver targets, the QB–head coach pairing; gate 1 on 2023–24; then live beside v1.1 (`version.py` V1_2; `shown_spec` keeps v1.1 until gate 2 at 40 forward games).
+2. **Check the first game day** of `kickoff.yml` (a post-inactives estimate for every game, between T−100 and kickoff) and `postgame.yml` (ratings within about an hour of each window).
+3. **MS-066: player value for every position** (plan: `~/.claude/plans/pasted-content-id-32f6-marketscope-zany-stonebraker.md`): pre-register candidates per group (NGS, PFR advanced, ff_opportunity, contracts as a market prior, OL game-level ridge plus-minus, team pressure channel), loaders with a licence registry, run, then ratings-v1.3. PFF only through the paid gate.
+4. **Measure the free feeds forward:** each source's lead over nflverse, and how often Sleeper/ESPN QB1 names the actual starter.
+5. **MS-056 confirmation after week 18** (about 2027-01-12): `lake build`, `run_weather_timing --phase confirmation`, `run_confirmation_summary`.
+6. **Model cards** as forward-test games accumulate (a v1.1 card at 30 scored games).
+7. **`/research` page:** add MS-063/064/065 cards (`apps/web/lib/research-studies.ts`).
+8. **Optional (Jack):** The Odds API 2020–25 history ($119) for the MS-057 slope (ADR-078).
 
 **Pre-registration default:** confirm on weeks 7–18 (plus playoffs where the question allows), not 7–14.
 

@@ -31,7 +31,7 @@ SLEEPER_TEAMS = {"LAR": "LA"}
 NOTE_MAX = 280
 
 COLUMNS = ("source", "player_key", "gsis_id", "player_name", "team", "position", "status", "depth_order", "injury",
-           "return_date", "note", "source_updated_at")
+           "return_date", "note", "source_updated_at", "fantasy_status")
 
 
 def fetch_json(url: str, timeout: float = 30.0):
@@ -83,7 +83,9 @@ def espn_rows(payload: dict, espn_to_gsis: dict[str, str], by_name: dict[tuple[s
                          "player_name": name, "team": t, "position": (a.get("position") or {}).get("abbreviation"),
                          "status": e.get("status"), "depth_order": None, "injury": injury,
                          "return_date": _date(d.get("returnDate")), "note": (e.get("shortComment") or "")[:NOTE_MAX] or None,
-                         "source_updated_at": _ts(e.get("date"))})
+                         "source_updated_at": _ts(e.get("date")),
+                         # INACTIVE marks the game-day inactive list (announced 90 minutes before kickoff).
+                         "fantasy_status": (d.get("fantasyStatus") or {}).get("abbreviation")})
     return rows
 
 
@@ -101,11 +103,14 @@ def sleeper_rows(payload: dict, by_name: dict[tuple[str, str], str]) -> list[dic
         rows.append({"source": "sleeper", "player_key": str(key), "gsis_id": gsis, "player_name": name, "team": t,
                      "position": p.get("position"), "status": p.get("injury_status") or p.get("status"),
                      "depth_order": qb_depth, "injury": p.get("injury_body_part"), "return_date": None,
-                     "note": None, "source_updated_at": None})
+                     "note": None, "source_updated_at": None, "fantasy_status": None})
     return rows
 
 
 def content_hash(r: dict) -> str:
-    """What makes an entry a new state: team, status, depth, injury, return date and note."""
+    """What makes an entry a new state: team, status, depth, injury, return date, note and fantasy status
+    (appended only when set, so entries logged before it was kept keep their hash)."""
     parts = [r["team"], r["status"], r["depth_order"], r["injury"], r["return_date"], r["note"]]
+    if r.get("fantasy_status"):
+        parts.append(r["fantasy_status"])
     return hashlib.sha256(json.dumps([str(x) for x in parts]).encode()).hexdigest()[:16]

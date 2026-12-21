@@ -348,9 +348,11 @@ def ingest_ratings(dry_run: bool, job_key: str | None) -> None:
                                                            f"wrote {len(frame)} snapshots"))
 
 
-def ingest_predictions(dry_run: bool, job_key: str | None, horizon_days: int = 8) -> None:
+def ingest_predictions(dry_run: bool, job_key: str | None, horizon_days: int = 8,
+                       game_ids: list[str] | None = None) -> None:
     """Live forward test: append estimates from every live version for games kicking off in the next
-    `horizon_days` (append-only; the scorecard uses each game's last estimate before kickoff)."""
+    `horizon_days` (append-only; the scorecard uses each game's last estimate before kickoff). With
+    `game_ids`, only those games: the post-inactives estimate of a kickoff window (kickoff.py, ADR-084)."""
     from .eval.run_benchmarks import prepare
     from .ratings.availability_view import view_rows
     from .ratings.live import build_model, estimates, replay
@@ -362,6 +364,8 @@ def ingest_predictions(dry_run: bool, job_key: str | None, horizon_days: int = 8
     games, sigma, _ = prepare(refresh=True)
     k = games["kickoff_utc"]
     upcoming = games[games["margin"].isna() & (k > now) & (k <= now + pd.Timedelta(days=horizon_days))]
+    if game_ids is not None:
+        upcoming = upcoming[upcoming["game_id"].isin(game_ids)]
     known = games.loc[games["margin"].notna(), ["game_id", "margin"]]
     # Every live version (ratings-v1's pre-registered forward test, and ratings-v1.1 once adopted: ADR-077).
     for spec in live_specs():
@@ -384,8 +388,8 @@ def ingest_predictions(dry_run: bool, job_key: str | None, horizon_days: int = 8
             n = insert_predictions(conn, rows, v, now, prov)
             m = replace_game_availability(conn, v, ids, view, now)
             return n, f"appended {len(rows)} estimates; {m} availability rows"
-        run_job((job_key + suffix if job_key else None) or f"predictions:{now:%Y-%m-%dT%H}{suffix}", "predictions",
-                spec.version, write)
+        default = f"predictions:{now:%Y-%m-%dT%H}" if game_ids is None else f"predictions:window:{now:%Y-%m-%dT%H:%M}"
+        run_job((job_key + suffix if job_key else None) or f"{default}{suffix}", "predictions", spec.version, write)
 
 
 def ingest_projections(dry_run: bool, job_key: str | None, history_sims: int = 2000) -> None:
@@ -442,6 +446,8 @@ def main() -> None:
         p.add_argument("--job-key")
         if name == "team-stats":
             p.add_argument("--refresh", action="store_true", help="re-download play-by-play before aggregating")
+        if name == "predictions":
+            p.add_argument("--games", help="comma-separated game ids (the post-inactives estimate of a window)")
         if name == "news":
             p.add_argument("--sources", default="espn", help="espn, sleeper or espn,sleeper (Sleeper: once a day)")
         if name == "weather":
@@ -461,7 +467,7 @@ def main() -> None:
     elif args.dataset == "ratings":
         ingest_ratings(args.dry_run, args.job_key)
     elif args.dataset == "predictions":
-        ingest_predictions(args.dry_run, args.job_key)
+        ingest_predictions(args.dry_run, args.job_key, game_ids=args.games.split(",") if args.games else None)
     elif args.dataset == "projections":
         ingest_projections(args.dry_run, args.job_key)
     elif args.dataset == "model-runs":

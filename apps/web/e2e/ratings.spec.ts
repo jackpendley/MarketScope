@@ -15,6 +15,7 @@ test.describe("ratings", () => {
     const rows = page.getByRole("table").locator("tbody tr");
     await expect(rows).toHaveCount(8);
     await expect(rows.first()).toContainText("Buffalo Bills"); // synthetic AdjEM #1 after week 3
+    await expect(page.getByText(/Updated [A-Z][a-z]{2} \d+, /)).toBeVisible(); // when rebuilt (ADR-084)
   });
 
   test("sorts by a column and filters by conference through the URL", async ({ page }) => {
@@ -79,6 +80,7 @@ test.describe("season projections", () => {
     await expect(page.getByRole("table")).toHaveCount(3); // AFC East, AFC West, NFC East
     const west = page.getByRole("table", { name: "AFC West" });
     await expect(west.locator("tbody tr")).toHaveCount(4);
+    await expect(page.getByText(/Updated [A-Z][a-z]{2} \d+, /)).toBeVisible();
     await page.goto("/projections?conf=NFC");
     await expect(page.getByRole("table")).toHaveCount(1);
   });

@@ -1,0 +1,53 @@
+name: Kickoff windows
+
+# The post-inactives estimate (ratings-v1.2 timing addendum, design_v1_2_timing.py; ADR-084).
+# Every 10 minutes: a fast check (psycopg only) finds games kicking off within 2 hours that don't
+# have an estimate made after their inactives window opened (kickoff - 100 min). If there are any, it
+# polls ESPN's injuries feed (inactives are announced at kickoff - 90 and ESPN flags them within
+# minutes), then estimates the games that are ready: inactives out for both teams, or kickoff - 50.
+# Every live version is estimated in the same run, so versions stay paired in time. The database
+# refuses an estimate made at or after kickoff.
+on:
+  schedule:
+    - cron: "4,14,24,34,44,54 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kickoff-windows
+  cancel-in-progress: false
+
+jobs:
+  window:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    defaults:
+      run:
+        working-directory: apps/football
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Games in a kickoff window
+        id: due
+        run: |
+          pip install --quiet "psycopg[binary]"
+          PYTHONPATH=src python -m marketscope_football.kickoff due
+      - name: Install
+        if: steps.due.outputs.due != ''
+        run: pip install -r requirements.txt
+      - name: Poll ESPN (inactives)
+        if: steps.due.outputs.due != '' && vars.NEWS_ESPN == 'on'
+        run: PYTHONPATH=src python -m marketscope_football.ingest news --sources espn --job-key "news:espn:kickoff:$(date -u +%Y-%m-%dT%H:%M)"
+      - name: Games ready
+        id: ready
+        if: steps.due.outputs.due != ''
+        run: PYTHONPATH=src python -m marketscope_football.kickoff ready
+      - name: Post-inactives estimates
+        if: steps.ready.outputs.ready != ''
+        run: PYTHONPATH=src python -m marketscope_football.ingest predictions --games "${{ steps.ready.outputs.ready }}"
