@@ -51,17 +51,22 @@ def base_params() -> dict:
     return p
 
 
-def recorded_matrix(games: pd.DataFrame, sigma: float, params: dict, seasons) -> pd.DataFrame:
-    """v1.2's pre-game features for every completed game in `seasons` (walk-forward), with the results."""
-    model, _, _ = build_model(games, sigma, spec=V1_2, params=params, cls=RecordingKalman)
+def recorded_matrix(games: pd.DataFrame, sigma: float, params: dict, seasons, spec=V1_2) -> pd.DataFrame:
+    """A version's pre-game features (v1.2's by default) for every completed game in `seasons`
+    (walk-forward), with the results."""
+    model, _, _ = build_model(games, sigma, spec=spec, params=params, cls=RecordingKalman)
     preds = walk_forward(games, model, seasons)
     X = pd.DataFrame(model.rows).drop_duplicates("game_id", keep="last").set_index("game_id")
     return X.join(preds.set_index("game_id")[["season", "actual_margin"]])
 
 
-def fit_params(games: pd.DataFrame, sigma: float) -> tuple[dict, pd.DataFrame, np.ndarray]:
+def fit_params(games: pd.DataFrame, sigma: float, spec=V1_2, seasons=LIKELIHOOD_SEASONS,
+               design: str = "design_v1_2.py (02a6963) + design_v1_2_timing.py (1b7a780)"
+               ) -> tuple[dict, pd.DataFrame, np.ndarray]:
+    """The game layer refitted by OLS on `seasons` over the version's recorded features (v1.2's design
+    step 7; ratings-v1.3 reuses it on 2018-22, design_v1_3.py)."""
     params = base_params()
-    X = recorded_matrix(games, sigma, params, list(LIKELIHOOD_SEASONS))
+    X = recorded_matrix(games, sigma, params, list(seasons), spec)
     A = X[COLS + ["home"]].to_numpy(float)
     y = X["actual_margin"].to_numpy(float)
     beta, *_ = np.linalg.lstsq(A, y, rcond=None)
@@ -76,22 +81,23 @@ def fit_params(games: pd.DataFrame, sigma: float) -> tuple[dict, pd.DataFrame, n
     m["game"] = asdict(layer)
     md = v11["margin_dist"]
     dist = fit_scale(MarginDistribution(md["shape_scale_close"], md["weights"]), A @ beta, y)
+    span = f"{min(seasons)}-{str(max(seasons))[2:]}"
     m["margin_dist"] = {"scale": dist.scale, "weights": dist.weights, "shape_scale_close": md["shape_scale_close"],
-                        "adopted": md["adopted"], "fit": {"games": int(len(X)), "scale_refit": "2016-22 in-sample margins",
+                        "adopted": md["adopted"], "fit": {"games": int(len(X)), "scale_refit": f"{span} in-sample margins",
                                                           "shape": "ratings-v1 (1999-2015 closes)"}}
     m["meta"]["selection"] = {"final_features": COLS, "in_sample_mae": float(np.mean(np.abs(e))),
                               "hc1_se": {c: float(s) for c, s in zip(COLS + ["home"], se)},
-                              "note": "design_v1_2.py step 7: v1.2's features, refitted by OLS on 2016-22"}
-    m["meta"]["v1_2"] = {"design": "design_v1_2.py (02a6963) + design_v1_2_timing.py (1b7a780)"}
+                              "note": f"{design.split(' ')[0]}: {spec.version}'s features, refitted by OLS on {span}"}
+    m["meta"]["v1_2" if spec is V1_2 else spec.version.removeprefix("ratings-").replace(".", "_")] = {"design": design}
     return params, X, se
 
 
-def sim_params(games: pd.DataFrame, sigma: float) -> dict:
-    model, _, obs = build_model(games, sigma, spec=V1_2)
-    v, n = rating_error_variance(model, games, obs, LIKELIHOOD_SEASONS)
+def sim_params(games: pd.DataFrame, sigma: float, spec=V1_2, seasons=LIKELIHOOD_SEASONS) -> dict:
+    model, _, obs = build_model(games, sigma, spec=spec)
+    v, n = rating_error_variance(model, games, obs, seasons)
     scale = model.dist.scale
-    return {"model_version": VERSION, "fitted_scale": scale, "rating_error_variance": v, "rating_error_games": n,
-            "game_scale": float(np.sqrt(scale ** 2 - v)), "seasons": f"{min(LIKELIHOOD_SEASONS)}-{max(LIKELIHOOD_SEASONS)}"}
+    return {"model_version": spec.version, "fitted_scale": scale, "rating_error_variance": v, "rating_error_games": n,
+            "game_scale": float(np.sqrt(scale ** 2 - v)), "seasons": f"{min(seasons)}-{max(seasons)}"}
 
 
 def compare(games, sigma, specs: dict, seasons, allow_test=False) -> pd.DataFrame:
@@ -113,11 +119,12 @@ def lines(preds: pd.DataFrame, ref: str, label: str) -> list[str]:
     return [f"**{label}**", "", *out, ""]
 
 
-def record(kind: str, seasons: str, preds: pd.DataFrame, notes: str, code: str, ran: str, sha: str) -> dict:
-    sc = score_table(preds, V1_1.version)
+def record(kind: str, seasons: str, preds: pd.DataFrame, notes: str, code: str, ran: str, sha: str,
+           version: str = VERSION, ref: str = V1_1.version) -> dict:
+    sc = score_table(preds, ref)
     metrics = {r["model"]: {k: (None if pd.isna(r[k]) else float(r[k])) for k in r.index if k != "model"}
                for _, r in sc.iterrows()}
-    return {"model_version": VERSION, "run_kind": kind, "seasons": seasons, "games": int(sc["games"].iloc[0]),
+    return {"model_version": version, "run_kind": kind, "seasons": seasons, "games": int(sc["games"].iloc[0]),
             "metrics": metrics, "params_sha256": sha, "code_sha": code, "notes": notes, "ran_at": ran}
 
 

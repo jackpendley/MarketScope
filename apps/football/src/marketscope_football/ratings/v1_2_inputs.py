@@ -116,6 +116,23 @@ def apply_news(injuries: pd.DataFrame, depth: pd.DataFrame, news: pd.DataFrame, 
     return inj, dep
 
 
+def ol_multipliers(games: pd.DataFrame, pg: pd.DataFrame, refresh: bool | set[int] = False) -> "pd.Series":
+    """MS-066 OL-b for each player-game row: the lineman's pass-protection multiplier (1 for other groups
+    and for linemen outside the window)."""
+    import numpy as np
+
+    from .availability_adj import load_snaps
+    from .ms066 import dropbacks, ridge_multiplier
+    from .player_data import pfr_passing
+
+    seasons = list(range(2013, int(games["season"].max()) + 1))
+    press = pfr_passing(seasons, refresh).groupby(["game_id", "team"])[["pressured"]].sum()
+    rate = (press["pressured"] / dropbacks(seasons).reindex(press.index)).dropna()
+    rid = ridge_multiplier(games, load_snaps(seasons, refresh), rate, sign=-1.0)
+    ol = (pg["group"] == "ol").to_numpy()
+    return np.where(ol, [rid.get((g, p), 1.0) for g, p in zip(pg["game_id"], pg["player"])], 1.0)
+
+
 def head_coaches() -> dict[tuple[str, str], str]:
     """(game_id, team) -> head coach for the game (nflverse schedules, upcoming games included)."""
     from ..eval.data import load_schedules
@@ -130,14 +147,17 @@ def head_coaches() -> dict[tuple[str, str], str]:
 
 def v12_table(games: pd.DataFrame, last: int, starters: pd.DataFrame, inactives: bool,
               injuries: pd.DataFrame | None = None, refresh: bool | set[int] = False,
-              hc: dict | None = None) -> pd.DataFrame:
+              hc: dict | None = None, ol_pm: bool = False) -> pd.DataFrame:
     """game_id plus the home-minus-away memory-matched availability (receivers by target share) and the
-    QB-head coach pairing, for every game in `games` from 2013 on (point in time)."""
+    QB-head coach pairing, for every game in `games` from 2013 on (point in time). `ol_pm` (ratings-v1.3,
+    design_v1_3.py): each lineman's role times his pass-protection multiplier (MS-066 OL-b)."""
     from .design_v1_2 import NEW_PAIR_GAMES
 
     usage = load_usage(list(range(2013, last + 1)), refresh)
     pg = player_games(games, last, refresh, inactives=inactives, role_shares=usage[usage["group"] == "skill"],
                       injuries=injuries)
+    if ol_pm:
+        pg = pg.assign(b=pg["b"].to_numpy() * ol_multipliers(games, pg, refresh))
     mem = memory_features(pg, MEMORY_HALF_LIFE).to_dict("index")
     st = starters.merge(games[["game_id", "game_type"]], on="game_id", how="left")
     starts = pair_starts(st, hc if hc is not None else head_coaches())
