@@ -2387,3 +2387,42 @@ The first `place-openers` run placed 13 positions using first quotes from 2026-1
 - **Not pursued:** rescaling after the fact (not registered), and season penalties chosen one season at a time. A fixed penalty per group, chosen on pooled seasons, would be a new pre-registration if Jack wants a descriptive WAR on the points scale.
 
 **Consequences.** The Tagovailoa artifact is explained and fixed in the season view. Mahomes's forecast value stays modest, because forecasts regress hard. The QB term in the model stays EPA-based.
+
+## ADR-095 — MS-068 confirmed on 2022–24: the line moves toward the model, but only from early openers (Addendum AA) (2026-12-21)
+
+**Context.** MS-068 (ADR-089) found, on 2019–21 and 2026, that the line moves toward the model from the opener and that a line-movement model captures closing-line value. Its 5+ point "edge" bucket returned +26% on 59 bets. Jack chose free opener sources before paying for The Odds API.
+
+- **AusSportsBetting's spreadsheet:** downloaded by Jack; bet365 openers 2018 to February 2025, betr after.
+- **ESPN's per-game odds:** one approved pull, about 850 requests; openers from November 2023.
+
+Addendum AA (861b5fa) fixed the sources, a source-eligibility rule, a 2019–21 bridge and a five-claim confirmation family before any 2022–25 outcome was computed. Report: `research/reports/ms068-confirmation.md`, with its run record.
+
+**Sources.**
+
+- The spreadsheet's bet365 seasons 2022–24 are eligible: their closes agree with nflverse's 92–98% of the time, and every game is covered.
+- 2025 fails for both sources: betr agrees 57%; ESPN BET 78%, with 68% coverage. So 2025 is left out.
+- ESPN's DraftKings "open" in 2026 is about 4 points from the close, most likely its season-long lookahead line. A book's "open" is not one thing.
+
+**Confirmation (2022–24, 854 games; week-clustered bootstrap; Holm across five).**
+
+- **E2, the line moves toward the model:** met. Slope +0.231 (+0.154 to +0.312), positive in each season: 2022 +0.27, 2023 +0.34, 2024 +0.11.
+- **D3, line-movement model CLV:** met at every threshold: +0.82 (|prediction| ≥ 0.5), +0.96 (≥ 1.0) and +1.19 points (≥ 1.5).
+- **E2-5, return at |edge| ≥ 5:** not met. +7.9% (−11.6% to +27.4%) on 77 bets, underpowered as registered. All opener seasons pooled (descriptive, discovery seasons included): +15.9% (+1.3% to +31.4%) on 136 bets.
+- **E1, against the close:** null again, +0.002.
+
+**What the bridge and sensitivities add.**
+
+- On 2019–21, the spreadsheet's bet365 opener shows no move toward the model: +0.010 (−0.050 to +0.077), where Sportsbook Reviews' opener carried MS-068's discovery.
+- ESPN BET's opener (2023–25) shows little: +0.055 (−0.003 to +0.120). Its |edge| ≥ 5 return is −19%.
+- betr's 2025 opener shows a strong move: +0.38.
+
+So the move toward the model appears when the "opener" is an early, raw number. By the time a mainstream US book posts its weekly line, most of the move has happened.
+
+D3's CLV holds on every source, including the bridge (+0.46 to +1.23). The line-movement model is the robust finding. But CLV is not profit, and early numbers usually carry low limits.
+
+**Decision.**
+
+- **Registry:** E2 and D3-0.5/1.0/1.5 are recorded as confirmed (`confirmed_by: "AA"`; the trials test checks them against the run record), and E2-5 as not confirmed.
+- **No sizing:** nothing is called a betting system, and sizing stays off. ADR-096's level-4 rule needs a confirmed return, and E2-5 isn't one.
+- **The forward paper test continues.** Its opener is our collector's first quote, which is closer to "early" than ESPN BET's weekly line.
+- **The Odds API is still optional.** Pinnacle openers at a fixed lead time would settle the timing question the bridge raised: how early must the opener be for the effect to appear? Jack's call.

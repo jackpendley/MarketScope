@@ -83,3 +83,18 @@ def test_espn_odds_skip_live_books_and_orient_to_home_margin():
     assert rows[0]["open_home_margin"] == 7.5 and rows[0]["close_home_margin"] == 0.0
     assert rows[0]["open_total"] == 43.5 and rows[0]["close_total"] == 44.0
     assert rows[1]["open_home_margin"] is None
+
+
+def test_confirmation_eligibility_holm_and_week_bootstrap():
+    from marketscope_research import run_ms068_confirm as C
+    games = pd.DataFrame({"game_id": [f"g{i}" for i in range(20)], "season": [2024] * 10 + [2025] * 10,
+                          "nflverse_close_home_spread": [-3.0] * 20})
+    # 2024: closes agree (margin +3) and every game has an opener; 2025: closes 2 points off.
+    src = pd.DataFrame({"game_id": games["game_id"], "open_home_spread": [2.5] * 20,
+                        "close_home_spread": [3.0] * 10 + [5.0] * 10})
+    el = C.eligibility(src, games, (2024, 2025))
+    assert el[2024] == (1.0, 1.0, True) and el[2025][2] is False
+    assert C.holm({"a": 0.01, "b": 0.04}) == {"a": 0.02, "b": 0.04}
+    df = pd.DataFrame({"season": 2024, "week": np.repeat(np.arange(1, 11), 5), "x": 1.0})
+    r = C.week_bootstrap(df, lambda d: float(d["x"].mean()))
+    assert r["value"] == 1.0 and r["lo"] == 1.0 and r["p"] == 0.0
