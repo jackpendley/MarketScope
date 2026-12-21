@@ -28,6 +28,11 @@ LOADERS = {
     "ngs_rushing": MODEL_INPUT,
     "contracts": MODEL_INPUT,
     "kicks": CC_BY,
+    # MS-067
+    "participation": SHARE_ALIKE,  # 2016-22 NGS-sourced (model input); 2023+ FTN-sourced (CC-BY-SA, ADR-088)
+    "play_values": CC_BY,
+    "player_stats_full": CC_BY,
+    "ftn_charting": SHARE_ALIKE,
 }
 
 RESEARCH_ONLY_CALLS: tuple[str, ...] = ()  # FTN loaders moved to share-alike (ADR-088); none left in code
