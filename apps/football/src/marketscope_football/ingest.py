@@ -8,6 +8,7 @@
     DATABASE_URL=... .venv/bin/python -m marketscope_football.ingest context    [--dry-run]   (all seasons in nfl_games)
     DATABASE_URL=... .venv/bin/python -m marketscope_football.ingest weather    --seasons 2024-2026 [--recent] [--dry-run]
     DATABASE_URL=... .venv/bin/python -m marketscope_football.ingest news       [--sources espn,sleeper] [--dry-run]
+    DATABASE_URL=... .venv/bin/python -m marketscope_football.ingest ratings-archive [--dry-run]  (2003-15, once)
 
 `--seasons` accepts `2016-2026`, `2025,2026` or `current`. Every run claims a job key first
 (see db.py), so a repeated or overlapping run is harmless.
@@ -266,8 +267,13 @@ def _games_with_venues(conn: psycopg.Connection, seasons: list[int] | None = Non
     return games.assign(venue_key=fixed.fillna(venue_key)), venues.venues()
 
 
+CONTEXT_FROM = 2016  # the first modeled season; nfl_games also holds the 2003-15 archive (MS-076c)
+
+
 def ingest_context(dry_run: bool, job_key: str | None) -> None:
-    """Rebuild nfl_game_context for every game in nfl_games (schedule + venues + coaching)."""
+    """Rebuild nfl_game_context for every game from 2016 (schedule + venues + coaching). The 2003-15
+    archive games (MS-076c) are results only: their stadiums are not in the venue catalog and no
+    model reads their context."""
     import csv
     from pathlib import Path
 
@@ -282,7 +288,7 @@ def ingest_context(dry_run: bool, job_key: str | None) -> None:
     ])
     prior_hc["kickoff_utc"] = pd.to_datetime(prior_hc["kickoff_utc"], utc=True)
     with connect() as conn:
-        games, venue_map = _games_with_venues(conn)
+        games, venue_map = _games_with_venues(conn, list(range(CONTEXT_FROM, current_season() + 1)))
     frame = team_game_context(games, venue_map, staff, prior_hc)
     print(f"context: {len(frame)} team-games")
     if dry_run:
@@ -314,13 +320,12 @@ def ingest_weather(seasons: list[int], recent: bool, dry_run: bool, job_key: str
             "open-meteo previous-runs api", lambda conn: (upsert_weather(conn, rows), f"upserted {len(rows)} forecasts"))
 
 
-def ingest_ratings(dry_run: bool, job_key: str | None) -> None:
-    """Rebuild rating_snapshots (MarketScope Ratings, the KenPom contract) for 2016 onward from the
-    cached play-by-play (2012+ for burn-in) with the frozen parameters in ratings/params.json."""
+def _rating_frames(burn_in_from: int, from_season: int) -> dict[str, pd.DataFrame]:
+    """Weekly snapshots of every live version from `from_season` on, replaying the frozen parameters
+    from `burn_in_from` over the cached play-by-play."""
     import json
 
     from .eval.data import games_frame, load_schedules
-    from .ratings.design import BURN_IN_FROM, LIKELIHOOD_SEASONS
     from .ratings.engine import Engine, continuity, load_params
     from .ratings.observations import load_observations, playcallers
     from .ratings.outputs import snapshots
@@ -328,24 +333,61 @@ def ingest_ratings(dry_run: bool, job_key: str | None) -> None:
 
     last = current_season()
     games = games_frame(load_schedules(last, refresh=True))
-    obs = load_observations(list(range(BURN_IN_FROM, last + 1)), "model", refresh=True)
-    teams = sorted(set(games.loc[games["season"] >= BURN_IN_FROM, "home"]))
-    sf, wf = continuity(games[games["season"] >= BURN_IN_FROM], playcallers())
+    obs = load_observations(list(range(burn_in_from, last + 1)), "model", refresh=True)
+    teams = sorted(set(games.loc[games["season"] >= burn_in_from, "home"]))
+    sf, wf = continuity(games[games["season"] >= burn_in_from], playcallers())
+    out = {}
     for spec in live_specs():  # each version's game layer weights the channels (ratings-v1.1: ADR-077)
         units, st, layer = load_params("model", spec.params_path)
         luck = json.loads(spec.params_path.read_text())["luck"]
-        frame = snapshots(games, obs, Engine(teams, units, st, obs, sf, wf), layer, luck, min(LIKELIHOOD_SEASONS),
-                          BURN_IN_FROM, spec.version)
+        out[spec.version] = snapshots(games, obs, Engine(teams, units, st, obs, sf, wf), layer, luck, from_season,
+                                      burn_in_from, spec.version)
+    return out
+
+
+def ingest_ratings(dry_run: bool, job_key: str | None) -> None:
+    """Rebuild rating_snapshots (MarketScope Ratings, the KenPom contract) for 2016 onward from the
+    cached play-by-play (2012+ for burn-in) with the frozen parameters in ratings/params.json. Only
+    the seasons rebuilt are replaced, so the 2003-15 archive (ingest ratings-archive) stays."""
+    from .ratings.design import BURN_IN_FROM, LIKELIHOOD_SEASONS
+
+    for version, frame in _rating_frames(BURN_IN_FROM, min(LIKELIHOOD_SEASONS)).items():
         latest = frame[["season", "week"]].drop_duplicates().iloc[-1]
-        print(f"ratings {spec.version}: {len(frame)} snapshots, latest {latest['season']} week {latest['week']}")
+        print(f"ratings {version}: {len(frame)} snapshots, latest {latest['season']} week {latest['week']}")
         if dry_run:
             continue
         digest = hashlib.sha256(pd.util.hash_pandas_object(frame.round(9).astype(str), index=False).values.tobytes()).hexdigest()[:12]
-        suffix = "" if spec.version == "ratings-v1" else f":{spec.version}"
+        suffix = "" if version == "ratings-v1" else f":{version}"
         run_job((job_key + suffix if job_key else None) or f"ratings:{_today()}:{digest}{suffix}", "ratings",
-                f"{spec.version} sha:{digest}",
-                lambda conn, frame=frame, v=spec.version: (replace_rating_snapshots(conn, frame, v),
-                                                           f"wrote {len(frame)} snapshots"))
+                f"{version} sha:{digest}",
+                lambda conn, frame=frame, v=version: (replace_rating_snapshots(conn, frame, v),
+                                                      f"wrote {len(frame)} snapshots"))
+
+
+def ingest_ratings_archive(dry_run: bool, job_key: str | None) -> None:
+    """Write the 2003-15 ratings archive (MS-076c): the frozen parameters replayed from 2002. Refuses
+    unless the extended run's 2016+ ratings match the stored daily run's within the tolerance."""
+    from .ratings.archive import ARCHIVE_BURN_IN_FROM, ARCHIVE_SEAM_TOLERANCE, ARCHIVE_SEASONS, archive_rows, seam
+    from .ratings.design import BURN_IN_FROM, LIKELIHOOD_SEASONS
+
+    standard = _rating_frames(BURN_IN_FROM, min(LIKELIHOOD_SEASONS))
+    extended = _rating_frames(ARCHIVE_BURN_IN_FROM, ARCHIVE_SEASONS[0])
+    for version, frame in extended.items():
+        check = seam(frame, standard[version])
+        archive = archive_rows(frame)
+        print(f"ratings archive {version}: {len(archive)} snapshots {ARCHIVE_SEASONS[0]}-{ARCHIVE_SEASONS[-1]}; "
+              f"2016+ vs the daily run over {check['rows']} team-weeks: max |dAdjEM| {check['max_abs']:.4f} "
+              f"(2016: {check['max_abs_first_season']:.4f}), mean {check['mean_abs']:.5f}, "
+              f"{check['rank_changes']} rank changes")
+        if check["max_abs"] > ARCHIVE_SEAM_TOLERANCE:
+            raise SystemExit(f"seam check failed for {version}: {check['max_abs']:.4f} > {ARCHIVE_SEAM_TOLERANCE}")
+        if dry_run:
+            continue
+        digest = hashlib.sha256(pd.util.hash_pandas_object(archive.round(9).astype(str), index=False).values.tobytes()).hexdigest()[:12]
+        run_job((f"{job_key}:{version}" if job_key else None) or f"ratings-archive:{version}:{digest}", "ratings",
+                f"{version} archive sha:{digest}",
+                lambda conn, a=archive, v=version: (replace_rating_snapshots(conn, a, v),
+                                                    f"wrote {len(a)} archive snapshots"))
 
 
 def ingest_predictions(dry_run: bool, job_key: str | None, horizon_days: int = 8,
@@ -454,7 +496,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="dataset", required=True)
     for name in ("schedules", "team-stats", "snaps", "injuries", "coaching", "context", "weather", "ratings",
-                 "predictions", "model-runs", "projections", "news"):
+                 "ratings-archive", "predictions", "model-runs", "projections", "news"):
         p = sub.add_parser(name)
         p.add_argument("--seasons", default="current")
         p.add_argument("--dry-run", action="store_true")
@@ -481,6 +523,8 @@ def main() -> None:
         ingest_context(args.dry_run, args.job_key)
     elif args.dataset == "ratings":
         ingest_ratings(args.dry_run, args.job_key)
+    elif args.dataset == "ratings-archive":
+        ingest_ratings_archive(args.dry_run, args.job_key)
     elif args.dataset == "predictions":
         ingest_predictions(args.dry_run, args.job_key, game_ids=args.games.split(",") if args.games else None)
     elif args.dataset == "projections":

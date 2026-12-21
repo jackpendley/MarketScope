@@ -291,15 +291,18 @@ RATING_COLUMNS = [
 
 
 def replace_rating_snapshots(conn: psycopg.Connection, frame: pd.DataFrame, model_version: str) -> int:
-    """Replace every snapshot of one model version. Filtered snapshots are deterministic given the
-    data, so a rebuild rewrites identical history and adds the new weeks."""
+    """Replace one model version's snapshots for the seasons the frame covers. Filtered snapshots are
+    deterministic given the data, so a rebuild rewrites identical history and adds the new weeks.
+    Seasons outside the frame are kept: the daily rebuild (2016+) leaves the 2003-15 archive alone
+    (MS-076c)."""
     def clean(v):
         if v is None or v is pd.NA or (isinstance(v, float) and v != v):
             return None
         return v.item() if hasattr(v, "item") else v
 
     with conn.cursor() as cur:
-        cur.execute("DELETE FROM rating_snapshots WHERE model_version = %s", (model_version,))
+        cur.execute("DELETE FROM rating_snapshots WHERE model_version = %s AND season BETWEEN %s AND %s",
+                    (model_version, int(frame["season"].min()), int(frame["season"].max())))
         with cur.copy(f"COPY rating_snapshots ({', '.join(RATING_COLUMNS)}) FROM STDIN") as copy:
             for r in frame[RATING_COLUMNS].itertuples(index=False):
                 copy.write_row([clean(v) for v in r])
