@@ -57,8 +57,20 @@ OddsPapi's size field for the best price, median over games and horizons. Units 
 | Novig      | 10,540      |
 | ProphetX   | 1,595       |
 
+## Power check: would K1 on Polymarket be worth registering?
+
+A moneyline analogue of K1 (Addendum K): Pinnacle's no-vig probability moves, and 60 s later Polymarket still shows its earlier price on the side Pinnacle moved toward (−125 or better, size at least 100). Counted on decision-time prices only: the value is after Polymarket's fee at Pinnacle's new no-vig price, which the rule could see. No close and no result is read.
+
+| Pinnacle move      | Cases | Games | Median value at the decision | Value above 0 |
+| ------------------ | ----- | ----- | ---------------------------- | ------------- |
+| 0.5 points or more | 985   | 186   | -3.3%                        | 8%            |
+| 1.0 points or more | 214   | 104   | -2.6%                        | 14%           |
+| 2.0 points or more | 21    | 17    | -0.7%                        | 29%           |
+
+K1 scores value at Pinnacle's no-vig close, and Pinnacle's current price is close to an unbiased forecast of its close. A rule whose cases are already worth about −3% when they are taken has a known sign, so the test is not registered (MS-075b, ADR-102): it would add a foregone result to the trials ledger. The 2-point row is closest to 0 but has 21 cases in 17 games, too few to decide anything. MS-051's K1 found Kalshi, whose fee is similar, at −2.5%.
+
 ## What this does not show
 
-- Whether any Polymarket price was worth taking: that needs results, and a pre-registered test (a K1 extension) reads them only after it is committed.
+- Whether any Polymarket price was worth taking at the close or in results: none is read.
 - Fills at size, delays or account limits. The prices are OddsPapi's record of each venue's best price.
 - Spreads and totals: the add-on holds moneylines only.

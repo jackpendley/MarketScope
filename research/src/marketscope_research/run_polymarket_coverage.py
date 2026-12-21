@@ -59,6 +59,56 @@ def best_hold(prices: dict, books: tuple[str, ...], net: bool = True) -> float |
     return sum(1 / d for d in best) - 1
 
 
+def stale_cases(pin: pd.DataFrame, pm: pd.DataFrame, thresholds=(0.005, 0.01, 0.02),
+                window: pd.Timedelta = pd.Timedelta(seconds=60)) -> pd.DataFrame:
+    """A moneyline analogue of K1 (Addendum K), counted on decision-time prices only. `pin` is Pinnacle's
+    no-vig home probability (Shin) at each change, indexed by time; `pm` is Polymarket's entries. A case:
+    Pinnacle's probability moves by at least the threshold, and `window` later Polymarket's price on the
+    side Pinnacle moved toward is unchanged, active, at −125 or better with size at least 100. `value_now`
+    is its value after the fee at Pinnacle's new no-vig price, which the rule could see; no close is read."""
+    rows, prev = [], None
+    for t, ph in pin.items():
+        if prev is not None:
+            dp = ph - prev
+            side = HOME if dp > 0 else AWAY
+            s = pm[pm["outcome_id"] == side]
+            before = s[s["created_at"] <= t]
+            if not before.empty:
+                last = before.iloc[-1]
+                moved = ((s["created_at"] > t) & (s["created_at"] <= t + window)).any()
+                ok = (bool(last["active"]) and not moved and last["price"] >= 1.8
+                      and (0 if pd.isna(last["limit"]) else last["limit"]) >= 100)
+                fair = ph if side == HOME else 1 - ph
+                for thr in thresholds:
+                    if abs(dp) >= thr and ok:
+                        rows.append({"thr": thr, "value_now": fair * net_decimal("polymarket", last["price"]) - 1})
+        prev = ph
+    return pd.DataFrame(rows, columns=["thr", "value_now"])
+
+
+def power_check(con, manifest: pd.DataFrame) -> pd.DataFrame:
+    e = con.execute("""SELECT fixture_id, book, outcome_id, created_at, price, active, "limit"
+                       FROM entries_all WHERE market_id = 141 AND book IN ('pinnacle', 'polymarket')""").df()
+    e["created_at"] = pd.to_datetime(e["created_at"], utc=True)
+    out = []
+    for f in manifest.itertuples():
+        g = e[(e["fixture_id"] == f.fixture_id) & (e["created_at"] >= f.kickoff - pd.Timedelta(days=14))]
+        pg = g[g["book"] == "pinnacle"]
+        price = pg.pivot_table(index="created_at", columns="outcome_id", values="price", aggfunc="last").sort_index()
+        act = pg.pivot_table(index="created_at", columns="outcome_id", values="active", aggfunc="last").sort_index()
+        if price.shape[1] < 2:
+            continue
+        price, act = price.ffill(), act.ffill()
+        live = (act[HOME].astype(bool) & act[AWAY].astype(bool)) & price.notna().all(axis=1)
+        price = price[live]
+        pin = pd.Series([quant.devig([1 / a, 1 / b], "shin")[0] for a, b in zip(price[HOME], price[AWAY])],
+                        index=price.index)
+        c = stale_cases(pin, g[g["book"] == "polymarket"].sort_values("created_at"))
+        c["fixture"] = f.fixture_id
+        out.append(c)
+    return pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=["thr", "value_now", "fixture"])
+
+
 # --- loading and the report ----------------------------------------------------------------------------
 
 def load(con, manifest: pd.DataFrame) -> pd.DataFrame:
@@ -120,7 +170,7 @@ def main() -> int:
                       "all_pm": best_hold(px, ex + RETAIL + ("pinnacle", "polymarket")),
                       "pm_best": _pm_best_sides(px, ex + RETAIL + ("pinnacle",))})
     r, hd = pd.DataFrame(rows), pd.DataFrame(holds)
-    out = render(manifest, pm, r, hd)
+    out = render(manifest, pm, r, hd, power_check(con, manifest))
     with open(args.out, "w") as fh:
         fh.write(out)
     provenance.write_run_record(args.out, provenance.run_record(
@@ -146,7 +196,8 @@ def _pm_best_sides(px: dict, others: tuple[str, ...]) -> float | None:
     return best / n if n else None
 
 
-def render(manifest: pd.DataFrame, pm: pd.DataFrame, r: pd.DataFrame, hd: pd.DataFrame) -> str:
+def render(manifest: pd.DataFrame, pm: pd.DataFrame, r: pd.DataFrame, hd: pd.DataFrame,
+           pw: pd.DataFrame) -> str:
     covered = pm[pm["rows"] > 0]
     first = pd.to_datetime(covered["first_entry"], utc=True)
     kick = manifest.set_index("fixture_id").loc[covered["fixture_id"], "kickoff"].to_numpy()
@@ -200,9 +251,23 @@ def render(manifest: pd.DataFrame, pm: pd.DataFrame, r: pd.DataFrame, hd: pd.Dat
             "them (shares or contracts at about $1 each on the prediction markets), so compare within a venue more than "
             "across venues.", "", "| Venue | Median size |", "|---|---|"]
     out += [f"| {LABELS[v]} | {sz.get(v, float('nan')):,.0f} |" for v in VENUES if v != "pinnacle"]
-    out += ["", "## What this does not show", "",
-            "- Whether any Polymarket price was worth taking: that needs results, and a pre-registered test (a K1 "
-            "extension) reads them only after it is committed.",
+    out += ["", "## Power check: would K1 on Polymarket be worth registering?", "",
+            "A moneyline analogue of K1 (Addendum K): Pinnacle's no-vig probability moves, and 60 s later Polymarket "
+            "still shows its earlier price on the side Pinnacle moved toward (−125 or better, size at least 100). "
+            "Counted on decision-time prices only: the value is after Polymarket's fee at Pinnacle's new no-vig price, "
+            "which the rule could see. No close and no result is read.", "",
+            "| Pinnacle move | Cases | Games | Median value at the decision | Value above 0 |",
+            "|---|---|---|---|---|"]
+    for thr, s in pw.groupby("thr"):
+        out.append(f"| {100 * thr:.1f} points or more | {len(s):,} | {s['fixture'].nunique()} | "
+                   f"{pct(s['value_now'].median(), 1)} | {pct((s['value_now'] > 0).mean(), 0)} |")
+    out += ["", "K1 scores value at Pinnacle's no-vig close, and Pinnacle's current price is close to an unbiased forecast "
+            "of its close. A rule whose cases are already worth about −3% when they are taken has a known sign, so "
+            "the test is not registered (MS-075b, ADR-102): it would add a foregone result to the trials ledger. "
+            "The 2-point row is closest to 0 but has 21 cases in 17 games, too few to decide anything. MS-051's K1 found "
+            "Kalshi, whose fee is similar, at −2.5%.",
+            "", "## What this does not show", "",
+            "- Whether any Polymarket price was worth taking at the close or in results: none is read.",
             "- Fills at size, delays or account limits. The prices are OddsPapi's record of each venue's best price.",
             "- Spreads and totals: the add-on holds moneylines only.", ""]
     return "\n".join(out)

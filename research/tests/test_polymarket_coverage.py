@@ -52,3 +52,16 @@ def test_as_of_lookup_takes_the_last_entry_and_respects_suspensions(tmp_path):
     assert got.loc[(1, 141), "price"] == 1.8 and got.loc[(6, 141), "price"] == 1.9
     assert not got.loc[(1, 142), "active"] and got.loc[(6, 142), "active"]
     assert (48, 141) not in got.index  # before any entry: no price
+
+
+def test_stale_cases_need_a_move_an_unchanged_price_and_count_value_after_the_fee():
+    t0 = pd.Timestamp("2026-10-11T10:00:00Z")
+    pin = pd.Series([0.50, 0.515, 0.53], index=[t0, t0 + pd.Timedelta(minutes=10), t0 + pd.Timedelta(minutes=20)])
+    pm = pd.DataFrame({"outcome_id": [141, 141], "created_at": [t0 - pd.Timedelta(hours=1),
+                                                                  t0 + pd.Timedelta(minutes=20, seconds=30)],
+                       "price": [1.98, 1.85], "active": [True, True], "limit": [500.0, 500.0]})
+    c = pc.stale_cases(pin, pm)
+    # first move (+1.5 points): home price unchanged for 60 s -> a case at the 0.5 and 1.0 thresholds;
+    # second move: the price changes 30 s later -> not stale
+    assert sorted(c["thr"]) == [0.005, 0.01]
+    assert c["value_now"].iloc[0] == pytest.approx(0.515 * pc.net_decimal("polymarket", 1.98) - 1)
