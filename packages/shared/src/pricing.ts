@@ -219,6 +219,36 @@ export function tradesNeeded(edge: number, sd: number, z = 2.33): number {
   return ((z * sd) / edge) ** 2;
 }
 
+/** Two-sided 5% critical value and the 80%-power quantile of the standard normal. */
+export const Z_95 = 1.959963984540054;
+export const Z_POWER_80 = 0.8416212335729143;
+
+/** Standard error implied by a symmetric 95% interval: (high − low) / (2·1.96). */
+export function standardErrorFromInterval(low: number, high: number, z = Z_95): number {
+  if (!(high > low) || !(z > 0)) throw new RangeError("need high > low and z > 0");
+  return (high - low) / (2 * z);
+}
+
+/** Smallest true effect a test with this standard error detects with 80% power (two-sided 5%). */
+export function minimumDetectableEffect(se: number, zAlpha = Z_95, zPower = Z_POWER_80): number {
+  if (!(se > 0)) throw new RangeError("standard error must be positive");
+  return (zAlpha + zPower) * se;
+}
+
+/**
+ * How many times larger the sample must be to detect `effect` with 80% power, assuming the
+ * standard error shrinks with the square root of the sample: ((z_α + z_β)·se / effect)².
+ */
+export function sampleMultiplier(
+  se: number,
+  effect: number,
+  zAlpha = Z_95,
+  zPower = Z_POWER_80,
+): number {
+  if (!(effect > 0)) throw new RangeError("effect must be positive");
+  return (minimumDetectableEffect(se, zAlpha, zPower) / effect) ** 2;
+}
+
 // --- helpers ------------------------------------------------------------------------------------
 
 const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);

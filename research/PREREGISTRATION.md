@@ -1251,3 +1251,20 @@ intervals; seasons as stated):
 **Forward (D5, after the report).** Every rule with a claim, and E2-3 regardless, is added to the paper
 portfolio as a hypothetical strategy with price-aware CLV. Nothing here is advice. Positive discovery that
 is underpowered on 2022–25 is the case for buying The Odds API's 2020–25 history (Jack's gate).
+
+## Standing rule (2026-12-21): a power statement in every new addendum (MS-070, ADR-092)
+
+From now on every addendum states, before any data is touched:
+
+- **the effect worth finding** for each primary, in its own units, with a one-line reason (a price's
+  margin, a published estimate, or the smallest effect that would change a decision);
+- **its noise:** the standard deviation per position or per game, from a prior study or a stated
+  assumption;
+- **the sample it needs:** `quant.trades_needed(effect, sd)` for a one-sided 1% test, or the
+  equivalent for a slope; with clustered data, in clusters;
+- **whether the planned window can reach it.** If it cannot, the addendum says so and the primary is
+  registered as descriptive (no claim possible), or the window is extended before any data is seen.
+
+The `/research` cards show every primary's minimum detectable effect, read from its interval, so a
+result that could never have been detected is visible as such. Addenda A–X predate this rule and are
+not amended.

@@ -460,7 +460,7 @@ Jack's decisions:
 - **Polymarket:** research lake only, after a terms check.
 
 - [x] **MS-069 Shared quant core** (ADR-090): `pricing.ts` and `quant.py`, one API, held to the 62-case `pricing-cases.json` (every worked example in both notes) in Vitest and pytest.
-- [ ] **MS-070 Evidence layer:** power, minimum detectable effect and an evidence ladder (win rate → profit → edge with t ≥ 3 → CLV plus out of sample) on every `/research` card; every new addendum states the expected edge and the n it needs.
+- [x] **MS-070 Evidence layer** (ADR-092): every `/research` card shows its evidence level (no claim → discovery → strong discovery → confirmed out of sample) and its power (minimum detectable effect; the sample an open question would need), derived from the card's own interval with no re-runs; a standing pre-registration rule requires a power statement in every new addendum.
 - [ ] **MS-071 Trials ledger:** every registered test counted (Addenda A onward), claims vs the number expected by chance, and a best-of-N null for the systems catalogues.
 - [ ] **MS-072 Sizing and risk:**
   - fractional-Kelly overlays on the paper portfolio (hypothetical, capped per game and week, Kelly at the edge you can defend);
