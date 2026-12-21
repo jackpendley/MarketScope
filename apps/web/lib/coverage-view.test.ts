@@ -4,6 +4,7 @@ import {
   collectionStatus,
   COVERAGE_COLUMNS,
   coverageCell,
+  databaseUsage,
   FEED_COLUMNS,
   summarizeCoverage,
 } from "./coverage-view";
@@ -114,5 +115,13 @@ describe("collectionStatus", () => {
 
   it("reports no data when nothing was collected", () => {
     expect(collectionStatus(null, now)).toEqual({ status: "no-data", ageMinutes: null });
+  });
+});
+
+describe("databaseUsage", () => {
+  it("reports the share of the plan's limit and warns from 80%", () => {
+    expect(databaseUsage(250 * 1024 ** 2)).toEqual({ mb: 250, share: 0.5, nearLimit: false });
+    expect(databaseUsage(400 * 1024 ** 2).nearLimit).toBe(true);
+    expect(databaseUsage(399 * 1024 ** 2).nearLimit).toBe(false);
   });
 });

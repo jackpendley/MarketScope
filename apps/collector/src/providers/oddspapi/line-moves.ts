@@ -67,6 +67,23 @@ export const LINE_MOVE_DEFAULTS = {
 
 const DAY = 86_400_000;
 
+/**
+ * Keep only the state in effect at the end of each `gridMs` step (steps counted from the Unix
+ * epoch), per book and market. Every kept row is a real change at its real time; the ones between
+ * are dropped. For exchanges, whose top of book flickers all day (ADR-106).
+ */
+export function thinToGrid(rows: readonly LineMove[], gridMs: number): LineMove[] {
+  const last = new Map<string, LineMove>();
+  for (const r of rows) {
+    const step = Math.floor(instantMs(r.changedAt) / gridMs);
+    const key = `${r.bookmakerKey}|${r.market}|${step}`;
+    const kept = last.get(key);
+    if (!kept || instantMs(r.changedAt) >= instantMs(kept.changedAt)) last.set(key, r);
+  }
+  const keep = new Set(last.values());
+  return rows.filter((r) => keep.has(r));
+}
+
 export function deriveLineMoves(
   history: OddsPapiHistory,
   markets: ReadonlyMap<number, OddsPapiMarketMeta>,

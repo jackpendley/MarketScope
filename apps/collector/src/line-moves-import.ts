@@ -25,7 +25,7 @@ import {
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { silentLogger, type Logger } from "./log";
 import type { OddsPapiClient, OddsPapiFixture } from "./providers/oddspapi/client";
-import { deriveLineMoves, ghostFixRows } from "./providers/oddspapi/line-moves";
+import { deriveLineMoves, ghostFixRows, thinToGrid } from "./providers/oddspapi/line-moves";
 import type { Market } from "@marketscope/shared";
 import type { OddsPapiHistory, OddsPapiMarketMeta } from "./providers/oddspapi/transform";
 
@@ -70,6 +70,8 @@ export interface LineMoveProfile {
   markets?: readonly Market[];
   /** Write ghost-market corrections to line_move_fixes instead of rows to line_moves. */
   ghostFixes?: boolean;
+  /** Store at most one row per step of this length, per book and market (thinToGrid). */
+  gridMs?: number;
 }
 
 export const BOOKS_PROFILE: LineMoveProfile = {
@@ -80,9 +82,14 @@ export const BOOKS_PROFILE: LineMoveProfile = {
   limitBooks: LINE_MOVE_LIMIT_BOOKS,
 };
 
+/** Exchange rows are stored at most once per 15 minutes, per game, book and market (ADR-106). */
+export const EXCHANGE_GRID_MS = 15 * 60_000;
+
 /**
  * Exchanges (MS-051, Addendum K): top-of-book prices for spreads and totals. The size available
  * is stored with each row but never creates a row by itself; moneylines are skipped (storage).
+ * Kept at one row per 15 minutes (ADR-106): every change filled 73% of line_moves, and the research
+ * lake holds the full history.
  */
 export const EXCHANGES_PROFILE: LineMoveProfile = {
   name: "exchanges",
@@ -93,6 +100,7 @@ export const EXCHANGES_PROFILE: LineMoveProfile = {
   limitBooks: new Set(),
   recordLimitBooks: new Set(["novig", "prophetx", "kalshi"]),
   markets: ["spreads", "totals"],
+  gridMs: EXCHANGE_GRID_MS,
 };
 
 /**
@@ -204,7 +212,8 @@ export async function importLineMoves(
         markets: profile.markets,
         ghostRule,
       });
-    const rows = profile.ghostFixes ? ghostFixRows(derive(false), derive(true)) : derive(false);
+    const all = profile.ghostFixes ? ghostFixRows(derive(false), derive(true)) : derive(false);
+    const rows = profile.gridMs ? thinToGrid(all, profile.gridMs) : all;
     const table = profile.ghostFixes ? lineMoveFixes : lineMoves;
     const perBook: Record<string, number> = {};
     for (const r of rows) perBook[r.bookmakerKey] = (perBook[r.bookmakerKey] ?? 0) + 1;
@@ -371,4 +380,45 @@ export async function crossCheckSnapshots(db: Database, windowDays = 14): Promis
     snapshots: r.snapshots,
     matched: r.matched,
   }));
+}
+
+export interface ThinResult {
+  bookmakerKey: string;
+  before: number;
+  kept: number;
+}
+
+/**
+ * Apply the exchange grid to rows stored before it existed (ADR-106): the same rule as thinToGrid,
+ * in SQL. Reports only, unless `apply` is set. Irreversible: back up first.
+ */
+export async function thinStoredExchangeMoves(
+  db: Database,
+  { apply = false }: { apply?: boolean } = {},
+): Promise<ThinResult[]> {
+  const books = sql.join(
+    Object.values(EXCHANGES_PROFILE.bookMap).map((k) => sql`${k}`),
+    sql`, `,
+  );
+  const step = sql.raw(
+    `date_bin(interval '${EXCHANGE_GRID_MS} milliseconds', changed_at, timestamptz 'epoch')`,
+  );
+  return db.transaction(async (tx) => {
+    const rows = await tx.execute<{ book: string; before: number; kept: number }>(sql`
+      SELECT bookmaker_key AS book, count(*)::int AS before,
+        count(DISTINCT (event_id, market_type, ${step}))::int AS kept
+      FROM line_moves WHERE bookmaker_key IN (${books}) AND source = ${LINE_MOVES_SOURCE}
+      GROUP BY 1 ORDER BY 1`);
+    if (apply)
+      await tx.execute(sql`
+        DELETE FROM line_moves m USING (
+          SELECT event_id, bookmaker_key, market_type, changed_at,
+            row_number() OVER (PARTITION BY event_id, bookmaker_key, market_type, ${step}
+                               ORDER BY changed_at DESC) AS rank
+          FROM line_moves WHERE bookmaker_key IN (${books}) AND source = ${LINE_MOVES_SOURCE}
+        ) x
+        WHERE x.rank > 1 AND m.event_id = x.event_id AND m.bookmaker_key = x.bookmaker_key
+          AND m.market_type = x.market_type AND m.changed_at = x.changed_at`);
+    return [...rows].map((r) => ({ bookmakerKey: r.book, before: r.before, kept: r.kept }));
+  });
 }

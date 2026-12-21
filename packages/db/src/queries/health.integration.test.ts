@@ -3,7 +3,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { createDb } from "../client";
 import { bookmakers, events, ingestionRuns, lineMoves, nflGames, nflTeams } from "../schema";
 import { resetDatabase, TEST_DATABASE_URL } from "../testing";
-import { datasetFreshness } from "./health";
+import { databaseBytes, datasetFreshness } from "./health";
 
 const { db, sql, close } = createDb(TEST_DATABASE_URL, { max: 2 });
 afterAll(() => close());
@@ -146,5 +146,11 @@ describe("datasetFreshness", () => {
       .where(eq(nflGames.gameId, "2026_07_NE_NYJ"));
     const f = await datasetFreshness(db, NOW);
     expect(f.results).toMatchObject({ status: "gaps", pastKickoffWithoutScore: 1 });
+  });
+});
+
+describe("databaseBytes", () => {
+  it("returns the database's size", async () => {
+    expect(await databaseBytes(db)).toBeGreaterThan(1_000_000);
   });
 });

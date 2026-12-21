@@ -2576,3 +2576,26 @@ At that rate most kickoff windows would get no post-inactives estimate: Monday n
 - ratings-v1.4 is a published null. Its params and simulation files are removed and it isn't run live. The code and the frozen values stay, as with v1.3.
 - v1.2 remains the live candidate. No further player-value version is pre-registered now: two rule-passes without significance, then a failed gate, is the honest summary.
 - The frozen values remain useful for the site's player-value pages (forecast value per player), which don't depend on the model using them.
+
+## ADR-106 — Exchange line moves kept every 15 minutes; the full history archived first (MS-090) (2026-12-21)
+
+**Context.** Production reached 452 MB of the Supabase free plan's 500 MB, growing by roughly 25 MB a week. `line_moves` was 260 MB of it, and 73% of its rows (925,806 of 1.26 million) were Novig, ProphetX and Kalshi, whose top of book changes all day. Phase 19 adds more books, so the space is needed.
+
+**Decision.**
+
+- **One exchange row per 15 minutes,** per game, book and market: the last change in each step, at its real time (`thinToGrid`; steps count from the Unix epoch). The nightly import applies it to new games. `thin:exchange-moves` applies the same rule to stored rows, and only reports unless `--apply` is given. Every other book keeps every change.
+- **Archive before deleting.** MS-051 (ADR-060) read every exchange change from this table, and its reports can be reproduced only from those rows.
+  - They are exported to a gitignored Parquet file, `line-moves-exchanges-20261221T231250Z.parquet`: 925,806 rows, sha256 `b582e7281b377b40716a56159c32a188d866032c64ff1d09550e2ca97a497ba5`.
+  - `run_exchanges --exchange-moves FILE` reads it. `lake.archive_moves verify` rebuilds the confirmation input from it and gets the hash in the committed run record (604,671 rows). Discovery (232,536 rows) predates run records, so there is no recorded hash to compare.
+- **Rehearsed** on a restored copy: 371 MB to 252 MB, with an identical checksum over all other books' rows.
+- **`/data` shows the database size** and warns from 80% of the plan's limit.
+
+**Consequences.**
+
+- The replay page still draws the exchanges, in 15-minute steps. Questions about exchange prices within a step need the research lake or the archive.
+- Rerunning MS-051 without the archive would silently use thinned rows, so its docstring and `--exchange-moves` say so.
+
+**Alternatives rejected.**
+
+- **Dropping exchange rows entirely:** the replay page would lose them, for about 35 MB more.
+- **Supabase Pro ($25 a month):** not needed yet; it stays the fallback.
