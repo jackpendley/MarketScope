@@ -2024,3 +2024,20 @@ A failing feed no longer blocks the other one; the job logs what it got and then
 - The data's answer to "value every position with advanced stats" is narrow. Usage and quality measures for most positions add nothing the team ratings, the QB term and snap roles don't already carry, at least not beyond noise on 2,300 games.
 - The one position where a free quality measure helps is the one Jack flagged as weakest: the offensive line.
 - Next Gen Stats entered as candidates (receiver efficiency, RB rush yards over expected) and didn't pass. Its other use is display: derived values on team and player pages, later.
+
+## ADR-087 — ratings-v1.3 fails gate 1: a published null (2026-12-21)
+
+**Context.** ratings-v1.3 was pre-registered in `ratings/design_v1_3.py` (5b4cba9) before any fit: ratings-v1.2 plus MS-066's OL-b (linemen weighted by pass-protection plus-minus). Its game layer is fitted on 2018–22, because PFR pressures start in 2018. Report: `apps/football/reports/ratings-v1.3.md`.
+
+**Result.** Gate 1 failed. Against ratings-v1.2 on 2023–24: Δ margin MAE +0.008 (−0.072 to +0.089), Δ log loss −0.0016 (−0.0064 to +0.0033). The full harness reproduced the fitted layer.
+
+**Why, as far as the numbers show.** MS-066 measured OL-b against v1.2 refitted on the same 2018–22 window, and there it helped (−0.028). Against v1.2 as fitted on 2016–22, the two seasons fewer cost more than OL-b adds. The other weights move noticeably on the shorter window: pass −0.06 (v1.2 +0.055), rush +0.54 (+0.16), special teams +0.39 (+0.80).
+
+**Decision.**
+
+- v1.3's parameter files were removed as the design says.
+- v1.3 doesn't run live. `version.py` keeps its spec, which stays off because there's no params file.
+- v1.2 stays the only candidate.
+- Anything that rescues OL-b would be a new pre-registered version. For example: refit only the OL weight with v1.2's other weights fixed, or wait for more seasons of PFR pressure data. Its test would again be forward.
+
+**Consequences.** The one advanced-data measure that passed MS-066 doesn't survive being built into a full version yet. The injuries view and the site are unchanged. The OL plus-minus remains the best free lineman measure we have (r +0.41 with on-field plus-minus) and is available for display or a future version.

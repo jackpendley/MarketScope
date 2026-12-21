@@ -1,6 +1,6 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-20 (session 5: lake backup, MS-063/064/065 studies, free news feeds, injuries view round 2)._
+_Rewrite this file at the end of every session. Last updated: 2026-12-21 (session 5: lake backup, MS-063–066 studies, free news feeds, injuries view round 2, game-day timing, ratings-v1.2 live as a candidate, ratings-v1.3 null)._
 
 ## Current milestone
 
@@ -24,6 +24,10 @@ _Rewrite this file at the end of every session. Last updated: 2026-12-20 (sessio
   - Sleeper's documented feed runs daily at 11:53 UTC.
   - **ESPN's injuries feed** (estimated return dates, reporter notes, minute timestamps) polls hourly since 2026-12-20 (ADR-083; repository variable `NEWS_ESPN=on`, the same public endpoint fantasy-copilot uses).
   - Display only; no model reads the feeds.
+- **Game-day timing (ADR-084):** `kickoff.yml` writes a post-inactives estimate per kickoff window (ESPN's inactive flags, by T−50 at the latest); `postgame.yml` refreshes ratings, projections and estimates when nflverse publishes new play-by-play (about 30–60 minutes after each window); `/ratings` and `/projections` show "Updated … through …".
+- **ratings-v1.2 live as a candidate (ADR-085):** gate 1 passed (−0.096 on 2023–24, optimistic; 2025 +0.002, 2026 +0.055); estimates from every run beside v1 and v1.1; v1.1 stays shown until gate 2 (40 forward games).
+- **MS-066 (ADR-086), player value for every position:** only the OL pass-protection plus-minus passed (−0.028; r +0.41 with on-field plus-minus; paid gate closed). Licence classes in `data_licenses.py`.
+- **ratings-v1.3 (ADR-087):** v1.2 + OL plus-minus failed gate 1 (+0.008 vs v1.2); a published null.
 - **Injuries view, round 2 (ADR-081):**
   - significant absences sorted by value when playing;
   - IR designation and historical return rates instead of "eligible to return";
@@ -395,7 +399,7 @@ Phase 14 is complete except the first `lake push`, which waits for `SUPABASE_STO
 
 1. **ratings-v1.2 gate 2** (ADR-085): live as a candidate since 2026-12-21; after 40 forward games estimated by both before kickoff, switch the shown version if Δ margin MAE ≤ +0.10 and Δ log loss ≤ +0.005 (change `shown_spec`, `DEFAULT_MODEL_VERSION`, and add v1.2's injuries breakdown).
 2. **Check the first game day** of `kickoff.yml` (a post-inactives estimate for every game, between T−100 and kickoff) and `postgame.yml` (ratings within about an hour of each window).
-3. **ratings-v1.3:** pre-register v1.2 + MS-066's OL pass-protection plus-minus (ADR-086), fit, gate 1, live as a candidate.
+3. **OL plus-minus, next options** (ADR-087: v1.3 failed gate 1): a new pre-registered version that refits only the OL weight with v1.2's others fixed, or OL plus-minus shown on team pages as a derived value (no model change).
 4. **Measure the free feeds forward:** each source's lead over nflverse, and how often Sleeper/ESPN QB1 names the actual starter.
 5. **MS-056 confirmation after week 18** (about 2027-01-12): `lake build`, `run_weather_timing --phase confirmation`, `run_confirmation_summary`.
 6. **Model cards** as forward-test games accumulate (a v1.1 card at 30 scored games).
