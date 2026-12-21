@@ -395,7 +395,7 @@ Phase 14 is complete except the first `lake push`, which waits for `SUPABASE_STO
 
 1. **ratings-v1.2 gate 2** (ADR-085): live as a candidate since 2026-12-21; after 40 forward games estimated by both before kickoff, switch the shown version if Δ margin MAE ≤ +0.10 and Δ log loss ≤ +0.005 (change `shown_spec`, `DEFAULT_MODEL_VERSION`, and add v1.2's injuries breakdown).
 2. **Check the first game day** of `kickoff.yml` (a post-inactives estimate for every game, between T−100 and kickoff) and `postgame.yml` (ratings within about an hour of each window).
-3. **MS-066: player value for every position** (plan: `~/.claude/plans/pasted-content-id-32f6-marketscope-zany-stonebraker.md`): pre-register candidates per group (NGS, PFR advanced, ff_opportunity, contracts as a market prior, OL game-level ridge plus-minus, team pressure channel), loaders with a licence registry, run, then ratings-v1.3. PFF only through the paid gate.
+3. **ratings-v1.3:** pre-register v1.2 + MS-066's OL pass-protection plus-minus (ADR-086), fit, gate 1, live as a candidate.
 4. **Measure the free feeds forward:** each source's lead over nflverse, and how often Sleeper/ESPN QB1 names the actual starter.
 5. **MS-056 confirmation after week 18** (about 2027-01-12): `lake build`, `run_weather_timing --phase confirmation`, `run_confirmation_summary`.
 6. **Model cards** as forward-test games accumulate (a v1.1 card at 30 scored games).
