@@ -134,3 +134,45 @@ def kicks(seasons: list[int], refresh: bool | set[int] = False) -> pd.DataFrame:
                              "distance": d["kick_distance"].astype(float),
                              "made": (d["field_goal_result"] == "made").astype(float)}).dropna(subset=["player"])
     return per_season("kicks", seasons, fetch, refresh)
+
+
+def participation(seasons: list[int], refresh: bool | set[int] = False) -> pd.DataFrame:
+    """On-field players per play (nflverse participation, 2016-25): game_id, play_id, offense_players,
+    defense_players (gsis ids separated by ';'). 2016-22 NGS-sourced; 2023+ FTN-sourced, CC-BY-SA (ADR-088)."""
+    def fetch(s):
+        d = nfl.load_participation([s]).select(pl.col("nflverse_game_id").alias("game_id"), "play_id",
+                                               "offense_players", "defense_players").to_pandas()
+        return d[(d["offense_players"].fillna("") != "") & (d["defense_players"].fillna("") != "")]
+    return per_season("participation", [s for s in seasons if 2016 <= s <= 2025], fetch, refresh)
+
+
+def play_values(seasons: list[int], refresh: bool | set[int] = False) -> pd.DataFrame:
+    """Per play: wpa and the receiver and rusher ids (the cached play-by-play keeps neither)."""
+    def fetch(s):
+        return nfl.load_pbp([s]).select("game_id", "play_id", "wpa", "receiver_player_id",
+                                        "rusher_player_id").to_pandas()
+    return per_season("play_values", seasons, fetch, refresh)
+
+
+def player_stats_full(seasons: list[int], refresh: bool | set[int] = False) -> pd.DataFrame:
+    """nflverse player stats per player-game, the columns MS-067's box-score model uses."""
+    cols = ["game_id", "team", "player_id", "position", "attempts", "sacks_suffered", "passing_epa", "passing_cpoe",
+            "carries", "rushing_epa", "targets", "receiving_air_yards", "receiving_epa", "def_tackles_for_loss",
+            "def_sacks", "def_qb_hits", "def_interceptions", "def_pass_defended", "def_tackles_solo",
+            "def_tackle_assists"]
+
+    def fetch(s):
+        d = nfl.load_player_stats([s]).select(cols).to_pandas()
+        d["team"] = d["team"].map(_fr)
+        return d.rename(columns={"player_id": "player"}).dropna(subset=["player"])
+    return per_season("player_stats_full", seasons, fetch, refresh)
+
+
+def ftn_charting(seasons: list[int], refresh: bool | set[int] = False) -> pd.DataFrame:
+    """FTN charting per play (2022+; CC-BY-SA, ADR-088): drops, created receptions, QB-fault sacks."""
+    def fetch(s):
+        d = nfl.load_ftn_charting([s]).select(pl.col("nflverse_game_id").alias("game_id"),
+                                              pl.col("nflverse_play_id").alias("play_id"), "is_drop",
+                                              "is_created_reception", "is_qb_fault_sack").to_pandas()
+        return d
+    return per_season("ftn_charting", [s for s in seasons if s >= 2022], fetch, refresh)
