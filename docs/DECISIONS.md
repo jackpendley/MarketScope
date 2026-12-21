@@ -2456,3 +2456,42 @@ D3's CLV holds on every source, including the bridge (+0.46 to +1.23). The line-
 - **The seam:** the extended run's 2016+ ratings differ from the stored ones by at most 0.147 AdjEM points in 2016 (mean 0.009). The gap is 0.090 in 2017, 0.037 in 2018 and below 0.002 from 2023. It is almost all special teams, the slowest filter, still shedding the 2012 cold start. The tolerance was set at 0.05 before measuring and raised to 0.2 after. At a season boundary, reversion already moves every team by points, so a 0.15 step is invisible. Rewriting 2016+ instead would change numbers that reports and forward tests already cite.
 - **Archive games are results only.** `ingest schedules --seasons 2003-2015` adds them to `nfl_games` (for the champion badges and MS-077). `ingest context` is scoped to 2016+ (`CONTEXT_FROM`), because 33 of the archive's stadiums aren't in the venue catalog and no model reads their context. Without this fix the daily job would have failed. Matchups and every research study are already season-scoped.
 - Relocated franchises show under their current names (2007 "Los Angeles Rams" for St. Louis), as the 2012–15 burn-in already does.
+
+## ADR-102 — Polymarket in the research lake as an add-on (MS-075a) (2026-12-21)
+
+**Context.** Phase 17 planned Polymarket as a research-lake venue, gated on a terms check. The check (2026-12-21) read three sources: the Terms of Use (effective 2026-08-11), the developer docs and polymarket.us.
+
+- **No license for our use:** the terms grant none for research or display elsewhere.
+- **Automated collection is restricted:** "data mining tools, robots, crawlers" and collecting information "for any unauthorized purpose" are barred. One clause covers data accessed "directly or through an API", and it is aimed at professional data firms.
+- **Redistribution:** barred to data distributors without written agreement.
+- **US users:** a restricted jurisdiction for trading on the international site.
+
+Jack decided to proceed anyway. More venues serve line shopping, and the lake already holds Kalshi, Novig and ProphetX. He accepts the terms risk.
+
+**Decision.**
+
+- **Source.** Polymarket comes through OddsPapi's free history, which serves it one outcome per call. Polymarket's own API is never called, and no billable request is made.
+- **Scope.**
+  - Moneylines only. Spreads and totals need one call per handicap per side.
+  - Local research only: raw data stays in the gitignored lake, and committed reports carry summaries, never prices.
+  - Never on the site or the odds board. Showing it there is a separate decision for Jack, since republishing is what the terms bar most clearly.
+- **Storage: a lake add-on.** The files live under `addons/polymarket/`, with their own manifest, dataset ID (content-hashed, like the core) and `verify`.
+  - The core files, the core dataset ID and the `entries`/`ladder` views are unchanged, so every frozen study reads the same bytes.
+  - New views `entries_all`/`ladder_all` add the add-on books.
+  - `lake snapshot` still archives the core only. The add-on is rebuildable from free calls.
+- **Fees:** Polymarket's published sports taker fee is 0.05 × p × (1 − p) per share; makers pay nothing.
+
+**Result** (descriptive, no outcomes read; `research/reports/polymarket-coverage.md`):
+
+- **Coverage:** all 209 games, both sides.
+- **Agreement:** within a median 0.5 points of Pinnacle's no-vig probability at every horizon, and never more than 3 points away.
+- **Margin:** 1.0% before fees, 3.3% after (Kalshi 4.1%, Novig 0.5%).
+- **Line shopping:** adding Polymarket left the best-price margin unchanged at 0.5%. After its fee it was the strict best price on at most 1% of sides, because Novig, with no fee, already sets it.
+
+So, for line shopping, the new venue mostly confirms the price rather than improving it. A maker (posting orders rather than taking them) pays no fee; that is execution, which the lake cannot show.
+
+**Consequences.**
+
+- MS-075b, K1's stale-price test on Polymarket, needs an addendum with a power check first. It is likely underpowered on this evidence.
+- Polymarket can join MS-073's venue secondaries in a later run.
+- If Polymarket's terms change, or it objects, the add-on directory is deleted and nothing else depends on it.

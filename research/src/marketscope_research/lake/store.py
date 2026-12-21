@@ -114,12 +114,14 @@ def _batch(entries: list[Entry]) -> pa.Table:
     })
 
 
-def write_fixture(fixture_id: str, entries: Iterable[Entry], root: Path | None = None) -> int:
+def write_fixture(fixture_id: str, entries: Iterable[Entry], root: Path | None = None,
+                  subdir: str = "entries") -> int:
     """Write one fixture's entries (sorted by book, market, outcome, time, then response order). Entries
     can be a generator: they are buffered as Arrow column batches, not Python objects, so memory grows by
-    tens of bytes per kept entry instead of hundreds (ADR-070). Returns the row count."""
+    tens of bytes per kept entry instead of hundreds (ADR-070). Returns the row count. `subdir` is
+    "entries" for the core dataset or "addons/<venue>" for a venue add-on (ADR-102)."""
     root = root or lake_dir()
-    (root / "entries").mkdir(parents=True, exist_ok=True)
+    (root / subdir).mkdir(parents=True, exist_ok=True)
     batches, buf = [], []
     for e in entries:
         buf.append(e)
@@ -133,9 +135,9 @@ def write_fixture(fixture_id: str, entries: Iterable[Entry], root: Path | None =
     table = pa.concat_tables(batches).sort_by([("book", "ascending"), ("market_id", "ascending"),
                                                ("outcome_id", "ascending"), ("created_at", "ascending"),
                                                ("seq", "ascending")]).drop_columns(["seq"])
-    tmp = root / "entries" / f".fixture={fixture_id}.parquet.tmp"
+    tmp = root / subdir / f".fixture={fixture_id}.parquet.tmp"
     pq.write_table(table, tmp, compression="zstd")
-    tmp.replace(root / "entries" / f"fixture={fixture_id}.parquet")  # atomic: never a half-written file
+    tmp.replace(root / subdir / f"fixture={fixture_id}.parquet")  # atomic: never a half-written file
     return table.num_rows
 
 
@@ -280,4 +282,17 @@ def connect(root: Path | None = None) -> duckdb.DuckDBPyConnection:
     con.execute("""CREATE VIEW ladder AS
         SELECT e.*, m.market_type, m.handicap, m.outcome_name
         FROM entries e JOIN markets m USING (market_id, outcome_id)""")
+    # Venue add-ons (ADR-102) get their own views, so `entries` and `ladder`, and every study frozen on
+    # them, read exactly the core dataset. entries_all / ladder_all add the add-ons' books.
+    addon_files = sorted((root / "addons").glob("*/fixture=*.parquet")) if (root / "addons").exists() else []
+    if addon_files:
+        con.execute(f"""CREATE VIEW addon_entries AS
+            SELECT regexp_extract(filename, 'fixture=([^/]+)\\.parquet', 1) AS fixture_id, * EXCLUDE (filename)
+            FROM read_parquet('{root / "addons" / "*" / "fixture=*.parquet"}', filename = true)""")
+    else:
+        con.execute("CREATE VIEW addon_entries AS SELECT * FROM entries WHERE false")
+    con.execute("CREATE VIEW entries_all AS SELECT * FROM entries UNION ALL BY NAME SELECT * FROM addon_entries")
+    con.execute("""CREATE VIEW ladder_all AS
+        SELECT e.*, m.market_type, m.handicap, m.outcome_name
+        FROM entries_all e JOIN markets m USING (market_id, outcome_id)""")
     return con

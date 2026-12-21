@@ -1,0 +1,28 @@
+{
+  "corrections": [],
+  "generated_at": "2026-12-21T19:36:46+00:00",
+  "git_commit": "77756b3bc6be7ed46d7715596a27727899b6954d",
+  "git_dirty": true,
+  "inputs": [
+    {
+      "games": 209,
+      "lake": "lake-d8c16c6a2c57a5d7"
+    },
+    {
+      "addon": "polymarket-0233646d9adc1971",
+      "games": 209
+    }
+  ],
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "python": "3.11.6",
+  "study": "ms075-polymarket-coverage",
+  "variants_tested": 0
+}

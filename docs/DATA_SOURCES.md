@@ -12,6 +12,7 @@ Phase 12 needs to see the market at the resolution sharp action happens: minutes
 
 - **The Odds API, free plan** (500 credits a month): live snapshots 4 times a day, 3 credits each, about 360 credits a month. It covers the US books but not Pinnacle, because Pinnacle is only in the `eu` region.
 - **OddsPapi, free plan** (250 billable requests a month; 9 used): the 2026 weeks 1–6 backfill, which we stored only as 6-hourly snapshots (ADR-026).
+- **Polymarket via OddsPapi** (free history, one outcome per call; ADR-102): moneylines for every 2026 game, in the research lake as an add-on. Local research only and never shown on the site. Jack's decision after a terms check found no data license and restrictions on automated collection.
 
 - **nflverse (free, CC-BY 4.0)** for football: schedules, play-by-play, snap counts, injury reports, depth charts and weekly rosters. It refreshes its files at about 07:00 and 17:00 UTC, so the official Friday injury report reaches us overnight; the football job runs after each refresh (ADR-077).
   - **The schedule's QB fields are projections.** nflverse fills `home_qb_id`/`away_qb_id` with a projected starter before the game and doesn't always correct them afterward: they name a QB who didn't take his team's first dropback in 0.2–0.6% of 2016–21 team-games, 6.5% in 2024 and 2.9% in 2026 (`apps/football/reports/starter-audit.md`). We keep them as published and derive the actual starter from play-by-play (`nfl_games.*_starter_qb_id`).

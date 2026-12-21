@@ -173,3 +173,12 @@ nflverse publishes one closing spread, total and moneyline per game. Its `spread
   - Studies use the coherence rule plus corroboration against our own The Odds API snapshots (Addenda R and S).
   - The collector (MS-058, ADR-065) applies two rules: a main line is near even with a normal margin, and of two near-even lines 2+ points apart with almost the same probability, the staler one is a ghost. Corrections go to `line_move_fixes`, and the replay page shows them; `line_moves` stays as registered.
   - Checked against The Odds API: no regressions, and every 2-point-or-more miss removed. It cannot see a ghost that is the book's only near-even market.
+
+## Polymarket through OddsPapi (MS-075a, 2026-12-21, ADR-102)
+
+- **Access:** OddsPapi's free `/v4/historical-odds` serves Polymarket one outcome per call (`bookmakers=polymarket&outcomeId=…`); with more than one book or no outcome it answers HTTP 400. No billable request.
+- **Coverage:** moneylines (market 141, outcomes 141 home and 142 away) for all 209 lake games, both sides each, about 7,400 price changes per game, starting a median 40 days before kickoff, each with a size.
+- **Agreement:** the no-vig home probability is within a median 0.5 points of Pinnacle's at 48, 24, 6 and 1 hours before kickoff, and never more than 3 points away.
+- **Margin:** 1.0% before fees (a one-cent spread) and 3.3% after the 5% taker fee on sports (0.05 × p × (1 − p) per share). Kalshi is 4.1–4.2% after its fee, Novig 0.5%.
+- **Not loaded:** spreads and totals (one call per handicap per side), and Polymarket's own API, which we never call.
+- Report: `research/reports/polymarket-coverage.md`.
