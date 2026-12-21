@@ -32,7 +32,7 @@ Within the 2023–24 games each candidate touches (reported, not part of the rul
 | new QB-head coach pairing  | 236   | -0.075 (-0.216 to +0.064) | -0.0025 (-0.0107 to +0.0055) |
 | new QB-play-caller pairing | 264   | -0.056 (-0.199 to +0.086) | -0.0039 (-0.0119 to +0.0042) |
 
-2025 (seen: ratings-v1's one-time test season) and 2026 to date (retrospective), labelled, not tests:
+2025 (seen: ratings-v1's one-time test season) and 2026 to date (retrospective), labeled, not tests:
 
 | Candidate                  | 2025 Δ MAE                | 2025 Δ log loss              | 2026 Δ MAE                | 2026 Δ log loss              |
 | -------------------------- | ------------------------- | ---------------------------- | ------------------------- | ---------------------------- |

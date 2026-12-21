@@ -142,7 +142,7 @@ def main() -> None:
          f"| RB by touch share (R, added) | {br[ir]:+.2f} | {t_r:+.1f} | {adj['R']:.3f} |", "",
          "A target share of 1 would be a receiver who gets every target, so the weights are not on the same scale as "
          "snap shares (a full-time receiver plays about 90% of snaps but sees about 20–25% of targets).", "",
-         "## Out of sample and labelled seasons", "",
+         "## Out of sample and labeled seasons", "",
          "| Seasons | Q: Δ margin MAE | Q: Δ log loss | R: Δ margin MAE | R: Δ log loss |", "|---|---|---|---|---|"]
     for label, name in (("val", "2023–24 (the rule)"), ("seen", "2025 (seen)"), ("retro", "2026 to date (retrospective)")):
         q, r = res[label]

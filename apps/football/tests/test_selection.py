@@ -27,7 +27,7 @@ def test_key_number_weight_moves_mass_to_three():
     i3 = int(np.where(K == 3)[0][0])
     assert d.pmf([3.0])[0, i3] > 2 * base.pmf([3.0])[0, i3]
     cover, push = d.p_cover([3.0], [3.0])
-    assert push[0] > 0.07 and cover[0] < 0.5  # a 3-point favourite often pushes at -3 (≈ 3% without the weight)
+    assert push[0] > 0.07 and cover[0] < 0.5  # a 3-point favorite often pushes at -3 (≈ 3% without the weight)
 
 
 def test_fit_recovers_scale_and_tie_suppression():

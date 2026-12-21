@@ -4,7 +4,7 @@ _Generated 2026-12-18 19:47 UTC · code `c07c9f8`. Starters: nflverse schedules 
 
 ## Who actually started
 
-The actual starter is the QB who took his team's first dropback (play-by-play). nflverse's schedule QB fields, which ratings-v1 reads as the actual starter, are filled with a projected starter before the game and aren't always corrected afterwards:
+The actual starter is the QB who took his team's first dropback (play-by-play). nflverse's schedule QB fields, which ratings-v1 reads as the actual starter, are filled with a projected starter before the game and aren't always corrected afterward:
 
 | Season | Team-games | Schedule QB field wrong |
 | ------ | ---------- | ----------------------- |

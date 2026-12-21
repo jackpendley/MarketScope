@@ -1,4 +1,4 @@
-"""MS-045a system catalogue F1–F10 (PREREGISTRATION.md Addendum F)."""
+"""MS-045a system catalog F1–F10 (PREREGISTRATION.md Addendum F)."""
 
 import numpy as np
 import pandas as pd
@@ -20,7 +20,7 @@ def systems_for(**o):
     return set(sy.rule_positions(games(o))["system"])
 
 
-def test_plain_favourite_game_triggers_nothing():
+def test_plain_favorite_game_triggers_nothing():
     assert systems_for() == set()
 
 
@@ -86,7 +86,7 @@ def test_f10_never_trains_on_the_season_it_predicts():
 
 
 def test_context_attaches_by_team_even_at_neutral_sites():
-    from marketscope_research.run_catalogue import attach_context
+    from marketscope_research.run_catalog import attach_context
 
     g = pd.DataFrame([{"game_id": "n", "home": "JAX", "away": "BUF"}])
     ctx = pd.DataFrame([  # a neutral-site game: neither team is "home" in the context table

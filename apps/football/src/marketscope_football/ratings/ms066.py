@@ -44,7 +44,7 @@ from .version import V1_2
 
 ROOT = Path(__file__).resolve().parents[3]
 REPORT = ROOT / "reports" / "ms066-player-value.md"
-SEASONS = list(range(2017, 2027))  # 2017 warms the windows; 2018-22 fit, 2023-24 validate, 2025-26 labelled
+SEASONS = list(range(2017, 2027))  # 2017 warms the windows; 2018-22 fit, 2023-24 validate, 2025-26 labeled
 REF = "base (ratings-v1.2 refitted on 2018-22)"
 WINDOW = pd.Timedelta(days=WINDOW_DAYS)
 
@@ -52,7 +52,7 @@ WINDOW = pd.Timedelta(days=WINDOW_DAYS)
 # ---- Inputs --------------------------------------------------------------------------------------
 
 def base_matrix(games: pd.DataFrame, sigma: float) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """ratings-v1.2's recorded walk-forward features for 2017-26 (2025 is seen; labelled in the report)."""
+    """ratings-v1.2's recorded walk-forward features for 2017-26 (2025 is seen; labeled in the report)."""
     model, starters, _ = build_model(games, sigma, spec=V1_2, params=base_params(), cls=RecordingKalman)
     preds = walk_forward(games, model, SEASONS, allow_test=True)
     X = pd.DataFrame(model.rows).drop_duplicates("game_id", keep="last").set_index("game_id")

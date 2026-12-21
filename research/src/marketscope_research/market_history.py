@@ -2,12 +2,12 @@
 (sportsbookreviewsonline.com, "Open" and "Close" for each game), matched to nflverse games.
 
 Research only. The archive pages are downloaded once into fixtures/sbr/local/ (gitignored) and never
-committed; reports carry aggregates only. The archive states no data licence, and its terms page has no
+committed; reports carry aggregates only. The archive states no data license, and its terms page has no
 data-use clause, so it is treated like the OddsPapi lake: local, cited, never redistributed.
 
-Format: two rows per game (visitor then home; "N" for both at a neutral site). The favourite's row holds the
+Format: two rows per game (visitor then home; "N" for both at a neutral site). The favorite's row holds the
 spread in Open/Close and the other row the total; "pk" is a pick'em. Spreads are converted to the home team's
-expected margin (nflverse's convention): a home favourite of 3.5 is +3.5, an away favourite of 3.5 is -3.5.
+expected margin (nflverse's convention): a home favorite of 3.5 is +3.5, an away favorite of 3.5 is -3.5.
 Team names are matched to the nflverse schedule by date and opponent, which settles "LosAngeles"
 (Rams 2016, Chargers or Rams after) and typos ("Washingtom").
 
@@ -80,9 +80,9 @@ def parse(text: str, season: int) -> pd.DataFrame:
             """(home spread as home margin, total) from the two rows' numbers: the smaller is the spread."""
             if a is None or b is None:
                 return None, None
-            if a < b:  # the visitor's row holds the spread: the visitor is favoured
+            if a < b:  # the visitor's row holds the spread: the visitor is favored
                 return -a, b
-            return b, a  # the home row holds the spread: the home team is favoured
+            return b, a  # the home row holds the spread: the home team is favored
         so, to = split(vo, ho)
         sc, tc = split(vc, hc)
         out.append({"season": season, "date": d, "away_name": v[3], "home_name": h[3], "neutral": v[2] == "N",
@@ -130,7 +130,7 @@ def coverage(lines: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:
     """Per season: games, matched, with an opener, and the close's agreement with nflverse's close."""
     j = lines.dropna(subset=["game_id"]).merge(
         games[["game_id", "nflverse_close_home_spread", "nflverse_close_total"]], on="game_id", how="left")
-    # nfl_games keeps the close as the home spread as posted (negative = home favoured): flip it to a margin.
+    # nfl_games keeps the close as the home spread as posted (negative = home favored): flip it to a margin.
     j["nflverse_close_margin"] = -j["nflverse_close_home_spread"]
     j["close_diff"] = (j["close_home_spread"] - j["nflverse_close_margin"]).abs()
     rows = []
@@ -139,7 +139,7 @@ def coverage(lines: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:
         rows.append({"season": s, "games": len(f), "matched": int(f["game_id"].notna().sum()),
                      "with_open": int(m["open_home_spread"].notna().sum()),
                      "close_within_0_5": float((m["close_diff"] <= 0.5).mean()),
-                     "same_favourite": float((m["close_home_spread"] * m["nflverse_close_margin"] >= 0).mean())})
+                     "same_favorite": float((m["close_home_spread"] * m["nflverse_close_margin"] >= 0).mean())})
     return pd.DataFrame(rows)
 
 

@@ -65,7 +65,7 @@ def g2_scores(train: pd.DataFrame, test: pd.DataFrame, model_name: str) -> pd.Da
 
 
 def ridge_coefficients(units: pd.DataFrame, feats: list[str], target: str, classifier: bool) -> list[tuple[str, float]]:
-    """Standardised ridge coefficients on all discovery units, for interpretation (exploratory)."""
+    """Standardized ridge coefficients on all discovery units, for interpretation (exploratory)."""
     model = (ml.classifiers() if classifier else ml.regressors())["ridge"]().fit(
         units[feats].to_numpy(float), units[target].to_numpy())
     est = model[-1]
@@ -164,16 +164,16 @@ def main() -> None:
         table(by_h1, ["Hours before kickoff", "Units", "Model log loss", "Baseline log loss", "Difference"]), "",
         f"Class shares (toward home / no change / toward away): "
         + " / ".join(f"{(s1['y'] == c).mean():.0%}" for c in ml.CLASSES) + ".", "",
-        "Exploratory, standardised ridge coefficients on all discovery units (positive = more likely toward "
+        "Exploratory, standardized ridge coefficients on all discovery units (positive = more likely toward "
         "home): " + ", ".join(f"{n} {v:+.2f}" for n, v in coef1) + ".", "",
         "## G2: which retail numbers carry value against Pinnacle's close?", "",
-        f"Positions: units the model scores above 0. {len(sel)} of {len(s2)}. Mean realised value per unit staked: "
+        f"Positions: units the model scores above 0. {len(sel)} of {len(s2)}. Mean realized value per unit staked: "
         f"{ci(e2, 3)}. **Primary result:** {verdict(e2, 'model-selected retail numbers carry positive value')}.", "",
         f"Comparison (no model): book's line better than Pinnacle's for the side at −125 or better: {len(rule)} units, "
         f"mean value {mean_ci(rule, 'value')}. All units: {mean_ci(s2, 'value')} (the bookmakers' margin).", "",
         table(by_h2, ["Hours before kickoff", "Units", "Model positions", "Model positions' value", "Rule's value"]), "",
         table(by_book, ["Retail book", "Model positions", "Value"]), "",
-        "Exploratory, standardised ridge coefficients (G2, value per unit): "
+        "Exploratory, standardized ridge coefficients (G2, value per unit): "
         + ", ".join(f"{n} {v:+.3f}" for n, v in coef2) + ".", "",
         "## Stale numbers re-scored with price (exploratory, added after the first run)", "",
         "MS-043's S2 measured stale retail numbers in points, ignoring the price. Re-scored with the same "
@@ -184,7 +184,7 @@ def main() -> None:
         "## What this can't see", "",
         "Who bet; point-in-time injury news before 2026-10-18; exchange order books; moves more than 14 days out. "
         "Value is closing-line value (expected profit at Pinnacle's no-vig close), not results. The margin model "
-        "is an empirical table by spread bucket, oriented to the favourite, calibrated to Pinnacle's close.", "",
+        "is an empirical table by spread bucket, oriented to the favorite, calibrated to Pinnacle's close.", "",
     ]
     if args.phase == "confirmation":
         parts += addendum_v(delta, sel, s2ev, kicks, games.set_index("event_id")["week"], args.out)

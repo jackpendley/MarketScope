@@ -19,11 +19,11 @@ Log loss, model minus class-frequency baseline (negative = better): +0.407 (+0.2
 
 Class shares (toward home / no change / toward away): 30% / 50% / 20%.
 
-Exploratory, standardised ridge coefficients on all discovery units (positive = more likely toward home): imbalance -1.35, pin_line +1.35, retail_min -0.99, key +0.86, retail_mean +0.84, steam_24h -0.66, bookmaker_eu_present -0.45, retail_max -0.43.
+Exploratory, standardized ridge coefficients on all discovery units (positive = more likely toward home): imbalance -1.35, pin_line +1.35, retail_min -0.99, key +0.86, retail_mean +0.84, steam_24h -0.66, bookmaker_eu_present -0.45, retail_max -0.43.
 
 ## G2: which retail numbers carry value against Pinnacle's close?
 
-Positions: units the model scores above 0. 69 of 3616. Mean realised value per unit staked: +0.017 (-0.017 to +0.057). **Primary result:** not distinguishable: no claim.
+Positions: units the model scores above 0. 69 of 3616. Mean realized value per unit staked: +0.017 (-0.017 to +0.057). **Primary result:** not distinguishable: no claim.
 
 Comparison (no model): book's line better than Pinnacle's for the side at −125 or better: 669 units, mean value -0.018 (-0.027 to -0.009). All units: -0.045 (-0.046 to -0.045) (the bookmakers' margin).
 
@@ -41,7 +41,7 @@ Comparison (no model): book's line better than Pinnacle's for the side at −125
 | Hard Rock   | 19              | -0.021 (-0.035 to -0.005) |
 | Caesars     | 29              | +0.062 (-0.002 to +0.121) |
 
-Exploratory, standardised ridge coefficients (G2, value per unit): side_diff +0.024, price +0.008, side_home +0.005, retail_min +0.002, retail_mean -0.001, at_pin_previous -0.001, retail_max -0.001, changes_6h -0.001.
+Exploratory, standardized ridge coefficients (G2, value per unit): side_diff +0.024, price +0.008, side_home +0.005, retail_min +0.002, retail_mean -0.001, at_pin_previous -0.001, retail_max -0.001, changes_6h -0.001.
 
 ## Stale numbers re-scored with price (exploratory, added after the first run)
 
@@ -58,7 +58,7 @@ Retail books keep the old number but charge for it: in points it looks like a he
 
 ## What this can't see
 
-Who bet; point-in-time injury news before 2026-10-18; exchange order books; moves more than 14 days out. Value is closing-line value (expected profit at Pinnacle's no-vig close), not results. The margin model is an empirical table by spread bucket, oriented to the favourite, calibrated to Pinnacle's close.
+Who bet; point-in-time injury news before 2026-10-18; exchange order books; moves more than 14 days out. Value is closing-line value (expected profit at Pinnacle's no-vig close), not results. The margin model is an empirical table by spread bucket, oriented to the favorite, calibrated to Pinnacle's close.
 
 ## Addendum V sensitivities (confirmation)
 

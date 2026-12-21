@@ -57,7 +57,7 @@ Also reported, not part of the rule:
 - the same comparison restricted to games where either team has a regular starter (b >= STARTER_SHARE)
   who has missed LONG_ABSENCE+ consecutive team games or returns this game after missing 3+;
 - the variant without the return credit (term floored at 0), to separate the two halves;
-- 2025 (seen: ratings-v1's one-time test season) and 2026 to date (retrospective), labelled as such.
+- 2025 (seen: ratings-v1's one-time test season) and 2026 to date (retrospective), labeled as such.
 """
 
 PART_B = """

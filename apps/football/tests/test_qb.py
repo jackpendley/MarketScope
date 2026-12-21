@@ -139,7 +139,7 @@ def test_r6_follows_a_timestamped_chart_but_not_a_weekly_one():
     assert r5.loc[2, "exp_qb"] == "A"
 
 
-def test_r6_chart_override_needs_a_practising_qb1_before_the_final_report():
+def test_r6_chart_override_needs_a_practicing_qb1_before_the_final_report():
     ch = charts([(-3, 1, "A"), (4, 1, "B"), (4, 2, "A")])
     mid_week = report25([(2, "B", None, "Did Not Participate In Practice")])
     final = report25([(2, "B", "Questionable", "Did Not Participate In Practice")])

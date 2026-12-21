@@ -59,7 +59,7 @@ Every group, one at a time (the others at λ 3000), Δ MSE per play ×10⁶:
 
 ## 4. QB changes within a season: do the values predict the offense's change?
 
-183 pairs in 147 team-seasons, 2016–25: the most-used QB against each other QB with ≥ 2 games as the primary passer. Observed = difference in the offense's EPA per play (adjusted for the opponent's defense in its other games). Slope of observed on predicted, weighted by plays; intervals resample team-seasons. A slope near 1 means the values are in real points per play; above 1, they are compressed; below 1, inflated. In-sample (the values use the same games), which favours a slope of 1.
+183 pairs in 147 team-seasons, 2016–25: the most-used QB against each other QB with ≥ 2 games as the primary passer. Observed = difference in the offense's EPA per play (adjusted for the opponent's defense in its other games). Slope of observed on predicted, weighted by plays; intervals resample team-seasons. A slope near 1 means the values are in real points per play; above 1, they are compressed; below 1, inflated. In-sample (the values use the same games), which favors a slope of 1.
 
 | Predictor                                              | Slope | 95% interval  | Pairs |
 | ------------------------------------------------------ | ----- | ------------- | ----- |

@@ -1,7 +1,7 @@
 """MS-068: model edge, line movement and systems (research/PREREGISTRATION.md Addendum X, committed before this
 code). Pure functions; the runner is run_ms068.py.
 
-Conventions: every line is a home margin (positive = home favoured by that many points). Edge = model margin -
+Conventions: every line is a home margin (positive = home favored by that many points). Edge = model margin -
 market margin; a positive edge means the model likes the home side more than the market, so the bet side is
 the edge's sign. A home bet at market margin L wins if the actual margin > L, pushes if equal. CLV in points for
 a home bet placed at the opener = close - open (the market moved toward it); for an away bet, open - close.

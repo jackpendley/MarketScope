@@ -76,7 +76,7 @@ Also reported, not part of the rule: each candidate's 2023-24 effect within the 
 """
 
 PART_B = """
-Part B, the market (2016-24 closing lines from nflverse; 2025 reported, labelled as seen):
+Part B, the market (2016-24 closing lines from nflverse; 2025 reported, labeled as seen):
 - B1 (primary): in games where exactly one team's starting QB is missing, the mean of (actual margin
   minus closing margin) from that team's side. Claim if the 95% game-bootstrap interval excludes 0
   (below 0: the close under-adjusts; above: it over-adjusts). Gate: at least 150 games.

@@ -31,7 +31,7 @@ def main() -> None:
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--version", choices=[V1.version, V1_1.version], default=V1.version,
-                    help="ratings-v1.1: a labelled sensitivity re-run with corrected inputs (ADR-077)")
+                    help="ratings-v1.1: a labeled sensitivity re-run with corrected inputs (ADR-077)")
     args = ap.parse_args()
     spec = V1_1 if args.version == V1_1.version else V1
     if spec == V1 and params_sha256() != FROZEN_PARAMS_SHA256:

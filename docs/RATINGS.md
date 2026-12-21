@@ -227,7 +227,7 @@ Kept factors are refitted jointly, and that model is frozen as `ratings-v1`. Its
 
 ## References
 
-- nflverse / nflreadpy data and licences: https://nflreadpy.nflverse.com/ (CC-BY 4.0; FTN data CC-BY-SA 4.0)
+- nflverse / nflreadpy data and licenses: https://nflreadpy.nflverse.com/ (CC-BY 4.0; FTN data CC-BY-SA 4.0)
 - Open-Meteo Previous Runs / Historical Forecast APIs: https://open-meteo.com/en/docs/historical-forecast-api (CC-BY 4.0)
 - ELWAY methodology: https://www.natesilver.net/p/how-our-elway-forecasts-work-methodology
 - FiveThirtyEight NFL Elo: https://fivethirtyeight.com/methodology/how-our-nfl-predictions-work and https://github.com/fivethirtyeight/nfl-elo-game
@@ -382,7 +382,7 @@ Pre-registered studies (`research/PREREGISTRATION.md`, report `research/reports/
 - **R7, play-caller continuity (2016–24, 256 team-season pairs, `research/reports/r7-play-caller.md`):** observed offensive points per drive carries over at 0.45 overall.
   - **The play-caller:** holding QB continuity fixed, keeping him adds +0.02 (−0.23 to +0.25), so no claim (re-run after the ADR-045 coaching corrections; unchanged).
   - **The QB:** keeping the main QB adds +0.33 (+0.04 to +0.60).
-  - **Defence:** no play-caller continuity effect.
+  - **Defense:** no play-caller continuity effect.
   - **Scheme:** across 20 movers, neither PROE nor pace clearly follows the play-caller.
   - **What this means for the model:** ratings-v1 makes its between-season reversion depend on play-caller continuity (points per drive 0.64 same vs 0.46 changed, fitted 2016–22). R7 suggests that difference mostly reflects QB changes, which tend to come with play-caller changes. Keying reversion on QB continuity is a candidate for a future model version, with its own validation; ratings-v1 stays frozen.
 
@@ -398,7 +398,7 @@ R7 suggested that offensive carryover between seasons follows QB continuity, not
 
 - **Verdict:** not adopted. The likelihood rule failed, by 0.2. The 2023–24 point estimates leaned slightly better but were well inside noise.
 - **The finding:** which continuity signal keys the reversion barely matters. Every variant is within about 1 log-likelihood unit, which matches MS-030's test of play-caller continuity (p = 0.66).
-- **The surprise:** the fitted carryover is higher, not lower, when the QB changes (points per drive 0.67 vs 0.51). The game layer's QB term already adjusts the estimate for the new QB, so the filter's rating of the rest of the offence shouldn't also be discounted. R7 measured raw offence, before any QB adjustment, so the two results are consistent.
+- **The surprise:** the fitted carryover is higher, not lower, when the QB changes (points per drive 0.67 vs 0.51). The game layer's QB term already adjusts the estimate for the new QB, so the filter's rating of the rest of the offense shouldn't also be discounted. R7 measured raw offense, before any QB adjustment, so the two results are consistent.
 - **ratings-v1 stays the only version.**
 
 ### ratings-v1.1: who plays, corrected (MS-060), adopted
@@ -409,7 +409,7 @@ The Matchups page named the wrong starting QB in several 2026 games (Penix on in
 - **R5's "previous starter" is nflverse's schedule QB field**, a projection that isn't always corrected after the game: wrong in 6.5% of 2024 team-games.
 - **Non-QB absences missed departed players.**
 
-ratings-v1.1 fixes the inputs and nothing else. It uses play-by-play starters and rule R6: reserve lists, departures, and from 2025 the timestamped depth chart's QB1 if he practised. It also counts departed players as absent. It was refit with ratings-v1's procedure on 2016–22. The design and non-inferiority rule were pre-registered in `ratings/design_v1_1.py`; the report is `apps/football/reports/ratings-v1.1.md` (ADR-077).
+ratings-v1.1 fixes the inputs and nothing else. It uses play-by-play starters and rule R6: reserve lists, departures, and from 2025 the timestamped depth chart's QB1 if he practiced. It also counts departed players as absent. It was refit with ratings-v1's procedure on 2016–22. The design and non-inferiority rule were pre-registered in `ratings/design_v1_1.py`; the report is `apps/football/reports/ratings-v1.1.md` (ADR-077).
 
 |                   | Starters named, 2016–22 | 2023–24 Δ margin MAE vs v1 | Δ log loss                   | Games where the QBs differ (44), Δ MAE |
 | ----------------- | ----------------------- | -------------------------- | ---------------------------- | -------------------------------------- |
@@ -418,8 +418,8 @@ ratings-v1.1 fixes the inputs and nothing else. It uses play-by-play starters an
 
 - **Verdict:** adopted (non-inferiority: Δ MAE ≤ +0.02 and Δ log loss ≤ +0.001).
 - **Attribution:** against ratings-v1's own inputs refitted on today's data, the corrected inputs alone are worth Δ MAE −0.035 (−0.083 to +0.008). The smaller pass and rush weights come from data corrected after v1 froze (ADR-045), not from the starters. The QB weight rises from 0.48 to 0.54, toward the hindsight oracle's.
-- **Seen and retrospective seasons:** 2025 Δ MAE −0.010 (a labelled re-run; 2025 stays v1's one-time test); 2026 to date −0.016. Season simulation 2016–24: playoff Brier −0.0006 (−0.0011 to −0.0001), wins MAE −0.003.
-- **Live:** both versions write estimates. ratings-v1's forward test continues unchanged; the site shows v1.1, and past games keep v1's estimates, labelled.
+- **Seen and retrospective seasons:** 2025 Δ MAE −0.010 (a labeled re-run; 2025 stays v1's one-time test); 2026 to date −0.016. Season simulation 2016–24: playoff Brier −0.0006 (−0.0011 to −0.0001), wins MAE −0.003.
+- **Live:** both versions write estimates. ratings-v1's forward test continues unchanged; the site shows v1.1, and past games keep v1's estimates, labeled.
 
 ### Parameter comparison (fitted values vs published models)
 

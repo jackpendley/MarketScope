@@ -13,7 +13,7 @@ effects of a few hundredths of a point. Rolling-origin evaluation uses every sea
   season-block interval to exclude zero; the game interval is reported beside it.
 - Multiplicity: Holm within each pre-registered family, at FAMILY_ALPHA.
 - Labels: 2025 (ratings-v1's one-time test season) and 2026 (retrospective, rebuilt from final files) are in
-  the pool, labelled, and every result is also reported without them. Nothing found this way is shown on the
+  the pool, labeled, and every result is also reported without them. Nothing found this way is shown on the
   site before its own live forward gate (the gate-2 pattern of ratings-v1.2).
 """
 

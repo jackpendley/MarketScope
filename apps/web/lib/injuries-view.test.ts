@@ -80,7 +80,7 @@ describe("injuries view", () => {
       returnText(row({ gamesMissed: 1, gamesUntilEligible: 3, pastRegularSeason: true })),
     ).toBe("Missed 1 game; eligible after 3 more games, not before the playoffs");
     expect(returnText(row({ gamesMissed: 5, gamesUntilEligible: 0, rosterCode: "R48" }))).toBe(
-      "Missed 5 games; eligible, designated to return (practising)",
+      "Missed 5 games; eligible, designated to return (practicing)",
     );
     expect(
       returnText(
@@ -111,7 +111,7 @@ describe("injuries view", () => {
     expect(effectText(row({ pMiss: 0.323 }))).toBe("–");
   });
 
-  it("summarises a team: QB change, starters out, and the estimate's terms", () => {
+  it("summarizes a team: QB change, starters out, and the estimate's terms", () => {
     const rows = [
       row({
         playerName: "Malik Willis",

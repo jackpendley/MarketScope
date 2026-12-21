@@ -49,7 +49,7 @@ FOOTBALL_MOVE_FAMILIES = {
     "schedule": ["abs_rest_diff", "away_travel_km", "short_week_any"],
 }
 # Direction model: the v1 direction features plus signed, home-oriented football features.
-# Positive values favour the home side, so a positive coefficient means "toward home".
+# Positive values favor the home side, so a positive coefficient means "toward home".
 FOOTBALL_DIRECTION_FEATURES = [
     "rating_gap",  # rating margin - consensus margin (+ = ratings like home more than the market)
     "starters_hurt_net",  # away hurt - home hurt
@@ -61,9 +61,9 @@ FOOTBALL_DIRECTION_FEATURES = [
 # scored once on the test week, paired by game. "Football features add lift" only when BOTH the
 # Brier and log-loss difference CIs lie entirely below zero. Market + one family at a time is
 # reported as exploratory (ablation). The forward check (live weeks >= 6) is reported when
-# design.MIN_FORWARD_GAMES labelled games exist.
+# design.MIN_FORWARD_GAMES labeled games exist.
 PRIMARY_REFERENCE = "logistic (market only)"
 PRIMARY_MODEL = "logistic + football"
 # Coverage gate, in addition to the v1 data gate: a rating margin must exist for at least this
-# share of labelled rows, or the study is reported as inconclusive.
+# share of labeled rows, or the study is reported as inconclusive.
 MIN_RATING_COVERAGE = 0.9

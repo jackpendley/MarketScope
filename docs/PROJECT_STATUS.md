@@ -27,7 +27,7 @@ _Rewrite this file at the end of every session. Last updated: 2026-12-21 (sessio
   - The forward test runs in the paper portfolio: `place-openers`, strategies `model-edge-open-3/-5/-prop`, stake column (migration 0027). It counts only positions placed within 12 h of their quote, so the first 13 are excluded.
 - **Evaluation protocol** (a9d5b45): rolling origin with test seasons 2019–26 and season-block intervals, for every new study.
 - **/research** shows MS-063–068 cards on the MS-070 evidence ladder.
-- **Phase 17 (parallel session):** MS-069 quant core (ADR-090), MS-070 evidence layer (ADR-092), MS-071 trials ledger (ADR-094) and MS-072 sizing and risk (ADR-096: hypothetical quarter-Kelly at the record and at the defensible rate, sized only at level 4, so 0 today; a week-block bootstrap fan on `/portfolio`; the `/methods` page and calculator) and MS-073 favourite–longshot (Addendum Y, ADR-098: no bias detected at the close, slope 1.03 in both periods) merged. The ledger: 69 registered claim rules, 68 run, 13 claims against about 1.7 expected by chance, 4 confirmed (S1, S2, S3, S2b), 3 not, 6 waiting (R2w and MS-068). **Every new addendum adds its rules to `research/trials_registry.json`** (a test fails otherwise). MS-074–075 planned: the middles study (Addendum Z); Polymarket lake after Jack approves its terms.
+- **Phase 17 (parallel session):** MS-069 quant core (ADR-090), MS-070 evidence layer (ADR-092), MS-071 trials ledger (ADR-094) and MS-072 sizing and risk (ADR-096: hypothetical quarter-Kelly at the record and at the defensible rate, sized only at level 4, so 0 today; a week-block bootstrap fan on `/portfolio`; the `/methods` page and calculator) and MS-073 favorite–longshot (Addendum Y, ADR-098: no bias detected at the close, slope 1.03 in both periods) merged. The ledger: 69 registered claim rules, 68 run, 13 claims against about 1.7 expected by chance, 4 confirmed (S1, S2, S3, S2b), 3 not, 6 waiting (R2w and MS-068). **Every new addendum adds its rules to `research/trials_registry.json`** (a test fails otherwise). MS-074–075 planned: the middles study (Addendum Z); Polymarket lake after Jack approves its terms.
 
 ## Done so far
 
@@ -63,7 +63,7 @@ _Rewrite this file at the end of every session. Last updated: 2026-12-21 (sessio
     - Temperature r = 0.98 at 1 day.
     - Wind r = 0.74 at 1 day but 0.34 at 7 days.
   - **Context:** `nfl_game_context` (6,066 team-games): rest, travel, time zones, body clock, altitude, road streaks, coaching tenure.
-  - **Venues:** a 49-venue catalog, with overrides for nflverse's mislabelled 2025 international games (ADR-032).
+  - **Venues:** a 49-venue catalog, with overrides for nflverse's mislabeled 2025 international games (ADR-032).
   - Week-18 incentives move to MS-034.
   - Footer now credits Open-Meteo and the injury/snap sources.
 - **MS-029** (#28): evaluation harness in `apps/football/src/marketscope_football/eval/` (ADR-033).
@@ -147,7 +147,7 @@ _Rewrite this file at the end of every session. Last updated: 2026-12-21 (sessio
   - **R7** (`football_studies.py`, `run_playcaller_study.py` → `research/reports/r7-play-caller.md`, 256 pairs):
     - Play-caller: no continuity effect once the QB is held fixed, +0.02 (−0.22 to +0.25).
     - QB continuity matters: +0.33 (+0.04 to +0.61).
-    - Defence: no effect.
+    - Defense: no effect.
     - Scheme: 19 movers, nothing clear.
     - Implication: ratings-v1's play-caller-keyed reversion probably proxies QB changes. That is a candidate for a future version.
   - **`/research`:** a static page from `lib/research-studies.ts`, with numbers copied from the reports and unit-tested for consistency. The nav link is enabled, plus e2e and mobile checks.
@@ -162,7 +162,7 @@ _Rewrite this file at the end of every session. Last updated: 2026-12-21 (sessio
 - **MS-035c, part 2 (#44, rebase-merged so addendum B stays first): historical injury studies (ADR-046).**
   - **Addendum B** (00d778b on `main`; first pushed as f431f0a in PR #44), committed before any code.
   - **R2h** (`ratings/injury_priced.py`, `run_injury_priced.py`; 2016–24 walk-forward, 2,367 games): ATS residual per point of the model's availability adjustment is +0.11 (−0.27 to +0.50), so no claim. The close has priced injuries by kickoff.
-  - **R2w** (`football_studies.injury_events`/`r2w`, `run_injury_moves.py`; 2026 weeks 1–6, 77 games, 80 events): the consensus moved **+0.40 pts toward the opponent per newly-out starter** (+0.14 to +0.73). **Claim met**, the first in MS-035. Non-QB only: +0.30 (added after the result, labelled). Only 5 QB events.
+  - **R2w** (`football_studies.injury_events`/`r2w`, `run_injury_moves.py`; 2026 weeks 1–6, 77 games, 80 events): the consensus moved **+0.40 pts toward the opponent per newly-out starter** (+0.14 to +0.73). **Claim met**, the first in MS-035. Non-QB only: +0.30 (added after the result, labeled). Only 5 QB events.
   - **R7 re-run** on the corrected production staff: unchanged (+0.02, −0.23 to +0.25; QB +0.33).
   - **`/research`** now lists 9 studies (R2h and R2w added).
 
@@ -173,12 +173,12 @@ _Rewrite this file at the end of every session. Last updated: 2026-12-21 (sessio
     - **Will it move:** no lift (Δ Brier +0.0011, −0.0015 to +0.0039).
     - **Direction:** worse (+0.0373, +0.0045 to +0.0776), overfit on 152 training rows.
     - **Exploratory:** the injury family came closest (−0.0025, −0.0052 to 0.0000).
-    - **Forward check:** pending (13 and 6 live games labelled; needs 15).
+    - **Forward check:** pending (13 and 6 live games labeled; needs 15).
 
 - **MS-037 (this PR): portfolio release (ADR-048).**
   - **Architecture:** ARCHITECTURE.md rewritten (Mermaid system diagram, pipeline, schema overview, boundaries, security model).
   - **README and case study:** README rewritten with screenshots; new `docs/CASE_STUDY.md`.
-  - **Accessibility:** `e2e/a11y.spec.ts` runs axe-core WCAG 2.1 AA checks on every page. Fixed `--color-subtle` contrast, secondary text on rank cells (`rankText`) and colour-only links, and added a skip link (ACCESSIBILITY.md).
+  - **Accessibility:** `e2e/a11y.spec.ts` runs axe-core WCAG 2.1 AA checks on every page. Fixed `--color-subtle` contrast, secondary text on rank cells (`rankText`) and color-only links, and added a skip link (ACCESSIBILITY.md).
   - **Screenshots:** `e2e/screenshots.spec.ts` (opt-in) captures the synthetic database into `docs/screenshots/` (14 images, 3.9 MB).
   - **Secret audit:** clean (SECURITY.md): no secret value or pattern anywhere in history, and no env file ever committed.
   - **Wording:** "password-protected", not "private" (Jack confirmed the site is public behind the password).
@@ -232,16 +232,16 @@ _Rewrite this file at the end of every session. Last updated: 2026-12-21 (sessio
   - 2026 to date at −125: +0.2 units at the nflverse close, −1.6 at Caesars' own lines (16 teasers).
   - Engine `research/backtest.py`, systems `systems.py`, runner `run_systems.py`; `/systems` page from a generated JSON.
 
-- **MS-045a (#61, rebase-merged; ADR-055): system catalogue F1–F10.**
+- **MS-045a (#61, rebase-merged; ADR-055): system catalog F1–F10.**
   - Addendum F (`b41edfb`) before code; code (`2c75e7e`) before the first run (main's SHAs).
   - 0 of 10 supported (Holm plus a 2024–25 check). Best: F8 primetime unders, 54.7%, not significant. F10 (walk-forward ML) 48.6%, no better than the rules. Re-run in MS-045b after fixing a neutral-site context join; the first run's F10 "worse than chance" claim was an artifact and is withdrawn (ADR-055).
-  - `/systems` now shows the catalogue table.
+  - `/systems` now shows the catalog table.
 
 - **MS-045b (#63, ADR-056): paper portfolio.**
   - `paper_positions` (migrations 0017/0018): placement immutable by trigger, live rows undeletable, quotes and live placement before kickoff.
   - `research/paper.py` places (live), reconstructs (finished games) and grades (result, Pinnacle close, CLV). `paper-portfolio.yml` places after each collection and grades at 11:30 UTC.
   - `/portfolio`: cumulative units and mean CLV by strategy, a strategy table with backtest verdicts, and open and graded positions. Synthetic positions in the e2e seed.
-  - Found and fixed a neutral-site context join in the catalogue loader; re-run unchanged at 0 of 10, and F10's earlier "worse than chance" claim withdrawn (ADR-055).
+  - Found and fixed a neutral-site context join in the catalog loader; re-run unchanged at 0 of 10, and F10's earlier "worse than chance" claim withdrawn (ADR-055).
   - Production: 245 reconstructed positions for weeks 1–7, all graded; live placement starts with the next game inside the 6-hour window.
 
 - **MS-046 discovery (#64, rebase-merged; ADR-057): ML on minute-level market state.**
@@ -324,12 +324,12 @@ _Rewrite this file at the end of every session. Last updated: 2026-12-21 (sessio
 - **nflverse quirks found:**
   - schedule QB fields are projected starters, not always corrected after the game (ADR-077; use `*_starter_qb_id`)
   - stale head coaches for 2024+ interims and the 2026 season
-  - 2025 international venues labelled with the home team's stadium
+  - 2025 international venues labeled with the home team's stadium
   - typos (e.g. "Jay Rosburg")
 
   The pipeline works around all four (ADR-031/032/077).
 
-- **Defensive play-callers** are mostly the coordinator default (90% of team-weeks), so treat defensive-caller findings as provisional. This includes R7's defence result.
+- **Defensive play-callers** are mostly the coordinator default (90% of team-weeks), so treat defensive-caller findings as provisional. This includes R7's defense result.
 - **Research page upkeep:** `/research` is static; update `apps/web/lib/research-studies.ts` whenever a study is re-run (R2, R3).
 - **Live injury history** begins 2026-10-18 (Week 6). Earlier weeks are final reports only.
 - **Market model v2:** re-run once the live forward check has ≥ 15 games.

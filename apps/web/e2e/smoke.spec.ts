@@ -261,7 +261,7 @@ test.describe("research", () => {
     await expect(page.locator("article[aria-labelledby^='study-']")).toHaveCount(32);
     // MS-073 (Addendum Y): a slope card judged against 1, not 0.
     await expect(
-      page.getByRole("article", { name: /Y1 Favourite–longshot bias at the close/ }),
+      page.getByRole("article", { name: /Y1 Favorite–longshot bias at the close/ }),
     ).toContainText("0.947 to 1.118");
     await expect(page.getByText(/^32 pre-registered studies/)).toBeVisible();
     // Phase 16's model and player studies (MS-063–068).
@@ -282,7 +282,7 @@ test.describe("research", () => {
 });
 
 test.describe("systems", () => {
-  test("shows the Wong-teaser backtest, labelled hypothetical", async ({ page }) => {
+  test("shows the Wong-teaser backtest, labeled hypothetical", async ({ page }) => {
     await page.goto("/nfl");
     await page
       .getByRole("navigation", { name: "Primary" })
@@ -293,9 +293,7 @@ test.describe("systems", () => {
     await expect(page.getByText("hypothetical", { exact: true }).first()).toBeVisible();
     await expect(page.getByRole("table", { name: /Leg win rate/ })).toContainText("V0");
     await expect(page.locator("figure .recharts-line").first()).toBeVisible();
-    await expect(page.getByRole("table", { name: "System catalogue results" })).toContainText(
-      "F10",
-    );
+    await expect(page.getByRole("table", { name: "System catalog results" })).toContainText("F10");
   });
 });
 

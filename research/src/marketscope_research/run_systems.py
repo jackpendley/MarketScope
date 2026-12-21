@@ -127,7 +127,7 @@ def main() -> None:
     for v, d in legs.items():
         stability.append([v, fmt_rate(win_rate(d[d["season"].isin(EARLY)])),
                           fmt_rate(win_rate(d[d["season"].isin(LATE)]))])
-    roles = [[v, fmt_rate(win_rate(d[d["role"] == "favourite"])), fmt_rate(win_rate(d[d["role"] == "underdog"]))]
+    roles = [[v, fmt_rate(win_rate(d[d["role"] == "favorite"])), fmt_rate(win_rate(d[d["role"] == "underdog"]))]
              for v, d in legs.items()]
 
     roi_rows = []
@@ -187,8 +187,8 @@ def main() -> None:
         table(variant_rows, ["Variant", "Legs", "Leg win rate (95% CI)", "Pushes", "Prices whose break-even the interval clears"]),
         "", "Stability check (no parameters are fitted; this only asks whether the rate held up recently):", "",
         table(stability, ["Variant", "2016–23", "2024–25"]), "",
-        "Favourites versus underdogs:", "",
-        table(roles, ["Variant", "Favourites (−7.5 to −8.5)", "Underdogs (+1.5 to +2.5)"]), "",
+        "Favorites versus underdogs:", "",
+        table(roles, ["Variant", "Favorites (−7.5 to −8.5)", "Underdogs (+1.5 to +2.5)"]), "",
         "## Teaser return per unit (hypothetical), chronological pairing, push loses", "",
         table(roi_rows, ["Variant"] + [str(p) for p in sy.PRICES]), "",
         f"At {sy.PRIMARY_PRICE}:", "",

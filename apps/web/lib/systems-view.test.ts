@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  CATALOGUE,
+  CATALOG,
   equityRows,
   PRICES,
   seasonStarts,
@@ -42,10 +42,10 @@ describe("systems view", () => {
   });
 
   it("lists F1–F10 with estimates inside their intervals", () => {
-    expect(CATALOGUE.systems.map((s) => s.id)).toEqual(
+    expect(CATALOG.systems.map((s) => s.id)).toEqual(
       Array.from({ length: 10 }, (_, i) => `F${i + 1}`),
     );
-    for (const s of CATALOGUE.systems) {
+    for (const s of CATALOG.systems) {
       expect(s.low).toBeLessThanOrEqual(s.rate);
       expect(s.high).toBeGreaterThanOrEqual(s.rate);
       if (s.supported) expect(s.holm).toBe(true);

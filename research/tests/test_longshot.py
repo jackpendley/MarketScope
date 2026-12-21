@@ -48,7 +48,7 @@ def test_calibrated_prices_give_slope_near_one_and_no_claim():
 
 def test_a_strong_bias_is_found_in_the_right_direction():
     r = rl.y1(synthetic(7, 1.6, seed=3))
-    assert r["excludes_1"] and r["direction"] == "favourite–longshot"
+    assert r["excludes_1"] and r["direction"] == "favorite–longshot"
     assert rl.y1(synthetic(7, 0.5, seed=4))["direction"] == "reverse"
 
 
@@ -92,6 +92,6 @@ def test_descriptive_tables_are_consistent():
     assert set(y2["methods"]) == set(rl.METHODS)
 
 
-def test_exchange_prices_without_margin_are_normalised():
+def test_exchange_prices_without_margin_are_normalized():
     p = rl.fair_probabilities(2.04, 2.04)
     assert p["shin"] == pytest.approx(0.5)

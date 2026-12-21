@@ -141,7 +141,7 @@ def feature_frame(stats: pd.DataFrame, pos: dict) -> pd.DataFrame:
             g[name] = (pd.to_numeric(n, errors="coerce").fillna(0.0)
                        / pd.to_numeric(dd, errors="coerce").where(lambda v: v > 0))
         out.append(g)
-    return pd.concat(out)  # keeps the caller's index (rows outside the modelled groups are dropped)
+    return pd.concat(out)  # keeps the caller's index (rows outside the modeled groups are dropped)
 
 
 def fit_spm(frame: pd.DataFrame, target: pd.Series) -> dict:

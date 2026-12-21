@@ -195,7 +195,7 @@ def main() -> None:
          *lines(val, V1_1.version, "Walk-forward, paired by game"),
          "\"v1.2 without inactives\" is the form of v1.2's estimates made before the inactive lists are out (the daily "
          "runs); \"v1.1 + inactives\" is what the inactive list adds to v1.1 by itself. Reported, not part of the gate.", "",
-         f"## {SEEN_SEASON} (seen: ratings-v1's one-time test season, a labelled re-run)", "",
+         f"## {SEEN_SEASON} (seen: ratings-v1's one-time test season, a labeled re-run)", "",
          *lines(seen, V1_1.version, str(SEEN_SEASON)),
          f"## {RETROSPECTIVE_SEASON} to date (retrospective, rebuilt from today's files)", "",
          *lines(retro, V1_1.version, f"{RETROSPECTIVE_SEASON} to date"),

@@ -100,7 +100,7 @@ def forward_metrics(scored: pd.DataFrame) -> dict:
                                   [(p - w) ** 2 for p, w in zip(probs, home_win) if p is not None]),
         "total_vs_close": _paired(list((scored["expected_total"] - total)[wt].abs()),
                                   list((scored["close_total"] - total)[wt].abs())),
-        "favourite_won": {"won": int((np.sign(scored["expected_margin"]) == np.sign(margin))[decided].sum()),
+        "favorite_won": {"won": int((np.sign(scored["expected_margin"]) == np.sign(margin))[decided].sum()),
                           "decided": int(decided.sum())},
         "calibration": None,
     }
@@ -181,9 +181,9 @@ def render(card: dict) -> str:
                 return "–"
             ci = f" (95% CI {m['ci'][0]:+.{d}f} to {m['ci'][1]:+.{d}f})" if m["ci"] else " (CI after 30 games)"
             return f"model {m['model']:.{d}f}, close {m['close']:.{d}f}, difference {m['diff']:+.{d}f}{ci}"
-        lines += [f"- Margin MAE: {pm('margin_vs_close')}. Negative favours the model.",
+        lines += [f"- Margin MAE: {pm('margin_vs_close')}. Negative favors the model.",
                   f"- Brier: {pm('brier_vs_close', 3)}.", f"- Total MAE: {pm('total_vs_close')}.",
-                  f"- The model's favourite won {fw['favourite_won']['won']} of {fw['favourite_won']['decided']} decided games."]
+                  f"- The model's favorite won {fw['favorite_won']['won']} of {fw['favorite_won']['decided']} decided games."]
         if fw["calibration"]:
             lines += ["", "| P(home win) bin | Games | Mean estimate | Home win rate |", "|---|---|---|---|"]
             lines += [f"| {b['bin']} | {b['games']} | {b['mean_p']:.2f} | {b['home_win_rate']:.2f} |"

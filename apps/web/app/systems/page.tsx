@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { EquityChart } from "@/components/equity-chart";
 import {
-  CATALOGUE,
-  CATALOGUE_REPORT,
+  CATALOG,
+  CATALOG_REPORT,
   PREREGISTRATION,
   PRICES,
   REPORT,
@@ -127,7 +127,7 @@ export default function SystemsPage() {
             " · ",
           )}
           . V1 and V2 are secondary; V2&apos;s rate fell from 2016–23 to 2024–25. The full report
-          has intervals for every return, season tables and favourites versus underdogs.
+          has intervals for every return, season tables and favorites versus underdogs.
         </p>
 
         <EquityChart
@@ -146,13 +146,13 @@ export default function SystemsPage() {
         />
       </section>
 
-      <section aria-labelledby="catalogue" className="space-y-3">
-        <h2 id="catalogue" className="text-lg font-semibold tracking-tight">
-          System catalogue (2016–25)
+      <section aria-labelledby="catalog" className="space-y-3">
+        <h2 id="catalog" className="text-lg font-semibold tracking-tight">
+          System catalog (2016–25)
         </h2>
         <p className="max-w-3xl text-sm text-muted">
           Ten more published approaches, pre-registered together (Addendum F) and graded against the
-          closing line at −110, where a position must win {pct(CATALOGUE.breakEven)} of the time to
+          closing line at −110, where a position must win {pct(CATALOG.breakEven)} of the time to
           break even. Testing ten at once makes a lucky winner likely, so each must pass a
           Holm–Bonferroni correction and still beat break-even in 2024–25. F10 is a machine-learning
           system: a logistic regression on rest, travel, body clock and line features, refitted each
@@ -160,7 +160,7 @@ export default function SystemsPage() {
         </p>
         <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
           <table className="w-full min-w-[720px] text-sm">
-            <caption className="sr-only">System catalogue results</caption>
+            <caption className="sr-only">System catalog results</caption>
             <thead>
               <tr className="text-left text-xs text-muted">
                 <th scope="col" className="px-4 py-2 font-medium">
@@ -184,7 +184,7 @@ export default function SystemsPage() {
               </tr>
             </thead>
             <tbody>
-              {CATALOGUE.systems.map((s) => (
+              {CATALOG.systems.map((s) => (
                 <tr key={s.id} className="border-t border-line/60">
                   <th scope="row" className="px-4 py-2 text-left font-normal">
                     <span className="text-muted">{s.id}</span> {s.label}
@@ -205,13 +205,13 @@ export default function SystemsPage() {
           </table>
         </div>
         <p className="max-w-3xl text-xs text-subtle">
-          {CATALOGUE.systems.filter((s) => s.supported).length} of {CATALOGUE.systems.length}{" "}
-          supported. The machine-learning system did no better than the simple rules: refitting on
-          noisy situational features each season found nothing that carried into the next one. Every
+          {CATALOG.systems.filter((s) => s.supported).length} of {CATALOG.systems.length} supported.
+          The machine-learning system did no better than the simple rules: refitting on noisy
+          situational features each season found nothing that carried into the next one. Every
           system is still tracked forward in the paper portfolio, so future results are not chosen
           by these past ones.{" "}
-          <a href={CATALOGUE_REPORT} className="text-accent underline">
-            Catalogue report
+          <a href={CATALOG_REPORT} className="text-accent underline">
+            Catalog report
           </a>
           .
         </p>

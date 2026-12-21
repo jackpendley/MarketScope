@@ -1,4 +1,4 @@
-"""The pre-registered data gate: is there enough labelled data to fit and test a model?"""
+"""The pre-registered data gate: is there enough labeled data to fit and test a model?"""
 
 from __future__ import annotations
 
@@ -28,12 +28,12 @@ class GateResult:
         return self.forward_games >= MIN_FORWARD_GAMES
 
 
-def labelled(df: pd.DataFrame) -> pd.DataFrame:
+def labeled(df: pd.DataFrame) -> pd.DataFrame:
     return df[df["moved"].notna() & df["split"].isin(["train", "validation", "test", "forward"])]
 
 
 def evaluate_gate(df: pd.DataFrame) -> GateResult:
-    lab = labelled(df)
+    lab = labeled(df)
     core = lab[lab["split"].isin(["train", "validation", "test"])]
     test = core[core["split"] == "test"]
     forward = lab[lab["split"] == "forward"]
@@ -66,7 +66,7 @@ def split_summary(df: pd.DataFrame) -> pd.DataFrame:
                 "weeks": ", ".join(str(w) for w in sorted(s["week"].unique())),
                 "games": s["event_id"].nunique(),
                 "snapshots": len(s),
-                "labelled": len(lab),
+                "labeled": len(lab),
                 "positives": int(lab["moved"].sum()),
                 "positive_rate": float(lab["moved"].mean()) if len(lab) else float("nan"),
                 "toward_home": int((lab["direction"] == "home").sum()),
@@ -77,13 +77,13 @@ def split_summary(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def rate_by(df: pd.DataFrame, column: str) -> pd.DataFrame:
-    lab = labelled(df)
+    lab = labeled(df)
     g = lab.groupby(column)
-    return pd.DataFrame({"games": g["event_id"].nunique(), "labelled": g.size(), "positive_rate": g["moved"].mean()})
+    return pd.DataFrame({"games": g["event_id"].nunique(), "labeled": g.size(), "positive_rate": g["moved"].mean()})
 
 
 def missingness(df: pd.DataFrame) -> pd.DataFrame:
-    lab = labelled(df)
+    lab = labeled(df)
     return pd.DataFrame(
         {
             "missing_overall": lab[FEATURES].isna().mean(),

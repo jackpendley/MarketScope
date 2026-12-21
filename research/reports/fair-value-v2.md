@@ -6,7 +6,7 @@ Protocol pre-registered in `research/PREREGISTRATION.md` (Addendum M, committed 
 
 ## Margin model: **kernel adopted**
 
-Bandwidths chosen: spread 2.0, total 1000.0. Validation log loss of the exact favourite margin: kernel 3.8729, buckets 4.0032; difference -0.1303 (-0.1954 to -0.0712) (855 games).
+Bandwidths chosen: spread 2.0, total 1000.0. Validation log loss of the exact favorite margin: kernel 3.8729, buckets 4.0032; difference -0.1303 (-0.1954 to -0.0712) (855 games).
 
 | Closing total | Margin | Games | Observed | Kernel | Buckets |
 | ------------- | ------ | ----- | -------- | ------ | ------- |

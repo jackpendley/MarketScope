@@ -1,4 +1,4 @@
-// The market-movement ML experiments (MS-024/025 and MS-036), summarised from the committed
+// The market-movement ML experiments (MS-024/025 and MS-036), summarized from the committed
 // reports research/reports/market-baseline-v1.md and market-football-v1.md (and MODEL_CARD.md).
 // Static on purpose, like lib/research-studies.ts: re-running an experiment means updating this file.
 
@@ -114,5 +114,5 @@ export const DRIVERS: { feature: string; meaning: string; coefficient: string }[
 ];
 
 export const FORWARD_CHECK =
-  "Pending: 13 live games labelled, 15 needed. The models are then scored on live data they never saw.";
+  "Pending: 13 live games labeled, 15 needed. The models are then scored on live data they never saw.";
 export const MODEL_CARD = `${REPO}/docs/MODEL_CARD.md`;

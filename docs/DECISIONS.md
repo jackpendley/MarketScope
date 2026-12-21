@@ -360,7 +360,7 @@ AWS Lambda + EventBridge remains an optional later upgrade (Phase 3).
 
 - **Injury reports are captured as a history, not a table of final values.** nflverse publishes the latest report for each week, so intermediate statuses are lost unless we record them. Twice a day (13:00 and 23:00 UTC), `nfl_injury_reports` appends any change seen before the team's kickoff, with `first_seen_at`. This is our only irreplaceable football capture, and it feeds the R2 injury-news event study.
 - **History is backfill, not live.** Rows first seen after kickoff, including every past season, get `first_seen_at` NULL and are assumed known before kickoff, because teams must publish the final status report the day before the game. The import time is never assigned to history (the same rule as odds, ADR-026).
-- **Postgres holds what the product shows plus irreplaceable captures:** injury reports and snap counts for the current and previous season (≈ 11 MB). Modelling reads older seasons, and depth charts, directly from nflverse. They are re-fetchable, and depth charts would add tens of MB for nothing the UI shows yet.
+- **Postgres holds what the product shows plus irreplaceable captures:** injury reports and snap counts for the current and previous season (≈ 11 MB). Modeling reads older seasons, and depth charts, directly from nflverse. They are re-fetchable, and depth charts would add tens of MB for nothing the UI shows yet.
 - **P(plays | status) is measured, not assumed** (`reports/plays-given-status.md`):
   - Out: 0%. Doubtful: 0.9%, against ELWAY's ≈ 7% for quarterbacks.
   - Questionable: 68% (2016–22) and 66% (2023–25).
@@ -370,7 +370,7 @@ AWS Lambda + EventBridge remains an optional later upgrade (Phase 3).
 
 ## ADR-031 — Coaching staff and play-callers: assembled, sourced, validated (2026-10-18)
 
-**Context.** The ratings design conditions season-to-season carryover on play-caller and QB continuity, and Jack asked for coaching to be modelled. No free dataset records coordinators or play-callers. nflverse has head coaches per game, but they turned out to be stale for recent seasons: interims are missing from 2024, and the season in progress shows last season's coaches.
+**Context.** The ratings design conditions season-to-season carryover on play-caller and QB continuity, and Jack asked for coaching to be modeled. No free dataset records coordinators or play-callers. nflverse has head coaches per game, but they turned out to be stale for recent seasons: interims are missing from 2024, and the season in progress shows last season's coaches.
 
 **Decision.**
 
@@ -732,7 +732,7 @@ The test is only honest if the model is fixed before it runs and cannot be re-ru
 
 - **Pre-registration first.** `research/PREREGISTRATION.md` (all seven studies, one primary hypothesis each, gates, decision rules) was committed and pushed (88adf4f on `main`; first pushed as 168538a, see PR #39) before any study code was written. Study code follows in a later commit, and the PR is rebase-merged so the order survives on `main`. Before writing it, only data counts were looked at, and the doc says so. It also states what was already known (R4 expected null from MS-032).
 - **Seasons.** Rating-based studies use 2016–24 only; 2025 remains the untouched ratings-v1 test season. Studies without model output (R1 market accuracy, R3 weather) may use 2025–26.
-- **Inference and reporting.** Game-resampled 95% intervals plus HC1 errors; a claim needs its interval to exclude zero in the stated direction. Gates are enforced: a study one game short is reported as inconclusive, with the estimate shown for transparency. Nulls are published. Secondary results are labelled exploratory, with no multiple-comparison correction but every test visible.
+- **Inference and reporting.** Game-resampled 95% intervals plus HC1 errors; a claim needs its interval to exclude zero in the stated direction. Gates are enforced: a study one game short is reported as inconclusive, with the estimate shown for transparency. Nulls are published. Secondary results are labeled exploratory, with no multiple-comparison correction but every test visible.
 
 **Consequences.**
 
@@ -763,7 +763,7 @@ The test is only honest if the model is fixed before it runs and cannot be re-ru
 **Context.** A review prompted by Jack found the coaching CSV wrong in two systematic ways.
 
 1. **Mid-season coordinator changes were missed.** Coordinators came from each season article's latest Wikipedia revision, which shows the end-of-season staff. Mid-season changes were captured only through `coordinator_changes.csv`. Any change missing there was applied to the whole season: for example, 2025 NYJ showed Chris Harris, who only took over with three games left.
-2. **Defensive head coaches who call their own defence were often missed.** 90% of defensive team-weeks rest on the coordinator rule because no season-wide list of defensive play-callers exists, and some defensive head coaches call the defence themselves.
+2. **Defensive head coaches who call their own defense were often missed.** 90% of defensive team-weeks rest on the coordinator rule because no season-wide list of defensive play-callers exists, and some defensive head coaches call the defense themselves.
 
 **Decision.**
 
@@ -803,7 +803,7 @@ The test is only honest if the model is fixed before it runs and cannot be re-ru
 - **Two new studies, live R2 unchanged.** Addendum B was committed before any code (00d778b on `main`, first pushed as f431f0a in PR #44).
   - **R2h** tests whether the close already prices the injury part of each ratings-v1 estimate (2016–24, walk-forward in the football harness, as with R6).
   - **R2w** measures the consensus move from 6 days out to the close against starters newly ruled Out on the final report who played the previous game (2026 weeks 1–6, R1's consensus rules).
-- **Robustness added after the result is labelled.** R2w's non-QB-only slope was added after the primary result was seen, and the report and page say so.
+- **Robustness added after the result is labeled.** R2w's non-QB-only slope was added after the primary result was seen, and the report and page say so.
 
 **Consequences.**
 
@@ -844,7 +844,7 @@ The test is only honest if the model is fixed before it runs and cannot be re-ru
 **Decision.**
 
 - **Accessibility in CI.** axe-core runs the WCAG 2.1 A and AA rules on every page in the Playwright suite (`@axe-core/playwright` 4.13.0, pinned two months old). Any violation fails the build.
-  - The first run found low-contrast "subtle" text, low-contrast secondary text on tinted rank cells, and colour-only links. These were fixed at the token level (`--color-subtle`, `rankText`, underlined links in running text).
+  - The first run found low-contrast "subtle" text, low-contrast secondary text on tinted rank cells, and color-only links. These were fixed at the token level (`--color-subtle`, `rankText`, underlined links in running text).
   - A skip link was added for keyboard users.
   - Manual checks and known gaps are recorded in `ACCESSIBILITY.md`.
 - **Screenshots only from the synthetic e2e database.** An opt-in spec (`SCREENSHOTS=1`) captures them, so no real odds appear in the public repo, and every image shows its synthetic-data banner. Desktop captures are capped at 2,200 px and phone captures are limited to three pages, which keeps the set under 4 MB.
@@ -884,7 +884,7 @@ The test is only honest if the model is fixed before it runs and cannot be re-ru
 - **Sessions last 30 days**, sliding daily, with a 5-minute signed cookie cache.
   - Most requests need no database lookup.
   - Trade-off: a revoked session keeps working for up to 5 minutes.
-- **Login page:** a centred card with username-or-email and password (show/hide), plus inline errors. It is covered by the axe accessibility check. The site header and navigation appear only when signed in.
+- **Login page:** a centered card with username-or-email and password (show/hide), plus inline errors. It is covered by the axe accessibility check. The site header and navigation appear only when signed in.
 - **e2e:** the global setup creates a synthetic account through the real CLI. A Playwright setup project signs in once and shares the session; the auth specs run signed out.
 
 **Consequences.**
@@ -904,7 +904,7 @@ The test is only honest if the model is fixed before it runs and cannot be re-ru
 
 ## ADR-050 — ratings-v2 (QB-keyed offensive reversion) tested and not adopted (2026-10-19)
 
-**Context.** R7 found that QB continuity, not play-caller continuity, carries an offence's level into the next season. ratings-v1 keys reversion on play-caller continuity, which MS-030 never supported (p = 0.66).
+**Context.** R7 found that QB continuity, not play-caller continuity, carries an offense's level into the next season. ratings-v1 keys reversion on play-caller continuity, which MS-030 never supported (p = 0.66).
 
 **Decision.**
 
@@ -940,7 +940,7 @@ The test is only honest if the model is fixed before it runs and cannot be re-ru
 - **Pre-registration and holdouts continue** (ADR-043). Every system or signal states its rule before it is scored. Historical systems keep holdout seasons, and 2026 is the live forward test. Mining many systems produces false positives, so the number of systems tested is published.
 - **Language (supersedes part of ADR-028 rule 4 and the signal wording rule).** Research pages may describe sharp-book-led moves, steam, backtests, ROI and CLV as analysis.
   - Still no picks, recommendations, "locks" or advice.
-  - Paper results are always labelled hypothetical, with the responsible-gambling disclaimers.
+  - Paper results are always labeled hypothetical, with the responsible-gambling disclaimers.
   - The site stays invite-only.
   - Signals may say "a sharp book moved first", but not "sharp money" as a claim about who bet.
 
@@ -1030,37 +1030,37 @@ Caesars alone toggled its markets on and off about 900 times, mostly weeks befor
 
 - **Primary:** the interval includes the −125 break-even (74.5%), so **no claim**. Every return interval except V1 at −110 includes zero.
 - **Recent seasons were weaker** (V0 76.4% in 2016–23, 73.6% in 2024–25). This is consistent with reports that books now shade lines away from the Wong ranges and price teasers higher.
-- **Underdog legs** (+1.5 to +2.5) won more often than favourite legs (77.4% vs 72.5%). Exploratory.
+- **Underdog legs** (+1.5 to +2.5) won more often than favorite legs (77.4% vs 72.5%). Exploratory.
 - **2026 to date at −125:** 25–9 legs at the nflverse close (+0.2 units over 16 teasers); 25–10 at Caesars' own closing lines (−1.6 units). Far too few to mean anything.
 
 **Decision.**
 
 - `research/backtest.py` is the reusable engine: grading of spreads, totals, moneylines and teasers, two push conventions, chronological and all-pairs pairing, drawdown and cluster bootstraps. `systems.py` holds system definitions. Later systems each get their own pre-registration.
-- `/systems` shows the result from a generated JSON (`apps/web/lib/generated/wong-teasers.json`, written by `run_systems.py --web-json`), labelled hypothetical throughout.
+- `/systems` shows the result from a generated JSON (`apps/web/lib/generated/wong-teasers.json`, written by `run_systems.py --web-json`), labeled hypothetical throughout.
 - **Price matters most.** The gap between −120 and −125 is worth about 2 points of return. The page and report show every price so the comparison is visible without naming a book to use.
 
 **Consequences.** MS-045 (paper portfolio) can track V0/V1 legs weekly at −125 as a live, hypothetical forward test, graded against Caesars' own lines.
 
-## ADR-055 — System catalogue F1–F10: none supported; all tracked forward (MS-045a) (2026-10-20)
+## ADR-055 — System catalog F1–F10: none supported; all tracked forward (MS-045a) (2026-10-20)
 
 **Context.** Jack asked for other sharp systems beyond Wong teasers. Addendum F (`b41edfb`) pre-registered nine public situational systems and one walk-forward ML system before code (`2c75e7e`). The correction is Holm–Bonferroni across all ten, plus a 2024–25 sign check.
 
-**Result** (`research/reports/systems-catalogue.md`, 2016–25 at the close, −110): **0 of 10 supported.**
+**Result** (`research/reports/systems-catalog.md`, 2016–25 at the close, −110): **0 of 10 supported.**
 
 - **Best:** F8 primetime unders, 54.7% (50.5–58.7%), p = 0.14, falling to 51.2% in 2024–25.
 - **F10,** the ML logistic regression on rest, travel, body-clock and line features: 48.6% (44.2–52.9%), with a return of −7.0% (−15.2 to +1.0). No better than the simple rules; refitting each season on earlier seasons found nothing that carried forward.
-- **Correction (2026-10-20, MS-045b).** The first run joined game context on the `is_home` flag, which is false for both teams at neutral sites. That duplicated the 66 neutral-site games and could give the away side the wrong team's context. Context is now matched on the team (`attach_context`, with a regression test) and the catalogue was re-run with the unchanged pre-registered rules. Still 0 of 10. The first run had reported F10 at 47.1% with a return interval below zero; that claim was an artifact of the bug and is withdrawn. MS-036's 2026 context query had the same pattern and is fixed in code; its published report predates the fix and covers only a handful of neutral-site games.
+- **Correction (2026-10-20, MS-045b).** The first run joined game context on the `is_home` flag, which is false for both teams at neutral sites. That duplicated the 66 neutral-site games and could give the away side the wrong team's context. Context is now matched on the team (`attach_context`, with a regression test) and the catalog was re-run with the unchanged pre-registered rules. Still 0 of 10. The first run had reported F10 at 47.1% with a return interval below zero; that claim was an artifact of the bug and is withdrawn. MS-036's 2026 context query had the same pattern and is fixed in code; its published report predates the fix and covers only a handful of neutral-site games.
 - **The rest** (home underdogs, divisional underdogs, big underdogs, rest edge, short week, body clock, divisional unders, high-total unders) sit at 49–52%.
 
 **Decision.**
 
-- Shown on `/systems` (catalogue table, from `apps/web/lib/generated/systems-catalogue.json`).
+- Shown on `/systems` (catalog table, from `apps/web/lib/generated/systems-catalog.json`).
 - **Every F-system and both Wong variants are still tracked forward** in the paper portfolio (MS-045b), so the live record is not selected on these results.
 - **Where to look next.** The closing line absorbs public situational information. The remaining places to look are the market's own microstructure (MS-043: who moves first, stale numbers, steam) and information that arrives during the week (R2w: injuries). ML effort should go there, not into situational features.
 
 ## ADR-056 — Paper portfolio: immutable hypothetical positions from every pre-registered system (MS-045b) (2026-10-20)
 
-**Context.** Jack wants to see the systems tracked live and visualised. Backtests on closing lines (ADR-054, ADR-055) can't show what was actually available before kickoff.
+**Context.** Jack wants to see the systems tracked live and visualized. Backtests on closing lines (ADR-054, ADR-055) can't show what was actually available before kickoff.
 
 **Decision.**
 
@@ -1070,14 +1070,14 @@ Caesars alone toggled its markets on and off about 900 times, mostly weeks befor
   - **Database guarantees:** a trigger makes the placement columns immutable and forbids deleting live rows. Checks require live positions to be placed before kickoff and every quote to precede kickoff.
 - **Modes:**
   - `live`: placed by the scheduled job before kickoff.
-  - `reconstructed`: games before the job existed, filled in afterwards by the same rules from snapshots stored at least 10 minutes before kickoff. Labelled on the page.
+  - `reconstructed`: games before the job existed, filled in afterward by the same rules from snapshots stored at least 10 minutes before kickoff. Labeled on the page.
   - `synthetic`: demo and e2e databases only.
 - **Strategies:** Wong V0–V2 (teaser legs, paired chronologically per week at −125) and F1–F10, regardless of backtest verdict.
   - The rules are the same functions as the backtests (`systems.py`), applied to the book's line instead of the nflverse close. F10 is refitted on every final game before the season.
   - **Book:** Caesars (`williamhill_us`), else DraftKings. The free Odds API plan never returns Caesars, so live positions currently price at DraftKings.
 - **The job** (`research/paper.py`) is the one research module that writes, and only to `paper_positions`. Studies keep their read-only session. It lives with the systems so the rules are not duplicated in TypeScript.
 - **Schedule:** `paper-portfolio.yml` places positions after every odds collection (games kicking off within about 6 hours, from the snapshot just collected) and grades daily at 11:30 UTC, after the line-move import.
-- **`/portfolio`:** cumulative units by strategy (toggleable), mean CLV by strategy, a strategy table carrying each backtest verdict, and open and graded positions. Live, reconstructed or all. Everything is labelled hypothetical.
+- **`/portfolio`:** cumulative units by strategy (toggleable), mean CLV by strategy, a strategy table carrying each backtest verdict, and open and graded positions. Live, reconstructed or all. Everything is labeled hypothetical.
 
 **Consequences.**
 
@@ -1141,7 +1141,7 @@ The remaining candidates are information that reaches the market during the week
 **Decision.**
 
 - **The discovery picture is complete.** Across spreads and totals, closing lines, openers and stale numbers, retail books price their lag into the juice. No public or market-structure pattern in weeks 1–6 offered positive value against Pinnacle's no-vig close.
-- `/research` summarises the market studies together.
+- `/research` summarizes the market studies together.
 - **The next candidate is exchanges (MS-051).** Their margins are thin and their prices are set by other traders rather than a book's risk team, so a lag there would not be priced into juice. OddsPapi's free history covers Novig, ProphetX and Kalshi, but at order-book volume (about 1–2 million entries per game), so storage is measured first.
 - **Confirmation** of MS-043/046/047/050 runs after 2026-12-16.
 
@@ -1200,7 +1200,7 @@ These run on a better fair-value engine: a joint margin–total distribution and
 
 **Results** (`research/reports/fair-value-v2.md`; fitted on 2016–22, validated once on 2023–25, 855 games):
 
-- **Margin: the kernel model is adopted.** Log loss of the exact favourite margin improved by **−0.130 (−0.195 to −0.071)**. The moneyline implied by the spread tracks the devigged nflverse closing moneyline better: mean absolute difference 0.022, against 0.038 for the buckets.
+- **Margin: the kernel model is adopted.** Log loss of the exact favorite margin improved by **−0.130 (−0.195 to −0.071)**. The moneyline implied by the spread tracks the devigged nflverse closing moneyline better: mean absolute difference 0.022, against 0.038 for the buckets.
   - The chosen bandwidths are spread 2.0 and total 1000, which means **the total is ignored**. The data does not support "3 matters more in low-total games": margins of exactly 3 were 7.2% of games with totals of 41.5 or less and 10.3% with totals of 47 or more in 2023–25.
   - The spread bandwidth is at the top of the pre-registered grid; a wider one is not tested in this version.
 - **Totals: the kernel model is adopted** (spread 2.0, total 6.0): **−0.094 (−0.171 to −0.026)**.
@@ -1222,7 +1222,7 @@ These run on a better fair-value engine: a joint margin–total distribution and
 - **Primary (2023–25): 74.5% (68.7–79.8%) of 243 legs, exactly break-even. No claim.**
   - The model mostly re-selects Wong's legs and is slightly overconfident: it expected 76.7%.
   - Teasers at −125 over 2018–25: +0.8% (−11.3 to +12.7).
-- **A forward observation, not evidence:** underdog legs (+1.5 to +3) won about 77–80% and favourite legs about 69–71%, as in ADR-054. Both looks use the same seasons, so only the 2026 forward record can test it.
+- **A forward observation, not evidence:** underdog legs (+1.5 to +3) won about 77–80% and favorite legs about 69–71%, as in ADR-054. Both looks use the same seasons, so only the 2026 forward record can test it.
 - A paper strategy `wong-model` is added to the portfolio, as pre-registered.
 
 **MS-057, model versus Pinnacle six days out** (`research/reports/model-open-discovery.md`, 66 games):
@@ -1296,7 +1296,7 @@ These run on a better fair-value engine: a joint margin–total distribution and
 
 - **Staleness** (a market much older than the book's freshest one): FanDuel's agreement falls from 97% to between 32% and 87%, depending on the thresholds. FanDuel's real main line can sit unchanged for five days while its alternates are repriced.
 - **Staleness gated by distance:** still 85–90% for FanDuel.
-- **Direction-aware slope:** removes real lines in a fixture whose whole ladder is labelled the other way round.
+- **Direction-aware slope:** removes real lines in a fixture whose whole ladder is labeled the other way round.
 
 **Decision: two rules** (`withoutGhosts` in `transform.ts`, ported to `lake/mainline.py`), for spreads and totals at sportsbooks only:
 
@@ -1385,7 +1385,7 @@ These run on a better fair-value engine: a joint margin–total distribution and
 
 **Key enabler: forecasts reconstructed after the fact, for free.**
 
-- Open-Meteo's Single Runs API serves archived ECMWF IFS, GFS and HRRR runs by their initialisation time, back to April 2026.
+- Open-Meteo's Single Runs API serves archived ECMWF IFS, GFS and HRRR runs by their initialization time, back to April 2026.
 - The archive keeps 00, 06, 12 and 18 UTC runs only, including for HRRR.
 - This needs no polling cron and no database storage. Weeks 1–6 were testable immediately, and weeks 7–18 will be too.
 - Point in time: a run counts as available 6 hours after it starts (Open-Meteo states 4–6 hours for global models).
@@ -1531,12 +1531,12 @@ OddsPapi's terms need checking for private storage of history before any upload.
 - **Generated model card** (`ratings/model_card.py`). It writes one structured result, `apps/football/reports/model-card-ratings-v1.json`, and rewrites `MODEL_CARD.md` §2 between markers from it:
   - the schema and the fit summary;
   - the 2025 test record with every benchmark;
-  - the 2026 forward test, using the same definitions as the site's `/model` scorecard (margin MAE and Brier against the nflverse close, total MAE, how often the favourite won, calibration bins after 50 games, intervals after 30).
+  - the 2026 forward test, using the same definitions as the site's `/model` scorecard (margin MAE and Brier against the nflverse close, total MAE, how often the favorite won, calibration bins after 50 games, intervals after 30).
 
   The production forward test is read with a read-only connection.
 
 - **Honest evaluation history, stated on the card.** 2023–24 shaped the model, so it is not a test. 2025 was evaluated once and cannot be reused for a later model. The 2026 forward test is the only prospective evidence: today 5 final games, the model's margin MAE 7.84 against the close's 7.70.
-- **Credential-free demo.** `tests/fixtures/synthetic_forward_test.csv` (synthetic, labelled in its name and README) produces a full card, including intervals and calibration, with no database.
+- **Credential-free demo.** `tests/fixtures/synthetic_forward_test.csv` (synthetic, labeled in its name and README) produces a full card, including intervals and calibration, with no database.
 
 **Alternatives rejected.** An experiment tracker such as MLflow: one frozen model, with run records and hashes in git and the database, does not need one. A new, simpler model to demonstrate the workflow: it would add a model count without adding evidence.
 
@@ -1556,7 +1556,7 @@ OddsPapi's terms need checking for private storage of history before any upload.
 
 ## ADR-076 — Streaming parse of OddsPapi history in the collector (2026-10-22)
 
-**Context.** ADR-071 made skipped books visible (`partial`) and retryable, but a retry failed the same way. The client called `res.json()`, which materialises the whole body as one string, and V8 strings stop at about 537 million characters. A busy exchange's full history for one game exceeds that: 5 production imports are partial because of it. The Python lake never had this problem, because it streams with `ijson`.
+**Context.** ADR-071 made skipped books visible (`partial`) and retryable, but a retry failed the same way. The client called `res.json()`, which materializes the whole body as one string, and V8 strings stop at about 537 million characters. A busy exchange's full history for one game exceeds that: 5 production imports are partial because of it. The Python lake never had this problem, because it streams with `ijson`.
 
 **Decision.**
 
@@ -1575,7 +1575,7 @@ OddsPapi's terms need checking for private storage of history before any upload.
 **Context.** The Matchups page named the wrong starting QB in several 2026 games: Penix in week 14 while he was on injured reserve, Winston in week 7 after McCarthy had taken over, and Lawrence in week 15 after he was ruled out. The audit (`apps/football/reports/starter-audit.md`, `ratings/starter_audit.py`) found three defects in ratings-v1's inputs:
 
 - **The expected-starter rule R5 (ADR-036) reads only the injury report.** Players on a reserve list (IR, PUP, suspended) and players released or traded aren't on it, so R5 kept naming them: 62 of its misses (2016–26) were starters already on a reserve list, and 11 had left the team.
-- **R5's "previous starter" comes from nflverse's schedule QB field.** That field holds a projected starter before the game and isn't always corrected afterwards. It names a QB who didn't take his team's first dropback in 0.2–0.6% of team-games in 2016–21, 6.5% in 2024 and 2.9% in 2026, and ratings-v1 treats the projection for an upcoming game as a game already played.
+- **R5's "previous starter" comes from nflverse's schedule QB field.** That field holds a projected starter before the game and isn't always corrected afterward. It names a QB who didn't take his team's first dropback in 0.2–0.6% of team-games in 2016–21, 6.5% in 2024 and 2.9% in 2026, and ratings-v1 treats the projection for an upcoming game as a game already played.
 - **Non-QB availability (ADR-037) has the same blind spot:** a recent starter who was released or traded counted as playing. That is about 6% of absence weight.
 
 A fourth problem is timing, not the model. nflverse refreshes its files at about 07:00 and 17:00 UTC; the official Friday report reaches them overnight. Our one daily estimate came from a cron that GitHub delayed by 3–11 hours, so a late ruling such as Lawrence's reached the page a day late.
@@ -1584,7 +1584,7 @@ A fourth problem is timing, not the model. nflverse refreshes its files at about
 
 - **A new version, ratings-v1.1, pre-registered** in `ratings/design_v1_1.py` before any fit. ratings-v1 is frozen (ADR-039): its parameters, code path and forward-test rows don't change, and a byte-for-byte comparison of its estimates confirmed that this change leaves it untouched. v1.1 differs only in its inputs:
   - **actual starters from play-by-play** (the QB who took his team's first dropback);
-  - **starter rule R6:** R5 plus reserve lists and departures from the weekly roster. From 2025 it also follows the timestamped depth chart's QB1, if he practised when no game status is out yet. The game-day inactive list is never read: it would leak the answer.
+  - **starter rule R6:** R5 plus reserve lists and departures from the weekly roster. From 2025 it also follows the timestamped depth chart's QB1, if he practiced when no game status is out yet. The game-day inactive list is never read: it would leak the answer.
   - **departed players counted as absent.**
 - **Refit with ratings-v1's procedure on 2016–22:** the QB settings and game layers, and the margin scale with v1's key-number shape kept.
 - **Adoption is non-inferiority:** on 2023–24, Δ margin MAE ≤ +0.02 and Δ log loss ≤ +0.001 against frozen v1, with R6 at least as accurate on starters in 2016–22. The ≤ 0 rule for new factors doesn't apply: this corrects an input that is visibly wrong, so it only has to do no harm.
@@ -1614,7 +1614,7 @@ A fourth problem is timing, not the model. nflverse refreshes its files at about
 - **Live and site:**
   - both versions write estimates, and ratings snapshots are written per version;
   - season projections follow the shown version;
-  - `/matchups` shows v1.1, and a game v1.1 never estimated shows v1's estimate, labelled;
+  - `/matchups` shows v1.1, and a game v1.1 never estimated shows v1's estimate, labeled;
   - `/model` switches between the two forward tests.
 - **Timing:** full runs at 07:37, 12:37 and 17:37 UTC (after nflverse's refreshes, off the busy top of the hour), and injury reports again at 23:17.
 - **Data:** migration 0022 adds `nfl_games.home_starter_qb_id`/`away_starter_qb_id`, written by the team-stats job.
@@ -1863,7 +1863,7 @@ Both use v1.1's three-game window, so nothing else changes. Report: `apps/footba
 
 ## ADR-083 — ESPN's injuries feed on, hourly (2026-12-20)
 
-**Context.** ADR-081 built the ESPN poll but left it off because the endpoint is undocumented and ESPN's site terms restrict automated access. Jack pointed out that his fantasy-copilot project already relies on ESPN, and asked for the judgement call.
+**Context.** ADR-081 built the ESPN poll but left it off because the endpoint is undocumented and ESPN's site terms restrict automated access. Jack pointed out that his fantasy-copilot project already relies on ESPN, and asked for the judgment call.
 
 **What fantasy-copilot does.**
 
@@ -2012,7 +2012,7 @@ A failing feed no longer blocks the other one; the job logs what it got and then
 **Decision.**
 
 - **ratings-v1.3 will be pre-registered as v1.2 plus OL-b** (linemen valued by pass-protection plus-minus), fitted on 2016–22 where possible. OL-b's inputs start in 2018, so the fit is 2018–22 and the design says so. Then gate 1 and live as a candidate.
-- **Licence classes are in code** (`data_licenses.py`):
+- **License classes are in code** (`data_licenses.py`):
   - nflverse is CC-BY;
   - NGS, PFR, OverTheCap, ffverse and the news feeds are model input only: derived values may be shown, raw tables never;
   - FTN data is research only.
@@ -2093,7 +2093,7 @@ Unchanged:
   - Gradient boosting with the model edge predicts the move's direction 63.9% of the time on moves of ≥ 0.5 (market features alone: 61.8%).
   - Betting the predicted side at the opener earns CLV of +1.10 to +2.22 points (claims at all three thresholds).
   - Returns +1.8% to +4.1%, with intervals across zero: the CLV is real, the profit isn't shown.
-- **D4, systems:** none of the seven passes. Fading big favourites with the model (system 7) is −14.5%. The hindsight bound (system 8: edges the line then moved toward) is +18.7%: what perfect foresight of the move would be worth.
+- **D4, systems:** none of the seven passes. Fading big favorites with the model (system 7) is −14.5%. The hindsight bound (system 8: edges the line then moved toward) is +18.7%: what perfect foresight of the move would be worth.
 
 **What it means.**
 
@@ -2105,7 +2105,7 @@ Unchanged:
 
 - **Forward test before anything else.** Paper strategies place at our collector's first quote of each game when the opener-time edge is ≥ 3 or ≥ 5, with flat and edge-proportional stakes, and record price-aware CLV and returns (D5, next PR). These are hypothetical positions, analysis only.
 - **The paid gate is now justified:** The Odds API 2020–25 openers and paths (about $119, one month) would add four seasons to a result that has four. It goes to Jack.
-- **Nothing on the site changes.** `/research` will get an MS-068 card with these results labelled as analysis.
+- **Nothing on the site changes.** `/research` will get an MS-068 card with these results labeled as analysis.
 
 **Consequences.** This is the first market study with a positive, pre-registered, multi-season result, but it's about timing, not a betting edge yet. CLV is the robust part. The forward paper test and more seasons of openers decide whether any of it is profit.
 
@@ -2140,7 +2140,7 @@ Unchanged:
 **Decision.**
 
 - **Use:** FTN data may feed models and appear on the site, attributed "FTN Data via nflverse".
-- **Licence of derived values:** values derived from FTN data (player values) are published under CC-BY-SA 4.0, as share-alike requires, and say so where they appear.
+- **License of derived values:** values derived from FTN data (player values) are published under CC-BY-SA 4.0, as share-alike requires, and say so where they appear.
 - **Raw data:** raw FTN tables are never republished.
 - **Code:** `data_licenses.py` gains a `share-alike` class, and FTN loaders are no longer forbidden in product code. ESPN's hand-copied article tables stay research only.
 
@@ -2195,7 +2195,7 @@ The first `place-openers` run placed 13 positions using first quotes from 2026-1
   - So the shrunk values are right for the model, but they don't describe a season. Charting-based WAR (Mahomes at 3–4) is descriptive.
 - **A descriptive season value exists.** A one-season plus-minus with the QB penalty that cross-validation prefers (λ 300; every other group prefers 3000) puts 2025's best QBs at 3–4 WAR: Stafford, Maye, Allen, Mahomes.
 - **Replacement level is too high.** Backups are shrunk toward average, so QB replacement is about −0.006 per play. Their raw EPA per dropback is 0.15–0.18 below the starters'.
-- **Tagovailoa is a window artefact.** The window weights 2023–25 equally. His 2024 was +0.221 EPA per dropback and his 2025 +0.030; by 2025 season value he ranks 18th of 42.
+- **Tagovailoa is a window artifact.** The window weights 2023–25 equally. His 2024 was +0.221 EPA per dropback and his 2025 +0.030; by 2025 season value he ranks 18th of 42.
 - **Deviation:** the pre-registration promised variant C3b (the QB term replaced by player value) as a reported result. The runner didn't compute it. It is added to MS-067b.
 - **Next: MS-067b, pre-registered before it runs.** Two published values per player:
   - a season value (one season, a cross-validated penalty per group, replacement from actual backups);
@@ -2225,7 +2225,7 @@ The first `place-openers` run placed 13 positions using first quotes from 2026-1
 
   Levels follow the card's own status, never the interval alone. A result withdrawn after checks (A1, C2) stays at 1 even though its interval excludes zero.
 
-- **Shared maths.** `standardErrorFromInterval`, `minimumDetectableEffect` and `sampleMultiplier` join the quant core in both languages, held to the fixture (68 cases).
+- **Shared math.** `standardErrorFromInterval`, `minimumDetectableEffect` and `sampleMultiplier` join the quant core in both languages, held to the fixture (68 cases).
 - **Standing rule.** Every new addendum states the effect worth finding, its noise, the sample it needs, and whether the window can reach it (`research/PREREGISTRATION.md`, after Addendum X).
 
 **Result on today's cards:**
@@ -2263,7 +2263,7 @@ The first `place-openers` run placed 13 positions using first quotes from 2026-1
 - **Not confirmed:** 3 (MS-057, C2, A1).
 - **Waiting:** 6 (R2w, and five MS-068 claims on its CLV and opener results).
 - **Best-of-N null:** the best of 67 null tests typically reaches t ≈ 2.3, and 3.2 one time in twenty. That supports ADR-092's t ≥ 3 bar for a strong discovery.
-- **Systems catalogues:** neither best system beats the null. F8 has t 1.08 against a median of 1.50 for the best of 10; MS-068's system 1 has t ≈ 1.76 against a 95th percentile of 2.44 for the best of 7.
+- **Systems catalogs:** neither best system beats the null. F8 has t 1.08 against a median of 1.50 for the best of 10; MS-068's system 1 has t ≈ 1.76 against a 95th percentile of 2.44 for the best of 7.
 
 **Consequences.**
 
@@ -2301,11 +2301,11 @@ The first `place-openers` run placed 13 positions using first quotes from 2026-1
 - No strategy's defensible hit rate reaches break-even, so even "Kelly at the defensible rate" is 0 everywhere. Sizing at the raw record would stake up to the 2% cap on short hot streaks (F5, F10), which is the point of showing both.
 - The bootstrap assumes the future looks like this season's weeks. The page says it shows luck within the record, not a forecast.
 
-## ADR-098 — MS-073: no favourite–longshot bias detected at the NFL close; Shin stays (2026-12-21)
+## ADR-098 — MS-073: no favorite–longshot bias detected at the NFL close; Shin stays (2026-12-21)
 
 **Context.**
 
-- **Origin:** one of the two quant notes behind Phase 17 (ADR-090) names the favourite–longshot bias as the commonest mispricing in betting markets, where longshots are overpriced and favourites underpriced.
+- **Origin:** one of the two quant notes behind Phase 17 (ADR-090) names the favorite–longshot bias as the commonest mispricing in betting markets, where longshots are overpriced and favorites underpriced.
 - **What MarketScope assumed:** the fair-value engine devigs with Shin (MS-053). Shin assumes that margin sits more heavily on the longshot, but MarketScope had never checked whether NFL closing prices are calibrated across the range.
 
 **Decision and result.** Addendum Y was pre-registered and merged (#135) before any price was joined to a result. The runner (`run_longshot.py`) was committed before its first run.
@@ -2314,10 +2314,10 @@ The first `place-openers` run placed 13 positions using first quotes from 2026-1
   - 1.030 in 2016–22 (1,895 games; season-block 0.947 to 1.118): no claim.
   - 1.035 in 2023–26 (1,075 games; week-block 0.879 to 1.215).
   - Discovery made no claim, so confirmation is a second estimate, not a test.
-  - Favourites priced at 75% won about 75.5% of the time. Any bias is smaller than the study could detect (a slope change of about 0.18).
+  - Favorites priced at 75% won about 75.5% of the time. Any bias is smaller than the study could detect (a slope change of about 0.18).
 - **Descriptive results:**
   - **Devig methods:** Shin and power fit results slightly better than proportional devig in both periods, within noise. Shin stays the engine's method.
-  - **Price bands:** the 2016–22 bands that looked mispriced (60–70% favourites short by 5 points, 70–80% over by 4) reversed in 2023–26.
+  - **Price bands:** the 2016–22 bands that looked mispriced (60–70% favorites short by 5 points, 70–80% over by 4) reversed in 2023–26.
   - **Return at the close:** backing every side priced 30% or less lost 16.6% and 6.9%, against 6.6% and 9.8% at fair prices. That is not a strategy.
   - **Ten 2026 venues** (104 games all priced):
     - slopes 1.02–1.11, each interval about ±0.5;

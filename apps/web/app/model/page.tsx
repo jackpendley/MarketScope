@@ -478,7 +478,7 @@ export default async function ModelPage(props: PageProps<"/model">) {
           <>
             <p className="max-w-3xl text-sm text-muted">
               {version} has no one-time test of its own: 2025 was ratings-v1&apos;s test season, so
-              for {version} it is a labelled re-run. Its evaluation records, paired by game against
+              for {version} it is a labeled re-run. Its evaluation records, paired by game against
               the version it builds on (negative favors {version}):
             </p>
             <ValidationRecords runs={runs} version={version} />

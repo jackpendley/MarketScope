@@ -5,7 +5,7 @@
 MarketScope collects NFL odds from five sportsbooks four times a day and stores every observation, so line history can be replayed exactly. It also keeps minute-level line history for the market makers (Pinnacle, Circa, Bookmaker.eu), retail books and exchanges, to study how the market moves. Next to the market it builds its own football model:
 
 - opponent-adjusted offense, defense and special-teams ratings with uncertainty
-- a labelled model line and win probability for every game
+- a labeled model line and win probability for every game
 - simulated playoff odds
 - an immutable live forward test
 - pre-registered research that publishes its null results
@@ -18,7 +18,7 @@ It is an analytics and education project, not a picks service.
 
 1. **Ingestion that cannot quietly lose data.** Idempotent, budget-guarded, transactional jobs. Partial imports are recorded as partial. Health is judged by gaps, not by whether a job ran. The importer streams JSON that is too large for a string, and the database backup is proven by a restore check.
 2. **Two measurement errors that made the market look beatable.** Ghost markets in a provider feed and an engine that overstated far-off lines produced positive results. Both were found, corrected against independent data, and the claims withdrawn.
-3. **Reproducible modelling with honest evaluation.** Content-addressed datasets, run records, generated result numbers, a frozen model with a generated feature schema and model card, and pre-registered sensitivity checks, including a permutation null that caught a flaw in my own check.
+3. **Reproducible modeling with honest evaluation.** Content-addressed datasets, run records, generated result numbers, a frozen model with a generated feature schema and model card, and pre-registered sensitivity checks, including a permutation null that caught a flaw in my own check.
 
 Each with the problem, decision, alternative, measured outcome and limitation: [case study](docs/CASE_STUDY.md#three-engineering-stories).
 
@@ -123,7 +123,7 @@ Collecting real odds needs a key from The Odds API in `apps/collector/.env.local
 - Missing data is shown as missing. Nothing is invented or carried forward.
 - "First observed" is not the opening line, and "last observed" is not the closing line.
 - **Point in time everywhere.** Ratings, features and estimates use only data available before the moment they describe, and tests check this.
-- Model output is labelled "model estimate" and shown with its measured error. Predictions are never edited after the fact.
+- Model output is labeled "model estimate" and shown with its measured error. Predictions are never edited after the fact.
 - The displayed rating uses no market inputs. Research is pre-registered, and nulls are published.
 
 ## Documentation

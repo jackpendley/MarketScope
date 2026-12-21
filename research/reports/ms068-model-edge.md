@@ -72,7 +72,7 @@ Every game with an opener, the edge's side at the opener; P(cover) calibrated on
 | 1.0                                                         | 203  | +1.56 (+0.85 to +1.82) | +3.1% (-10.5% to +25.1%) | 0.000  | **claim** |
 | 1.5                                                         | 77   | +2.22 (+1.25 to +3.13) | +1.8% (-11.3% to +21.3%) | 0.000  | **claim** |
 
-## D4: systems catalogue
+## D4: systems catalog
 
 | System                                                                                       | Seasons       | Bets | Cover rate | Return per bet            | CLV (points)           | Holm p |           |
 | -------------------------------------------------------------------------------------------- | ------------- | ---- | ---------- | ------------------------- | ---------------------- | ------ | --------- |
@@ -82,7 +82,7 @@ Every game with an opener, the edge's side at the opener; P(cover) calibrated on
 | 4. Line moved ≥ 1 against the model; close edge still ≥ 3 (bet at the close)                 | 2019–21, 2026 | 126  | 50.0%      | -4.3% (-27.1% to +9.3%)   | –                      | 1.000  | no claim  |
 | 5. Model total vs the opening total ≥ 3 (over/under)                                         | 2019–21       | 192  | 52.4%      | +0.0% (-8.7% to +9.0%)    | +2.31 (+1.87 to +2.74) | 1.000  | no claim  |
 | 6. Primetime underdog with close edge ≥ 2                                                    | 2019–26       | 148  | 53.7%      | +2.6% (-9.2% to +16.3%)   | –                      | 1.000  | no claim  |
-| 7. Favourite of 7+ with close edge ≥ 3 against it                                            | 2019–26       | 114  | 44.6%      | -14.5% (-29.7% to +0.0%)  | –                      | 0.357  | no claim  |
+| 7. Favorite of 7+ with close edge ≥ 3 against it                                             | 2019–26       | 114  | 44.6%      | -14.5% (-29.7% to +0.0%)  | –                      | 0.357  | no claim  |
 | 8. Open edge ≥ 3 and the line then moved ≥ 1 toward it (HINDSIGHT upper bound, not a system) | 2019–21, 2026 | 124  | 62.5%      | +18.7% (+14.4% to +34.0%) | +3.71 (+2.47 to +5.00) | –      | hindsight |
 
 A claim needs the season-block interval above 0 and, within a family, a Holm p ≤ 0.05. Break-even at −110 is a 52.4% cover rate. CLV is not profit: a positive CLV with a negative return is the market moving toward a number that still loses.

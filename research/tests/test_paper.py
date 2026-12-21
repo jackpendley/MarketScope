@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 
 from marketscope_research import paper
-from tests.test_catalogue import BASE
+from tests.test_catalog import BASE
 
 T = pd.Timestamp
 
@@ -52,7 +52,7 @@ def test_selections_cover_every_strategy_shape():
     s = paper.selections(g, history())
     by = {(r.strategy, r.game_id): r for r in s.itertuples()}
     assert by[("wong-V0", "w")].market == "teaser_leg" and by[("wong-V0", "w")].teased_line == -2.0
-    assert ("wong-V1", "w") in by and ("wong-V2", "w") not in by  # home favourite: not a road leg
+    assert ("wong-V1", "w") in by and ("wong-V2", "w") not in by  # home favorite: not a road leg
     assert by[("F3", "w")].side == "LV" and by[("F3", "w")].line == 8.0
     assert {k for k in by if k[1] == "d"} >= {("F1", "d"), ("F2", "d"), ("F7", "d")}
     assert by[("F7", "d")].market == "total" and by[("F7", "d")].side == "under"

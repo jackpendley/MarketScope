@@ -6,12 +6,12 @@
 // season-week, by kickoff then team, 1-2, 3-4, …; a push loses the teaser; priced at TEASER_PRICE.
 
 import type { PaperPositionRow } from "@marketscope/db";
-import catalogue from "./generated/systems-catalogue.json";
+import catalog from "./generated/systems-catalog.json";
 import wong from "./generated/wong-teasers.json";
 
 export const TEASER_PRICE = -125;
 
-export type Group = "Wong teasers" | "System catalogue" | "Model edge at the opener";
+export type Group = "Wong teasers" | "System catalog" | "Model edge at the opener";
 export interface StrategyInfo {
   id: string;
   label: string;
@@ -60,17 +60,17 @@ export const STRATEGIES: readonly StrategyInfo[] = [
     backtest: "descriptive (+3.4% per unit staked)",
     evidence: 1,
   },
-  ...catalogue.systems.map((s) => ({
+  ...catalog.systems.map((s) => ({
     id: s.id,
     label: `${s.id} ${s.label}`,
-    group: "System catalogue" as const,
+    group: "System catalog" as const,
     backtest: s.supported ? "supported" : "no claim",
     evidence: (s.supported ? 2 : 1) as 1 | 2,
   })),
 ];
 const INFO = new Map(STRATEGIES.map((s) => [s.id, s]));
 export const strategyInfo = (id: string): StrategyInfo =>
-  INFO.get(id) ?? { id, label: id, group: "System catalogue", backtest: "–", evidence: 1 };
+  INFO.get(id) ?? { id, label: id, group: "System catalog", backtest: "–", evidence: 1 };
 
 export function profit(price: number): number {
   return price < 0 ? 100 / -price : price / 100;
@@ -168,7 +168,7 @@ export interface StrategySummary {
   clvCount: number;
 }
 
-export function summarise(rows: readonly PaperPositionRow[]): StrategySummary[] {
+export function summarize(rows: readonly PaperPositionRow[]): StrategySummary[] {
   const byStrategy = new Map<string, PaperPositionRow[]>();
   for (const r of rows) byStrategy.set(r.strategy, [...(byStrategy.get(r.strategy) ?? []), r]);
   const order = new Map(STRATEGIES.map((s, i) => [s.id, i]));
@@ -215,7 +215,7 @@ export function equityByDay(rows: readonly PaperPositionRow[]): {
       m.set(strategy, (m.get(strategy) ?? 0) + s.units);
       daily.set(day, m);
     }
-  const strategies = summarise(rows)
+  const strategies = summarize(rows)
     .filter((s) => s.settled > 0)
     .map((s) => s.info.id);
   const running = new Map<string, number>();

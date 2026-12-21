@@ -42,7 +42,7 @@ In-sample margin MAE 9.920 (v1.1 9.967). Margin scale 12.976; season-simulation 
 
 "v1.2 without inactives" is the form of v1.2's estimates made before the inactive lists are out (the daily runs); "v1.1 + inactives" is what the inactive list adds to v1.1 by itself. Reported, not part of the gate.
 
-## 2025 (seen: ratings-v1's one-time test season, a labelled re-run)
+## 2025 (seen: ratings-v1's one-time test season, a labeled re-run)
 
 **2025**
 

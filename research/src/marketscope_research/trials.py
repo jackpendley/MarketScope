@@ -2,11 +2,11 @@
 
 A best result means little without the number of tries behind it. `research/trials_registry.json`
 lists every registered rule that can produce a claim (hand-entered from PREREGISTRATION.md and
-checked against its headings by tests/test_trials.py). This module summarises it for /research:
+checked against its headings by tests/test_trials.py). This module summarizes it for /research:
 
 - tests registered and run, claims made, claims confirmed on held-out data;
 - how many claims a world with no real effects would produce by chance;
-- for the systems catalogues, the best t that N zero-edge systems produce by luck alone.
+- for the systems catalogs, the best t that N zero-edge systems produce by luck alone.
 
     python -m marketscope_research.trials            # writes apps/web/lib/generated/trials-ledger.json
     python -m marketscope_research.trials --check    # fails if the generated file is stale
@@ -45,7 +45,7 @@ def best_of_null(n: int, sims: int = SIMS, seed: int = SEED) -> dict:
     return {"median": round(float(med), 2), "p95": round(float(p95), 2)}
 
 
-def summarise(reg: dict) -> dict:
+def summarize(reg: dict) -> dict:
     tests = reg["tests"]
     run = [t for t in tests if t["run"]]
     claims = [t for t in run if t["claim"]]
@@ -77,7 +77,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="fail if the generated ledger is stale")
     args = ap.parse_args(argv)
-    out = render(summarise(load()))
+    out = render(summarize(load()))
     if args.check:
         if not GENERATED.exists() or json.loads(GENERATED.read_text()) != json.loads(out):
             print(f"{GENERATED} is stale: run python -m marketscope_research.trials", file=sys.stderr)

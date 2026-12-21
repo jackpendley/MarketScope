@@ -42,7 +42,7 @@ season,team,side,coach,effective_date,source_kind,source_url,note
 2019,WAS,offense,=rule,2019-10-07,direct,https://www.theringer.com/nfl/2019/10/7/20902966/jay-gruden-fired-washington-redskins-head-coach-bill-callahan,OC Kevin O'Connell called plays after Gruden was fired
 2019,MIN,defense,Mike Zimmer,,direct,https://www.cbssports.com/nfl/news/george-edwards-unlikely-to-return-as-vikings-dc-could-follow-stefanski-to-cleveland-per-reports,
 2019,CAR,defense,Ron Rivera,,direct,https://www.espn.com/blog/carolina-panthers/post/_/id/31717/david-tepper-ron-rivera-gives-panthers-best-chance-as-defensive-playcaller,
-2019,CAR,defense,=rule,2019-12-03,stint,https://www.espn.com/blog/carolina-panthers/post/_/id/31717/david-tepper-ron-rivera-gives-panthers-best-chance-as-defensive-playcaller,Rivera fired Dec 3; caller afterwards assumed to be DC Eric Washington
+2019,CAR,defense,=rule,2019-12-03,stint,https://www.espn.com/blog/carolina-panthers/post/_/id/31717/david-tepper-ron-rivera-gives-panthers-best-chance-as-defensive-playcaller,Rivera fired Dec 3; caller afterward assumed to be DC Eric Washington
 2019,DEN,defense,Vic Fangio,,direct,https://www.denverbroncos.com/news/as-hc-vic-fangio-moves-to-sideline-to-call-plays-he-ll-use-preseason-to-find-pla,
 2019,ATL,defense,Jeff Ulbrich,2019-11-04,direct,https://www.washingtontimes.com/news/2019/nov/4/quinn-tweaks-atlantas-coaching-staff-coming-out-of/,Quinn gave up calls after the bye; Ulbrich (1st/2nd down) and Raheem Morris (3rd down) shared
 2019,NE,defense,Steve Belichick,,direct,https://www.nbcsportsboston.com/nfl/new-england-patriots/report-steve-belichick-is-patriots-defensive-play-caller/392007/,no DC title 2019-23; reports conflict for 2019
@@ -111,7 +111,7 @@ season,team,side,coach,effective_date,source_kind,source_url,note
 2024,TB,defense,Todd Bowles,,direct,https://www.buccaneers.com/news/tampa-bay-buccaneers-quote-sheet-10-28-24,
 2024,HOU,defense,DeMeco Ryans,,direct,https://spectrumlocalnews.com/tx/south-texas-el-paso/news/2026/10/07/demeco-ryans-takes-over-defensive-play-calling-for-the-0-4-texans,called the defense in his first two seasons
 2024,SEA,defense,Mike Macdonald,,direct,https://www.yakimaherald.com/sports/professional_sports/seahawks/how-seahawks-dc-aden-durde-makes-his-impact-despite-not-calling-plays/article_c9142f9a-3749-599d-85c6-a6be4f8f9e41.html,
-2025,TEN,offense,=rule,2025-10-13,stint,https://www.espn.com/nfl/story/_/id/46137832/nfl-playcallers-32-teams-mike-mcdaniel-sean-mcvay-brian-schottenheimer,Callahan fired; caller afterwards assumed to be the OC
+2025,TEN,offense,=rule,2025-10-13,stint,https://www.espn.com/nfl/story/_/id/46137832/nfl-playcallers-32-teams-mike-mcdaniel-sean-mcvay-brian-schottenheimer,Callahan fired; caller afterward assumed to be the OC
 2025,DET,offense,Dan Campbell,2025-11-08,direct,https://www.espn.com/nfl/story/_/id/46912993/lions-offense-rolls-dan-campbell-takes-play-calling,from Week 10
 2025,TB,defense,Todd Bowles,,direct,https://www.si.com/nfl/buccaneers/onsi/news/will-todd-bowles-give-up-play-calling-for-buccaneers-defense-2026,
 2025,SEA,defense,Mike Macdonald,,direct,https://www.yakimaherald.com/sports/professional_sports/seahawks/how-seahawks-dc-aden-durde-makes-his-impact-despite-not-calling-plays/article_c9142f9a-3749-599d-85c6-a6be4f8f9e41.html,

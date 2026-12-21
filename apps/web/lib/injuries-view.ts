@@ -48,7 +48,7 @@ export function returnText(r: AvailabilityRow): string | null {
         r.returnRate !== null && r.returnRateN !== null && r.returnRateN >= 20
           ? ` · ${pct(r.returnRate)} of ${who} in that spot played the next game`
           : "";
-      return `${missed}eligible, ${designated ? "designated to return (practising)" : "not designated to return"}${odds}`;
+      return `${missed}eligible, ${designated ? "designated to return (practicing)" : "not designated to return"}${odds}`;
     }
     const n = r.gamesUntilEligible;
     return `${missed}eligible after ${n} more game${n === 1 ? "" : "s"}${r.pastRegularSeason ? ", not before the playoffs" : ""}`;

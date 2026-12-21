@@ -60,8 +60,8 @@ def qb_offense_changes(games: pd.DataFrame, starters: pd.DataFrame) -> dict[tupl
 
 
 def v2_flags(variant: str, caller_flags: dict, qb_changes: dict) -> dict:
-    """Season flags (offence changed, defence changed) for a v2 variant. Defence keeps v1's play-caller
-    flag; offence follows the QB ("qb") or the QB or the play-caller ("qb_or_caller")."""
+    """Season flags (offense changed, defense changed) for a v2 variant. Defense keeps v1's play-caller
+    flag; offense follows the QB ("qb") or the QB or the play-caller ("qb_or_caller")."""
     if variant not in VARIANTS:
         raise ValueError(variant)
     keys = set(caller_flags) | set(qb_changes)

@@ -1,5 +1,5 @@
 """MS-068 runner (Addendum X): model edge vs the close and the opener, sizing, a line-movement model and a
-systems catalogue, 2016-2026 -> reports/ms068-model-edge.md. Read-only.
+systems catalog, 2016-2026 -> reports/ms068-model-edge.md. Read-only.
 
     (once) cd apps/football && PYTHONPATH=src .venv/bin/python -m marketscope_football.ratings.export_margins
     cd research && PYTHONPATH=src STUDY_DATABASE_URL=... .venv/bin/python -m marketscope_research.run_ms068
@@ -239,7 +239,7 @@ def d4(df: pd.DataFrame) -> list:
     sel = (cl["edge_close"].abs() >= 2) & dog & (cl["primetime"] > 0)
     add("6. Primetime underdog with close edge ≥ 2", cl[sel], "close_line", side_c[sel], "2019–26")
     sel = ((cl["close_line"] >= 7) & (cl["edge_close"] <= -3)) | ((cl["close_line"] <= -7) & (cl["edge_close"] >= 3))
-    add("7. Favourite of 7+ with close edge ≥ 3 against it", cl[sel], "close_line", side_c[sel], "2019–26")
+    add("7. Favorite of 7+ with close edge ≥ 3 against it", cl[sel], "close_line", side_c[sel], "2019–26")
     toward = s_o * (op["close_line"] - op["open_line"]) >= 1
     sel = (op["edge_open"].abs() >= 3) & toward
     add("8. Open edge ≥ 3 and the line then moved ≥ 1 toward it (HINDSIGHT upper bound, not a system)", op[sel],
@@ -327,7 +327,7 @@ def main() -> None:
           "|---|---|---|---|---|---|"]
     for r in r_d3["rows"]:
         L.append(f"| {r['m']} | {r['n']} | {ci(r, 2)} | {ci(r['ret'], pct=True)} | {r['holm']:.3f} | {claim(r, r['holm'])} |")
-    L += ["", "## D4: systems catalogue", "",
+    L += ["", "## D4: systems catalog", "",
           "| System | Seasons | Bets | Cover rate | Return per bet | CLV (points) | Holm p | |", "|---|---|---|---|---|---|---|---|"]
     for r in r4:
         L.append(f"| {r['name']} | {r['span']} | {r['n']} | {r['cover']:.1%} | {ci(r, pct=True)} | "

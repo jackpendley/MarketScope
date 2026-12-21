@@ -24,7 +24,7 @@ Inputs (what differs from ratings-v1.1; everything else is v1.1's):
 2. Sleeper's QB1: for a game estimated at time t, Sleeper's QB at depth order 1 for the team in the
    latest Sleeper poll at or before t (ignored if that poll is more than SLEEPER_MAX_AGE_HOURS old)
    replaces the nflverse chart's QB1 in R6 when that Sleeper state was first seen after the nflverse
-   chart's timestamp. R6's conditions for an override then apply unchanged (available, and practised
+   chart's timestamp. R6's conditions for an override then apply unchanged (available, and practiced
    if the report has no game status yet).
 3. ESPN statuses (availability, QBs and non-QBs): for a game estimated at t, each player's ESPN entry
    in the latest ESPN poll at or before t (ignored if more than ESPN_MAX_AGE_HOURS old), counted only
@@ -55,10 +55,10 @@ Gates and display:
 8. Gate 1, before going live (run once, after the fit): the full walk-forward harness reproduces the
    fitted layer, and on 2023-24, paired against ratings-v1.1, Δ margin MAE <= 0 AND Δ log loss <= 0.
    Optimistic by construction (the pieces were chosen there), so it can only stop v1.2, never prove
-   it. Reported beside it, labelled: 2025 (seen) and 2026 to date (retrospective).
+   it. Reported beside it, labeled: 2025 (seen) and 2026 to date (retrospective).
    If gate 1 fails, v1.2 is published as a null and not run live.
 9. Live: from the first run after the fit, v1.2 estimates are appended beside v1's and v1.1's, with
-   the injuries breakdown. The site keeps showing ratings-v1.1; v1.2 is labelled a candidate on /model.
+   the injuries breakdown. The site keeps showing ratings-v1.1; v1.2 is labeled a candidate on /model.
 10. Gate 2, the switch: once at least FORWARD_GAMES forward-test games have estimates from both v1.1
     and v1.2 made before kickoff, and are final, v1.2 becomes the shown version if Δ margin MAE <=
     MAX_D_MARGIN_MAE and Δ log loss <= MAX_D_LOG_LOSS against v1.1 on those games (non-inferiority:

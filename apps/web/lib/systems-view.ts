@@ -1,8 +1,8 @@
 // View model for /systems (MS-044). The numbers come from research/src/marketscope_research/run_systems.py,
 // which writes lib/generated/wong-teasers.json; this page never computes results itself.
-// Everything here is a hypothetical backtest on closing lines, labelled as such on the page.
+// Everything here is a hypothetical backtest on closing lines, labeled as such on the page.
 
-import catalogue from "./generated/systems-catalogue.json";
+import catalog from "./generated/systems-catalog.json";
 import data from "./generated/wong-teasers.json";
 
 export const REPORT =
@@ -46,7 +46,7 @@ export function y2026(source: (typeof Y2026_SOURCES)[number], variant: VariantKe
   return data.y2026[`${source}|${variant}` as keyof typeof data.y2026];
 }
 
-/** The F1–F10 catalogue (Addendum F), from run_catalogue.py. */
-export const CATALOGUE = catalogue;
-export const CATALOGUE_REPORT =
-  "https://github.com/jackpendley/MarketScope/blob/main/research/reports/systems-catalogue.md";
+/** The F1–F10 catalog (Addendum F), from run_catalog.py. */
+export const CATALOG = catalog;
+export const CATALOG_REPORT =
+  "https://github.com/jackpendley/MarketScope/blob/main/research/reports/systems-catalog.md";

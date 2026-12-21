@@ -30,7 +30,7 @@ def test_forward_metrics_follow_the_site_scorecard_definitions():
     assert m["margin_vs_close"]["close"] == pytest.approx((abs(2.5 - 4) + abs(1.0 + 3)) / 2)
     assert m["brier_vs_close"]["model"] == pytest.approx(((0.6 - 1) ** 2 + (0.55 - 0) ** 2) / 2)
     assert m["total_vs_close"]["games"] == 2
-    assert m["favourite_won"] == {"won": 1, "decided": 2}  # the tie (c) is not decided
+    assert m["favorite_won"] == {"won": 1, "decided": 2}  # the tie (c) is not decided
     assert m["margin_vs_close"]["ci"] is None and m["calibration"] is None  # too few games
 
 

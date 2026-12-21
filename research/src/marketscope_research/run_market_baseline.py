@@ -87,7 +87,7 @@ def section(r: ExperimentResult, headline: str) -> str:
     if r.forward_scores is not None:
         out += ["", "### Forward check (live weeks ≥ 6)", "", scores_md(r.forward_scores, "constant")]
     else:
-        out += ["", f"Forward check (live weeks ≥ 6): pending, {r.forward_games} games labelled "
+        out += ["", f"Forward check (live weeks ≥ 6): pending, {r.forward_games} games labeled "
                 f"(needs {design.MIN_FORWARD_GAMES})."]
     return "\n".join(out)
 
@@ -158,8 +158,8 @@ reproduce with `research/src/marketscope_research/run_market_baseline.py`. Data 
 - One season, five weeks of imported history and one test week (15 games): CIs are wide and a single week can be atypical.
 - The positive rate drifts upward by week, so any fixed base rate is miscalibrated on later weeks.
 - Imported snapshots are derived from change logs (ADR-026); live snapshots come from a different book mix. The forward
-  check measures transfer between them once enough live games are labelled.
-- These models describe market behaviour. Predicting a line move is not evidence of profitable betting after the vig.
+  check measures transfer between them once enough live games are labeled.
+- These models describe market behavior. Predicting a line move is not evidence of profitable betting after the vig.
 """
     with open(args.out, "w") as fh:
         fh.write(report)

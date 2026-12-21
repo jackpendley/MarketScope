@@ -116,7 +116,7 @@ class UnitFilter:
         return -0.5 * (LOG_2PI + math.log(F) + v * v / F)
 
     def ratings(self) -> dict[str, np.ndarray]:
-        """Offense and defense units centred on the league (mean absorbed), with standard errors."""
+        """Offense and defense units centered on the league (mean absorbed), with standard errors."""
         n = self.n
         off, dfn = self.x[:n], self.x[n:2 * n]
         sd = np.sqrt(np.diag(self.P))

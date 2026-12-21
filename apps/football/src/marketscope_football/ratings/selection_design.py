@@ -11,7 +11,7 @@ validation score optimistic by construction; the 2025 test (run once, after the 
 honest estimate. Ten candidates are tested, so about one could pass (1)+(2) by chance; the joint
 2025 test guards against that too.
 
-Features are home minus away (positive = favours the home team unless stated). Expected sign is
+Features are home minus away (positive = favors the home team unless stated). Expected sign is
 the sign of the coefficient if the factor works as the literature suggests.
 """
 

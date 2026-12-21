@@ -269,7 +269,7 @@ def main() -> None:
               "val": paired(predict(val_s, base_cols, b0s, ref, dist, sigma),
                             predict(val_s, base_cols + ["qb_caller_new_diff"], bs, "sourced", dist, sigma), ref)}
 
-    # Part B: the close and v1.1 in the games the candidates describe (2016-24; 2025 labelled seen).
+    # Part B: the close and v1.1 in the games the candidates describe (2016-24; 2025 labeled seen).
     sf = side_frame(X, games, tf)
     sf = sf[sf["close"].notna()]
     hist, s25 = sf[sf["season"].between(2016, 2024)], sf[sf["season"] == 2025]
@@ -319,7 +319,7 @@ def main() -> None:
     for r in rows:
         if r["sub"] is not None:
             L.append(f"| {r['name']} | {r['touched']} | {fmt(r['sub'], 'margin_mae', 3)} | {fmt(r['sub'], 'log_loss', 4)} |")
-    L += ["", "2025 (seen: ratings-v1's one-time test season) and 2026 to date (retrospective), labelled, not tests:", "",
+    L += ["", "2025 (seen: ratings-v1's one-time test season) and 2026 to date (retrospective), labeled, not tests:", "",
           "| Candidate | 2025 Δ MAE | 2025 Δ log loss | 2026 Δ MAE | 2026 Δ log loss |", "|---|---|---|---|---|"]
     for r in rows:
         L.append(f"| {r['name']} | {fmt(r['res']['seen'], 'margin_mae', 3)} | {fmt(r['res']['seen'], 'log_loss', 4)} | "

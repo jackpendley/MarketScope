@@ -91,7 +91,7 @@ def test_structures_and_scoring():
 
 
 def test_ms068_quarter_kelly_is_the_shared_kelly():
-    """MS-068's registered vectorised stake (ADR-089) agrees with the shared core."""
+    """MS-068's registered vectorized stake (ADR-089) agrees with the shared core."""
     import numpy as np
 
     from marketscope_research import ms068

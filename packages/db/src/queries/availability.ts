@@ -36,7 +36,7 @@ export type AvailabilityRow = {
   qbRole: string | null;
   qbRating: number | null;
   significant: boolean;
-  /** Points he is worth when he plays (group weight x role); null for QBs and unmodelled groups. */
+  /** Points he is worth when he plays (group weight x role); null for QBs and unmodeled groups. */
   valueWhenPlaying: number | null;
   /** Injured reserve: share of players in his situation (2022 on) who played the next game, and n. */
   returnRate: number | null;

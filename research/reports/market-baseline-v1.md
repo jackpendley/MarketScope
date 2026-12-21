@@ -117,7 +117,7 @@ At the validation-chosen threshold p ≥ 0.155, logistic regression flags 120 te
 | missingindicator_abs_move_24h | +0.079      |
 | abs_move_6h                   | +0.076      |
 
-Forward check (live weeks ≥ 6): pending, 13 games labelled (needs 15).
+Forward check (live weeks ≥ 6): pending, 13 games labeled (needs 15).
 
 ## 2. Direction, given a move (toward the home side vs the away side)
 
@@ -166,12 +166,12 @@ Chosen L2 strength C on validation: logistic = 0.01, logistic + Pinnacle = 3.0.
 | consensus                 | +0.038      |
 | outlier_dev               | -0.003      |
 
-Forward check (live weeks ≥ 6): pending, 4 games labelled (needs 15).
+Forward check (live weeks ≥ 6): pending, 4 games labeled (needs 15).
 
 ## Limitations
 
 - One season, five weeks of imported history and one test week (15 games): CIs are wide and a single week can be atypical.
 - The positive rate drifts upward by week, so any fixed base rate is miscalibrated on later weeks.
 - Imported snapshots are derived from change logs (ADR-026); live snapshots come from a different book mix. The forward
-  check measures transfer between them once enough live games are labelled.
-- These models describe market behaviour. Predicting a line move is not evidence of profitable betting after the vig.
+  check measures transfer between them once enough live games are labeled.
+- These models describe market behavior. Predicting a line move is not evidence of profitable betting after the vig.

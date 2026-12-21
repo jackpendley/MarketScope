@@ -36,7 +36,7 @@ def aliases() -> dict[str, str]:
 
 def overrides() -> dict[str, str]:
     """game_id -> venue_key where nflverse's stadium is wrong (e.g. international games
-    labelled with the home team's own stadium)."""
+    labeled with the home team's own stadium)."""
     return {o["game_id"]: o["venue_key"] for o in read_csv("venue_overrides.csv")}
 
 

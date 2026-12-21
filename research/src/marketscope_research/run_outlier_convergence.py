@@ -80,15 +80,15 @@ def main() -> None:
     )
     mismatches = int((~np.isclose(merged["py_consensus"], merged["consensus"], equal_nan=False)).sum())
 
-    labelled = label_outcomes(events, consensus, kickoffs)
+    labeled = label_outcomes(events, consensus, kickoffs)
     any_move, eligible = unconditional_move_rate(consensus, kickoffs)
-    r = summarize(labelled, any_move, eligible)
+    r = summarize(labeled, any_move, eligible)
 
     # Exploratory (not pre-registered): direction among moves, per source and per book.
-    labelled["source"] = labelled["event_id"].map(spreads.groupby("event_id")["source"].first())
-    share, (share_lo, share_hi), n_moved = toward_share_among_moved(labelled)
-    by_source = breakdown_md(breakdown(labelled, "source"), "Source")
-    by_book = breakdown_md(breakdown(labelled, "bookmaker_key"), "Diverging book")
+    labeled["source"] = labeled["event_id"].map(spreads.groupby("event_id")["source"].first())
+    share, (share_lo, share_hi), n_moved = toward_share_among_moved(labeled)
+    by_source = breakdown_md(breakdown(labeled, "source"), "Source")
+    by_book = breakdown_md(breakdown(labeled, "bookmaker_key"), "Diverging book")
 
     try:
         commit = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], text=True).strip()

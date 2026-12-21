@@ -129,7 +129,7 @@ def test_the_summary_counts_unrun_primaries_with_p_one():
 
     recorded = {"MS-043 S1": {"p": 0.0001, "value": 0.7, "low": 0.6, "high": 0.8, "claimed": True},
                 "MS-050 J2": {"p": 0.02, "value": 0.01, "low": 0.001, "high": 0.02, "claimed": True}}
-    rows, survives = cs.summarise(recorded)
+    rows, survives = cs.summarize(recorded)
     assert len(rows) == len(cs.FAMILY) == 18
     assert survives["MS-043 S1"]  # 0.0001 < 0.05 / 18
     assert not survives["MS-050 J2"]  # 0.02 > 0.05 / 17: unrun primaries still count
@@ -146,7 +146,7 @@ def test_a_two_interval_primary_shows_both_intervals(tmp_path):
     import json
     recorded = json.loads(path.read_text())
     assert recorded["MS-055b alternates"]["direct"] == {"value": -0.062, "low": -0.075, "high": -0.048, "n": 1786}
-    rows, _ = cs.summarise(recorded)
+    rows, _ = cs.summarize(recorded)
     row = next(r for r in rows if r[1].startswith("alternates"))
     assert row[3].startswith("engine +0.0360") and "direct −0.0620".replace("−", "-") in row[3]
     assert row[5] == "no claim" and row[6] == "–"

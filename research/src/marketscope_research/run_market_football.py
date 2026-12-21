@@ -72,7 +72,7 @@ def section(r: FootballResult) -> str:
     if r.forward_scores is not None:
         out += ["", "### Forward check (live weeks ≥ 6)", "", scores_md(r.forward_scores, design_football.PRIMARY_REFERENCE)]
     else:
-        out += ["", f"Forward check (live weeks ≥ 6): pending, {r.forward_games} games labelled "
+        out += ["", f"Forward check (live weeks ≥ 6): pending, {r.forward_games} games labeled "
                 f"(needs {design.MIN_FORWARD_GAMES})."]
     return "\n".join(out)
 
@@ -90,8 +90,8 @@ def main() -> None:
     df = add_football(df, fb)
     move, direction = run_move_football(df), run_direction_football(df)
     commit = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], text=True).strip()
-    labelled = df[df["moved"].notna() & df["split"].isin(["train", "validation", "test"])]
-    missing = labelled[COLUMNS].isna().mean().rename("missing").to_frame()
+    labeled = df[df["moved"].notna() & df["split"].isin(["train", "validation", "test"])]
+    missing = labeled[COLUMNS].isna().mean().rename("missing").to_frame()
 
     def line(r: FootballResult, label: str) -> str:
         row = r.test_scores.set_index("model").loc[design_football.PRIMARY_MODEL]
@@ -127,7 +127,7 @@ games that kicked off at least 36 h before t; a forecast at lead N days only fro
 everything usable after t and checks that no feature changes. Implementation detail fixed before fitting: a starter's
 average uses up to three of his team's games before its latest one (at least one), so weeks 2–3 are covered.
 
-Share of labelled rows (train, validation, test) where each feature is missing (imputed with the median plus a missing
+Share of labeled rows (train, validation, test) where each feature is missing (imputed with the median plus a missing
 indicator, as in v1):
 
 {md_table(missing, {"missing": "pct"})}
@@ -146,7 +146,7 @@ indicator, as in v1):
   "not detectable with this much data", not "no effect".
 - The direction result is not independent of R4's exploratory finding on the same weeks (the consensus drifted toward
   the ratings), and the injury feature is related to R2w.
-- These models describe market behaviour. Predicting a line move is not evidence of profitable betting after the vig.
+- These models describe market behavior. Predicting a line move is not evidence of profitable betting after the vig.
 """
     with open(args.out, "w") as fh:
         fh.write(report)

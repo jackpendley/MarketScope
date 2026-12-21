@@ -90,9 +90,9 @@ def unconditional_move_rate(consensus: pd.DataFrame, kickoffs: pd.Series) -> tup
     return (moved / eligible if eligible else float("nan")), eligible
 
 
-def game_clustered_ci(labelled: pd.DataFrame, seed: int = 2026) -> tuple[float, float]:
+def game_clustered_ci(labeled: pd.DataFrame, seed: int = 2026) -> tuple[float, float]:
     """95% bootstrap CI for the 'toward' rate, resampling games with replacement."""
-    scored = labelled[labelled["outcome"] != "no_horizon"]
+    scored = labeled[labeled["outcome"] != "no_horizon"]
     games = scored["event_id"].unique()
     if len(games) < 2:
         return (float("nan"), float("nan"))
@@ -124,19 +124,19 @@ class StudyResult:
     conclusive: bool
 
 
-def summarize(labelled: pd.DataFrame, any_move_rate: float, baseline_eligible: int) -> StudyResult:
-    scored = labelled[labelled["outcome"] != "no_horizon"]
+def summarize(labeled: pd.DataFrame, any_move_rate: float, baseline_eligible: int) -> StudyResult:
+    scored = labeled[labeled["outcome"] != "no_horizon"]
     counts = scored["outcome"].value_counts()
     games = scored["event_id"].nunique()
     return StudyResult(
-        events_total=len(labelled),
+        events_total=len(labeled),
         events_scored=len(scored),
         games_scored=games,
         toward=int(counts.get("toward", 0)),
         away=int(counts.get("away", 0)),
         none=int(counts.get("none", 0)),
         toward_rate=float((scored["outcome"] == "toward").mean()) if len(scored) else float("nan"),
-        ci=game_clustered_ci(labelled),
+        ci=game_clustered_ci(labeled),
         any_move_rate=any_move_rate,
         baseline_eligible=baseline_eligible,
         chance_toward_rate=any_move_rate / 2 if any_move_rate == any_move_rate else float("nan"),
@@ -147,12 +147,12 @@ def summarize(labelled: pd.DataFrame, any_move_rate: float, baseline_eligible: i
 # ---- Exploratory robustness checks (added after v1 results; NOT pre-registered) ---------------
 
 
-def toward_share_among_moved(labelled: pd.DataFrame, seed: int = 2026) -> tuple[float, tuple[float, float], int]:
+def toward_share_among_moved(labeled: pd.DataFrame, seed: int = 2026) -> tuple[float, tuple[float, float], int]:
     """Among events where the consensus moved, the share that moved toward the book, with a
     game-clustered 95% bootstrap CI. Under "divergence carries no directional information"
     the share is 50%. This conditions away the confound that divergences occur while
     markets are already moving, which inflates the unconditional chance baseline."""
-    moved = labelled[labelled["outcome"].isin(["toward", "away"])].reset_index(drop=True)
+    moved = labeled[labeled["outcome"].isin(["toward", "away"])].reset_index(drop=True)
     if moved.empty:
         return float("nan"), (float("nan"), float("nan")), 0
     share = float((moved["outcome"] == "toward").mean())
@@ -169,9 +169,9 @@ def toward_share_among_moved(labelled: pd.DataFrame, seed: int = 2026) -> tuple[
     return share, (float(lo), float(hi)), len(moved)
 
 
-def breakdown(labelled: pd.DataFrame, by: str) -> pd.DataFrame:
+def breakdown(labeled: pd.DataFrame, by: str) -> pd.DataFrame:
     """Outcome counts and rates per group (e.g. source or bookmaker), scored events only."""
-    scored = labelled[labelled["outcome"] != "no_horizon"]
+    scored = labeled[labeled["outcome"] != "no_horizon"]
     table = scored.pivot_table(index=by, columns="outcome", values="event_id", aggfunc="count", fill_value=0)
     for col in ("toward", "away", "none"):
         if col not in table:

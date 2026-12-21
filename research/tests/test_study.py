@@ -85,8 +85,8 @@ def test_unconditional_move_rate_counts_only_snapshots_with_a_horizon():
 
 def test_summary_is_inconclusive_below_the_minimum_and_ci_is_deterministic():
     c = consensus_frame("g", {0: -3.0, 24: -3.5})
-    labelled = label_outcomes(event(-0.5), c, KICKOFFS)
-    r = summarize(labelled, any_move_rate=0.5, baseline_eligible=10)
+    labeled = label_outcomes(event(-0.5), c, KICKOFFS)
+    r = summarize(labeled, any_move_rate=0.5, baseline_eligible=10)
     assert (r.toward, r.events_scored, r.conclusive, r.chance_toward_rate) == (1, 1, False, 0.25)
     assert np.isnan(r.ci[0])  # one game: no CI
 
@@ -96,10 +96,10 @@ def test_game_clustered_ci_bounds():
     for g in range(20):
         for k in range(3):
             rows.append({"event_id": f"g{g}", "outcome": "toward" if (g + k) % 2 == 0 else "away"})
-    labelled = pd.DataFrame(rows)
-    lo, hi = game_clustered_ci(labelled)
+    labeled = pd.DataFrame(rows)
+    lo, hi = game_clustered_ci(labeled)
     assert 0.0 <= lo <= 0.5 <= hi <= 1.0
-    assert game_clustered_ci(labelled) == (lo, hi)
+    assert game_clustered_ci(labeled) == (lo, hi)
 
 
 from marketscope_research.outlier_convergence import breakdown, toward_share_among_moved
@@ -111,14 +111,14 @@ def test_toward_share_among_moved_ignores_no_change_and_clusters_by_game():
         rows += [{"event_id": f"g{g}", "outcome": "toward", "src": "a"}, {"event_id": f"g{g}", "outcome": "none", "src": "a"}]
         if g % 4 == 0:
             rows.append({"event_id": f"g{g}", "outcome": "away", "src": "b"})
-    labelled = pd.DataFrame(rows)
-    share, (lo, hi), n = toward_share_among_moved(labelled)
+    labeled = pd.DataFrame(rows)
+    share, (lo, hi), n = toward_share_among_moved(labeled)
     assert n == 25 and share == pytest.approx(20 / 25)
     assert lo <= share <= hi <= 1.0
 
 
 def test_breakdown_counts_per_group():
-    labelled = pd.DataFrame(
+    labeled = pd.DataFrame(
         [
             {"event_id": "g1", "outcome": "toward", "src": "a"},
             {"event_id": "g1", "outcome": "away", "src": "a"},
@@ -126,7 +126,7 @@ def test_breakdown_counts_per_group():
             {"event_id": "g3", "outcome": "no_horizon", "src": "b"},
         ]
     )
-    t = breakdown(labelled, "src")
+    t = breakdown(labeled, "src")
     assert t.loc["a", ["events", "games", "toward", "away"]].tolist() == [2, 1, 1, 1]
     assert t.loc["a", "toward_share_of_moves"] == 0.5
     assert t.loc["b", "events"] == 1 and pd.isna(t.loc["b", "toward_share_of_moves"])

@@ -34,7 +34,7 @@ def test_playoff_starts_do_not_count_toward_the_main_qb():
     assert v2.qb_offense_changes(games, st)[(2021, "DEN")] is False
 
 
-def test_variant_flags_keep_defence_and_combine_offence():
+def test_variant_flags_keep_defense_and_combine_offense():
     callers = {(2021, "KC"): (True, True), (2021, "DEN"): (False, False)}
     qbs = {(2021, "KC"): False, (2021, "DEN"): True}
     assert v2.v2_flags("qb", callers, qbs) == {(2021, "KC"): (False, True), (2021, "DEN"): (True, False)}

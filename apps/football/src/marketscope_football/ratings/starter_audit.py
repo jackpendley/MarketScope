@@ -228,7 +228,7 @@ def main() -> None:
          "## Who actually started", "",
          "The actual starter is the QB who took his team's first dropback (play-by-play). nflverse's schedule QB fields, "
          "which ratings-v1 reads as the actual starter, are filled with a projected starter before the game and aren't "
-         "always corrected afterwards:", "",
+         "always corrected afterward:", "",
          *schedule_lines(t), "",
          "## Who starts at QB", "",
          "Share of team-games where the rule names the actual starter. R5 is ratings-v1's rule (ADR-036), run on the "

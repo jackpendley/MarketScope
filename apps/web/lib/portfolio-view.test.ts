@@ -7,7 +7,7 @@ import {
   evaluable,
   STRATEGIES,
   strategyInfo,
-  summarise,
+  summarize,
 } from "./portfolio-view";
 
 let id = 0;
@@ -88,8 +88,8 @@ describe("portfolio view", () => {
     ).toBe(0.8);
   });
 
-  it("summarises record, units, return and CLV per strategy, in catalogue order", () => {
-    const s = summarise([
+  it("summarizes record, units, return and CLV per strategy, in catalog order", () => {
+    const s = summarize([
       row({ strategy: "F2", result: "win", clv: 0.5 }),
       row({ strategy: "F1", result: "loss", clv: -0.5 }),
       row({ strategy: "F1", result: "win", clv: 1.5 }),
