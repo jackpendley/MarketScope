@@ -487,6 +487,7 @@ Jack's decisions:
 - [x] **MS-076c Ratings archive 2003–2015** (ADR-097 amendment; written to production 2026-12-21; seam 0.15 AdjEM in 2016, below 0.002 from 2023): frozen ratings-v1.1 params, filter from 2002; stored 2016+ snapshots unchanged (convergence checked).
 - [x] **MS-076d Projections archive 2003–2015** (ADR-097 amendment): `ingest projections-archive`, units-only replay from 2002, labeled on `/projections`; range-limited replace.
 - [x] **MS-077 Do the ratings find the champion?** (Addendum AB, ADR-099: the champion was top 5 before the playoffs in 15 of 23 seasons, #1 in 2; final #1 in 8 vs Elo 17, because results-based tables count the playoff wins; playoff games within noise across models). A pre-registered addendum: a descriptive champion rank by checkpoint against benchmarks; the predictive endpoints (all playoff games, and bracket P(champion) from pre-playoff ratings) with a power statement; diagnostics feed candidate factors only through the gates.
+- [ ] **MS-078 Backup-QB games in the rating filters** (pre-registered in `ratings/design_ms078.py` before any computation): down-weight unit observations from team-games the established QB didn't start (K1 all, K2 the last two regular-season weeks); rolling origin 2019–26 against ratings-v1.1; kept only for a new pre-registered version. Runner and results next.
 
 ## Out of scope until the core works
 
