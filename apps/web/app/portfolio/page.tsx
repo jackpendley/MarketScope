@@ -5,6 +5,7 @@ import { listPaperPositions, paperSeasons, type PaperPositionRow } from "@market
 import { formatPoint } from "@marketscope/shared";
 import { DataUnavailable, Notice } from "@/components/data-states";
 import { PortfolioCharts } from "@/components/portfolio-charts";
+import { RiskFan } from "@/components/risk-fan";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
 import {
@@ -19,6 +20,16 @@ import {
   TEASER_PRICE,
   type ModeKey,
 } from "@/lib/portfolio-view";
+import {
+  KELLY_CAP,
+  KELLY_FRACTION,
+  MIN_SETTLED,
+  MIN_WEEKS,
+  RESAMPLES,
+  SIZING_LEVEL,
+  strategyRisks,
+  type StrategyRisk,
+} from "@/lib/portfolio-risk";
 import { formatTimestamp } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Paper Portfolio" };
@@ -61,6 +72,10 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
   const counted = rows.filter(evaluable);
   const summaries = summarise(counted);
   const { points, strategies } = equityByDay(counted);
+  const risks = strategyRisks(
+    counted,
+    STRATEGIES.map((s) => s.id),
+  );
   const labels = Object.fromEntries(STRATEGIES.map((s) => [s.id, s.label]));
   const synthetic = rows.some((r) => r.mode === "synthetic");
   const reconstructed = rows.some((r) => r.mode === "reconstructed");
@@ -236,6 +251,8 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
             </p>
           </section>
 
+          <RiskSection risks={risks} />
+
           <section aria-labelledby="positions" className="space-y-2">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="positions" className="text-sm font-medium uppercase tracking-wide text-muted">
@@ -335,5 +352,128 @@ function PositionTable({ title, rows }: { title: string; rows: PaperPositionRow[
         </div>
       )}
     </div>
+  );
+}
+
+const pct = (x: number | null, digits = 1) => (x === null ? "–" : `${(100 * x).toFixed(digits)}%`);
+
+function RiskSection({ risks }: { risks: StrategyRisk[] }) {
+  const fans = risks
+    .filter((r) => r.risk !== null)
+    .map((r) => ({
+      id: r.info.id,
+      label: r.info.label,
+      fan: r.risk!.fan,
+      observed: r.observed,
+      summary:
+        `${r.info.label}: recorded ${signed(r.risk!.observed, 1)} units over ${r.risk!.weeks} weeks. ` +
+        `Resampled, the median ends at ${signed(r.risk!.final.median, 1)}, 90% between ` +
+        `${signed(r.risk!.final.p05, 1)} and ${signed(r.risk!.final.p95, 1)}; ` +
+        `${Math.round(100 * r.risk!.belowStart)}% end below the start.`,
+    }));
+  const initial =
+    fans.find((f) => f.id === "wong-V0")?.id ??
+    [...risks].sort((a, b) => (b.risk?.settled ?? 0) - (a.risk?.settled ?? 0))[0]?.info.id ??
+    "";
+  return (
+    <section aria-labelledby="risk" className="space-y-2">
+      <h2 id="risk" className="text-sm font-medium uppercase tracking-wide text-muted">
+        Sizing and luck (hypothetical)
+      </h2>
+      <p className="max-w-3xl text-sm text-muted">
+        How large a stake each record would justify, and how much of it could be luck. Sizes are
+        quarter-Kelly capped at {pct(KELLY_CAP, 0)} of a bankroll, first at the hit rate observed
+        (shrunk toward 50%), then at the rate the record can defend (the low end of its 95%
+        interval). MarketScope sizes only results confirmed out of sample (level {SIZING_LEVEL} on
+        the{" "}
+        <Link href="/research" className="text-accent underline">
+          evidence ladder
+        </Link>
+        ). No paper strategy is there, so every size it would use is zero. The ranges come from
+        resampling the season&apos;s own weeks {RESAMPLES.toLocaleString("en-US")} times: they show
+        luck within this record, not what the future holds. Analysis only, not betting advice.
+      </p>
+      {fans.length > 0 ? (
+        <RiskFan series={fans} initial={initial} />
+      ) : (
+        <p className="text-sm text-muted">
+          No strategy has enough settled weeks to resample yet (at least {MIN_WEEKS} weeks and{" "}
+          {MIN_SETTLED} results).
+        </p>
+      )}
+      <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
+        <table className="w-full min-w-[860px] text-sm">
+          <caption className="sr-only">Hypothetical sizing and bootstrap range by strategy</caption>
+          <thead>
+            <tr className="text-left text-xs text-muted">
+              <th scope="col" className="px-4 py-2 font-medium">
+                Strategy
+              </th>
+              <th scope="col" className="px-3 py-2 text-right font-medium">
+                Hit rate (break-even)
+              </th>
+              <th scope="col" className="px-3 py-2 text-right font-medium">
+                Defensible rate
+              </th>
+              <th scope="col" className="px-3 py-2 text-right font-medium">
+                ¼-Kelly at record
+              </th>
+              <th scope="col" className="px-3 py-2 text-right font-medium">
+                ¼-Kelly defensible
+              </th>
+              <th scope="col" className="px-3 py-2 text-right font-medium">
+                Sized
+              </th>
+              <th scope="col" className="px-3 py-2 text-right font-medium">
+                Units, 90% range
+              </th>
+              <th scope="col" className="px-3 py-2 text-right font-medium">
+                Worst drawdown (1 in 20)
+              </th>
+              <th scope="col" className="px-3 py-2 text-right font-medium">
+                Ends below start
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {risks.map((r) => (
+              <tr key={r.info.id} className="border-t border-line/60">
+                <th scope="row" className="px-4 py-2 text-left font-normal">
+                  {r.info.label}
+                </th>
+                <td className="px-3 py-2 text-right tabular-nums">
+                  {pct(r.sizing.wins / r.sizing.decided)}{" "}
+                  <span className="text-xs text-muted">({pct(r.sizing.breakEven)})</span>
+                </td>
+                <td className="px-3 py-2 text-right tabular-nums">{pct(r.sizing.defensible)}</td>
+                <td className="px-3 py-2 text-right tabular-nums">{pct(r.sizing.atRecord)}</td>
+                <td className="px-3 py-2 text-right tabular-nums">{pct(r.sizing.atDefensible)}</td>
+                <td className="px-3 py-2 text-right tabular-nums">{pct(r.sizing.sized)}</td>
+                <td className="px-3 py-2 text-right tabular-nums">
+                  {r.risk
+                    ? `${signed(r.risk.final.p05, 1)} to ${signed(r.risk.final.p95, 1)}`
+                    : "too few"}
+                </td>
+                <td className="px-3 py-2 text-right tabular-nums">
+                  {r.risk
+                    ? `${r.risk.drawdown.p95.toFixed(1)} (recorded ${r.risk.observedDrawdown.toFixed(1)})`
+                    : "–"}
+                </td>
+                <td className="px-3 py-2 text-right tabular-nums">
+                  {r.risk ? pct(r.risk.belowStart, 0) : "–"}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-xs text-subtle">
+        Hit rate counts decided results (pushes left out); break-even comes from the prices taken
+        (teasers at {TEASER_PRICE}). The defensible rate is the Wilson 95% lower bound. Ranges need
+        at least 4 weeks and 20 settled results. Weeks are resampled whole, because positions in one
+        week share news, weather and market moves. ¼-Kelly is {KELLY_FRACTION} of the full Kelly
+        fraction.
+      </p>
+    </section>
   );
 }

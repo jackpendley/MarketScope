@@ -2270,3 +2270,33 @@ The first `place-openers` run placed 13 positions using first quotes from 2026-1
 - Every new addendum adds its rules to the registry in the same PR as the addendum.
 - Every report that settles a rule updates its verdict in the PR that adds the report.
 - The MS-068 claims are correlated (all are the market moving toward the model's opener-time view), so they are less than five independent results. The forward paper test decides them.
+
+## ADR-096 — Sizing and risk as hypothetical analysis; the `/methods` calculator (MS-072) (2026-12-21)
+
+**Context.** Both quant notes (ADR-090) end with sizing: fractional Kelly at an edge you can defend, caps, and a simulation of how bad the luck can get. MarketScope reported flat paper units and one drawdown, and had no way to show what a record would justify or how much of it could be chance. Jack chose "research plus a calculator" (2026-12-20).
+
+**Decision.**
+
+- **`apps/web/lib/portfolio-risk.ts`** (pure, unit-tested) computes, per paper strategy, from the same counted rows as the summaries (ADR-089's placement rule):
+  - **Sizing:** quarter-Kelly capped at 2% (MS-068's E3 rule, `kelly()` from the quant core):
+    - at the record, with the hit rate shrunk by Beta(2, 2);
+    - at the defensible rate, the Wilson 95% lower bound (`wilsonLower`, added to both quant cores with parity cases).
+    - Break-even comes from the prices actually taken.
+  - **What MarketScope would size:** only strategies at evidence level 4 (ADR-092). Each strategy carries its backtest's level; none is at 4, so every size is 0, and the page says why.
+  - **Luck:** a week-block bootstrap. It draws as many weeks as were played, with replacement, and replays each drawn week whole, because positions in a week share news, weather and moves. It runs 2,000 resamples, seeded (mulberry32, 2026), so the page is stable. It gives the 5th–95th range of final units, the median and 1-in-20 worst drawdown, the share ending below the start, and a fan by week beside the recorded path. It needs at least 4 weeks and 20 settled results.
+- **Computed per request, not by a research runner.** The plan had proposed a Python runner and a generated file. The rows are already on the page, and 2,000 resamples take milliseconds, so the numbers stay current with each grading without a job. Nothing is written back: placements stay immutable (ADR-056).
+- **`/methods`:**
+  - the five-question check (price, probability, edge, evidence, size), each linked to where the site answers it;
+  - the evidence ladder and the trials-ledger sentence;
+  - a client calculator over the shared quant core (`lib/methods-calc.ts`): three-way devig compared side by side, EV and Kelly at a probability and at that probability less the model's error, positions needed to prove an edge, combination margin and middle break-even.
+- **Guardrails:**
+  - The calculator takes only numbers the reader types. It is never filled from the board, signals or models, and no game page links to it.
+  - It carries a standing "educational calculator, not advice" notice and no bet language.
+  - It stays behind sign-in like every page.
+  - CLAUDE.md's domain rules gain one line saying so.
+
+**Consequences.**
+
+- On real 2026 positions (228 counted), only F1, F2 and F7 have enough weeks to resample. Their 90% ranges span roughly ±12 to ±15 units around records near −2.
+- No strategy's defensible hit rate reaches break-even, so even "Kelly at the defensible rate" is 0 everywhere. Sizing at the raw record would stake up to the 2% cap on short hot streaks (F5, F10), which is the point of showing both.
+- The bootstrap assumes the future looks like this season's weeks. The page says it shows luck within the record, not a forecast.

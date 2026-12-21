@@ -26,6 +26,7 @@ import {
   standardErrorFromInterval,
   tradesNeeded,
   tStat,
+  wilsonLower,
 } from "./pricing";
 
 type Case = {
@@ -64,6 +65,7 @@ const FUNCTIONS: Record<string, (...args: any[]) => number | number[]> = {
   standard_error_from_interval: standardErrorFromInterval,
   minimum_detectable_effect: minimumDetectableEffect,
   sample_multiplier: sampleMultiplier,
+  wilson_lower: wilsonLower,
 };
 
 const cases = contract.cases as Case[];

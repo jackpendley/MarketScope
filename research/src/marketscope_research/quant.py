@@ -247,6 +247,17 @@ def sample_multiplier(se: float, effect: float, z_alpha: float = Z_95, z_power: 
     return (minimum_detectable_effect(se, z_alpha, z_power) / effect) ** 2
 
 
+def wilson_lower(wins: int, n: int, z: float = Z_95) -> float:
+    """Wilson score lower bound of a hit rate: the rate you can defend from `wins` in `n`."""
+    if n <= 0 or not 0 <= wins <= n:
+        raise ValueError("need 0 <= wins <= n and n > 0")
+    p = wins / n
+    z2 = z * z
+    centre = p + z2 / (2 * n)
+    spread = z * math.sqrt(p * (1 - p) / n + z2 / (4 * n * n))
+    return (centre - spread) / (1 + z2 / n)
+
+
 # --- checks --------------------------------------------------------------------------------------
 
 def _check_p(p: float) -> None:

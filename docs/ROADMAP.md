@@ -463,10 +463,10 @@ Jack's decisions:
 - [x] **MS-069 Shared quant core** (ADR-090): `pricing.ts` and `quant.py`, one API, held to the 62-case `pricing-cases.json` (every worked example in both notes) in Vitest and pytest.
 - [x] **MS-070 Evidence layer** (ADR-092): every `/research` card shows its evidence level (no claim → discovery → strong discovery → confirmed out of sample) and its power (minimum detectable effect; the sample an open question would need), derived from the card's own interval with no re-runs; a standing pre-registration rule requires a power statement in every new addendum.
 - [x] **MS-071 Trials ledger** (ADR-094): `research/trials_registry.json` counts every registered claim rule (68; 67 run; 13 claims against ~1.7 expected by chance; 4 confirmed, 3 not, 6 waiting), test-guarded against PREREGISTRATION.md and the confirmation family; best-of-N nulls for the systems catalogues; ratings factor gates counted separately (34 candidates, 8 kept); shown on `/research`.
-- [ ] **MS-072 Sizing and risk:**
-  - fractional-Kelly overlays on the paper portfolio (hypothetical, capped per game and week, Kelly at the edge you can defend);
-  - a bootstrap fan of outcomes and drawdowns on `/portfolio`;
-  - a `/methods` primer and calculator, user-entered numbers only.
+- [x] **MS-072 Sizing and risk** (ADR-096):
+  - quarter-Kelly (2% cap) per paper strategy, at the record (Beta-shrunk) and at the rate it can defend (Wilson lower bound); sized only at evidence level 4, so every size is 0 today;
+  - a week-block bootstrap fan of units and drawdowns on `/portfolio` (2,000 resamples, seeded; at least 4 weeks and 20 results);
+  - a `/methods` page: the five-question check linked to where the site answers each, the evidence ladder, and a calculator on user-entered numbers only (devig three ways, EV and Kelly less model error, positions needed, combo margin, middle break-even).
 - [ ] **MS-073 Favourite–longshot bias, pre-registered** (Addendum Y): calibration slope of outcomes on devigged closing moneylines, 2016–22 discovery, 2023–26 held out; venue secondaries from the lake.
 - [ ] **MS-074 Locks, middles and best-price hold, pre-registered** (Addendum Z): descriptive hold and gap-aware lock durations; middles scored against the sharp books' own prices.
 - [ ] **MS-075 Polymarket in the research lake:** terms check for Jack first; then an adapter, coverage and K1's stale-price test on the new venue.

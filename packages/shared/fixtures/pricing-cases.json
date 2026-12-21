@@ -627,6 +627,27 @@
       "args": [0.13775763336965657, 0.3859397493306556],
       "value": 1.0,
       "source": "MarketScope (no published example)"
+    },
+    {
+      "id": "wilson-55-of-100",
+      "fn": "wilson_lower",
+      "args": [55, 100],
+      "value": 0.45244602997442135,
+      "source": "MarketScope (no published example)"
+    },
+    {
+      "id": "wilson-all-wins",
+      "fn": "wilson_lower",
+      "args": [10, 10],
+      "value": 0.7224672001371106,
+      "source": "MarketScope (no published example)"
+    },
+    {
+      "id": "wilson-none",
+      "fn": "wilson_lower",
+      "args": [0, 20],
+      "value": 0.0,
+      "source": "MarketScope (no published example)"
     }
   ]
 }

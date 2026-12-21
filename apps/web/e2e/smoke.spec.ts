@@ -306,6 +306,16 @@ test.describe("paper portfolio", () => {
     await expect(page.locator("figure").first().locator(".recharts-line").first()).toBeVisible();
     const table = page.getByRole("table", { name: "Paper results by strategy" });
     await expect(table).toContainText("Wong V0");
+    // MS-072: hypothetical sizing and the bootstrap range; nothing is sized below level 4.
+    await expect(
+      page.getByRole("heading", { name: "Sizing and luck (hypothetical)" }),
+    ).toBeVisible();
+    const sizing = page.getByRole("table", { name: /Hypothetical sizing/ });
+    await expect(sizing).toContainText("Wong V0");
+    // The synthetic season is too short to resample (unit tests cover the bootstrap and its fan).
+    await expect(
+      page.getByText(/No strategy has enough settled weeks to resample yet/),
+    ).toBeVisible();
     await table.getByRole("link", { name: /F1 Home underdogs/ }).click();
     await expect(page).toHaveURL(/strategy=F1/);
     await expect(page.getByRole("heading", { name: /Positions: F1 Home underdogs/ })).toBeVisible();
@@ -329,5 +339,28 @@ test.describe("ml lab", () => {
     await expect(page.locator("article[aria-labelledby^='exp-']")).toHaveCount(4);
     await expect(page.getByRole("article", { name: /MS-036b/ })).toContainText("worse");
     await expect(page.getByRole("table", { name: "Largest model coefficients" })).toBeVisible();
+  });
+});
+
+test.describe("methods", () => {
+  test("the calculator works only on typed numbers", async ({ page }) => {
+    await page.goto("/nfl");
+    await page
+      .getByRole("navigation", { name: "Primary" })
+      .getByRole("link", { name: "Methods" })
+      .click();
+    await expect(page.getByRole("heading", { name: "Methods", level: 1 })).toBeVisible();
+    await expect(page.getByText("Educational calculator, not advice.")).toBeVisible();
+    // The note's −125/+105 example: a 4.34% margin.
+    await expect(page.getByText(/a margin of 4\.34%/)).toBeVisible();
+    await page.getByLabel("Side 2").fill("+100");
+    await expect(page.getByText(/a margin of 5\.56%/)).toBeVisible();
+    await page.getByLabel("Side 2").fill("abc");
+    await expect(page.getByText(/Prices are American odds/)).toBeVisible();
+    // Kelly at 55% on −110 less a 3-point error: nothing.
+    const kelly = page.getByRole("table", { name: "Kelly fractions of bankroll" });
+    await expect(kelly.getByRole("row", { name: /Quarter Kelly/ })).toContainText("0.00%");
+    await page.getByLabel("Edge per unit (%)").fill("5");
+    await expect(page.getByText(/About 1,968 independent/)).toBeVisible();
   });
 });
