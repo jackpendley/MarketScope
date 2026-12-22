@@ -1,7 +1,7 @@
 {
   "corrections": [],
-  "generated_at": "2026-12-22T00:40:39+00:00",
-  "git_commit": "b407674b8c1627e16d804a53915dc98c2b0b3e51",
+  "generated_at": "2026-12-22T00:43:45+00:00",
+  "git_commit": "e341ce075620bfde645485e2a72fa2654247e7e4",
   "git_dirty": false,
   "inputs": [
     {
@@ -40,17 +40,12 @@
         "id1400003171515968": "circasports",
         "id1400003171516004": "circasports"
       },
-      "catalogs": [
-        "f65e3f16b4e77359908455725ea1d6ec7e41c7a98b8ea97bdc0d2b53f559c823"
-      ],
+      "catalogs": ["f65e3f16b4e77359908455725ea1d6ec7e41c7a98b8ea97bdc0d2b53f559c823"],
       "dataset_id": "lake-7c53991f70c1f4a4",
       "fixtures": 136,
       "kind": "lake",
       "rows": 46443922,
-      "transform_versions": [
-        1,
-        2
-      ]
+      "transform_versions": [1, 2]
     },
     {
       "dataset_id": "arizona-3b4cc0b353d58ca6",

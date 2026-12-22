@@ -801,6 +801,38 @@ export const MARKET_STUDIES: Study[] = [
     report: `${REPO}/research/reports/middles-2026.md`,
     sample: { n: 814, unit: "middle pairs" },
   },
+  {
+    id: "AC-1",
+    title: "Arizona prices better than the sharp books",
+    question:
+      "When the best price at twelve Arizona sportsbooks is worth at least 1% more than the fair price from Pinnacle, Circa and Bookmaker at the same exact line, is it still worth more at the close?",
+    window: "2026 weeks 1–9, 136 games",
+    status: "inconclusive",
+    primary: generatedPrimary("AC-1", "Mean value per unit at the sharp books' close"),
+    finding:
+      "It met its registered rule, but no claim is made because the prices themselves are in doubt. Our own collector took a snapshot while the history feed showed the price for 6 of the 86 positions, and only 1 snapshot had the same line and price. For ordinary prices in the companion study it was 12 of 16. Errors in the feed can look like value at both ends, as in the earlier study of retail prices above the sharp consensus. The next test applies the same rule to prices we collect ourselves.",
+    exploratory: [
+      "Without Betfred, the most frequent book, the value was +2.4% (+1.4% to +3.4%); seen after the run.",
+      "Totals alone were not distinguishable from zero: +0.7% (−0.6% to +1.9%).",
+      "A published soccer rule for outlier prices found no qualifying NFL moneylines in 329 checks.",
+    ],
+    report: `${REPO}/research/reports/arizona-value-discovery.md`,
+  },
+  {
+    id: "AC-2",
+    title: "Following Pinnacle's moves at slower books",
+    question:
+      "After Pinnacle moves 1.5 points of probability toward one side within an hour, is the best Arizona price five minutes later worth more than it costs at the close?",
+    window: "2026 weeks 1–9, 136 games",
+    status: "no claim",
+    primary: generatedPrimary("AC-2", "Mean value per unit at the sharp books' close"),
+    finding:
+      "No. By the time the move is visible, the price left at the other books costs about what the information is worth.",
+    exploratory: [
+      "The 71 positions already priced better than fair were worth +2.6% (+1.7% to +3.6%), which is the companion study's rule again, with the same doubt about the prices.",
+    ],
+    report: `${REPO}/research/reports/arizona-value-discovery.md`,
+  },
 ];
 
 const FOOTBALL_REPORTS = `${REPO}/apps/football/reports`;

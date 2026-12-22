@@ -46,7 +46,7 @@
     "positions": 86,
     "games": 62,
     "weeks": 9,
-    "commit": "b407674",
+    "commit": "e341ce0",
     "dirty": false,
     "dataset": "arizona-3b4cc0b353d58ca6",
     "report": "reports/arizona-value-discovery.md"
@@ -59,7 +59,7 @@
     "positions": 267,
     "games": 127,
     "weeks": 9,
-    "commit": "b407674",
+    "commit": "e341ce0",
     "dirty": false,
     "dataset": "arizona-3b4cc0b353d58ca6",
     "report": "reports/arizona-value-discovery.md"
