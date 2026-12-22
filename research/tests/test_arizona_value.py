@@ -13,7 +13,7 @@ T0 = "2026-10-16T12:00Z"
 
 
 def cands(*groups):
-    return cm.book_candidates(ladder(*groups))
+    return av.Board(cm.book_candidates(ladder(*groups)))
 
 
 def limited(rs, limit):
@@ -126,6 +126,18 @@ def test_seen_compares_the_same_line_and_price_from_the_sides_view():
     d = pd.DataFrame([position(), position(price=-110), position(line=-3.5), position(book="bet365"),
                       position(decided_at=KICK - pd.Timedelta(hours=48))])
     assert run.seen(d, obs, EVENTS).tolist() == [True, False, False, pd.NA, pd.NA]
+
+
+def test_price_check_looks_only_inside_the_window_the_price_stood():
+    at = KICK - pd.Timedelta(hours=24)
+    snap = {"event_id": "e1", "bookmaker_key": "espnbet", "market_type": "spreads", "selection": "AWAY", "point": 3.0}
+    obs = pd.DataFrame([{**snap, "american_price": -120, "observed_at": at + pd.Timedelta(hours=1)},
+                        {**snap, "american_price": -105, "observed_at": at + pd.Timedelta(hours=2)}])
+    d = pd.DataFrame([position(since=at - pd.Timedelta(hours=1), until=at + pd.Timedelta(hours=h), p_fair=0.52)
+                      for h in (0.5, 1.5)])
+    pc = run.price_check(d, obs, EVENTS)
+    assert len(pc) == 1 and not pc["same"][0] and pc["line"][0]
+    assert pc["value"][0] == pytest.approx(0.52 * (1 + 100 / 120) - 1)
 
 
 def test_settle_grades_from_home_points():

@@ -48,7 +48,7 @@ def study_fixture(job: tuple[str, pd.Timestamp]) -> dict:
     lad = con.execute(f"SELECT * FROM ladder_all WHERE fixture_id = ? AND book IN ({','.join('?' * len(books))})",
                       [fixture, *books]).df()
     lad["created_at"] = pd.to_datetime(lad["created_at"], utc=True)
-    c = cm.book_candidates(lad)
+    c = av.Board(cm.book_candidates(lad))
     out: dict = {}
     out["AC-1"], out["errors"] = av.crossed(c, kickoff)
     for e in THRESHOLDS:
@@ -101,6 +101,27 @@ def seen(d: pd.DataFrame, obs: pd.DataFrame, events: pd.Series) -> pd.Series:
         same = o["american_price"] == r["price"]
         out[i] = bool((same if r["market"] == "moneyline" else same & (o["point"] == point)).any())
     return out
+
+
+def price_check(d: pd.DataFrame, obs: pd.DataFrame, events: pd.Series) -> pd.DataFrame:
+    """Post hoc: our collector's first snapshot of the same book and side while the lake says the price stood
+    (within 3 hours of the decision). `same` = same line and price; `value` = what the collector's price was
+    worth at the decision's fair price, where its line was the same."""
+    rows = []
+    for r in d.itertuples():
+        o = obs[(obs["event_id"] == events.get(r.event_id)) & obs["bookmaker_key"].isin(OBSERVED.get(r.book, ()))
+                & (obs["market_type"] == cm.OBS_MARKET[r.market]) & (obs["selection"] == r.side.upper())
+                & (obs["observed_at"] >= r.since) & (obs["observed_at"] < r.until)
+                & ((obs["observed_at"] - r.decided_at).abs() <= SNAPSHOT_WINDOW)]
+        if not len(o):
+            continue
+        q = o.sort_values("observed_at").iloc[0]
+        line = r.market == "moneyline" or q["point"] == (-r.line if r.side == "away" else r.line)
+        a = q["american_price"]
+        decimal = 1 + (a / 100 if a > 0 else 100 / -a)
+        rows.append({"same": bool(line and a == r.price), "line": bool(line),
+                     "value": r.p_fair * decimal - 1 if line else np.nan})
+    return pd.DataFrame(rows, columns=["same", "line", "value"])
 
 
 def settle(d: pd.DataFrame, scores: pd.DataFrame, events: pd.Series) -> pd.Series:
@@ -176,16 +197,21 @@ def main() -> None:
         rows += [summary_row(m, x) for m, x in d.groupby("market")]
         rows += [summary_row(NAMES[x], y) for x, y in d.groupby("book")]
         if key == "AC-1":
-            rows += [summary_row(f"{h} h before", x) for h, x in d.groupby("h", sort=False)]
+            rows += [summary_row(f"{h} h before", d[d["h"] == h]) for h in av.HORIZONS]
             rows += [summary_row(f"Minimum value {e:.0%}", frame(runs, f"edge {e:.0%}")) for e in THRESHOLDS]
             rows += [summary_row("The added books alone", frame(runs, "added only")),
                      summary_row("The four old books alone", frame(runs, "old only")),
+                     summary_row("Without Betfred (post hoc)", d[d["book"] != "betfred"]),
                      summary_row("With Kalshi and ProphetX (no size check)", frame(runs, "with exchanges"))]
         else:
             rows += [summary_row("Value above 0 at the decision", d[d["value_d"] > 0]),
                      summary_row("Value 0 or below", d[d["value_d"] <= 0]),
                      summary_row("With Kalshi and ProphetX (no size check)", frame(runs, "AC-2 with exchanges"))]
         rows += [summary_row("Our collector saw the same price", d[d["seen"].fillna(False).astype(bool)])]
+        pc = price_check(d, obs, events)
+        worth = int((pc["value"] >= av.MIN_EDGE).sum())
+        stood = (d["until"] - d["decided_at"]).dt.total_seconds() / 3600
+        age = (d["decided_at"] - d["since"]).dt.total_seconds() / 3600
         sd = float(k["value"].sub(k["value_d"]).std()) if len(k) > 2 else float("nan")
         parts += [f"## {key}: {title}", "",
                   f"**Result:** {verdict}. Mean value at the close {pct(b)} over {len(k)} positions in "
@@ -197,6 +223,14 @@ def main() -> None:
                      else "."),
                   f"- **Our own collector:** it could check {len(check)} positions and saw the same line and price in "
                   f"{int(check['seen'].sum())}.",
+                  f"- **Were the prices real? (post hoc)** {len(pc)} positions have one of our snapshots taken while the "
+                  f"lake says the price stood. {int(pc['same'].sum())} show the same line and price, "
+                  f"{int((~pc['line']).sum())} a different line, {int((pc['line'] & ~pc['same']).sum())} the same line at "
+                  f"another price"
+                  + (f". At our recorded prices, {worth} of the {len(pc)} would have qualified." if key == "AC-1" else "."),
+                  f"- **How long prices stood:** median {stood.median():.1f} hours after the decision (middle half "
+                  f"{stood.quantile(.25):.1f} to {stood.quantile(.75):.1f}); median age at the decision "
+                  f"{age.median():.1f} hours.",
                   f"- **Actual results, never a claim:** {pct(real)} per unit.",
                   f"- **Noise found:** {100 * sd:.1f}% per position from decision to close.", ""]
         if args.phase == "confirmation":
@@ -219,6 +253,14 @@ def main() -> None:
     hold_rows = [[m, len(x), f"{100 * x['hold'].median():.2f}%", f"{100 * old[old['market'] == m]['hold'].median():.2f}%",
                   f"{100 * (x['hold'] < 0).mean():.2f}%"] for m, x in hold.groupby("market")]
     tease = [[f"−{o}", f"{100 * np.sqrt(o / (o + 100)):.1f}%"] for o in (110, 120, 125, 130, 135)]
+    reading = [] if args.phase == "confirmation" else [
+        "## How to read this", "",
+        "AC-1 met its registered rule, and that is not yet evidence of a usable edge. A price missing from our own "
+        "snapshots, taken while the lake says it stood, points to an error in the history feed. Such an error looks "
+        "like value at the decision and again at the close. That is what undid MS-054 B. The next step is the same "
+        "rule on prices we collect ourselves, before kickoff.", "",
+        "Betfred supplies the largest share of AC-1 positions, and sources disagree on whether it still operates in "
+        "Arizona.", ""]
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     commit, dirty = provenance.git_state()
     head = [f"# Crossed prices and Pinnacle leans at Arizona books: {args.phase} (MS-094)", "",
@@ -237,7 +279,7 @@ def main() -> None:
             table(hold_rows, ["Market", "Line-times", "All twelve books", "Four old books", "Below 0"]), "",
             "## What this can't see", "",
             "Stake limits, refused bets and limited accounts; whether a book's feed was slower than its app.", ""]
-    Path(args.out).write_text("\n".join(head + parts + tail))
+    Path(args.out).write_text("\n".join(head + reading + parts + tail))
     rec = provenance.run_record(
         "MS-094 crossed prices and Pinnacle leans",
         [provenance.lake_dataset(man["fixture_id"]), {"kind": "lake add-on", "dataset_id": addons.dataset_id("arizona")},

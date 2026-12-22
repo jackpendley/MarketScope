@@ -67,7 +67,25 @@ def fair(cands: dict, market: str, line: float, t: pd.Timestamp) -> float | None
     return float(np.mean(ps)) if ps else None
 
 
+class Board(dict):
+    """book_candidates with a memory: the variants of a rule ask for the same main lines many times."""
+
+    def __init__(self, cands: dict):
+        super().__init__(cands)
+        self.main: dict = {}
+        self.latest: dict = {}
+
+
 def main_market(cands: dict, book: str, market: str, t: pd.Timestamp) -> tuple[mainline.Candidate, int, int] | None:
+    if not isinstance(cands, Board):
+        return _main_market(cands, book, market, t)
+    key = (book, market, t)
+    if key not in cands.main:
+        cands.main[key] = _main_market(cands, book, market, t)
+    return cands.main[key]
+
+
+def _main_market(cands: dict, book: str, market: str, t: pd.Timestamp) -> tuple[mainline.Candidate, int, int] | None:
     cs = cands.get((book, market), [])
     best = mainline.pick_main(cs if market == "moneyline" else mainline.without_ghosts(cs, t), t)
     return None if best is None else best[1:]
@@ -80,8 +98,11 @@ def _last_change(c: mainline.Candidate, t: pd.Timestamp) -> pd.Timestamp | None:
 
 def fresh(cands: dict, book: str, c: mainline.Candidate, t: pd.Timestamp) -> bool:
     """Rule 2: changed within 24 hours of the book's latest change in any market of the game."""
-    latest = [x for m in cm.MARKETS for k in cands.get((book, m), []) if (x := _last_change(k, t)) is not None]
-    return max(latest) - _last_change(c, t) <= MAX_BEHIND
+    memory = cands.latest if isinstance(cands, Board) else {}
+    if (book, t) not in memory:
+        memory[(book, t)] = max(x for m in cm.MARKETS for k in cands.get((book, m), [])
+                                if (x := _last_change(k, t)) is not None)
+    return memory[(book, t)] - _last_change(c, t) <= MAX_BEHIND
 
 
 def offers(cands: dict, market: str, side: str, t: pd.Timestamp, books=BOOKS,
@@ -125,7 +146,12 @@ def close_value(cands: dict, market: str, side: str, o: Offer, kickoff: pd.Times
 
 
 def _row(cands, kickoff, market, side, at, o: Offer, n: int) -> dict:
-    return {"market": market, "side": side, "decided_at": at, "book": o.book, "line": o.line,
+    c, i, j = main_market(cands, o.book, market, at)
+    s, k = (c.side1, i) if side == SIDES[market][0] else (c.side2, j)
+    until = min(s.times[k + 1] if k + 1 < len(s.times) else kickoff, kickoff)
+    return {"since": s.times[k], "until": until,
+            "p_fair": (o.value + 1) / o.net,
+            "market": market, "side": side, "decided_at": at, "book": o.book, "line": o.line,
             "price": cm.american(o.decimal), "net": o.net, "value_d": o.value,
             "value": close_value(cands, market, side, o, kickoff), "books": n}
 

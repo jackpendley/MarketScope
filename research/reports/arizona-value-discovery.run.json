@@ -1,0 +1,97 @@
+{
+  "corrections": [],
+  "generated_at": "2026-12-22T00:40:39+00:00",
+  "git_commit": "b407674b8c1627e16d804a53915dc98c2b0b3e51",
+  "git_dirty": false,
+  "inputs": [
+    {
+      "books_missing": {
+        "id1400003171451946": "bookmaker.eu",
+        "id1400003171466824": "bookmaker.eu",
+        "id1400003171515778": "bookmaker.eu",
+        "id1400003171515780": "bookmaker.eu",
+        "id1400003171515782": "bookmaker.eu",
+        "id1400003171515784": "bookmaker.eu",
+        "id1400003171515786": "bookmaker.eu",
+        "id1400003171515788": "bookmaker.eu",
+        "id1400003171515790": "bookmaker.eu",
+        "id1400003171515792": "bookmaker.eu",
+        "id1400003171515794": "bookmaker.eu",
+        "id1400003171515796": "bookmaker.eu",
+        "id1400003171515798": "bookmaker.eu",
+        "id1400003171515800": "bookmaker.eu",
+        "id1400003171515802": "bookmaker.eu",
+        "id1400003171515804": "bookmaker.eu",
+        "id1400003171515806": "bookmaker.eu",
+        "id1400003171515808": "bookmaker.eu",
+        "id1400003171515810": "bookmaker.eu",
+        "id1400003171515812": "bookmaker.eu",
+        "id1400003171515818": "bookmaker.eu",
+        "id1400003171515820": "bookmaker.eu",
+        "id1400003171515822": "bookmaker.eu",
+        "id1400003171515824": "bookmaker.eu",
+        "id1400003171515826": "bookmaker.eu",
+        "id1400003171515828": "bookmaker.eu",
+        "id1400003171515830": "bookmaker.eu",
+        "id1400003171515832": "bookmaker.eu",
+        "id1400003171515834": "bookmaker.eu",
+        "id1400003171515836": "bookmaker.eu",
+        "id1400003171515932": "circasports",
+        "id1400003171515968": "circasports",
+        "id1400003171516004": "circasports"
+      },
+      "catalogs": [
+        "f65e3f16b4e77359908455725ea1d6ec7e41c7a98b8ea97bdc0d2b53f559c823"
+      ],
+      "dataset_id": "lake-7c53991f70c1f4a4",
+      "fixtures": 136,
+      "kind": "lake",
+      "rows": 46443922,
+      "transform_versions": [
+        1,
+        2
+      ]
+    },
+    {
+      "dataset_id": "arizona-3b4cc0b353d58ca6",
+      "kind": "lake add-on"
+    },
+    {
+      "kind": "db",
+      "rows": 61718,
+      "table": "odds_observations (the-odds-api)"
+    }
+  ],
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "phase": "discovery",
+  "python": "3.11.6",
+  "results": {
+    "AC-1": {
+      "games": 62,
+      "high": 0.042193141552267735,
+      "low": 0.023864582779392737,
+      "n": 86,
+      "p": 0.0,
+      "value": 0.03284372327727451,
+      "verdict": "passes discovery"
+    },
+    "AC-2": {
+      "games": 127,
+      "high": 0.0030984715303516504,
+      "low": -0.00892307373492986,
+      "n": 267,
+      "p": 0.3464,
+      "value": -0.0029611184188206158,
+      "verdict": "fails discovery"
+    }
+  },
+  "study": "MS-094 crossed prices and Pinnacle leans"
+}
