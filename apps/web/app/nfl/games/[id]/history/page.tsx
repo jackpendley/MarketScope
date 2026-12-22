@@ -17,6 +17,8 @@ import {
 import { DataUnavailable, Notice } from "@/components/data-states";
 import { LineMovesPanel, type LineMoveBook } from "@/components/line-moves-panel";
 import { MarketReplay } from "@/components/market-replay";
+import { PhoneFilters } from "@/components/phone-filters";
+import { PhoneIntro } from "@/components/phone-intro";
 import {
   defaultSelection,
   gameIdSchema,
@@ -41,6 +43,12 @@ const VALID: Record<Market, Selection[]> = {
   spreads: ["HOME", "AWAY"],
   h2h: ["HOME", "AWAY"],
   totals: ["OVER", "UNDER"],
+};
+const RANGE_LABELS: Record<HistoryRange, string> = {
+  "24h": "Last 24 hours",
+  "3d": "Last 3 days",
+  "7d": "Last 7 days",
+  all: "All history",
 };
 const shortName = (team: string) => team.split(" ").at(-1) ?? team;
 const EXCHANGE_KEYS = ["novig", "prophetx", "kalshi"];
@@ -127,9 +135,12 @@ export default async function MarketReplayPage(props: PageProps<"/nfl/games/[id]
   const gaps = series.flatMap((s) => s.gaps.map((g) => ({ ...g, displayName: s.displayName })));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-sm:space-y-5">
       <div className="space-y-1">
-        <Link href={`/nfl/games/${game.id}`} className="text-sm text-muted hover:text-accent">
+        <Link
+          href={`/nfl/games/${game.id}`}
+          className="text-sm text-muted hover:text-accent max-sm:-mt-2 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
+        >
           ← Game odds
         </Link>
         <h1 className="text-xl font-semibold tracking-tight">
@@ -167,58 +178,61 @@ export default async function MarketReplayPage(props: PageProps<"/nfl/games/[id]
         </Notice>
       )}
 
-      <form
-        method="get"
-        className="flex flex-wrap items-end gap-x-5 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm"
-      >
-        <label className="flex flex-col gap-1">
-          <span className="text-xs text-muted">Market</span>
-          <select
-            name="market"
-            defaultValue={market}
-            className="rounded border border-line bg-canvas px-2 py-1 text-fg"
-          >
-            {(["spreads", "h2h", "totals"] as const).map((m) => (
-              <option key={m} value={m}>
-                {MARKET_LABELS[m]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-xs text-muted">Charted side</span>
-          <select
-            name="selection"
-            defaultValue={selection}
-            className="rounded border border-line bg-canvas px-2 py-1 text-fg"
-          >
-            {VALID[market].map((s) => (
-              <option key={s} value={s}>
-                {selectionLabel(s, game)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-xs text-muted">Range</span>
-          <select
-            name="range"
-            defaultValue={range}
-            className="rounded border border-line bg-canvas px-2 py-1 text-fg"
-          >
-            <option value="24h">Last 24 hours</option>
-            <option value="3d">Last 3 days</option>
-            <option value="7d">Last 7 days</option>
-            <option value="all">All history</option>
-          </select>
-        </label>
-        <button
-          type="submit"
-          className="rounded bg-accent px-3 py-1 font-medium text-canvas hover:bg-accent/90"
+      <PhoneFilters summary={`${MARKET_LABELS[market]} · ${side} · ${RANGE_LABELS[range]}`}>
+        <form
+          method="get"
+          className="flex flex-wrap items-end gap-x-5 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm max-sm:grid max-sm:gap-3 max-sm:p-3"
         >
-          Apply
-        </button>
-      </form>
+          <label className="flex flex-col gap-1">
+            <span className="text-xs text-muted">Market</span>
+            <select
+              name="market"
+              defaultValue={market}
+              className="rounded border border-line bg-canvas px-2 py-1 text-fg"
+            >
+              {(["spreads", "h2h", "totals"] as const).map((m) => (
+                <option key={m} value={m}>
+                  {MARKET_LABELS[m]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-xs text-muted">Charted side</span>
+            <select
+              name="selection"
+              defaultValue={selection}
+              className="rounded border border-line bg-canvas px-2 py-1 text-fg"
+            >
+              {VALID[market].map((s) => (
+                <option key={s} value={s}>
+                  {selectionLabel(s, game)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-xs text-muted">Range</span>
+            <select
+              name="range"
+              defaultValue={range}
+              className="rounded border border-line bg-canvas px-2 py-1 text-fg"
+            >
+              {Object.entries(RANGE_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="submit"
+            className="rounded bg-accent px-3 py-1 font-medium text-canvas hover:bg-accent/90 phone-button"
+          >
+            Apply
+          </button>
+        </form>
+      </PhoneFilters>
 
       {observations === 0 ? (
         <Notice title="No pregame observations for this market in this range." />
@@ -248,7 +262,7 @@ export default async function MarketReplayPage(props: PageProps<"/nfl/games/[id]
               By sportsbook: {side}
             </h2>
             <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-              <table className="w-full min-w-[640px] text-sm">
+              <table className="w-full min-w-[640px] text-sm phone-cards">
                 <thead>
                   <tr className="text-left text-xs text-muted">
                     <th scope="col" className="px-4 py-2 font-medium">
@@ -278,21 +292,33 @@ export default async function MarketReplayPage(props: PageProps<"/nfl/games/[id]
                     return (
                       <tr key={s.bookmakerKey} className="border-t border-line/60">
                         <td className="px-4 py-2">{s.displayName}</td>
-                        <td className="px-3 py-2 font-mono tabular-nums">
+                        <td
+                          data-label="First observed"
+                          className="px-3 py-2 font-mono tabular-nums phone-wide"
+                        >
                           {firstPt && quote(firstPt.point, firstPt.americanPrice, market)}
                           <span className="ml-2 font-sans text-xs text-subtle">
                             {s.firstObservedAt && formatTimestamp(s.firstObservedAt)}
                           </span>
                         </td>
-                        <td className="px-3 py-2 font-mono tabular-nums">
+                        <td
+                          data-label={started ? "Last observed pregame" : "Last observed"}
+                          className="px-3 py-2 font-mono tabular-nums phone-wide"
+                        >
                           {lastPt && quote(lastPt.point, lastPt.americanPrice, market)}
                           <span className="ml-2 font-sans text-xs text-subtle">
                             {s.lastObservedAt && formatTimestamp(s.lastObservedAt)}
                           </span>
                         </td>
-                        <td className="px-3 py-2 text-right tabular-nums">{s.observations}</td>
-                        <td className="px-3 py-2 text-right tabular-nums">{s.changes.length}</td>
-                        <td className="px-3 py-2 text-right tabular-nums">{s.gaps.length}</td>
+                        <td data-label="Snapshots" className="px-3 py-2 text-right tabular-nums">
+                          {s.observations}
+                        </td>
+                        <td data-label="Changes" className="px-3 py-2 text-right tabular-nums">
+                          {s.changes.length}
+                        </td>
+                        <td data-label="Gaps" className="px-3 py-2 text-right tabular-nums">
+                          {s.gaps.length}
+                        </td>
                       </tr>
                     );
                   })}
@@ -323,18 +349,18 @@ export default async function MarketReplayPage(props: PageProps<"/nfl/games/[id]
       )}
 
       {moves.length > 0 && (
-        <section id="line-moves" className="space-y-3 scroll-mt-4">
+        <section id="line-moves" className="space-y-3 scroll-mt-4 max-sm:scroll-mt-0">
           <div className="space-y-1">
             <h2 className="text-sm font-medium uppercase tracking-wide text-muted">
               Minute-level line moves: {side}
             </h2>
-            <p className="text-sm text-muted">
+            <PhoneIntro className="text-sm text-muted">
               Every change to each book&apos;s main line, at the time the book made it (OddsPapi
               change logs), including the market makers Pinnacle, Circa and Bookmaker.eu. A line
               stays in effect until that book&apos;s next change. Gaps mean the book had the market
               off the board for at least a minute; changes less than a second apart are merged. The
               last 14 days before kickoff are kept.
-            </p>
+            </PhoneIntro>
           </div>
           {sources.includes("synthetic") && (
             <Notice tone="warn" title="Synthetic line moves: not real odds.">

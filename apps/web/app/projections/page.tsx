@@ -9,6 +9,9 @@ import {
   seasonOutcomes,
 } from "@marketscope/db";
 import { DataUnavailable, Notice } from "@/components/data-states";
+import { PhoneIntro } from "@/components/phone-intro";
+import { PhoneAutoSelect } from "@/components/phone-auto-select";
+import { PhoneShort } from "@/components/phone-short";
 import { PlayoffBadge, PlayoffLegend } from "@/components/playoff-badge";
 import { SeasonWeekPicker } from "@/components/season-week-picker";
 import { groupByDivision, oddsText, oddsTone, winRange } from "@/lib/projections-view";
@@ -89,10 +92,10 @@ export default async function ProjectionsPage(props: PageProps<"/projections">) 
   const sims = rows[0]?.sims ?? 0;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 max-sm:space-y-4">
       <div className="space-y-1">
         <h1 className="text-xl font-semibold tracking-tight">Season projections</h1>
-        <p className="max-w-3xl text-sm text-muted">
+        <PhoneIntro lines={3} className="max-w-3xl text-sm text-muted">
           Playoff, division, top-seed, conference and Super Bowl odds from {sims.toLocaleString()}{" "}
           simulated seasons. Every number is a <strong className="text-fg">model estimate</strong>:
           the rest of the schedule is played from the{" "}
@@ -102,7 +105,7 @@ export default async function ProjectionsPage(props: PageProps<"/projections">) 
           as of the week shown, with their uncertainty, then the NFL tiebreakers and the playoff
           bracket. In a 2016–24 backtest the odds were well calibrated (teams given 70–80% made the
           playoffs 69% of the time), but they are not certainties. Not betting advice.
-        </p>
+        </PhoneIntro>
       </div>
 
       {isSyntheticVersion(version) && (
@@ -123,7 +126,7 @@ export default async function ProjectionsPage(props: PageProps<"/projections">) 
       <form
         method="get"
         action="/projections"
-        className="flex flex-wrap items-end gap-x-5 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm"
+        className="flex flex-wrap items-end gap-x-5 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-2 max-sm:gap-y-2 max-sm:p-3"
       >
         <SeasonWeekPicker
           options={seasonOptions(weeks, (s) => resolveWeek(weeks, { season: s, week: null })?.week)}
@@ -133,7 +136,7 @@ export default async function ProjectionsPage(props: PageProps<"/projections">) 
         />
         <label className="flex flex-col gap-1">
           <span className="text-xs text-muted">Conference</span>
-          <select
+          <PhoneAutoSelect
             name="conf"
             defaultValue={q.conference ?? ""}
             className="rounded border border-line bg-canvas px-2 py-1"
@@ -141,15 +144,15 @@ export default async function ProjectionsPage(props: PageProps<"/projections">) 
             <option value="">All</option>
             <option value="AFC">AFC</option>
             <option value="NFC">NFC</option>
-          </select>
+          </PhoneAutoSelect>
         </label>
         <button
           type="submit"
-          className="rounded border border-line bg-surface-raised px-3 py-1 hover:border-accent"
+          className="rounded border border-line bg-surface-raised px-3 py-1 hover:border-accent max-sm:hidden"
         >
           Show
         </button>
-        <span className="text-xs text-subtle">
+        <span className="text-xs text-subtle max-sm:col-span-3">
           {at.season} · {weekLabel(at.season, at.week)} · {rows[0]?.gamesPlayed ?? 0} games final ·
           model {version}
           {freshnessText(fresh.projectionsAt, fresh.through) && (
@@ -169,7 +172,7 @@ export default async function ProjectionsPage(props: PageProps<"/projections">) 
             aria-labelledby={`div-${g.division.replace(" ", "-")}`}
             className="overflow-x-auto rounded-lg border border-line bg-surface"
           >
-            <table className="w-full min-w-[40rem] text-sm">
+            <table className="w-full min-w-[40rem] text-sm phone-sticky">
               <caption
                 id={`div-${g.division.replace(" ", "-")}`}
                 className="px-3 pt-2 text-left text-xs font-medium uppercase tracking-wide text-muted"
@@ -220,7 +223,7 @@ export default async function ProjectionsPage(props: PageProps<"/projections">) 
                           href={`/teams/${r.team}?season=${at.season}&week=${at.week}`}
                           className="hover:text-accent"
                         >
-                          {r.fullName}
+                          <PhoneShort full={r.fullName} short={r.team} />
                         </Link>{" "}
                         <PlayoffBadge result={outcomes.get(r.team)} />
                       </td>

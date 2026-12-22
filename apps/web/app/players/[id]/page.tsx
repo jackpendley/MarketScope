@@ -40,13 +40,16 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
     <div className="space-y-5">
       <header className="space-y-1">
         <p className="text-sm text-muted">
-          <Link href={`/players?group=${latest.positionGroup}`} className="hover:text-accent">
+          <Link
+            href={`/players?group=${latest.positionGroup}`}
+            className="hover:text-accent max-sm:py-3.5"
+          >
             {groupLabel(latest.positionGroup)}
           </Link>
           {latest.team && (
             <>
               {" · "}
-              <Link href={`/teams/${latest.team}`} className="hover:text-accent">
+              <Link href={`/teams/${latest.team}`} className="hover:text-accent max-sm:py-3.5">
                 {latest.team}
               </Link>
             </>
@@ -93,8 +96,8 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
         {seasons.length === 0 ? (
           <p className="text-sm text-muted">No season with at least 100 plays on the field.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-sm">
+          <div className="overflow-x-auto max-sm:rounded-lg max-sm:border max-sm:border-line">
+            <table className="min-w-full text-sm phone-cards">
               <caption className="sr-only">Season value by season</caption>
               <thead className="text-left text-muted">
                 <tr>
@@ -125,12 +128,28 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
                 {seasons.map((r) => (
                   <tr key={r.season} className="border-t border-line">
                     <td className="px-3 py-2 tabular-nums">{r.season}</td>
-                    <td className="px-3 py-2">{r.team ?? "–"}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">{r.plays}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">{ppg(r.pointsPerGame)}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">{war(r.war)}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">{r.rankInGroup ?? "–"}</td>
-                    <td className="px-3 py-2 text-muted">
+                    <td data-label="Team" className="px-3 py-2">
+                      {r.team ?? "–"}
+                    </td>
+                    <td data-label="Plays" className="px-3 py-2 text-right tabular-nums">
+                      {r.plays}
+                    </td>
+                    <td
+                      data-label="Pts/game over replacement"
+                      className="px-3 py-2 text-right tabular-nums"
+                    >
+                      {ppg(r.pointsPerGame)}
+                    </td>
+                    <td data-label="WAR" className="px-3 py-2 text-right tabular-nums phone-key">
+                      {war(r.war)}
+                    </td>
+                    <td data-label="Rank in position" className="px-3 py-2 text-right tabular-nums">
+                      {r.rankInGroup ?? "–"}
+                    </td>
+                    <td
+                      data-label="Largest parts (season points)"
+                      className="px-3 py-2 text-muted phone-2"
+                    >
                       {topComponents(r.components)
                         .map((c) => `${c.label} ${points(c.points)}`)
                         .join(" · ") || "–"}

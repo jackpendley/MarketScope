@@ -60,7 +60,7 @@ export function LoginForm({ next }: { next: string }) {
             onClick={() => setShowPassword((s) => !s)}
             aria-pressed={showPassword}
             aria-controls="password"
-            className="text-xs text-muted hover:text-fg"
+            className="text-xs text-muted hover:text-fg max-sm:-my-3.5 max-sm:min-h-11 max-sm:px-2 max-sm:text-sm"
           >
             {showPassword ? "Hide" : "Show"}
           </button>
@@ -88,7 +88,7 @@ export function LoginForm({ next }: { next: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-md bg-accent px-3 py-2 text-sm font-semibold text-canvas hover:bg-accent/90 focus:outline-none focus:ring-2 focus:ring-accent/50 focus:ring-offset-2 focus:ring-offset-surface disabled:opacity-60"
+        className="w-full rounded-md bg-accent px-3 py-2 text-sm font-semibold text-canvas hover:bg-accent/90 focus:outline-none focus:ring-2 focus:ring-accent/50 focus:ring-offset-2 focus:ring-offset-surface disabled:opacity-60 phone-button"
       >
         {pending ? "Signing in…" : "Sign in"}
       </button>

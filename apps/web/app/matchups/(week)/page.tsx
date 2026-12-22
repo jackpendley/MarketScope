@@ -12,6 +12,7 @@ import {
 } from "@marketscope/db";
 import type { ConsensusResult } from "@marketscope/shared";
 import { DataUnavailable, Notice } from "@/components/data-states";
+import { PhoneIntro } from "@/components/phone-intro";
 import { SeasonWeekPicker } from "@/components/season-week-picker";
 import { ConsensusValue, ContributionBars, ExpectedQbs } from "@/components/model-estimate";
 import { cardText, teamAvailability } from "@/lib/injuries-view";
@@ -46,7 +47,7 @@ function TeamLabel({
   return (
     <span>
       {rank !== null && <span className="text-xs text-muted">#{rank} </span>}
-      <Link href={`/teams/${abbr}`} className="font-medium hover:text-accent">
+      <Link href={`/teams/${abbr}`} className="font-medium hover:text-accent max-sm:py-3.5">
         {name}
       </Link>
       {adjEm !== null && <span className="text-xs text-subtle"> {signed(adjEm)}</span>}
@@ -116,7 +117,7 @@ function MatchupCard({
 
   return (
     <article
-      className="space-y-3 rounded-lg border border-line bg-surface p-4"
+      className="space-y-3 rounded-lg border border-line bg-surface p-4 max-sm:p-3"
       aria-label={`${m.awayTeam} at ${m.homeTeam}`}
     >
       <header className="flex flex-wrap items-baseline justify-between gap-2">
@@ -267,10 +268,10 @@ export default async function MatchupsPage(props: PageProps<"/matchups">) {
   const top = byExcitement[0];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 max-sm:space-y-4">
       <div className="space-y-1">
         <h1 className="text-xl font-semibold tracking-tight">Matchups</h1>
-        <p className="max-w-3xl text-sm text-muted">
+        <PhoneIntro className="max-w-3xl text-sm text-muted">
           Each game&apos;s <strong className="text-fg">model estimate</strong>: predicted score, win
           probability and what drives the margin (team ratings, home field, quarterbacks, other
           absences), next to the market. The model is less accurate than the market: in the 2025
@@ -279,7 +280,7 @@ export default async function MatchupsPage(props: PageProps<"/matchups">) {
             scorecard
           </Link>
           ). Not betting advice.
-        </p>
+        </PhoneIntro>
       </div>
 
       {isSyntheticVersion(version) && (
@@ -291,7 +292,7 @@ export default async function MatchupsPage(props: PageProps<"/matchups">) {
       <form
         method="get"
         action="/matchups"
-        className="flex flex-wrap items-end gap-x-5 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm"
+        className="flex flex-wrap items-end gap-x-5 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-2 max-sm:gap-y-2 max-sm:p-3"
       >
         <SeasonWeekPicker
           options={seasonOptions(
@@ -303,11 +304,11 @@ export default async function MatchupsPage(props: PageProps<"/matchups">) {
         />
         <button
           type="submit"
-          className="rounded border border-line bg-surface-raised px-3 py-1 hover:border-accent"
+          className="rounded border border-line bg-surface-raised px-3 py-1 hover:border-accent max-sm:hidden"
         >
           Show
         </button>
-        <span className="text-xs text-subtle">
+        <span className="text-xs text-subtle max-sm:col-span-2">
           {at.season} · {weekLabel(at.season, at.week)} · {games.length} games · model {version}
         </span>
       </form>

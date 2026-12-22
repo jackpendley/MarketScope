@@ -12,6 +12,7 @@ import {
   type NewsRow,
 } from "@marketscope/db";
 import { DataUnavailable, Notice } from "@/components/data-states";
+import { PhoneIntro } from "@/components/phone-intro";
 import {
   effectText,
   espnFor,
@@ -147,7 +148,7 @@ function TeamReport({
         <p className="text-sm text-muted">Nobody listed.</p>
       ) : (
         <div className="overflow-x-auto rounded-lg border border-line bg-surface">
-          <table className="w-full text-sm">
+          <table className="w-full text-sm phone-cards">
             <thead className="text-left text-xs text-muted">
               <tr className="border-b border-line">
                 <th scope="col" className="px-3 py-2 font-normal">
@@ -185,16 +186,18 @@ function TeamReport({
                       </span>
                     )}
                   </th>
-                  <td className="whitespace-nowrap px-3 py-1.5">
+                  <td data-label="Status" className="whitespace-nowrap px-3 py-1.5">
                     {statusText(r)}
                     {r.qbRole && <span className="text-xs text-muted"> ({r.qbRole})</span>}
                   </td>
-                  <td className="whitespace-nowrap px-3 py-1.5 text-muted">{r.injury ?? "–"}</td>
-                  <td className="whitespace-nowrap px-3 py-1.5 text-muted">
+                  <td data-label="Injury" className="whitespace-nowrap px-3 py-1.5 text-muted">
+                    {r.injury ?? "–"}
+                  </td>
+                  <td data-label="Practice" className="whitespace-nowrap px-3 py-1.5 text-muted">
                     {r.practiceStatus?.replace(" in Practice", "").replace(" Participation", "") ??
                       "–"}
                   </td>
-                  <td className="px-3 py-1.5 text-muted">
+                  <td data-label="Return" className="px-3 py-1.5 text-muted phone-2">
                     {returnText(r) ?? "–"}
                     {espnFor(news, r)?.returnDate && (
                       <span className="block text-xs text-subtle">
@@ -202,10 +205,16 @@ function TeamReport({
                       </span>
                     )}
                   </td>
-                  <td className="whitespace-nowrap px-3 py-1.5 text-right tabular-nums text-muted">
+                  <td
+                    data-label="Snaps"
+                    className="whitespace-nowrap px-3 py-1.5 text-right tabular-nums text-muted"
+                  >
                     {r.starterShare === null ? "–" : `${Math.round(100 * r.starterShare)}%`}
                   </td>
-                  <td className="whitespace-nowrap px-3 py-1.5 text-right tabular-nums">
+                  <td
+                    data-label="In the estimate"
+                    className="whitespace-nowrap px-3 py-1.5 text-right tabular-nums phone-key"
+                  >
                     {effectText(r)}
                   </td>
                 </tr>
@@ -254,7 +263,10 @@ export default async function InjuriesPage(props: PageProps<"/matchups/[gameId]/
   return (
     <div className="space-y-5">
       <div className="space-y-1">
-        <Link href={back} className="text-sm text-accent hover:underline">
+        <Link
+          href={back}
+          className="text-sm text-accent hover:underline max-sm:-mt-2 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
+        >
           ← Matchups, {weekLabel(m.season, m.week)}
         </Link>
         <h1 className="text-xl font-semibold tracking-tight">
@@ -288,7 +300,7 @@ export default async function InjuriesPage(props: PageProps<"/matchups/[gameId]/
         </Notice>
       ) : (
         <>
-          <p className="max-w-3xl text-sm text-muted">
+          <PhoneIntro className="max-w-3xl text-sm text-muted">
             Statuses come from the official NFL injury report and weekly rosters (via nflverse),
             which update about twice a day. A ruling reported between official reports isn&apos;t
             here until the next one. <strong className="text-fg">Significant</strong> means the
@@ -300,7 +312,7 @@ export default async function InjuriesPage(props: PageProps<"/matchups/[gameId]/
             the team&apos;s ratings have mostly learned it; testing found counting longer helps only
             a little (ADR-080). ESPN and Sleeper notes are shown, attributed, and not used by the
             estimate.
-          </p>
+          </PhoneIntro>
 
           <section className="space-y-3" aria-labelledby="significant">
             <h2 id="significant" className="text-lg font-semibold tracking-tight">

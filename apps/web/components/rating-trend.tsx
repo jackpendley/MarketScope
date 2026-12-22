@@ -54,7 +54,12 @@ export function RatingTrend({ season, points }: { season: number; points: TrendP
             className={v === 0 ? "stroke-subtle" : "stroke-line"}
             strokeWidth={1}
           />
-          <text x={PAD.left - 6} y={y(v) + 4} textAnchor="end" className="fill-muted text-[11px]">
+          <text
+            x={PAD.left - 6}
+            y={y(v) + 4}
+            textAnchor="end"
+            className="fill-muted text-[11px] max-sm:text-[17px]"
+          >
             {signed(v)}
           </text>
         </g>
@@ -73,7 +78,12 @@ export function RatingTrend({ season, points }: { season: number; points: TrendP
             <title>{`${weekLabel(season, p.week)}: AdjEM ${signed(p.adjEm)} ± ${p.adjEmSe.toFixed(1)}`}</title>
           </circle>
           {i % labelEvery === 0 && (
-            <text x={x(i)} y={H - 8} textAnchor="middle" className="fill-muted text-[11px]">
+            <text
+              x={x(i)}
+              y={H - 8}
+              textAnchor="middle"
+              className="fill-muted text-[11px] max-sm:text-[17px]"
+            >
               {p.week === 0 ? "Pre" : p.week}
             </text>
           )}

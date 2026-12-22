@@ -58,13 +58,13 @@ export function SeasonWeekPicker({
   return (
     <>
       <input type="hidden" name="from" value={season} />
-      <label className="flex flex-col gap-1">
+      <label className="flex min-w-0 flex-col gap-1">
         <span className="text-xs text-muted">Season</span>
         <select
           name="season"
           value={String(selected.season)}
           onChange={onSeason}
-          className="rounded border border-line bg-canvas px-2 py-1"
+          className="rounded border border-line bg-canvas px-2 py-1 max-sm:w-full"
         >
           {options.map((o) => (
             <option key={o.season} value={o.season}>
@@ -74,13 +74,13 @@ export function SeasonWeekPicker({
         </select>
       </label>
       {week !== null && (
-        <label className="flex flex-col gap-1">
+        <label className="flex min-w-0 flex-col gap-1">
           <span className="text-xs text-muted">{weekLabel ?? "Week"}</span>
           <select
             name="week"
             value={String(selected.week ?? "")}
             onChange={onWeek}
-            className="rounded border border-line bg-canvas px-2 py-1"
+            className="rounded border border-line bg-canvas px-2 py-1 max-sm:w-full"
           >
             {(current?.weeks ?? []).map((w) => (
               <option key={w.week} value={w.week}>

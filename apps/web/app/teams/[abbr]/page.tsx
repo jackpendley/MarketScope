@@ -18,6 +18,7 @@ import {
 import { DataUnavailable, Notice } from "@/components/data-states";
 import { RatingTrend } from "@/components/rating-trend";
 import { SeasonOutlook } from "@/components/season-outlook";
+import { PhoneShort } from "@/components/phone-short";
 import { PLAYOFF_TEXT, PlayoffBadge } from "@/components/playoff-badge";
 import { SeasonWeekPicker } from "@/components/season-week-picker";
 import {
@@ -208,10 +209,13 @@ export default async function TeamPage(props: PageProps<"/teams/[abbr]">) {
   }));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-sm:space-y-5">
       <div className="space-y-1">
         <p className="text-sm text-muted">
-          <Link href={`/ratings?season=${at.season}&week=${at.week}`} className="hover:text-accent">
+          <Link
+            href={`/ratings?season=${at.season}&week=${at.week}`}
+            className="hover:text-accent max-sm:-mt-2 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
+          >
             ← Ratings
           </Link>
         </p>
@@ -243,7 +247,7 @@ export default async function TeamPage(props: PageProps<"/teams/[abbr]">) {
       <form
         method="get"
         action={`/teams/${team}`}
-        className="flex flex-wrap items-end gap-3 text-sm"
+        className="flex flex-wrap items-end gap-3 text-sm max-sm:grid max-sm:grid-cols-2 max-sm:gap-2"
       >
         <SeasonWeekPicker
           options={seasonOptions(weeks, (s) => resolveWeek(weeks, { season: s, week: null })?.week)}
@@ -253,7 +257,7 @@ export default async function TeamPage(props: PageProps<"/teams/[abbr]">) {
         />
         <button
           type="submit"
-          className="rounded border border-line bg-surface-raised px-3 py-1 hover:border-accent"
+          className="rounded border border-line bg-surface-raised px-3 py-1 hover:border-accent max-sm:hidden"
         >
           Show
         </button>
@@ -261,7 +265,7 @@ export default async function TeamPage(props: PageProps<"/teams/[abbr]">) {
 
       <section
         aria-label="Ratings"
-        className="flex flex-wrap gap-x-8 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm"
+        className="flex flex-wrap gap-x-8 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-3 max-sm:p-3"
       >
         <Stat
           label="AdjEM"
@@ -314,10 +318,10 @@ export default async function TeamPage(props: PageProps<"/teams/[abbr]">) {
                 <th scope="col" className="py-1 text-left font-medium">
                   Factor
                 </th>
-                <th scope="col" className="py-1 text-right font-medium">
+                <th scope="col" className="py-1 text-right font-medium max-sm:pl-3">
                   Offense
                 </th>
-                <th scope="col" className="py-1 text-right font-medium">
+                <th scope="col" className="py-1 text-right font-medium max-sm:pl-3">
                   Defense
                 </th>
               </tr>
@@ -327,7 +331,10 @@ export default async function TeamPage(props: PageProps<"/teams/[abbr]">) {
                 <tr key={f.label} className="border-t border-line/50">
                   <td className="py-1 pr-2">{f.label}</td>
                   {(["off", "def"] as const).map((side) => (
-                    <td key={side} className="py-1 text-right tabular-nums">
+                    <td
+                      key={side}
+                      className="py-1 text-right tabular-nums max-sm:whitespace-nowrap max-sm:pl-3"
+                    >
                       {fixed(r[f[side]] as number | null, f.digits)}{" "}
                       <span
                         className={`rounded px-1 text-xs ${rankText(ranks[i]![side], n)} ${rankTone(ranks[i]![side], n)}`}
@@ -376,7 +383,7 @@ export default async function TeamPage(props: PageProps<"/teams/[abbr]">) {
           Schedule
         </h2>
         <div className="overflow-x-auto rounded-lg border border-line bg-surface">
-          <table className="w-full min-w-[40rem] text-sm">
+          <table className="w-full min-w-[40rem] text-sm phone-sticky">
             <thead className="border-b border-line text-xs text-muted">
               <tr>
                 <th scope="col" className="px-2 py-2 text-left font-medium">
@@ -390,7 +397,7 @@ export default async function TeamPage(props: PageProps<"/teams/[abbr]">) {
                   className="px-2 py-2 text-right font-medium"
                   title="Opponent's AdjEM rank before the game / now"
                 >
-                  Opp rank then / now
+                  <PhoneShort full="Opp rank then / now" short="Rank then/now" />
                 </th>
                 <th scope="col" className="px-2 py-2 text-right font-medium">
                   Result
@@ -400,7 +407,7 @@ export default async function TeamPage(props: PageProps<"/teams/[abbr]">) {
                   className="px-2 py-2 text-right font-medium"
                   title="Last model estimate before kickoff (live forward test)"
                 >
-                  Model estimate
+                  <PhoneShort full="Model estimate" short="Model est." />
                 </th>
               </tr>
             </thead>
@@ -470,7 +477,7 @@ export default async function TeamPage(props: PageProps<"/teams/[abbr]">) {
           <h2 id="staff" className="text-sm font-medium uppercase tracking-wide text-muted">
             Coaching staff, {at.season}
           </h2>
-          <ul className="grid gap-1 text-sm sm:grid-cols-2">
+          <ul className="grid gap-1 text-sm max-sm:gap-2 sm:grid-cols-2">
             {staff.map((s) => (
               <li key={`${s.role}-${s.coachName}-${s.fromWeek}`}>
                 <span className="text-muted">{ROLE[s.role] ?? s.role}:</span> {s.coachName}
@@ -539,7 +546,7 @@ function PlayersByValue({
             <div key={g.id}>
               <dt className="text-muted">{groupLabel(g.id)}</dt>
               {top.map((r) => (
-                <dd key={r.gsisId} className="flex justify-between gap-2">
+                <dd key={r.gsisId} className="flex justify-between gap-2 max-sm:py-1">
                   <Link href={`/players/${r.gsisId}`} className="hover:text-accent">
                     {r.playerName}
                   </Link>

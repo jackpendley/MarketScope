@@ -1,5 +1,6 @@
 "use client";
 
+import { BookName, PhoneShort } from "@/components/phone-short";
 import { useMemo, useState } from "react";
 import { BOARD_BOOKS, formatAmericanOdds, formatPoint, type Market } from "@marketscope/shared";
 import { HistoryCharts, type ChartSeries } from "@/components/history-charts";
@@ -97,7 +98,7 @@ export function MarketReplay({
             type="button"
             onClick={() => setIndex((i) => Math.max(0, i - 1))}
             disabled={index === 0}
-            className="rounded border border-line px-2.5 py-1 text-sm disabled:opacity-40"
+            className="rounded border border-line px-2.5 py-1 text-sm disabled:opacity-40 max-sm:min-h-11 max-sm:min-w-11"
             aria-label="Previous snapshot"
           >
             ◀
@@ -111,13 +112,13 @@ export function MarketReplay({
             onChange={(e) => setIndex(Number(e.target.value))}
             aria-label="Replay time"
             aria-valuetext={fmt(at)}
-            className="h-2 flex-1 cursor-pointer accent-accent"
+            className="h-2 flex-1 cursor-pointer accent-accent max-sm:h-11 max-sm:min-w-0"
           />
           <button
             type="button"
             onClick={() => setIndex((i) => Math.min(times.length - 1, i + 1))}
             disabled={isLatest}
-            className="rounded border border-line px-2.5 py-1 text-sm disabled:opacity-40"
+            className="rounded border border-line px-2.5 py-1 text-sm disabled:opacity-40 max-sm:min-h-11 max-sm:min-w-11"
             aria-label="Next snapshot"
           >
             ▶
@@ -126,7 +127,7 @@ export function MarketReplay({
             type="button"
             onClick={() => setIndex(times.length - 1)}
             disabled={isLatest}
-            className="rounded border border-line px-2.5 py-1 text-sm disabled:opacity-40"
+            className="rounded border border-line px-2.5 py-1 text-sm disabled:opacity-40 max-sm:min-h-11 max-sm:min-w-11"
           >
             Latest
           </button>
@@ -171,7 +172,7 @@ export function MarketReplay({
           )}
         </div>
         <div className="relative overflow-x-auto">
-          <table className="w-full min-w-[640px] text-sm">
+          <table className="w-full min-w-[640px] text-sm phone-books">
             <thead>
               <tr className="text-left text-xs text-muted">
                 <th scope="col" className="px-4 py-2 font-medium">
@@ -179,9 +180,13 @@ export function MarketReplay({
                 </th>
                 {view.columns.map((c) => (
                   <th key={c.book.id} scope="col" className="px-3 py-2 text-right font-medium">
-                    <div className="text-fg">{c.book.displayName}</div>
+                    <div className="text-fg">
+                      <BookName id={c.book.id} name={c.book.displayName} />
+                    </div>
                     {c.fallbackLabel && (
-                      <div className="font-normal text-warn">{c.fallbackLabel}</div>
+                      <div className="font-normal text-warn max-sm:text-[0.625rem]">
+                        {c.fallbackLabel}
+                      </div>
                     )}
                   </th>
                 ))}
@@ -191,7 +196,7 @@ export function MarketReplay({
               {view.rows.map((row) => (
                 <tr key={row.selection} className="border-t border-line/60">
                   <th scope="row" className="whitespace-nowrap px-4 py-2 text-left font-normal">
-                    {row.label}
+                    <PhoneShort full={row.label} short={row.label.split(" ").at(-1)!} />
                   </th>
                   {view.columns.map((c) => (
                     <td key={c.book.id} className="px-3 py-2 text-right font-mono tabular-nums">
@@ -220,7 +225,7 @@ export function MarketReplay({
         {movements.length === 0 ? (
           <p className="text-sm text-muted">No movements observed.</p>
         ) : (
-          <ol className="divide-y divide-line/60 overflow-hidden rounded-lg border border-line bg-surface text-sm">
+          <ol className="divide-y divide-line/60 overflow-hidden rounded-lg border border-line bg-surface text-sm max-sm:max-h-[28rem] max-sm:overflow-y-auto">
             {[...movements].reverse().map((m, i) => {
               const future = m.intervalEnd > at;
               const current = m.intervalEnd === at;
@@ -229,12 +234,12 @@ export function MarketReplay({
                   <button
                     type="button"
                     onClick={() => jumpTo(m.intervalEnd)}
-                    className={`flex w-full flex-wrap items-baseline gap-x-4 gap-y-1 px-4 py-2 text-left hover:bg-surface-raised ${
+                    className={`flex w-full flex-wrap items-baseline gap-x-4 gap-y-1 px-4 py-2 text-left hover:bg-surface-raised max-sm:px-3 max-sm:py-2.5 ${
                       future ? "opacity-45" : ""
                     } ${current ? "bg-accent/10" : ""}`}
                     aria-current={current ? "true" : undefined}
                   >
-                    <span className="w-40 shrink-0 font-medium">{m.displayName}</span>
+                    <span className="w-40 shrink-0 font-medium max-sm:w-auto">{m.displayName}</span>
                     <span className="font-mono tabular-nums">
                       {quote(m.fromPoint, m.fromPrice, market)}{" "}
                       <span className="text-subtle">→</span> {quote(m.toPoint, m.toPrice, market)}
@@ -261,7 +266,7 @@ export function MarketReplay({
                         across gap
                       </span>
                     )}
-                    <span className="ml-auto text-xs text-subtle">
+                    <span className="ml-auto text-xs text-subtle max-sm:ml-0">
                       between {fmt(m.intervalStart)} and {fmt(m.intervalEnd)}
                     </span>
                   </button>
@@ -297,12 +302,14 @@ function directionLabel(m: NamedMovement, homeShort: string, awayShort: string):
 
 function ReplayCellView({ cell, market }: { cell: ReplayCell; market: Market }) {
   if (cell.status === "none" || cell.americanPrice === null) {
-    return <span className="font-sans text-xs text-subtle">no data yet</span>;
+    return (
+      <span className="font-sans text-xs text-subtle max-sm:text-[0.625rem]">no data yet</span>
+    );
   }
   const value = (
     <>
       {cell.point !== null && market !== "h2h" && (
-        <span className="mr-1.5">{formatPoint(cell.point, market)}</span>
+        <span className="mr-1.5 phone-line">{formatPoint(cell.point, market)}</span>
       )}
       {formatAmericanOdds(cell.americanPrice)}
     </>
@@ -314,7 +321,7 @@ function ReplayCellView({ cell, market }: { cell: ReplayCell; market: Market }) 
         title={cell.observedAt ? `Last seen ${fmt(cell.observedAt)}` : undefined}
       >
         {value}
-        <span className="ml-1.5 font-sans text-xs not-italic">
+        <span className="ml-1.5 font-sans text-xs not-italic phone-line max-sm:text-[0.625rem]">
           ({formatAge(cell.ageMinutes ?? 0)} old)
         </span>
       </span>

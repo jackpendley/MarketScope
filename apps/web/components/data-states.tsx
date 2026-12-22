@@ -48,8 +48,11 @@ export function SnapshotMeta({
   const { ageMinutes, label } = calculateFreshness(observedAt, now, recentMinutes);
   return (
     <span>
-      {label === "recent" ? "Recent snapshot" : "Snapshot"} collected{" "}
-      <time dateTime={observedAt}>{formatTimestamp(observedAt)}</time> · {formatAge(ageMinutes)} ago
+      {label === "recent" ? "Recent snapshot" : "Snapshot"}{" "}
+      <span className="max-sm:hidden">
+        collected <time dateTime={observedAt}>{formatTimestamp(observedAt)}</time>{" "}
+      </span>
+      · {formatAge(ageMinutes)} ago
     </span>
   );
 }

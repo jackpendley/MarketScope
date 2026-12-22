@@ -1,0 +1,237 @@
+/*
+ * Phone-only styles (MS-123). Everything here sits inside a media query, so wider screens never see it.
+ * "Phone" is Tailwind's max-sm (under 640 px): use max-sm: classes for one-off changes and the classes
+ * below for shared patterns. A phone turned sideways is wider than that and gets the desktop tables.
+ *
+ * These rules are outside Tailwind's layers on purpose, so they win over a table's own utilities.
+ */
+
+:root {
+  --phone-header: 3rem;
+  --phone-tabs: 3.5rem;
+}
+
+@media (pointer: coarse) {
+  /* viewport-fit=cover lets the page run under a sideways iPhone's notch: keep content clear of it. */
+  body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+}
+
+/* The installed app has its own pull to refresh (components/phone-app.tsx); iOS's bounce would fight it. */
+@media (display-mode: standalone) and (pointer: coarse) {
+  html {
+    overscroll-behavior-y: none;
+  }
+}
+
+@media (width < 40rem) {
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* Links to a section stop below the two bars. */
+    scroll-padding-top: calc(var(--phone-header) + 3.5rem + env(safe-area-inset-top));
+  }
+
+  /* iOS zooms the page when a field with text under 16 px gets focus. */
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]),
+  select,
+  textarea {
+    font-size: 1rem;
+    min-height: 2.75rem;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  main summary {
+    padding-block: 0.625rem;
+  }
+
+  /* A full-width control that is easy to hit: submit buttons and the main link of a section. */
+  .phone-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 2.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.9375rem;
+  }
+
+  /* One line that scrolls sideways, out to the screen's edges: chips and tabs. */
+  .phone-strip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -0.75rem;
+    padding-inline: 0.75rem;
+    scrollbar-width: none;
+  }
+  .phone-strip::-webkit-scrollbar {
+    display: none;
+  }
+  .phone-strip > * {
+    flex: none;
+  }
+  .phone-strip > a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.875rem;
+    border-radius: 0.5rem;
+  }
+
+  /*
+   * phone-books: sportsbooks side by side, all five in view. Each cell stacks the line (phone-line) over
+   * the price.
+   */
+  table.phone-books {
+    min-width: 0;
+    table-layout: fixed;
+    font-size: 0.8125rem;
+  }
+  .phone-books :is(th, td) {
+    padding: 0.4375rem 0.125rem;
+    text-align: center;
+    line-height: 1.25;
+  }
+  .phone-books tr > :first-child {
+    width: 5.25rem;
+    padding-left: 0.75rem;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .phone-books .phone-line {
+    display: block;
+    margin: 0;
+  }
+
+  /*
+   * phone-cards: each row of the table becomes a card, a grid of three (phone-cols-2: two). The row
+   * header takes the full width; a cell prints its column's name from data-label.
+   * On a cell: phone-key sits beside the row header, phone-wide takes a full line, phone-2 two thirds,
+   * phone-skip is left out (only for something the card already says).
+   */
+  table.phone-cards {
+    display: block;
+    min-width: 0;
+  }
+  .phone-cards thead,
+  .phone-cards caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .phone-cards tbody {
+    display: block;
+  }
+  .phone-cards tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem 0.75rem;
+    padding: 0.75rem;
+  }
+  .phone-cards.phone-cols-2 tbody tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .phone-cards tbody tr:first-child {
+    border-top-width: 0;
+  }
+  .phone-cards tbody th,
+  .phone-cards tbody td {
+    display: block;
+    min-width: 0;
+    max-width: none;
+    padding: 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .phone-cards tbody tr > :first-child,
+  .phone-cards tbody td.phone-wide {
+    grid-column: 1 / -1;
+  }
+  .phone-cards tbody td.phone-2 {
+    grid-column: span 2;
+  }
+  .phone-cards tbody td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--color-muted);
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 400;
+    font-style: normal;
+  }
+  .phone-cards tbody tr:has(> .phone-key) > :first-child {
+    grid-column: 1 / -2;
+  }
+  .phone-cards tbody td.phone-key {
+    grid-column: -2 / -1;
+    grid-row: 1;
+    text-align: right;
+    font-size: 1rem;
+  }
+  .phone-cards tbody td.phone-skip {
+    display: none;
+  }
+
+  /*
+   * phone-sticky: a table to compare down its columns. The first column stays put (phone-sticky-2: the
+   * first two, a rank and a name) and the rest scrolls. A shadow shows there is more to the right.
+   */
+  table.phone-sticky {
+    width: max-content;
+    min-width: 100%;
+    font-size: 0.8125rem;
+  }
+  .phone-sticky :is(th, td) {
+    padding: 0.5rem;
+    white-space: nowrap;
+  }
+  .phone-sticky tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-surface);
+  }
+  .phone-sticky.phone-sticky-2 tr > :first-child {
+    width: 2.25rem;
+    min-width: 2.25rem;
+    max-width: 2.25rem;
+  }
+  .phone-sticky.phone-sticky-2 tr > :nth-child(2) {
+    position: sticky;
+    left: 2.25rem;
+    z-index: 1;
+    background: var(--color-surface);
+  }
+  .phone-sticky:not(.phone-sticky-2) tr > :first-child,
+  .phone-sticky.phone-sticky-2 tr > :nth-child(2) {
+    box-shadow: 1px 0 0 var(--color-line);
+  }
+  /* The first two layers move with the content and cover the shadow at the end of the scroll. */
+  :has(> table.phone-sticky) {
+    position: relative; /* clips the screen-reader text inside it */
+    background:
+      linear-gradient(to left, var(--color-surface) 40%, transparent) right / 2.5rem 100% no-repeat
+        local,
+      linear-gradient(to left, rgb(0 0 0 / 0.55), transparent) right / 1rem 100% no-repeat scroll,
+      var(--color-surface);
+  }
+
+  /* A long introduction, cut to --lines until "More" is tapped (components/phone-intro.tsx). */
+  .phone-intro[data-open="false"] > p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--lines);
+    overflow: hidden;
+  }
+}

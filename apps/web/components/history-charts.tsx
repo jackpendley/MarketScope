@@ -73,7 +73,11 @@ export function HistoryCharts({
 
   return (
     <div className="space-y-4">
-      <div role="group" aria-label="Sportsbooks shown in charts" className="flex flex-wrap gap-2">
+      <div
+        role="group"
+        aria-label="Sportsbooks shown in charts"
+        className="flex flex-wrap gap-2 phone-strip"
+      >
         {series.map((s) => {
           const on = !hidden.has(s.bookmakerKey);
           return (
@@ -82,7 +86,7 @@ export function HistoryCharts({
               type="button"
               aria-pressed={on}
               onClick={() => toggle(s.bookmakerKey)}
-              className={`flex items-center gap-2 rounded border px-2.5 py-1 text-xs ${
+              className={`flex items-center gap-2 rounded border px-2.5 py-1 text-xs max-sm:min-h-11 ${
                 on ? "border-line text-fg" : "border-line/50 text-subtle line-through"
               }`}
             >
@@ -161,7 +165,7 @@ function ChartPanel({
         <>
           {/* Screen readers hear this summary first; the chart stays keyboard-explorable (Recharts' accessibility layer). */}
           <p className="sr-only">{seriesSummary(series, field, format)}</p>
-          <div className="h-64 w-full">
+          <div className="h-64 w-full max-sm:-mx-1.5 max-sm:w-[calc(100%+0.75rem)]" data-no-pull>
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={rows} margin={{ top: 8, right: 16, bottom: 4, left: 4 }}>
                 <CartesianGrid stroke="#263041" strokeDasharray="0" vertical={false} />

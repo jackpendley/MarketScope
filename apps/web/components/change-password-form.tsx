@@ -78,7 +78,7 @@ export function ChangePasswordForm() {
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-canvas hover:bg-accent/90 disabled:opacity-60"
+        className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-canvas hover:bg-accent/90 disabled:opacity-60 phone-button"
       >
         {pending ? "Saving…" : "Change password"}
       </button>
