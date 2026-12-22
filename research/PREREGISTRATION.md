@@ -1962,3 +1962,44 @@ price can't be the judge.
 more could be confirmed this season. "No claim" would not mean there is no edge. The same frozen rule can continue in 2027.
 
 **What this can't see.** As in AG: whether the prices could really be bet, and at what stake.
+
+## Addendum AI (2026-12-22): MS-106 early totals, tested on 2026 with exact times
+
+Committed before any 2026 result, line move or value was computed for this rule. The only 2026 facts read are
+posting times: DraftKings, FanDuel and Caesars post a game's total before both teams' previous games are final in
+at least 99% of games, Pinnacle in about 10%.
+
+**What was seen (2017–24, exploratory).** A ridge regression of the total's move (close − open) on the gap (model
+total − opening total) was fitted on earlier seasons and scored on 2019–24. With ratings that include the previous
+week, bets at a predicted move of 0.5 or more were worth +4.5% at the close (AusSportsBetting openers) and +2.4%
+(Sportsbook Reviews to 2021). The opener may predate that week, so ratings one week old were tried: +4.3% (+3.1 to
++5.7) and +1.8% (+0.7 to +2.9). The market's own features alone gave +2.7% and +0.6%. About a dozen variants were
+looked at. The model total uses only the pace and points-per-drive ratings: with every quarterback and availability
+input removed it is identical in 2,761 games.
+
+**The model, frozen.** Ratings-v1.2's filters, their pace × points-per-drive total, rescaled by least squares on
+2016–25. The move model is ridge (penalty 10, standardized) on one feature, the gap from one-week-old ratings to
+AusSportsBetting's opening total, fitted on 2017–24.
+
+**Two decision times, 2026 games that are final (weeks 1–15).** Ratings use only games whose week was complete.
+
+- **AI-1 (primary), the opener.** The first moment DraftKings or FanDuel has a two-sided total within 14 days of
+  kickoff. Ratings: weeks complete by then.
+- **AI-2 (primary), Tuesday.** 15:00 UTC on the last Tuesday before kickoff. Ratings then include the previous week,
+  and so may the line.
+
+**The bet.** Predicted move of at least 0.5 in size, on that side. Among DraftKings, FanDuel, Caesars and Hard Rock,
+the best number for the side at that moment (ties: the better price), at −125 or better. One unit.
+
+**Outcome.** Expected profit per unit at Pinnacle's no-vig closing total (Addendum J's totals value), at the real
+price. Claim if the 95% interval (game bootstrap, 5,000 draws, seed 2026) lies above 0, after Holm across the two.
+
+**Reported beside them, never claimed:** a cutoff of 1.0; every game regardless of size; the same bets with the model
+total shuffled within each week (1,000 times); points of closing-line value; results; overs and unders; by book; the
+bet repeated at the same number 6 hours later.
+
+**Power.** One bet's value has a standard deviation near 13%. Finding +3.5% needs about 110 bets, and 85–125 are
+expected. With fewer than 60 bets the test is inconclusive.
+
+**How it will be read.** If both fail, early totals aren't bettable at these books this season and get no live system
+beyond a paper record. If one passes, the live paper system uses that decision time.
