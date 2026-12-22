@@ -134,5 +134,5 @@ The full column reference is in `DATA_DICTIONARY.md`. Hot queries and their EXPL
 
 The details are in `DECISIONS.md`.
 
-- **TypeScript side:** a pnpm monorepo with internal packages that ship their TypeScript source, TS 5.9 strict, Next.js 16, React 19, Tailwind 4, Zod 4, Vitest 5, Playwright and axe-core. Drizzle and postgres.js run on PostgreSQL 17.
+- **TypeScript side:** a pnpm monorepo with internal packages that ship their TypeScript source, TS 5.9 strict, Next.js 16, React 19, Tailwind 4, Zod 4, Vitest 5, Playwright and axe-core. Drizzle runs on PostgreSQL 17 through node-postgres in the web app and postgres.js in the jobs (ADR-110).
 - **Python side:** Python 3.11, with numpy, scipy, pandas, polars, pyarrow and nflreadpy for data and fitting, scikit-learn for the market-movement baselines, and psycopg for writes.

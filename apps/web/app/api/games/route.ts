@@ -5,6 +5,8 @@ import { handleUnexpected, invalidParams, ok, searchParamsObject } from "@/lib/s
 import { getDb } from "@/lib/server/db";
 import { loadGamesWithQuotes } from "@/lib/server/games";
 
+export const maxDuration = 30; // the limit in app/layout.tsx covers pages only
+
 /** GET /api/games?from&to&limit — NFL games in a window with per-game feed coverage. */
 export async function GET(request: NextRequest) {
   const now = new Date();

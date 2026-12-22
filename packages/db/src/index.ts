@@ -3,4 +3,5 @@
 // bundled into the web app.
 export * from "./schema";
 export * from "./client";
+export * from "./client-pooled";
 export * from "./queries";

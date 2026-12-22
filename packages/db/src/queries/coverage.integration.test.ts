@@ -1,10 +1,9 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { createDb } from "../client";
 import { events, ingestionRuns, lineMoves, marketSignals, oddsObservations } from "../schema";
-import { resetDatabase, TEST_DATABASE_URL } from "../testing";
+import { openTestDb, resetDatabase } from "../testing";
 import { gameCoverage, leadTimeCoverage } from "./coverage";
 
-const { db, sql, close } = createDb(TEST_DATABASE_URL, { max: 2 });
+const { db, sql, close } = openTestDb();
 afterAll(() => close());
 beforeEach(() => resetDatabase(sql));
 

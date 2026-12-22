@@ -1,10 +1,9 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { createDb } from "../client";
 import { bookmakers, nflGames, nflTeams, paperPositions } from "../schema";
-import { resetDatabase, TEST_DATABASE_URL } from "../testing";
+import { openTestDb, resetDatabase } from "../testing";
 import { listPaperPositions, paperSeasons } from "./paper";
 
-const { db, sql, close } = createDb(TEST_DATABASE_URL, { max: 2 });
+const { db, sql, close } = openTestDb();
 afterAll(() => close());
 
 const KICKOFF = "2026-10-25T17:00:00.000Z";

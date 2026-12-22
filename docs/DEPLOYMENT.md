@@ -12,7 +12,7 @@
 
 | Variable                  | Value                                                                                                                                                                           |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`            | Supabase **transaction pooler** URL (port **6543**). `createDb` disables prepared statements there, and serverless instances use one connection each                            |
+| `DATABASE_URL`            | Supabase **transaction pooler** URL (port **6543**). Use a client that never pipelines there: `createPooledDb` (node-postgres, 4 connections per instance, ADR-110)             |
 | `BETTER_AUTH_SECRET`      | Random, at least 32 characters. Signs session cookies. Set for Production and Preview. Without it on Vercel the site answers 503 (fails closed). Rotating it signs everyone out |
 | `BETTER_AUTH_URL`         | optional. Unset, the allowed hosts in `lib/auth-config.ts` (production, previews, localhost) apply; `BETTER_AUTH_ALLOWED_HOSTS` adds more, comma-separated                      |
 | `QUOTE_FRESHNESS_MINUTES` | optional, default 15                                                                                                                                                            |

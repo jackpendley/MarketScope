@@ -16,6 +16,7 @@ import {
   authVerifications,
   type Database,
 } from "@marketscope/db";
+import { describeError, log } from "./log";
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, passwordProblem } from "./password-policy";
 
 export const SESSION_DAYS = 30;
@@ -87,6 +88,16 @@ export function createAuth(db: Database, env: Record<string, string | undefined>
     // Better Auth skips its origin (CSRF) check when NODE_ENV is "test"; state it explicitly so
     // the check runs everywhere, including the integration tests that prove it.
     advanced: { disableOriginCheck: false },
+    // The default logger prints whole error objects. For a failed session lookup that includes the
+    // session token, so log only what describeError() allows.
+    logger: {
+      level: "warn",
+      log: (level, message, ...args: unknown[]) =>
+        log(level === "error" ? "error" : "warn", "auth", {
+          message: describeError(new Error(message)).message,
+          ...(args[0] instanceof Error && { error: describeError(args[0]) }),
+        }),
+    },
     plugins: [username(), nextCookies()],
   });
 }

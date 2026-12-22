@@ -5,6 +5,8 @@ import { apiError, handleUnexpected, ok } from "@/lib/server/api";
 import { getDb, quoteFreshnessMinutes } from "@/lib/server/db";
 import { loadGameDetail } from "@/lib/server/games";
 
+export const maxDuration = 30; // the limit in app/layout.tsx covers pages only
+
 /**
  * GET /api/games/:id/odds — latest observed quote per book/market/selection.
  * Each quote carries both ages: how long ago we collected it, and how long ago the
