@@ -21,7 +21,8 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 - **MS-102:** teasers are two-leg tickets (`paper_teasers`) that could really have been placed, settled at a price the reader picks. At −125 the main system is 12–11, −1.4 units. DraftKings' own rules say −135, where the average leg only breaks even; Jack still has to check the price in each app.
 - **MS-103:** every system is described on `/systems#guide` and when chosen on `/portfolio` (`lib/systems-guide.ts`, `run_f10_model.py`).
 - **MS-104:** the owner's "This week" board values every system's pick against live Pinnacle.
-- **MS-105 (Addendum AG, registered in #180):** the props model. Next task: build it and run discovery on weeks 1–9 only.
+- **MS-105 discovery (Addendum AG, weeks 1–9):** AG-1 slope +0.018 (+0.009 to +0.028) and AG-2 weight +0.24 (+0.05 to +0.44) pass; AG-3 fails (−3.8% at the close). Mixing model and market at the right weight returned +7.2% (−1.2% to +15.8%, 558 bets) at a 2% cutoff, one of three tried. Addendum AH registers that rule for week 10 onward.
+- **After the last game:** download the later prop weeks, then run `run_props_model --phase confirmation` once (AG and AH). It needs `fixtures/oddspapi/local/props_model_ms105.pkl` (SHA-256 in the fit report); don't delete it. AC, AE and AD-1 confirm at the same time.
 
 **Phase 20: stability, speed, five tabs (MS-097–101), done 2026-12-21.**
 

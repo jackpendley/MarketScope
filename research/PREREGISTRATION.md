@@ -1959,7 +1959,6 @@ the confirmation family.
 price can't be the judge.
 
 **Power.** Week 10 through the playoffs should give about as many bets as discovery, so only an edge near 8% or
-more could be confirmed this season. "No claim" would not mean there is no edge. The same frozen rule can continue in
-2027.
+more could be confirmed this season. "No claim" would not mean there is no edge. The same frozen rule can continue in 2027.
 
 **What this can't see.** As in AG: whether the prices could really be bet, and at what stake.
