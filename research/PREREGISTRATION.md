@@ -2032,7 +2032,7 @@ are left out.
 | `openers`           | AusSportsBetting openers at −110                                                                              | value at its close               | 2017–20      | 2021–24      | 60, 60       |
 | `closing` (control) | nflverse closes at −110                                                                                       | results                          | 2003–13      | 2014–24      | 100, 100     |
 
-Model conditions use the stored ratings-v1.2 snapshot usable at the decision time (a week's ratings count six hours
+Model conditions use the stored ratings-v1.2 snapshot usable at the decision time (a week's ratings count sixteen hours
 after its last kickoff). For `openers`, whose posting times are unknown, they use ratings two weeks behind. No condition
 uses player values. The 2025 season is not read. Weather, player-prop and player-value systems come later, each under
 its own addendum. Prop weeks 10 on stay unread until AE, AG and AH are confirmed.
