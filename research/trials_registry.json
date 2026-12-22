@@ -913,10 +913,10 @@
       "name": "Value at the close of player-prop prices at least 2% above the sharp no-vig price",
       "kind": "primary",
       "phase": "discovery",
-      "run": false,
-      "claim": false,
-      "confirmation": "none",
-      "note": "Registered 2026-12-21, before any prop price was analyzed."
+      "run": true,
+      "claim": true,
+      "confirmation": "pending",
+      "note": "Discovery +2.87% (+2.42% to +3.33%), 456 positions. Doubtful: other retail books at the close say +0.6% to +1.2%, and the bets themselves returned −4.7% (−13.0% to +4.0%)."
     },
     {
       "id": "AE-2",
@@ -925,10 +925,10 @@
       "name": "Profit per unit on player-prop unders at the best price an hour before kickoff",
       "kind": "primary",
       "phase": "discovery",
-      "run": false,
+      "run": true,
       "claim": false,
-      "confirmation": "none",
-      "note": "Registered 2026-12-21, before any prop price was analyzed."
+      "confirmation": "pending",
+      "note": "Discovery −0.19% (−4.23% to +3.78%), 3,410 unders."
     }
   ],
   "best_of": [

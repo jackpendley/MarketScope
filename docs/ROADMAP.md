@@ -523,7 +523,9 @@ Jack's decisions:
 - [x] **MS-095 +EV finder and game brief** (ADR-121; owner only): the value finder, a bonus and boost calculator, and a brief on each game page.
   - Done: the value finder at `/nfl?view=value` (ADR-121), and the bonus calculator at `/portfolio/bonuses`.
 - [ ] **Paid-data gate:** buy only for a confirmed strategy that needs fresher quotes, live Caesars and Fanatics if OddsPapi declines polling, or props.
-- [ ] **MS-096 Core props.** OddsPapi's free history holds player props, so they are tested before paying for a feed (Addendum AE): crossed prop prices, and unders at the best price. Weeks 1–9 first.
+- [ ] **MS-096 Core props** (Addendum AE), on OddsPapi's free history. Weeks 1–9 are done (`research/reports/props-discovery.md`):
+  - Prop prices above the sharp books met the rule (+2.9%), but other books' closes say about +1% and the bets themselves lost, within a wide interval. Unders broke even.
+  - Next: check whether the history feed's prop prices are real. The live feed offers receptions at seven books for 1 credit a game on the free plan, but no Pinnacle in the one game probed.
 
 ## Phase 20 — Stability, speed and fewer tabs (MS-097–101, ADR-110+)
 

@@ -30,6 +30,8 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 - **MS-094 discovery (#169, Addendum AC):** crossed prices met their registered rule (+3.28%, 86 positions), but only 1 of the 6 we could check against our own snapshots showed the same line and price, so the card says inconclusive. Pinnacle leans failed (−0.30%). The soccer rule never bet.
 - **Live Pinnacle (#171, ADR-120, Addendum AD):** a reference only, never in consensus or v1 signals. It lets AD-1 test the crossed-price rule forward on prices we saw ourselves.
 - **MS-095 (#172, ADR-121):** the value finder (`/nfl?view=value`), the bonus calculator (`/portfolio/bonuses`) and the brief on each game page. All three are owner-only and check `currentOwnerId()` themselves.
+- **MS-096 props, discovery (Addendum AE):** crossed prop prices met their rule (+2.87%, 456 positions), but the other retail closes say +0.6% and the bets returned −4.7% (−13.0% to +4.0%), so the card says inconclusive. Unders broke even (−0.2%).
+- **No near-live prices from OddsPapi:** its docs now limit free history to finished games, so the permission email was dropped. Caesars, bet365 and Fanatics stay history-only.
 
 **Phase 18: the champion lens (MS-076–078), done 2026-12-21.**
 
@@ -374,7 +376,6 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 ## Waiting on Jack (parked until he decides)
 
 - **Odds API key as a Vercel secret** for the manual refresh button. Without it most value-finder visits show leads but no stakes. The credit cap stays at 400 until then (475 is approved).
-- **OddsPapi permission email** (drafted; Jack sends it) for near-live Caesars, bet365 and Fanatics.
 - **Paid opener history** (ADR-089, ADR-095): The Odds API, $59–119 for one month, only for Pinnacle openers at a fixed lead time; MS-068 is already confirmed on free 2022–24 openers.
 - **External scheduler** for hourly news and odds runs that GitHub drops (needs a token secret).
 - **Best-price hold on game pages** (MS-074), after its second run.
@@ -415,7 +416,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 **Ongoing:**
 
 1. **Forward evaluation:** ratings-v1.2's gate 2 at 40 forward games; the model-edge paper strategies (positions placed within 12 h only; sized only if confirmed); each news feed's lead over nflverse and its starter accuracy (MS-062).
-2. **Phase 19:** confirm the first collection with Pinnacle stored its quotes at 3 credits and made no signals from them; then the $59 gate and MS-096 (core props).
+2. **Phase 19:** confirm the first collection with Pinnacle stored its quotes at 3 credits and made no signals from them; then MS-096's price check: snapshots of receptions props from the live feed (1 credit a game), compared with OddsPapi's history once the games finish. **The $59 gate is not met:** no strategy is confirmed, and props can be studied free.
 3. **Model cards** as forward-test games accumulate.
 
 **Pre-registration default:** rolling origin 2019–26 (evaluation protocol), season-block intervals, Holm within families, confirmation on weeks 7–18 (standing rule), a power statement in every addendum (ADR-092), and every new test added to `research/trials_registry.json`.
