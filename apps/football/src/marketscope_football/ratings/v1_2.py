@@ -49,10 +49,10 @@ def cols_for(spec) -> list[str]:
     return COLS_V1_4 if spec.player_value else COLS
 
 
-def base_params(cols: list[str] = COLS) -> dict:
-    """v1.1's parameters with a zero placeholder layer over a version's features (v1.2's by default; for recording
-    them)."""
-    p = copy.deepcopy(json.loads(V1_1.params_path.read_text()))
+def base_params(cols: list[str] = COLS, base: dict | None = None) -> dict:
+    """v1.1's parameters (or `base`, the same shape: ratings-v3's re-fitted chain) with a zero placeholder layer over
+    a version's features (v1.2's by default; for recording them)."""
+    p = copy.deepcopy(base if base is not None else json.loads(V1_1.params_path.read_text()))
     p["model"]["game"]["w"] = dict.fromkeys(cols, 0.0)
     return p
 
@@ -67,12 +67,12 @@ def recorded_matrix(games: pd.DataFrame, sigma: float, params: dict, seasons, sp
 
 
 def fit_params(games: pd.DataFrame, sigma: float, spec=V1_2, seasons=LIKELIHOOD_SEASONS,
-               design: str = "design_v1_2.py (02a6963) + design_v1_2_timing.py (1b7a780)"
+               design: str = "design_v1_2.py (02a6963) + design_v1_2_timing.py (1b7a780)", base: dict | None = None
                ) -> tuple[dict, pd.DataFrame, np.ndarray]:
     """The game layer refitted by OLS on `seasons` over the version's recorded features (v1.2's design
     step 7; ratings-v1.3 reuses it on 2018-22, design_v1_3.py)."""
     cols = cols_for(spec)
-    params = base_params(cols)
+    params = base_params(cols, base)
     X = recorded_matrix(games, sigma, params, list(seasons), spec)
     A = X[cols + ["home"]].to_numpy(float)
     y = X["actual_margin"].to_numpy(float)
@@ -80,7 +80,7 @@ def fit_params(games: pd.DataFrame, sigma: float, spec=V1_2, seasons=LIKELIHOOD_
     e = y - A @ beta
     bread = np.linalg.inv(A.T @ A)
     se = np.sqrt(np.diag(bread @ (A.T @ (A * (e ** 2)[:, None])) @ bread) * len(y) / (len(y) - A.shape[1]))
-    v11 = json.loads(V1_1.params_path.read_text())["model"]
+    v11 = (base if base is not None else json.loads(V1_1.params_path.read_text()))["model"]
     l11 = GameLayer(**v11["game"])
     layer = GameLayer(l11.n_pass, l11.n_rush, l11.n_drives, {c: float(b) for c, b in zip(cols, beta[:-1])},
                       float(beta[-1]), l11.total_a, l11.total_b)

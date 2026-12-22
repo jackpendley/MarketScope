@@ -28,7 +28,12 @@ from pathlib import Path
 import nflreadpy as nfl
 import polars as pl
 
-CACHE_DIR = Path(__file__).resolve().parents[2] / ".cache" / "pbp"
+# Which nflfastR build this process reads (ADR-122, design_v3.py): "pre7" (the pinned files; ratings-v1 to v1.4) or
+# "7" (nflfastR 7.0, ratings-v3), each with its own cache. One process never mixes them.
+PBP_BUILD = os.environ.get("MARKETSCOPE_PBP_BUILD", "pre7")
+if PBP_BUILD not in ("pre7", "7"):
+    raise RuntimeError(f"MARKETSCOPE_PBP_BUILD must be pre7 or 7, not {PBP_BUILD!r}")
+CACHE_DIR = Path(__file__).resolve().parents[2] / ".cache" / ("pbp" if PBP_BUILD == "pre7" else "pbp7")
 
 # Only the columns the aggregations use; keeps each season's file small (~5 MB).
 PBP_COLUMNS = [
@@ -54,8 +59,8 @@ class PinnedSeasonError(RuntimeError):
 
 
 def pins() -> dict[str, str]:
-    """season -> sha256 of the pinned (pre-nflfastR 7.0) file."""
-    return json.loads(PINS_PATH.read_text())["sha256"]
+    """season -> sha256 of the pinned (pre-nflfastR 7.0) file; none in the 7.0 build."""
+    return json.loads(PINS_PATH.read_text())["sha256"] if PBP_BUILD == "pre7" else {}
 
 
 def _check_pinned(season: int, path: Path, pin: str) -> None:

@@ -30,6 +30,9 @@ def build_model(games: pd.DataFrame, sigma: float, refresh: bool | set[int] = Fa
     seasons. ratings-v1.2 (spec.memory): `news` and `now` are the live news and the estimate time
     (v1_2_inputs.py); `params` overrides the params file (its fit, before the file exists); `cls` lets
     the fit record features (factors.RecordingKalman)."""
+    from .version import require_build
+
+    require_build(spec)
     _, obs, teams, sf, wf = load_inputs("model", refresh=bool(refresh))
     p = params["model"] if params is not None else json.loads(spec.params_path.read_text())["model"]
     if params is not None:

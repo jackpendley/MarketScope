@@ -42,3 +42,24 @@ def test_a_changed_or_missing_pinned_season_stops_instead_of_downloading(pinned,
 
 def test_the_committed_pins_cover_2012_to_2025():
     assert sorted(P.pins()) == [str(s) for s in range(2012, 2026)]
+
+
+def test_the_7_build_uses_its_own_caches_has_no_pins_and_each_version_needs_its_build():
+    """ADR-122: one process reads one nflfastR build; ratings-v3 runs only in build 7, v1.x only in pre7."""
+    import os
+    import subprocess
+    import sys
+
+    code = ("import marketscope_football.pbp as P; from marketscope_football.ratings.observations import CACHE_DIR as R; "
+            "from marketscope_football.ratings.version import V1_2, V3, require_build\n"
+            "print(P.CACHE_DIR.name, R.name, len(P.pins()))\n"
+            "for s in (V1_2, V3):\n"
+            "    try:\n        require_build(s); print(s.version, 'ok')\n"
+            "    except RuntimeError:\n        print(s.version, 'refused')")
+    env = {**os.environ, "PYTHONPATH": "src"}
+    out7 = subprocess.run([sys.executable, "-c", code], env={**env, "MARKETSCOPE_PBP_BUILD": "7"},
+                          capture_output=True, text=True, check=True).stdout.split("\n")
+    assert out7[:3] == ["pbp7 ratings7 0", "ratings-v1.2 refused", "ratings-v3 ok"]
+    out = subprocess.run([sys.executable, "-c", code], env={k: v for k, v in env.items() if k != "MARKETSCOPE_PBP_BUILD"},
+                         capture_output=True, text=True, check=True).stdout.split("\n")
+    assert out[:3] == ["pbp ratings 14", "ratings-v1.2 ok", "ratings-v3 refused"]
