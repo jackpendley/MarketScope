@@ -378,3 +378,17 @@ test.describe("methods", () => {
     await expect(page.getByText(/About 1,968 independent/)).toBeVisible();
   });
 });
+
+test("links don't load their pages until they are clicked", async ({ page }) => {
+  // Prefetching every visible link made one page view hundreds of requests (ADR-110).
+  const prefetched: string[] = [];
+  page.on("request", (r) => {
+    if (r.headers()["next-router-prefetch"]) prefetched.push(new URL(r.url()).pathname);
+  });
+  for (const path of ["/players", "/ratings"]) {
+    await page.goto(path, { waitUntil: "networkidle" });
+    await page.mouse.wheel(0, 2000);
+    await page.waitForLoadState("networkidle");
+  }
+  expect(prefetched).toEqual([]);
+});

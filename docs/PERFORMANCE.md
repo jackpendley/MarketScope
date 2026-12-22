@@ -66,6 +66,19 @@ The first run after the index rebuild was cold and up to 2× slower. Shared free
 | `projectionsForWeek` (projections page) | 0.3 ms  | 32       | Primary-key scans on `season_projections` and `rating_snapshots` | Fine.   |
 | `teamProjectionHistory` (team page)     | 0.07 ms | 6        | Index scan `season_projections_team_idx`                         | Fine.   |
 
+## Stability review (MS-097–098, production, 2026-12-21)
+
+The hangs were a driver problem, not slow queries (ADR-110). The review also found these, measured with 50,592 rating snapshots. "Before" is the range seen in production logs, `pg_stat_statements` and `explain`, because the shared free-tier CPU makes timings vary a lot. "After" is one `explain` run.
+
+| Query                        | Before          | After                        |
+| ---------------------------- | --------------- | ---------------------------- |
+| `ratingVersion` (most pages) | 59 to 5,637 ms  | 1.2 ms                       |
+| `ratingFreshness`            | up to 3,793 ms  | 4.3 ms                       |
+| `gameCoverage` (`/data`)     | 637 to 6,852 ms | unchanged, cached per import |
+| `leadTimeCoverage` (`/data`) | 690 to 951 ms   | unchanged, cached per import |
+
+Queries over 1 s are now logged as `db.slow_query` in the Vercel logs.
+
 ## Findings and fixes
 
 1. **Index null ordering must match the query (migration 0006).**
@@ -120,7 +133,7 @@ The live rate will fall in the playoffs (fewer games on the board), so the real 
 
 ## Thresholds to revisit
 
-- **`gameCoverage` > 500 ms:** move per-game coverage into a summary table refreshed after each collection run.
+- **`gameCoverage` > 500 ms:** passed in December 2026. It is cached per import (ADR-110), so only the first `/data` view after an import waits. If that view nears the 10 s query limit, move per-game coverage into a summary table refreshed after each collection run.
 - **`observationSummaries` > 200 ms:** store per-game snapshot counts on `events`, or add a covering index including `is_live`.
 - **Database > 350 MB:** drop raw payloads older than 30 days. Observations can be re-derived only while payloads exist, so decide which matters more first.
 - **Re-run this review** after any new query on `odds_observations` or `market_signals`, and check every `ORDER BY … DESC` against its index's null ordering.

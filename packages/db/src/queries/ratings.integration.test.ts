@@ -2,6 +2,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { modelPredictions, nflCoachingStaff, nflGames, nflTeams, ratingSnapshots } from "../schema";
 import { openTestDb, resetDatabase } from "../testing";
 import {
+  ratingFreshness,
   ratingsForWeek,
   ratingVersion,
   ratingWeeks,
@@ -230,6 +231,36 @@ describe("ratings queries", () => {
     // Once ratings-v1.1 has snapshots, it is the shown version (ADR-077).
     await db.insert(ratingSnapshots).values(snapshot("ratings-v1.1", 2019, 1, "KC", 1));
     expect(await ratingVersion(db)).toBe("ratings-v1.1");
+  });
+
+  it("shows the newest other version when neither known one is stored", async () => {
+    await seed();
+    await db.delete(ratingSnapshots);
+    await db.insert(ratingSnapshots).values([
+      { ...snapshot("demo-old", 2019, 1, "KC", 1), computedAt: "2026-01-01T00:00:00Z" },
+      { ...snapshot("demo-new", 2019, 1, "KC", 1), computedAt: "2026-02-01T00:00:00Z" },
+    ]);
+    expect(await ratingVersion(db)).toBe("demo-new");
+  });
+
+  it("dates the ratings by their newest week, not by the older archive", async () => {
+    await seed();
+    await db.delete(ratingSnapshots);
+    await db.insert(ratingSnapshots).values([
+      { ...snapshot("ratings-v1.1", 2003, 1, "KC", 1), computedAt: "2026-12-21T00:00:00Z" },
+      { ...snapshot("ratings-v1.1", 2019, 0, "KC", 1), computedAt: "2026-12-20T00:00:00Z" },
+      { ...snapshot("ratings-v1.1", 2019, 1, "KC", 1), computedAt: "2026-12-20T00:00:00Z" },
+    ]);
+    expect(await ratingFreshness(db, "ratings-v1.1")).toMatchObject({
+      ratingsAt: "2026-12-20T00:00:00.000Z",
+      projectionsAt: null,
+    });
+    expect(await ratingWeeks(db, "ratings-v1.1")).toEqual([
+      { season: 2003, week: 1 },
+      { season: 2019, week: 0 },
+      { season: 2019, week: 1 },
+    ]);
+    expect(await ratingWeeks(db, "missing")).toEqual([]);
   });
 
   it("returns a week's table ranked, with team names", async () => {

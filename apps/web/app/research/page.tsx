@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/app-link";
 import { ledgerSentence, REGISTRY_URL, TRIALS } from "@/lib/trials-ledger";
 import {
   EVIDENCE_LEVELS,

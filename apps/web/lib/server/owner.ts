@@ -1,9 +1,8 @@
 import "server-only";
-import { headers } from "next/headers";
 import { isOwner, type Database } from "@marketscope/db";
 import type { Auth } from "@/lib/auth-config";
-import { getAuth } from "./auth";
 import { getDb } from "./db";
+import { currentSession } from "./session";
 
 /**
  * The signed-in owner's user id, or null (ADR-108). The role is read from the database on every call,
@@ -15,12 +14,14 @@ export async function ownerId(
   db: Database,
   requestHeaders: Headers,
 ): Promise<string | null> {
-  const session = await auth.api.getSession({ headers: requestHeaders });
+  return ownerOf(db, await auth.api.getSession({ headers: requestHeaders }));
+}
+
+async function ownerOf(db: Database, session: { user: { id: string } } | null) {
   if (!session) return null;
   return (await isOwner(db, session.user.id)) ? session.user.id : null;
 }
 
 export async function currentOwnerId(): Promise<string | null> {
-  const requestHeaders = await headers();
-  return ownerId(getAuth(), getDb(), requestHeaders);
+  return ownerOf(getDb(), await currentSession());
 }

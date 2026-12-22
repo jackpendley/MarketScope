@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/login-form";
 import { safeNext } from "@/lib/auth-redirect";
-import { getAuth } from "@/lib/server/auth";
+import { currentSession } from "@/lib/server/session";
 
 export const metadata: Metadata = { title: "Sign in" };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const next = safeNext((await searchParams).next);
-  const requestHeaders = await headers(); // first: marks the page dynamic before any auth code runs
-  const session = await getAuth().api.getSession({ headers: requestHeaders });
+  const session = await currentSession();
   if (session) redirect(next);
 
   return (

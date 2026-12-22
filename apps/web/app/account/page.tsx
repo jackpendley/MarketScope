@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { listUserBooks } from "@marketscope/db";
 import { MY_BOOK_OPTIONS } from "@marketscope/shared";
@@ -7,7 +6,7 @@ import { ChangePasswordForm } from "@/components/change-password-form";
 import { SignOutButton } from "@/components/sign-out-button";
 import { SESSION_DAYS } from "@/lib/auth-config";
 import { formStatuses, STATUS_LABELS } from "@/lib/my-books";
-import { getAuth } from "@/lib/server/auth";
+import { currentSession } from "@/lib/server/session";
 import { getDb } from "@/lib/server/db";
 import { currentOwnerId } from "@/lib/server/owner";
 import { saveMyBooks } from "./actions";
@@ -16,8 +15,7 @@ export const metadata: Metadata = { title: "Account" };
 
 export default async function AccountPage(props: PageProps<"/account">) {
   const { saved } = await props.searchParams;
-  const requestHeaders = await headers(); // first: marks the page dynamic before any auth code runs
-  const session = await getAuth().api.getSession({ headers: requestHeaders });
+  const session = await currentSession();
   if (!session) redirect("/login?next=/account");
   const user = session.user as typeof session.user & {
     username?: string;
