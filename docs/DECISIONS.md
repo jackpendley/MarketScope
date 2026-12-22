@@ -2619,7 +2619,7 @@ At that rate most kickoff windows would get no post-inactives estimate: Monday n
 
 **Consequences.** With snapshots about six hours apart, most visits will show leads to check and no stakes. A manual refresh fixes that, but needs the Odds API key as a hosting secret, which Jack must approve.
 
-## ADR-122 — Check the history feed's prop prices with free live snapshots before paying (MS-096) (2026-12-21)
+## ADR-123 — Check the history feed's prop prices with free live snapshots before paying (MS-096) (2026-12-21)
 
 **Context.** Crossed prop prices met their registered rule on OddsPapi's history (Addendum AE), but most crossed main-line prices in that feed could not be confirmed. The $59 plan would only make sense if the prop prices are real. The free plan of The Odds API serves receptions props for one game at 1 credit.
 
