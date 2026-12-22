@@ -70,6 +70,8 @@ jobs:
           path: |
             apps/football/.cache/pbp
             apps/football/.cache/ratings
+            apps/football/.cache/pbp7
+            apps/football/.cache/ratings7
           key: football-v3-${{ github.run_id }}
           restore-keys: football-v3-
       - name: Pinned play-by-play (pre-nflfastR 7.0, ADR-122)
@@ -103,6 +105,14 @@ jobs:
       - name: Live forward test (estimates from every live version, next 8 days)
         if: env.INJURIES_ONLY != 'true'
         run: PYTHONPATH=src python -m marketscope_football.ingest predictions
+      - name: Live forward test, ratings-v3 (nflfastR 7.0 build, ADR-126)
+        if: env.INJURIES_ONLY != 'true'
+        continue-on-error: true
+        env:
+          MARKETSCOPE_PBP_BUILD: "7"
+        run: |
+          PYTHONPATH=src python -m marketscope_football.pbp refresh-current
+          PYTHONPATH=src python -m marketscope_football.ingest predictions
       - name: Season projections (simulated playoff odds, every season from 2016)
         if: env.INJURIES_ONLY != 'true'
         run: PYTHONPATH=src python -m marketscope_football.ingest projections

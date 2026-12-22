@@ -22,7 +22,10 @@ from ..team_stats import fumble_luck, interception_luck, scrimmage, team_game_st
 EXTRA_COLUMNS = ["plays", "fumble_luck_epa", "int_luck_epa", "fg_made", "fg_expected", "return_tds", "defensive_tds",
                  "success_rate", "epa_per_success", "avg_start_yardline", "scoring_opps", "scoring_opp_points",
                  "interceptions", "fumbles_lost"]
-CACHE_DIR = Path(__file__).resolve().parents[3] / ".cache" / "ratings"
+from ..pbp import PBP_BUILD
+
+# Caches derived from play-by-play follow its build (ADR-122): .cache/ratings (pre-7.0) or .cache/ratings7 (7.0).
+CACHE_DIR = Path(__file__).resolve().parents[3] / ".cache" / ("ratings" if PBP_BUILD == "pre7" else "ratings7")
 STAFF_CSV = Path(__file__).resolve().parents[3] / "data" / "coaching_staff.csv"
 
 

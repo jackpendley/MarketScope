@@ -58,6 +58,8 @@ jobs:
           path: |
             apps/football/.cache/pbp
             apps/football/.cache/ratings
+            apps/football/.cache/pbp7
+            apps/football/.cache/ratings7
           key: football-v3-${{ github.run_id }}
           restore-keys: football-v3-
       - name: Watch
@@ -78,6 +80,8 @@ jobs:
               if [ -n "$ready" ]; then
                 PYTHONPATH=src python -m marketscope_football.ingest predictions --games "$ready" \
                   || echo "::error::post-inactives estimates failed for $ready at $stamp"
+                MARKETSCOPE_PBP_BUILD=7 PYTHONPATH=src python -m marketscope_football.ingest predictions --games "$ready" \
+                  || echo "::warning::ratings-v3 (7.0 build) post-inactives estimates failed for $ready at $stamp"
               fi
             fi
             post=$(out marketscope_football.postgame due) || post=""

@@ -2849,3 +2849,39 @@ So since about 2026-12-17 every live estimate combines 2026 ratings on the new E
 - **The rule:** history is never rebuilt under existing version names. The pinned files keep v1, v1.1 and v1.2 reproducible.
 - **Recorded rows:** the forward-test rows already made stay as recorded (immutable). Each version's report labels 2026 estimates made after 2026-12-17 as built on mixed EPA.
 - **Next:** a re-estimation on the 7.0 files, pre-registered as "same design, every parameter re-fitted". The plan is in the pre-registration.
+
+## ADR-126 — ratings-v3: v1.2 re-fitted on the new EPA keeps its accuracy, but misses the bound against v1.1 in 2026, so it's a live candidate (2026-12-22)
+
+**Context.** nflfastR 7.0 changed EPA for every season (ADR-122). Jack chose new versions on the new data (option b), fitted now, judged on history with retrospective 2026 as the check. The design is pre-registered in `ratings/design_v3.py` (3539d89): v1.2's design exactly, every value re-fitted by its own procedure on 2016–22. It's named v3 because ratings-v2 is MS-039's unadopted model (ADR-050).
+
+- **Code:** d93e87b, with refinement added in 50eb022 before any score.
+- **Report:** `apps/football/reports/ratings-v3.md`, with two validation records.
+
+**How it was run.**
+
+- **One build per process:** `MARKETSCOPE_PBP_BUILD=7` gives play-by-play and its derived caches their own folders (`.cache/pbp7`, `.cache/ratings7`). Each version declares its build, and `build_model` refuses a mismatch.
+- **The fit (709 s):** the first maximum-likelihood pass stopped at the iteration limit on pass, rush and success. They were refined as `ratings.fit --refine` does, and the likelihoods barely moved. All six channels converged, and the harness reproduces the layer.
+- **Carried over:** v1's feature set and factor names, and the margin distribution's key-number shape (fitted on closing lines, not EPA).
+
+**Result: non-inferior in three of four comparisons.**
+
+| Period       | Against | Δ margin MAE | Δ log loss |
+| ------------ | ------- | ------------ | ---------- |
+| 2023–25      | v1.2    | +0.029       | −0.0006    |
+| 2023–25      | v1.1    | −0.035       | −0.0043    |
+| 2026 to date | v1.2    | +0.042       | +0.0002    |
+| 2026 to date | v1.1    | **+0.101**   | +0.0039    |
+
+- **The miss:** the bound is +0.10, and 2026 against v1.1 misses it by 0.001.
+- **Season by season:** v3 stays within about ±0.05 of v1.2. So the data change cost little; the 2026 gap to v1.1 is mostly v1.2's design, which trails v1.1 by about 0.06 this season.
+- **Weights:** the QB weight roughly doubles (+0.39 to +0.87), plausibly because 7.0 EPA narrows team differences. The other weights are similar.
+
+**Decision (as registered).**
+
+- ratings-v3 is not shown. It runs live as a candidate from the next run:
+  - `football-data.yml` runs a 7.0-build predictions step after the main one;
+  - the kickoff watcher writes v3's post-inactives estimates beside the others;
+  - the Actions cache now holds `.cache/pbp7` and `.cache/ratings7`.
+- **Gate 2:** v3 is shown only if it is no worse than the shown version over its first 40 forward games (v1.2's bounds).
+- v1.1 stays shown and v1.2 stays a candidate. Their 2026 estimates after about 2026-12-17 mix builds (ADR-122).
+- **No exceptions:** the bound isn't relaxed after the fact, even for a 0.001 miss.

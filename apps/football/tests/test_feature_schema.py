@@ -79,3 +79,12 @@ def test_v1_2_has_its_committed_schema_with_the_new_features():
     names = {f["name"] for f in committed["features"]}
     assert {"avail_mem_ol", "avail_mem_skill", "avail_mem_front7", "avail_mem_db", "qb_hc_new_diff"} <= names
     assert not any(n.startswith("avail_") and not n.startswith("avail_mem_") for n in names)
+
+
+def test_v3_has_its_committed_schema_on_the_7_build():
+    """ratings-v3 (ADR-126): v1.2's features, fitted on nflfastR 7.0 play-by-play."""
+    from marketscope_football.ratings.version import FROZEN_PARAMS_V3_SHA256, V1_2, V3
+
+    committed = json.loads(fs.schema_path(V3).read_text())
+    assert committed == fs.feature_schema(V3) and committed["params_sha256"] == FROZEN_PARAMS_V3_SHA256
+    assert {f["name"] for f in committed["features"]} == {f["name"] for f in fs.feature_schema(V1_2)["features"]}
