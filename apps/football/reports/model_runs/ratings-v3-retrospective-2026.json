@@ -72,7 +72,7 @@
     }
   },
   "params_sha256": "4ba7380d2550b8593fd4ba88b6a98c0a7db5cc2c75dceab6ff7493d28a305df5",
-  "code_sha": "50eb022",
+  "code_sha": "d176cd5",
   "notes": "rebuilt from final nflverse files after the games: not a forward test",
   "ran_at": "2026-12-22T12:17:26+00:00"
 }

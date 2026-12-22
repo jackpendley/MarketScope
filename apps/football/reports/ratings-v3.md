@@ -1,6 +1,6 @@
 # ratings-v3: v1.2's design on nflfastR 7.0 play-by-play
 
-_Generated 2026-12-22 12:17 UTC · code `50eb022` · params sha256 `4ba7380d2550`. Design pre-registered in `ratings/design_v3.py`, merged before this fit (ADR-122). Model estimates, not betting advice._
+_Generated 2026-12-22 12:17 UTC · code `d176cd5` (run as its pre-rebase twin 50eb022, identical code) · params sha256 `4ba7380d2550`. Design pre-registered in `ratings/design_v3.py`, merged before this fit (ADR-122). Model estimates, not betting advice._
 
 ## Result
 
