@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { AppLink as Link } from "@/components/app-link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { MARKET_LABELS } from "@marketscope/shared";
 import { DataUnavailable, Notice, SnapshotMeta } from "@/components/data-states";
 import { EventOddsTable } from "@/components/event-odds-table";
+import { GameBrief } from "@/components/game-brief";
 import { feedCoverage } from "@/lib/game-data";
 import { gameIdSchema } from "@/lib/params";
 import { isConnectionError } from "@/lib/server/api";
@@ -84,6 +86,11 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
           This database contains generated demo history for development and testing.
         </Notice>
       )}
+
+      {/* Owner only: it checks for itself and streams in, so nobody else waits for it. */}
+      <Suspense>
+        <GameBrief game={game} quotes={quotes} matchup={matchup} now={now} />
+      </Suspense>
 
       {quotes.length === 0 ? (
         <p className="text-sm text-muted">No odds have been collected for this game.</p>

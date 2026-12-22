@@ -26,6 +26,19 @@ test("the owner finds prices better than fair, filtered like the other odds view
   await expect(page.getByText("Nothing to compare.")).toBeVisible();
 });
 
+test("the owner's brief on a game page gathers value, movement, model and weather", async ({
+  page,
+}) => {
+  await page.goto("/nfl");
+  await page.locator("section[aria-labelledby^='evt-']").first().getByRole("link").first().click();
+  const brief = page.getByRole("region", { name: "Your brief" });
+  await expect(brief).toContainText("DraftKings");
+  await expect(brief).toContainText(/Total \d/);
+  await expect(brief).toContainText("Not the opening line");
+  await expect(brief).toContainText("Weather");
+  await expect(brief).toContainText("None logged.");
+});
+
 test.describe("a member who isn't the owner", () => {
   test.use({ storageState: MEMBER_STORAGE_STATE });
 
@@ -40,6 +53,16 @@ test.describe("a member who isn't the owner", () => {
     await expect(page.getByText(/could not be found/)).toBeVisible();
     await expect(page.getByText("Better than fair")).toHaveCount(0);
     await expect(page.getByText("of bankroll")).toHaveCount(0);
+
+    await page.goto("/nfl");
+    await page
+      .locator("section[aria-labelledby^='evt-']")
+      .first()
+      .getByRole("link")
+      .first()
+      .click();
+    await expect(page.getByRole("heading", { name: "Feed coverage" })).toBeVisible();
+    await expect(page.getByText("Your brief")).toHaveCount(0);
 
     for (const path of ["/portfolio/bonuses", "/portfolio/bets"]) {
       await page.goto(path);

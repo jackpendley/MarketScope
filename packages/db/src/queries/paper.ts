@@ -33,10 +33,10 @@ export interface PaperPositionRow {
   clv: number | null;
 }
 
-/** A season's positions in the given modes, in kickoff order. */
+/** A season's positions in the given modes, in kickoff order; one game's when `gameId` is given. */
 export async function listPaperPositions(
   db: Database,
-  { season, modes }: { season: number; modes: readonly string[] },
+  { season, modes, gameId }: { season: number; modes: readonly string[]; gameId?: string },
 ): Promise<PaperPositionRow[]> {
   return db
     .select({
@@ -67,7 +67,13 @@ export async function listPaperPositions(
     })
     .from(paperPositions)
     .innerJoin(nflGames, eq(nflGames.gameId, paperPositions.gameId))
-    .where(and(eq(paperPositions.season, season), inArray(paperPositions.mode, [...modes])))
+    .where(
+      and(
+        eq(paperPositions.season, season),
+        inArray(paperPositions.mode, [...modes]),
+        gameId ? eq(paperPositions.gameId, gameId) : undefined,
+      ),
+    )
     .orderBy(asc(paperPositions.kickoffUtc), asc(paperPositions.strategy), asc(paperPositions.id));
 }
 
