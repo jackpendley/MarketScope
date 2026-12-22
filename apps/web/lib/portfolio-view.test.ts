@@ -21,6 +21,8 @@ const row = (over: Partial<PaperPositionRow>): PaperPositionRow => ({
   kickoffUtc: "2026-10-25T17:00:00.000Z",
   homeTeam: "BUF",
   awayTeam: "KC",
+  homeScore: null,
+  awayScore: null,
   market: "spread",
   side: "BUF",
   line: 2.5,
@@ -139,7 +141,7 @@ describe("portfolio view", () => {
     expect(strategyInfo("unknown").label).toBe("unknown");
   });
 
-  it("counts only positions placed within 12 hours of their quote (ADR-089)", () => {
+  it("counts live positions placed within 12 hours of their quote, and every reconstructed one (ADR-089)", () => {
     expect(
       evaluable(
         row({ quoteObservedAt: "2026-12-21T00:00:00.000Z", placedAt: "2026-12-21T06:00:00.000Z" }),
@@ -150,5 +152,12 @@ describe("portfolio view", () => {
         row({ quoteObservedAt: "2026-12-09T03:40:00.000Z", placedAt: "2026-12-21T05:00:00.000Z" }),
       ),
     ).toBe(false);
+    expect(
+      evaluable({
+        mode: "reconstructed",
+        placedAt: "2026-10-21T00:00:00Z",
+        quoteObservedAt: "2026-09-10T12:00:00Z",
+      }),
+    ).toBe(true);
   });
 });

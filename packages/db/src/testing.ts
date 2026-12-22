@@ -21,7 +21,7 @@ export async function setupTestDatabase(): Promise<void> {
 
 /** Empty every data table (bookmakers are re-seeded by the collector or tests as needed). */
 export async function resetDatabase(sql: Sql): Promise<void> {
-  await sql`TRUNCATE user_books, auth_sessions, auth_accounts, auth_verifications, auth_rate_limits, auth_users, model_predictions, model_runs, season_projections, nfl_player_values, rating_snapshots, nfl_game_context, nfl_weather_forecasts, nfl_coaching_staff, nfl_injury_reports, nfl_player_game_snaps, nfl_team_game_stats, nfl_news_status, nfl_news_polls, nfl_games, nfl_teams, nfl_ingest_runs, paper_positions, line_move_fixes, line_moves, market_signals, odds_observations, ingestion_payloads, ingestion_runs, events RESTART IDENTITY CASCADE`;
+  await sql`TRUNCATE user_bets, user_books, auth_sessions, auth_accounts, auth_verifications, auth_rate_limits, auth_users, model_predictions, model_runs, season_projections, nfl_player_values, rating_snapshots, nfl_game_context, nfl_weather_forecasts, nfl_coaching_staff, nfl_injury_reports, nfl_player_game_snaps, nfl_team_game_stats, nfl_news_status, nfl_news_polls, nfl_games, nfl_teams, nfl_ingest_runs, paper_positions, line_move_fixes, line_moves, market_signals, odds_observations, ingestion_payloads, ingestion_runs, events RESTART IDENTITY CASCADE`;
 }
 
 /**
