@@ -1,0 +1,294 @@
+import { listUserBooks, type GameRow } from "@marketscope/db";
+import { formatAge, formatAmericanOdds, formatPoint } from "@marketscope/shared";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { AppLink as Link } from "@/components/app-link";
+import { DataUnavailable, Notice } from "@/components/data-states";
+import {
+  bonusForm,
+  bonusPlans,
+  OFFER_TYPES,
+  parseOffer,
+  typedHedge,
+  type BonusForm,
+  type BonusPlan,
+  type Hedge,
+} from "@/lib/bonus";
+import { toNormalizedQuote } from "@/lib/game-data";
+import { myBookIds } from "@/lib/my-books";
+import { MAX_GAMES } from "@/lib/params";
+import { isConnectionError } from "@/lib/server/api";
+import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
+import { hasSyntheticData, loadGamesWithQuotes } from "@/lib/server/games";
+import { currentOwnerId } from "@/lib/server/owner";
+import { SHOP_BOOKS, type ShopSide } from "@/lib/shop";
+import { formatKickoff } from "@/lib/time";
+import { RECHECK_MINUTES } from "@/lib/value-finder";
+
+export const metadata: Metadata = { title: "Bonus Calculator" };
+
+const DAYS = 7; // most bonus bets expire within a week
+const SHOWN = 15;
+const FIELD = "mt-1 block rounded border border-line bg-canvas px-2 py-1 text-fg";
+const dollars = (x: number) => `${x < 0 ? "−" : ""}$${Math.abs(x).toFixed(2)}`;
+
+type Plan = BonusPlan & { game: GameRow; ageMinutes: number };
+
+function describe(p: Plan, side: ShopSide): string {
+  const team = (side.selection === "HOME" ? p.game.homeTeam : p.game.awayTeam).split(" ").at(-1);
+  if (p.market === "totals") return `${side.selection === "OVER" ? "Over" : "Under"} ${side.point}`;
+  return p.market === "h2h" ? `${team} to win` : `${team} ${formatPoint(side.point!, "spreads")}`;
+}
+
+/** Hedging a sign-up offer across the owner's books, so the profit is fixed (MS-095, ADR-108). */
+export default async function BonusesPage(props: PageProps<"/portfolio/bonuses">) {
+  await connection();
+  const form = bonusForm(await props.searchParams);
+  const now = new Date();
+  let data;
+  try {
+    const db = getDb();
+    const owner = await currentOwnerId();
+    if (owner) {
+      const [marked, games] = await Promise.all([
+        listUserBooks(db, owner),
+        loadGamesWithQuotes(db, {
+          from: now.toISOString(),
+          to: new Date(now.getTime() + DAYS * 24 * 3_600_000).toISOString(),
+          limit: MAX_GAMES,
+        }),
+      ]);
+      data = { mine: new Set(myBookIds(marked)), games };
+    }
+  } catch (err) {
+    if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
+      return <DataUnavailable />;
+    throw err;
+  }
+  if (!data) notFound();
+  const { mine, games } = data;
+
+  const offer = parseOffer(form);
+  const plans: Plan[] = !offer.ok
+    ? []
+    : games
+        .flatMap(({ game, quotes }) => {
+          const newest = quotes.reduce((max, x) => (x.observedAt > max ? x.observedAt : max), "");
+          const ageMinutes = (now.getTime() - Date.parse(newest)) / 60_000;
+          const normalized = quotes.map((x) => toNormalizedQuote(game, x));
+          return bonusPlans(normalized, offer.value, form.book, mine).map((p) => ({
+            ...p,
+            game,
+            ageMinutes,
+          }));
+        })
+        .sort((a, b) => b.profit - a.profit);
+  const typed = offer.ok ? typedHedge(form, offer.value) : null;
+  const oldest = Math.max(0, ...plans.map((p) => p.ageMinutes));
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-xl font-semibold tracking-tight">Bonus Calculator</h1>
+        <p className="max-w-3xl text-sm text-muted">
+          Use a sign-up offer on one side, bet the other side at another of{" "}
+          <Link href="/account#my-books" className="underline">
+            your books
+          </Link>
+          , and keep the same profit whichever wins. Only your account can see this page.
+        </p>
+      </div>
+
+      {hasSyntheticData(games) && (
+        <Notice tone="warn" title="Synthetic data: not real odds.">
+          This database contains generated demo history for development and testing.
+        </Notice>
+      )}
+
+      <OfferForm form={form} />
+
+      {!offer.ok ? (
+        <Notice tone="warn" title={offer.error} />
+      ) : (
+        <>
+          {typed && (
+            <section aria-labelledby="typed" className="space-y-1">
+              <h2 id="typed" className="font-medium">
+                With your prices
+              </h2>
+              {typed.ok ? <TypedResult hedge={typed.value} /> : <p>{typed.error}</p>}
+            </section>
+          )}
+          <section aria-labelledby="plans" className="space-y-2">
+            <h2 id="plans" className="font-medium">
+              Best ways to use it in the next {DAYS} days
+            </h2>
+            {plans.length === 0 ? (
+              <Notice title="No matching pair of prices.">
+                This needs the offer&apos;s book and another of your books on opposite sides of the
+                same line. Mark more books as registered, or type in prices above.
+              </Notice>
+            ) : (
+              <>
+                {oldest > RECHECK_MINUTES && (
+                  <Notice tone="warn" title={`These prices are up to ${formatAge(oldest)} old.`}>
+                    Look up both prices in the apps, type them in above, and use those stakes. Place
+                    neither bet until both prices are on screen.
+                  </Notice>
+                )}
+                <PlanTable plans={plans.slice(0, SHOWN)} />
+              </>
+            )}
+          </section>
+        </>
+      )}
+
+      <p className="max-w-4xl text-xs text-subtle">
+        The profit is fixed only if both bets are accepted at these prices and both books settle the
+        game the same way. A tie or a push breaks it: on whole-number lines, a pushed bonus bet may
+        not be returned. Check the offer&apos;s minimum odds, expiry and maximum stake. Underdogs
+        keep more of a bonus bet but need a larger hedge. Exchange prices are after fees.
+      </p>
+    </div>
+  );
+}
+
+function OfferForm({ form }: { form: BonusForm }) {
+  return (
+    <form
+      method="get"
+      action="/portfolio/bonuses"
+      className="space-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm"
+    >
+      <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
+        <label className="text-xs text-muted">
+          Offer
+          <select name="type" defaultValue={form.type} className={`${FIELD} text-sm`}>
+            {Object.entries(OFFER_TYPES).map(([id, label]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="text-xs text-muted">
+          Offer&apos;s book
+          <select name="book" defaultValue={form.book} className={`${FIELD} text-sm`}>
+            {SHOP_BOOKS.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.displayName}
+              </option>
+            ))}
+          </select>
+        </label>
+        <NumberField name="amount" label="Amount ($)" value={form.amount} />
+        <NumberField name="conversion" label="Refund worth (%)" value={form.conversion} />
+        <NumberField name="boost" label="Boost (%)" value={form.boost} />
+      </div>
+      <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
+        <NumberField name="price" label="Offer's price (optional)" value={form.price} />
+        <NumberField name="hedgePrice" label="Other side's price" value={form.hedgePrice} />
+        <button
+          type="submit"
+          className="rounded bg-accent px-3 py-1 font-medium text-canvas hover:bg-accent/90"
+        >
+          Calculate
+        </button>
+      </div>
+      <p className="text-xs text-muted">
+        We have no live prices for bet365, Fanatics or Caesars: type both prices in for those.
+        &ldquo;Refund worth&rdquo; and &ldquo;Boost&rdquo; apply only to those offer types.
+      </p>
+    </form>
+  );
+}
+
+function NumberField({ name, label, value }: { name: string; label: string; value: string }) {
+  return (
+    <label className="text-xs text-muted">
+      {label}
+      <input
+        name={name}
+        defaultValue={value}
+        autoComplete="off"
+        className={`${FIELD} w-28 text-sm tabular-nums`}
+      />
+    </label>
+  );
+}
+
+function TypedResult({ hedge }: { hedge: Hedge }) {
+  return (
+    <p className="text-sm">
+      Bet <strong className="tabular-nums">{dollars(hedge.hedgeStake)}</strong> on the other side.
+      {hedge.profit >= 0 ? " Profit" : " Result"} either way:{" "}
+      <strong className={`tabular-nums ${hedge.profit >= 0 ? "text-best" : "text-warn"}`}>
+        {dollars(hedge.profit)}
+      </strong>
+      .
+    </p>
+  );
+}
+
+function PlanTable({ plans }: { plans: Plan[] }) {
+  return (
+    <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
+      <table className="w-full min-w-[720px] text-sm">
+        <caption className="sr-only">Ways to use the offer, most profit first</caption>
+        <thead>
+          <tr className="text-left text-xs text-muted">
+            <th scope="col" className="px-4 py-2 font-medium">
+              Game
+            </th>
+            <th scope="col" className="px-3 py-2 font-medium">
+              Use the offer on
+            </th>
+            <th scope="col" className="px-3 py-2 font-medium">
+              Bet the other side
+            </th>
+            <th scope="col" className="px-3 py-2 text-right font-medium">
+              Other side&apos;s stake
+            </th>
+            <th scope="col" className="px-4 py-2 text-right font-medium">
+              Profit either way
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {plans.map((p) => (
+            <tr
+              key={`${p.game.id}|${p.market}|${p.side.selection}|${p.side.point}`}
+              className="border-t border-line/60 align-top"
+            >
+              <th scope="row" className="px-4 py-2 text-left font-normal">
+                {p.game.awayTeam} @ {p.game.homeTeam}
+                <span className="block text-xs text-muted">
+                  {formatKickoff(p.game.commenceTime)}
+                </span>
+              </th>
+              <td className="px-3 py-2">
+                {describe(p, p.side)}
+                <span className="block text-xs text-muted">
+                  {formatAmericanOdds(p.use.americanPrice)} {p.use.bookName}
+                </span>
+              </td>
+              <td className="px-3 py-2">
+                {describe(p, p.other)}
+                <span className="block text-xs text-muted">
+                  {formatAmericanOdds(p.against.americanPrice)} {p.against.bookName}
+                </span>
+              </td>
+              <td className="px-3 py-2 text-right tabular-nums">{dollars(p.hedgeStake)}</td>
+              <td
+                className={`px-4 py-2 text-right font-semibold tabular-nums ${p.profit >= 0 ? "text-best" : "text-warn"}`}
+              >
+                {dollars(p.profit)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { E2E_MEMBER } from "./e2e-user";
+import { MEMBER_STORAGE_STATE } from "./e2e-user";
 
 test("the owner finds prices better than fair, filtered like the other odds views", async ({
   page,
@@ -27,13 +27,10 @@ test("the owner finds prices better than fair, filtered like the other odds view
 });
 
 test.describe("a member who isn't the owner", () => {
-  test.use({ storageState: { cookies: [], origins: [] } });
+  test.use({ storageState: MEMBER_STORAGE_STATE });
 
-  test("sees no link to the value finder, and its address shows nothing", async ({ page }) => {
-    await page.goto("/login?next=/nfl");
-    await page.getByLabel("Username or email").fill(E2E_MEMBER.username);
-    await page.getByLabel("Password", { exact: true }).fill(E2E_MEMBER.password!);
-    await page.getByRole("button", { name: "Sign in" }).click();
+  test("sees no link to the value finder, and personal pages show nothing", async ({ page }) => {
+    await page.goto("/nfl");
     await expect(page.getByRole("heading", { name: "NFL Odds Board" })).toBeVisible();
     const views = page.getByRole("navigation", { name: "Odds sections" });
     await expect(views.getByRole("link", { name: "Best price" })).toBeVisible();
@@ -43,5 +40,10 @@ test.describe("a member who isn't the owner", () => {
     await expect(page.getByText(/could not be found/)).toBeVisible();
     await expect(page.getByText("Better than fair")).toHaveCount(0);
     await expect(page.getByText("of bankroll")).toHaveCount(0);
+
+    for (const path of ["/portfolio/bonuses", "/portfolio/bets"]) {
+      await page.goto(path);
+      await expect(page.getByText(/could not be found/)).toBeVisible();
+    }
   });
 });

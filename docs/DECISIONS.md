@@ -2614,6 +2614,7 @@ At that rate most kickoff windows would get no post-inactives estimate: Monday n
 - **Stakes** are a quarter of Kelly at half the measured value, capped at 0.5% of bankroll until the rule is confirmed. The best of many prices is partly luck, so the full measured value isn't trusted.
 - **Old prices show no stake.** Past 30 minutes the page says to recheck.
 - **The evidence comes first:** the warning that the rule is unproven sits above the results.
+- **The bonus calculator (`/portfolio/bonuses`)** is arithmetic, not a forecast: it hedges a bonus bet, a refunded first bet or a profit boost at another of Jack's books, at the same exact line, so the profit is the same whoever wins. Books without live prices (bet365, Fanatics, Caesars) take typed prices.
 
 **Consequences.** With snapshots about six hours apart, most visits will show leads to check and no stakes. A manual refresh fixes that, but needs the Odds API key as a hosting secret, which Jack must approve.
 

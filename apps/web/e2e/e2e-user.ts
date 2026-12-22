@@ -17,3 +17,4 @@ export const E2E_MEMBER = {
   password: process.env.E2E_USER_PASSWORD,
 };
 export const STORAGE_STATE = "e2e/.auth/user.json";
+export const MEMBER_STORAGE_STATE = "e2e/.auth/member.json";
