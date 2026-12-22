@@ -1781,3 +1781,73 @@ the history feed, which measures how often that feed is wrong.
 
 **What this can't see.** Prices between snapshots, stake limits, refused bets, and whether the price in the app
 matched the feed.
+
+## Addendum AE (2026-12-21): MS-096 player props on free history, 2026
+
+Committed before any MS-096 code was written. OddsPapi's free history turns out to hold player props for
+finished games, so props can be tested before paying for a feed. **What has been seen:** two week-7 games'
+responses, cached since October, were used to count markets, player IDs and entries per book. One touchdown
+price and no yardage or reception price was printed. No result has been compared with any price. The other
+games' prop prices have not been downloaded.
+
+**Data.** Full price histories for 2026 finished games: Pinnacle, Circa and Bookmaker (sharp); DraftKings,
+FanDuel, BetMGM, Caesars, Hard Rock, bet365, Fanatics, theScore and BetRivers (retail). Bally Bet and Desert
+Diamond share BetRivers' supplier, and sources disagree on whether Betfred still operates in Arizona, so all
+three are left out. Exchanges are left out: the history has no order sizes.
+Discovery: weeks 1–9 (135 games). Confirmation: week 10 through the playoffs, downloaded and run once after
+the last game.
+
+**Markets.** Over/under on receptions, receiving yards, rushing yards and passing yards, overtime included.
+Touchdown scorer markets are left out: most books post only the "yes" side, so there is no no-vig price.
+
+**Fair price.** At time t, for a player, stat and exact line: the mean Shin no-vig probability over the sharp
+books quoting both sides, both active. No conversion between lines. All lines end in .5, so nothing pushes.
+
+**When a retail price counts.** All of these:
+
+1. The book quotes both sides of that exact line, both active, and its own margin there is 0% to 15%. A market
+   left up by mistake usually breaks this.
+2. American odds from −200 to +200.
+3. Its value (p × decimal odds − 1) is at most 10%. Larger ones are treated as errors, counted and left out.
+4. The same price still stands 5 minutes later.
+
+**AE-1 (primary): crossed prop prices.** At kickoff − 24, 6 and 1 hours, for each game, player, stat and
+side, take the counted retail price with the highest value. It is a position if that value is at least 2%
+(props carry a wider margin than main lines, so the fair price is less certain). Each counts once, at its
+earliest time. Outcome: value at the close, using the fair price at the same line just before kickoff.
+Positions whose line no sharp book quotes at the close are counted and left out. Because prop lines move
+often, that share may be large: if it exceeds 40%, the result is reported as inconclusive whatever its value.
+
+**AE-2 (primary): unders at the best price.** One hour before kickoff, for each game, player and stat: a
+book's main line is the counted line whose two prices are closest to each other, and the test line is the main
+line most retail books share (ties: the one with the smaller price gap). Bet one unit on the under at the best
+counted price at that line, with at least three retail books there. Main lines are chosen by rule 1 alone;
+the price bet must also pass rules 2 and 4, and rule 3 where a sharp book quotes the line. Outcome: profit per unit from the real
+result. The over at the same line is reported beside it.
+
+**Grading.** nflverse weekly player stats, matched on team and normalized name. A player with snaps but no
+stat line has zero. A player with no snaps is void, as books void him. Unmatched players are counted and left
+out; AE-1 doesn't need names.
+
+**Claims.** Discovery passes if the mean's 95% interval lies above 0 (game bootstrap, 5,000 draws, seed 2026).
+A pass is not a claim that the rule works, and it earns no stake. **MS-094 found that most crossed main-line
+prices in this feed could not be confirmed in our own snapshots, and we have no prop snapshots of our own to
+check against.** An AE-1 pass therefore means "worth paying for a live feed to check", nothing more.
+Confirmation needs the interval above 0 and joins the confirmation family (Holm).
+
+**Reported beside them, never claimed:** thresholds of 1%, 3% and 5%; by stat, book, side and time; AE-1's
+real results; how long each price had stood and went on standing; the best-price margin; coverage by book.
+
+**Power (standing rule).**
+
+- **AE-1.** Effect worth finding: 2% per unit. The spread of the change in value isn't known for props. At 5%,
+  twice the main-line figure, `trades_needed(0.02, 0.05)` = 34 positions. Fewer than that is inconclusive.
+- **AE-2.** One bet's profit has a standard deviation near 0.95. Around 3,000 bets are expected (about 25 per
+  game), and `trades_needed(0.04, 0.95)` = 3,062, so it can only find an edge of about 4% or more. A smaller
+  one would look like nothing. Bets on one game move together, which the game bootstrap allows for.
+
+**Not registered here:** overs on receivers after a teammate is ruled out. It needs the time each absence
+became known, and our injury reports carry that only from week 6.
+
+**What this can't see.** Prop limits are low and winning prop bettors are limited quickly. Both make any
+measured edge smaller in practice.
