@@ -143,7 +143,7 @@ export default async function TeamPage(props: PageProps<"/teams/[abbr]">) {
       const at = resolveWeek(weeks, q);
       if (!at) data = null;
       else {
-        const [league, history, games, staff, outlook, outcomes, forecastValues, seasonValues] =
+        const [league, history, games, staff, outlook, outcomes, currentValues, seasonValues] =
           await Promise.all([
             ratingsForWeek(db, { version, ...at }),
             teamRatingHistory(db, { version, team, season: at.season }),
@@ -151,12 +151,12 @@ export default async function TeamPage(props: PageProps<"/teams/[abbr]">) {
             teamStaff(db, { team, season: at.season }),
             teamProjectionHistory(db, { version, team, season: at.season }),
             seasonOutcomes(db, at.season),
-            teamPlayerValues(db, { team, season: at.season, kind: "forecast" }),
+            teamPlayerValues(db, { team, season: at.season, kind: "current" }),
             teamPlayerValues(db, { team, season: at.season, kind: "season" }),
           ]);
-        // The current season has forecast values; past seasons have season values (MS-067b).
-        const values = forecastValues.length > 0 ? forecastValues : seasonValues;
-        const valueKind: "forecast" | "season" = forecastValues.length > 0 ? "forecast" : "season";
+        // The current season has current values; past seasons have season values (MS-106).
+        const values = currentValues.length > 0 ? currentValues : seasonValues;
+        const valueKind: "current" | "season" = currentValues.length > 0 ? "current" : "season";
         data = {
           version,
           weeks,
@@ -505,17 +505,19 @@ export default async function TeamPage(props: PageProps<"/teams/[abbr]">) {
   );
 }
 
-/** The team's best players by value in each position (MS-067b): forecast value this season, season value before. */
+/** The team's best players by value in each position (MS-106): current value this season, season value before. */
 function PlayersByValue({
   rows,
   kind,
   season,
 }: {
   rows: PlayerValueRow[];
-  kind: "forecast" | "season";
+  kind: "current" | "season";
   season: number;
 }) {
-  const ranked = rows.filter((r) => r.rankInGroup !== null);
+  const ranked = rows
+    .filter((r) => r.rankInGroup !== null)
+    .sort((a, b) => a.rankInGroup! - b.rankInGroup!);
   if (ranked.length === 0) return null;
   return (
     <section aria-labelledby="players" className="space-y-2">
@@ -523,8 +525,8 @@ function PlayersByValue({
         Players by value, {season}
       </h2>
       <p className="max-w-3xl text-sm text-muted">
-        {kind === "forecast" ? "Forecast value" : "Season value"}: points per game above a
-        replacement-level player (model estimate; compare within a position).{" "}
+        {kind === "current" ? "Current value" : "Season value"}: points per game above a
+        replacement-level player (model estimate; linemen and defenders are measured least well).{" "}
         <Link href={`/players?kind=${kind}`} className="underline hover:text-accent">
           All players
         </Link>

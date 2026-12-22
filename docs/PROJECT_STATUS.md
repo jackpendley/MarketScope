@@ -1,6 +1,6 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-21, after consolidating the parallel sessions (Phases 16–18 closed out, Phase 19 started). **ADR numbering is sequential again:** take the next free number when a PR merges (latest: ADR-125, with 113–119 free; ADR-104 was never used, a leftover of the old split)._
+_Rewrite this file at the end of every session. Last updated: 2026-12-22, after ratings-v3 (ADR-126) and player value 2.0 (MS-106/107, ADR-127). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-127, with 113–119 free; ADR-104 was never used)._
 
 ## Sessions and ownership (2026-12-21)
 
@@ -15,6 +15,26 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 | Phase 18: champion lens (MS-076–078)                                | done and closed                       | 2026 added to MS-077 after the Super Bowl                                                                          |
 
 ## Current milestone
+
+**Phase 22: player value 2.0 (MS-106–107, ADR-127), 2026-12-22.** Plan and results: `docs/PLAYER_VALUE.md`.
+
+- **Why:** Jack's review of `/players` (a 2-game QB 6th, backup RBs high, Kyren Williams above Corum, 365-day games, line ranks like team ranks). The diagnostics (`apps/football/reports/ms106-diagnostics.md`) found seven defects in MS-067b's values.
+- **MS-106 (pre-registered `ratings/design_ms106.py`):**
+  - **Method:** pressure, passing and run components; position-specific penalties; penalties charged to the player; every rate shrunk by its reliability; role and market priors; season, forecast and current views.
+  - **Both rules pass:** team reconstruction Δ MSE −0.0011 (not significant), All-Pro panel +0.019. QB values are now on the points scale.
+  - **Not fixable with free data:** individual linemen and blocking TEs (cross-validation gives individual linemen the heaviest penalty).
+- **MS-107 (site):**
+  - migration 0033 adds quality, expected plays, components and the `current` kind;
+  - `/players` opens on season value (ranked by WAR), with a current view;
+  - player pages show components;
+  - the daily `ingest player-values` reads the frozen `ratings/player_values_ms106.json` (rebuild it before the 2027 season).
+
+**ratings-v3 (ADR-122, ADR-126), 2026-12-22.**
+
+- **Pinned files:** the pre-nflfastR 7.0 play-by-play 2012–25 is pinned by checksum and backed up in the private bucket.
+- **v3 is live as a candidate:** v1.2's design re-fitted on 7.0 is non-inferior in 3 of 4 comparisons; against v1.1 in 2026 it's +0.101, missing the bound by 0.001.
+- **Builds kept apart:** it runs in its own build (`MARKETSCOPE_PBP_BUILD=7`, a separate Actions cache).
+- **Gate 2:** 40 forward games.
 
 **Phase 21: a portfolio you can follow (MS-102–105), 2026-12-22.** Our ADRs are 124 and 125.
 
@@ -383,6 +403,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 ## Waiting on Jack (parked until he decides)
 
+- **Bucket key as a repo secret** (ADR-122): lets CI restore the pinned play-by-play from the private bucket if the Actions cache is lost.
 - **Odds API key as a Vercel secret** for the manual refresh button. Without it most value-finder visits show leads but no stakes. The credit cap stays at 400 until then (475 is approved).
 - **Paid opener history** (ADR-089, ADR-095): The Odds API, $59–119 for one month, only for Pinnacle openers at a fixed lead time; MS-068 is already confirmed on free 2022–24 openers.
 - **External scheduler** for hourly news and odds runs that GitHub drops (needs a token secret).
@@ -392,7 +413,8 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 ## Known issues / open decisions
 
-- **nflverse has revised past play-by-play (found 2026-12-21, ADR-112).** Production's ratings rest on October copies kept only in the GitHub Actions cache; losing that cache would change every rating (up to 1.4 points in past seasons). Likely cause: nflfastR 7.0.0 (2026-12-13), whose notes warn against mixing its data with older files, and 2026 probably already uses it. Jack's local copy of the 2012–25 October files, with checksums, is in `backups/pbp-2026-10-18/`. To decide: a durable copy outside the Actions cache, then a new pre-registered version fitted on the new files.
+- **nflverse's 7.0 play-by-play (ADR-122, ADR-126):** the pre-7.0 files are pinned (`pbp_pins.json`, `pbp verify`) and backed up in the private bucket. CI restores them only from the Actions cache, and an automatic bucket restore needs `SUPABASE_STORAGE_KEY` as a repo secret (Jack's call). v1.x estimates for 2026 games after about 2026-12-17 mix builds.
+- **Player value limits (ADR-127):** individual offensive linemen and blocking tight ends aren't separable with free data. FTN's pressure flag (2023+) differs from NGS's, so pressure values compare within a window, not across 2022/23.
 - **Vercel's free plan limits deployments per day** (hit 2026-12-21): merges then don't reach the site until it resets. Preview builds of every branch push count too.
 
 - **nflverse quirks found:**
@@ -423,8 +445,10 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 **Ongoing:**
 
-1. **Forward evaluation:** ratings-v1.2's gate 2 at 40 forward games; the model-edge paper strategies (positions placed within 12 h only; sized only if confirmed); each news feed's lead over nflverse and its starter accuracy (MS-062).
+1. **Forward evaluation:** ratings-v1.2's and ratings-v3's gate 2 at 40 forward games each; the model-edge paper strategies (positions placed within 12 h only; sized only if confirmed); each news feed's lead over nflverse and its starter accuracy (MS-062).
 2. **Phase 19:** confirm the first collection with Pinnacle stored its quotes at 3 credits and made no signals from them; confirm the first `props:receptions:*` runs around the Christmas Eve game; then, once 30 games with a snapshot are final (about 2027-01-05), write and run Addendum AF's comparison (match rates only). **The $59 gate is not met:** no strategy is confirmed, and props can be studied free.
 3. **Model cards** as forward-test games accumulate.
+
+**Player value:** rebuild `ratings/player_values_ms106.json` and the season file after an MS-106 rerun and before the 2027 season (the frozen file serves one season). A unit-level line value (the model's team columns) could be shown later, labeled descriptive.
 
 **Pre-registration default:** rolling origin 2019–26 (evaluation protocol), season-block intervals, Holm within families, confirmation on weeks 7–18 (standing rule), a power statement in every addendum (ADR-092), and every new test added to `research/trials_registry.json`.

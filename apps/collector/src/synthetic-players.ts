@@ -1,6 +1,7 @@
 // SYNTHETIC player values for demo/e2e databases, so /players and the team pages' "Players by value" can be built
-// and tested without real data: two made-up players per position on each synthetic team, a forecast value for the
-// synthetic season and season values for the two seasons before. Not real players and not real values.
+// and tested without real data: two made-up players per position on each synthetic team, a current value and a
+// season-to-date value for the synthetic season, and season values for the two seasons before. Not real players
+// and not real values.
 
 import { nflGames, nflPlayerValues, type Database } from "@marketscope/db";
 import { sql } from "drizzle-orm";
@@ -31,20 +32,26 @@ export async function seedSyntheticPlayerValues(db: Database, now: Date): Promis
         rows.push({
           ...common,
           season,
-          kind: "forecast",
+          kind: "current",
           plays: 700,
-          games: 16,
+          games: 12,
           pointsPerGame: base,
+          qualityPerPlay: base / 60,
+          expectedPlays: 60,
+          model: "MS-106",
         });
-        for (const back of [1, 2])
+        for (const back of [0, 1, 2])
           rows.push({
             ...common,
             season: season - back,
             kind: "season",
-            plays: 900,
-            games: 17,
+            plays: back === 0 ? 700 : 900,
+            games: back === 0 ? 12 : 17,
             pointsPerGame: base * (1 + 0.2 * back),
-            war: (base * (1 + 0.2 * back) * 17) / 35,
+            war: (base * (1 + 0.2 * back) * (back === 0 ? 12 : 17)) / 35,
+            qualityPerPlay: (base * (1 + 0.2 * back)) / 60,
+            components: { [group === "QB" ? "PE:off" : "PE:tgt"]: base * 10, PEN: -0.4 },
+            model: "MS-106",
           });
       }
     });
