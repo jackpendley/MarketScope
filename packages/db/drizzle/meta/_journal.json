@@ -218,6 +218,13 @@
       "when": 1797899136055,
       "tag": "0030_user_bets",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797915691636,
+      "tag": "0031_props_request_type",
+      "breakpoints": true
     }
   ]
 }

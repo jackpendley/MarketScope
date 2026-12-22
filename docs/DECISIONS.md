@@ -2619,6 +2619,19 @@ At that rate most kickoff windows would get no post-inactives estimate: Monday n
 
 **Consequences.** With snapshots about six hours apart, most visits will show leads to check and no stakes. A manual refresh fixes that, but needs the Odds API key as a hosting secret, which Jack must approve.
 
+## ADR-123 — Check the history feed's prop prices with free live snapshots before paying (MS-096) (2026-12-21)
+
+**Context.** Crossed prop prices met their registered rule on OddsPapi's history (Addendum AE), but most crossed main-line prices in that feed could not be confirmed. The $59 plan would only make sense if the prop prices are real. The free plan of The Odds API serves receptions props for one game at 1 credit.
+
+**Decision.** The scheduled collection stores one receptions response per game within 9 hours of kickoff (`collect:props`, Addendum AF).
+
+- **Raw only:** the response stays in `ingestion_payloads`. Nothing becomes an odds observation, so no page, signal or study can read it by accident.
+- **Its own run type, `props`:** the board's freshness and the health page read only `live` runs. Credits still count toward the month.
+- **The odds runs come first:** a props request is refused if it would use credits the month's remaining scheduled runs need. That leaves about 28 in a 31-day month.
+- **A failure never fails the odds job.**
+
+**Consequences.** About 16 credits a week. The check needs 30 finished games, so it can run in January. The paid plan waits for it.
+
 ## ADR-120 — Pinnacle joins the live feed as a reference, in Hard Rock Arizona's empty slot (MS-094) (2026-12-21)
 
 **Context.** MS-094's crossed-price rule met its registered bar on the history feed (+3.3% per unit), but only 1 of 6 checkable prices also appears in our own snapshots. The next test needs prices we collect ourselves on both sides: the Arizona book and the sharp book. Our live feed had no sharp book. `hardrockbet_az` has never returned a quote, and ADR-107 named its slot the first to reuse.

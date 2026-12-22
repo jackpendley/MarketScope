@@ -1851,3 +1851,27 @@ became known, and our injury reports carry that only from week 6.
 
 **What this can't see.** Prop limits are low and winning prop bettors are limited quickly. Both make any
 measured edge smaller in practice.
+
+## Addendum AF (2026-12-21): MS-096 are the prop prices in the history feed real?
+
+Committed before any prop snapshot of ours was stored. AE-1 met its rule on OddsPapi's history alone, and we
+had nothing of our own to check that history against. This is a check of the data, not a test of a strategy.
+
+**Snapshots.** From now on the collector stores one response per game with receptions props, from the live
+feed (The Odds API), within 9 hours of kickoff: DraftKings, FanDuel, BetMGM, theScore, BetRivers, Bally Bet and
+Hard Rock, with Pinnacle, Kalshi and ProphetX where they quote. Nothing is stored as an odds observation.
+
+**Exception to Addendum AE.** AE says the confirmation weeks are downloaded once, after the last game. The games
+with a snapshot may be downloaded earlier, for this check only. It prints match rates and counts. It computes no
+value at the close, profit or player result, so the confirmation stays unread.
+
+**The comparison,** run once at least 30 games have a snapshot and are final. For each book in both feeds,
+player, exact line and side in a snapshot: does the history show that price as active at any time within 5 minutes
+of our response? Reported by book, for two sets:
+
+1. **Every price** in our snapshots at a line the history also has.
+2. **Crossed prices:** those the history shows as AE-1 positions at our response time (at least 2% value).
+   For these the question is reversed: does our snapshot show the history's price?
+
+**How it will be read.** AE-1 is treated as unusable if fewer than 80% of set 2 match, whatever its value, and as
+undecided with fewer than 30 prices in set 2.

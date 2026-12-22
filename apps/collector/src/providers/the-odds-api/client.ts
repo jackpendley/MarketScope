@@ -191,6 +191,21 @@ export function createTheOddsApiClient(options: ClientOptions) {
         dateFormat: "iso",
       });
     },
+
+    /** One game's prices, needed for player props. Costs markets returned × ceil(bookmakers / 10). */
+    async fetchEventOdds({
+      sportKey,
+      eventId,
+      bookmakers,
+      markets,
+    }: FetchOddsParams & { eventId: string }): Promise<ProviderResponse<unknown>> {
+      return request(`/v4/sports/${sportKey}/events/${encodeURIComponent(eventId)}/odds`, {
+        bookmakers: bookmakers.join(","),
+        markets: markets.join(","),
+        oddsFormat: "american",
+        dateFormat: "iso",
+      });
+    },
   };
 }
 

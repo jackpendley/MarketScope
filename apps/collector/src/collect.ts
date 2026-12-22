@@ -214,10 +214,15 @@ type Claim =
   | { kind: "claimed"; runId: string; attempt: number }
   | { kind: "already-completed" | "in-progress"; runId: string };
 
-async function claimRun(db: Database, jobKey: string, provider: string): Promise<Claim> {
+export async function claimRun(
+  db: Database,
+  jobKey: string,
+  provider: string,
+  requestType: "live" | "props" = "live",
+): Promise<Claim> {
   const [inserted] = await db
     .insert(ingestionRuns)
-    .values({ jobKey, provider, requestType: "live" })
+    .values({ jobKey, provider, requestType })
     .onConflictDoNothing({ target: ingestionRuns.jobKey })
     .returning({ id: ingestionRuns.id, attempt: ingestionRuns.attempt });
   if (inserted) return { kind: "claimed", runId: inserted.id, attempt: inserted.attempt };
@@ -261,7 +266,7 @@ async function claimRun(db: Database, jobKey: string, provider: string): Promise
   };
 }
 
-async function checkBudget(
+export async function checkBudget(
   db: Database,
   cost: number,
   config: CollectDeps["config"],
@@ -390,14 +395,14 @@ function countIssues(results: NormalizedEventOdds[]): Record<string, number> {
   return counts;
 }
 
-function creditFields(usage: ProviderUsage | null | undefined) {
+export function creditFields(usage: ProviderUsage | null | undefined) {
   return {
     creditsUsed: usage?.requestsLast ?? null,
     creditsRemaining: usage?.requestsRemaining ?? null,
   };
 }
 
-async function failRun(
+export async function failRun(
   db: Database,
   log: Logger,
   runId: string,

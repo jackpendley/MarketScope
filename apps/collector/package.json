@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "collect:nfl": "node --env-file-if-exists=.env.local --import tsx src/scripts/collect-nfl.ts",
+    "collect:props": "node --env-file-if-exists=.env.local --import tsx src/scripts/collect-props.ts",
     "signals:compute": "node --env-file-if-exists=.env.local --import tsx src/scripts/compute-signals.ts",
     "import:oddspapi": "node --env-file-if-exists=.env.local --import tsx src/scripts/import-oddspapi.ts",
     "import:line-moves": "node --max-old-space-size=6144 --env-file-if-exists=.env.local --import tsx src/scripts/import-line-moves.ts",
