@@ -32,6 +32,10 @@
     {
       "addendum": "AF",
       "reason": "Data check, not a strategy test: do our own live snapshots show the history feed's prop prices?"
+    },
+    {
+      "addendum": "AJ",
+      "reason": "MS-109 registers how the system factory finds candidates. A validated system is a candidate for paper trading; each promoted one gets its own registered test."
     }
   ],
   "tests": [

@@ -1,0 +1,140 @@
+{
+  "corrections": [],
+  "generated_at": "2026-12-22T14:56:07+00:00",
+  "git_commit": "7c15d8bc6c90119711f44fb0f8292691f3200007",
+  "git_dirty": false,
+  "inputs": [
+    {
+      "rows": 6219,
+      "table": "nfl_games"
+    }
+  ],
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "python": "3.11.6",
+  "slates": {
+    "closing": {
+      "above_2": 4,
+      "average": -0.04461441561579704,
+      "best_t": 2.507692653915898,
+      "families": {
+        "situation": {
+          "best_estimate": -0.026013265043911233,
+          "kept": 0,
+          "passed": 0,
+          "systems": 3205,
+          "validated": 0
+        }
+      },
+      "games": 5947,
+      "games_early": 2937,
+      "generated": 10912,
+      "kept": 0,
+      "luck_above_2": 67.725,
+      "luck_above_2_high": 120.04999999999998,
+      "luck_best_t_high": 4.083432228455776,
+      "luck_passed": null,
+      "passed": 0,
+      "systems": 3205,
+      "threshold": null,
+      "top_early": 0.10895271599292755,
+      "top_later": -0.02298075333237648,
+      "true_spread": 0.0002521463717137016,
+      "validated": 0
+    },
+    "openers": {
+      "above_2": 3,
+      "average": -0.043830882757902145,
+      "best_t": 2.511890029043413,
+      "families": {
+        "model": {
+          "best_estimate": -0.016933914058580073,
+          "kept": 0,
+          "passed": 0,
+          "systems": 1628,
+          "validated": 0
+        },
+        "situation": {
+          "best_estimate": -0.01756858689624089,
+          "kept": 0,
+          "passed": 0,
+          "systems": 2122,
+          "validated": 0
+        }
+      },
+      "games": 2209,
+      "games_early": 1070,
+      "generated": 19466,
+      "kept": 0,
+      "luck_above_2": 77.465,
+      "luck_above_2_high": 143.09999999999997,
+      "luck_best_t_high": 4.056133070242103,
+      "luck_passed": null,
+      "passed": 0,
+      "systems": 3750,
+      "threshold": null,
+      "top_early": 0.013108696788549423,
+      "top_later": -0.023053735494613647,
+      "true_spread": 0.0020584123853907167,
+      "validated": 0
+    },
+    "prices": {
+      "above_2": 15,
+      "average": -0.04293568804860115,
+      "best_t": 3.098600143139069,
+      "families": {
+        "model": {
+          "best_estimate": -0.0010369466262290898,
+          "kept": 0,
+          "passed": 0,
+          "systems": 5198,
+          "validated": 0
+        },
+        "movement": {
+          "best_estimate": 0.004534958376856384,
+          "kept": 0,
+          "passed": 0,
+          "systems": 11478,
+          "validated": 0
+        },
+        "price": {
+          "best_estimate": 0.007680747509382698,
+          "kept": 0,
+          "passed": 0,
+          "systems": 6080,
+          "validated": 0
+        },
+        "situation": {
+          "best_estimate": -0.01627689503204022,
+          "kept": 0,
+          "passed": 0,
+          "systems": 6679,
+          "validated": 0
+        }
+      },
+      "games": 224,
+      "games_early": 136,
+      "generated": 3621520,
+      "kept": 0,
+      "luck_above_2": 581.08,
+      "luck_above_2_high": 997.2499999999992,
+      "luck_best_t_high": 3.932268980342939,
+      "luck_passed": null,
+      "passed": 0,
+      "systems": 29435,
+      "threshold": null,
+      "top_early": 0.006721399258822203,
+      "top_later": -0.013697749003767967,
+      "true_spread": 0.0011074738574585322,
+      "validated": 0
+    }
+  },
+  "study": "ms109-system-factory"
+}

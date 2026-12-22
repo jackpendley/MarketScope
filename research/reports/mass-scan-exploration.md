@@ -23,6 +23,10 @@ Top systems are the best 1,000 of the early period in the first two scans and th
   opening over −8.1%: totals drifted down. The strongest systems are unders the ratings agree with on high totals.
 - **2026 prices:** what passes is mostly one idea, a retail price already better than Pinnacle's. It was worth +2.3% in
   weeks 1–9 and +0.4% in weeks 10–15.
+  **Correction (2026-12-22):** the "luck" column for this scan is the wrong comparison for asking whether an edge
+  exists. That world assumes Pinnacle's current price is exactly right, so a price better than Pinnacle's still earns a
+  true profit in it. Matching it means these prices were worth about what Pinnacle said, not that they were worth
+  nothing. MS-109's engine tests against a world where every system's average is zero.
 - **Props:** the frozen player projection is in nearly every system that held up. At a price within 2% of fair and the
   projection at least 3 points above the market, results were +12.1% (+2.0% to +22.1%) over 624 positions; the 95th
   percentile of 200 lucky worlds is +7.6%. When the projection did not agree, the same prices returned −11.0%.
