@@ -2589,6 +2589,9 @@ At that rate most kickoff windows would get no post-inactives estimate: Monday n
   - `run_exchanges --exchange-moves FILE` reads it. `lake.archive_moves verify` rebuilds the confirmation input from it and gets the hash in the committed run record (604,671 rows). Discovery (232,536 rows) predates run records, so there is no recorded hash to compare.
 - **Rehearsed** on a restored copy: 371 MB to 252 MB, with an identical checksum over all other books' rows.
 - **`/data` shows the database size** and warns from 80% of the plan's limit.
+- **Applied to production on 2026-12-22 UTC,** with Jack's approval: 712,595 rows deleted and 213,211 exchange rows kept. The archive matched production row for row first, and a checksum over all other books' rows was identical before and after. The database went from 452 MB to 284 MB.
+  - The archive is also in the private `lake-snapshots` bucket, under `archives/`, checked by downloading it again.
+  - `REINDEX` ran before `VACUUM FULL`. A full rewrite needs room for a second copy, and doing it first could have passed 500 MB, where Supabase makes the database read-only.
 
 **Consequences.**
 

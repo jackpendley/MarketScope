@@ -512,7 +512,7 @@ Jack's decisions:
 - **Bets and stakes** may be shown on his own account only. The rule change lands with MS-092.
 - **Markets:** spreads, totals and moneylines first, core props after.
 
-- [x] **MS-090 Storage** (ADR-106): exchange line moves every 15 minutes, the full history archived and verified; database size on `/data`. Thinning the rows already in production needs Jack's approval.
+- [x] **MS-090 Storage** (ADR-106): exchange line moves every 15 minutes, the full history archived and verified; database size on `/data`. Applied to production: 452 MB to 284 MB.
 - [x] **MS-091 All Arizona books, free** (ADR-107): one book catalog with Arizona status; theScore, BetRivers, Bally, Kalshi and ProphetX in the live feed at the same 3 credits; 2026 backfill of the new books in the lake; `/data` separates "not posted yet" from "missing".
 - [x] **MS-092 My books and `/shop`** (ADR-108): owner role, registered books, best price per exact line with fees and quote age. The manual refresh button waits for Jack to approve a new hosting secret.
 - [ ] **MS-093 Portfolio at real prices:** every book's price stored with each position; a price selector; a log of real bets.
