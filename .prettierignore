@@ -7,3 +7,5 @@ skills-lock.json
 # Machine-written frozen model inputs (compact JSON; ratings-v1.4, ADR-105)
 apps/football/src/marketscope_football/ratings/player_values_v1_4.json
 apps/football/src/marketscope_football/ratings/season_values_ms067b.json
+apps/football/src/marketscope_football/ratings/player_values_ms106.json
+apps/football/src/marketscope_football/ratings/season_values_ms106.json

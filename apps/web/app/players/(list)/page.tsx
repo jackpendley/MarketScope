@@ -7,6 +7,7 @@ import {
   ATTRIBUTION,
   KINDS,
   parsePlayersQuery,
+  per100,
   POSITION_GROUPS,
   ppg,
   war,
@@ -27,8 +28,8 @@ export default async function PlayersPage(props: PageProps<"/players">) {
   try {
     const db = getDb();
     seasons = {
-      forecast: await playerValueSeasons(db, "forecast"),
       season: await playerValueSeasons(db, "season"),
+      current: await playerValueSeasons(db, "current"),
     };
     q = parsePlayersQuery(sp, seasons);
     if (q.season !== null)
@@ -51,10 +52,11 @@ export default async function PlayersPage(props: PageProps<"/players">) {
       <header className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">Player value</h1>
         <p className="max-w-3xl text-sm text-muted">
-          What each player is worth in points per game above a replacement-level player, for every
-          position, from who was on the field on every play (MS-067, ADR-091 and ADR-093). These are
-          model estimates. The ratings model doesn&apos;t use them yet: ratings-v1.4, which did,
-          made the estimates less accurate (ADR-105).
+          What each player is worth in points above a replacement-level player, for every position:
+          who was on the field on every play, split into passing, receiving, rushing, blocking, pass
+          rush, coverage, run defense and penalties, with small samples pulled toward the position
+          average (MS-106, ADR-127). These are model estimates. The ratings model doesn&apos;t use
+          them (ADR-105).
         </p>
       </header>
 
@@ -131,19 +133,36 @@ export default async function PlayersPage(props: PageProps<"/players">) {
                 <th scope="col" className="px-3 py-2">
                   Team
                 </th>
-                <th scope="col" className="px-3 py-2 text-right">
-                  {q.kind === "forecast" ? "Snaps (past year)" : "Plays"}
-                </th>
-                <th scope="col" className="px-3 py-2 text-right">
-                  Games
-                </th>
-                <th scope="col" className="px-3 py-2 text-right">
-                  Points per game above replacement
-                </th>
-                {q.kind === "season" && (
-                  <th scope="col" className="px-3 py-2 text-right">
-                    WAR
-                  </th>
+                {q.kind === "season" ? (
+                  <>
+                    <th scope="col" className="px-3 py-2 text-right">
+                      Games
+                    </th>
+                    <th scope="col" className="px-3 py-2 text-right">
+                      Plays
+                    </th>
+                    <th scope="col" className="px-3 py-2 text-right">
+                      Points per game above replacement
+                    </th>
+                    <th scope="col" className="px-3 py-2 text-right">
+                      WAR
+                    </th>
+                    <th scope="col" className="px-3 py-2 text-right">
+                      Per 100 plays
+                    </th>
+                  </>
+                ) : (
+                  <>
+                    <th scope="col" className="px-3 py-2 text-right">
+                      Expected plays next game
+                    </th>
+                    <th scope="col" className="px-3 py-2 text-right">
+                      Quality per 100 plays
+                    </th>
+                    <th scope="col" className="px-3 py-2 text-right">
+                      Points per game above replacement
+                    </th>
+                  </>
                 )}
               </tr>
             </thead>
@@ -165,18 +184,36 @@ export default async function PlayersPage(props: PageProps<"/players">) {
                       "–"
                     )}
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums">{r.plays}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{r.games}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{ppg(r.pointsPerGame)}</td>
-                  {q.kind === "season" && (
-                    <td className="px-3 py-2 text-right tabular-nums">{war(r.war)}</td>
+                  {q.kind === "season" ? (
+                    <>
+                      <td className="px-3 py-2 text-right tabular-nums">{r.games}</td>
+                      <td className="px-3 py-2 text-right tabular-nums">{r.plays}</td>
+                      <td className="px-3 py-2 text-right tabular-nums">{ppg(r.pointsPerGame)}</td>
+                      <td className="px-3 py-2 text-right tabular-nums">{war(r.war)}</td>
+                      <td className="px-3 py-2 text-right tabular-nums">
+                        {per100(r.qualityPerPlay)}
+                      </td>
+                    </>
+                  ) : (
+                    <>
+                      <td className="px-3 py-2 text-right tabular-nums">
+                        {r.expectedPlays === null ? "–" : Math.round(r.expectedPlays)}
+                      </td>
+                      <td className="px-3 py-2 text-right tabular-nums">
+                        {per100(r.qualityPerPlay)}
+                      </td>
+                      <td className="px-3 py-2 text-right tabular-nums">{ppg(r.pointsPerGame)}</td>
+                    </>
                   )}
                 </tr>
               ))}
             </tbody>
           </table>
           <p className="mt-2 text-xs text-subtle">
-            Players with at least 200 plays. As of {formatTimestamp(rows[0]!.asOf)}.
+            {q.kind === "season"
+              ? "Players with at least 200 plays that season, ranked by WAR."
+              : "Players who played in one of their team's last three games."}{" "}
+            As of {formatTimestamp(rows[0]!.asOf)}.
           </p>
         </div>
       )}
