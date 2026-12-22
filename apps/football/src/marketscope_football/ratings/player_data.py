@@ -318,15 +318,28 @@ def pbp_direction(seasons: list[int], refresh: bool | set[int] = False) -> pd.Da
     return per_season("pbp_direction", seasons, fetch, refresh)
 
 
+def special_teams(seasons: list[int], refresh: bool | set[int] = False) -> pd.DataFrame:
+    """Per kicking play (field goal, extra point, punt, kickoff; full nflverse play-by-play): game_id, play_id,
+    play_type, kick_distance, the kicker, punter and returner ids. No EPA: the runner joins it from the pinned
+    play-by-play the ratings read (ADR-122)."""
+    cols = ["play_type", "kick_distance", "field_goal_result", "extra_point_result", "kicker_player_id",
+            "punter_player_id", "kickoff_returner_player_id", "punt_returner_player_id"]
+
+    def fetch(s):
+        d = nfl.load_pbp([s]).filter(pl.col("play_type").is_in(["field_goal", "extra_point", "punt", "kickoff"]))
+        return d.select("game_id", "play_id", *[c for c in cols if c in d.columns]).to_pandas()
+    return per_season("special_teams", seasons, fetch, refresh)
+
+
 # NFL Big Data Bowl (Kaggle; ADR-129): Jack's local download, never committed or republished. Non-commercial use only;
 # values derived from it are marked in data_licenses.NONCOMMERCIAL_DERIVED.
 BDB_DIR = Path(__file__).resolve().parents[5] / "fixtures" / "bdb" / "local"
-BDB_2021_COLUMNS = ["gameId", "playId", "nflId", "pff_role", "pff_positionLinedUp", "pff_hitAllowed",
-                    "pff_hurryAllowed", "pff_sackAllowed", "pff_beatenByDefender", "pff_nflIdBlockedPlayer",
-                    "pff_blockType"]
-BDB_2022_COLUMNS = ["gameId", "playId", "nflId", "wasRunningRoute", "routeRan", "pressureAllowedAsBlocker",
-                    "timeToPressureAllowedAsBlocker", "blockedPlayerNFLId1", "blockedPlayerNFLId2",
-                    "blockedPlayerNFLId3", "pff_defensiveCoverageAssignment",
+BDB_2021_COLUMNS = ["gameId", "playId", "nflId", "pff_role", "pff_positionLinedUp", "pff_hit", "pff_hurry",
+                    "pff_sack", "pff_hitAllowed", "pff_hurryAllowed", "pff_sackAllowed", "pff_beatenByDefender",
+                    "pff_nflIdBlockedPlayer", "pff_blockType"]
+BDB_2022_COLUMNS = ["gameId", "playId", "nflId", "wasRunningRoute", "routeRan", "causedPressure",
+                    "pressureAllowedAsBlocker", "timeToPressureAllowedAsBlocker", "blockedPlayerNFLId1",
+                    "blockedPlayerNFLId2", "blockedPlayerNFLId3", "pff_defensiveCoverageAssignment",
                     "pff_primaryDefensiveCoverageMatchupNflId"]
 
 

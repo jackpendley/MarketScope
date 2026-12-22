@@ -49,6 +49,7 @@ LOADERS = {
     # MS-113
     "depth_slots": CC_BY,
     "pbp_direction": CC_BY,
+    "special_teams": CC_BY,
     "bdb_2021_blocking": NONCOMMERCIAL,
     "bdb_2022_player_play": NONCOMMERCIAL,
 }
