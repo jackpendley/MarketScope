@@ -2690,3 +2690,10 @@ Reproduced against production with constant `SELECT`s, a query without parameter
 - Local Postgres and CI have no pooler, so they can't catch this. Run `pnpm --filter @marketscope/db pool-check` against production after any change to the client. It only selects constants.
 - The query suites run on both drivers.
 - `pg` and `@types/pg` are also listed in the web app and the collector, only so that pnpm installs one copy of Drizzle.
+
+**Amendment (MS-098, 2026-12-21): less work per page view.**
+
+- **Links don't prefetch.** Every page is rendered on demand, so prefetching ran the target page's server code for each link that scrolled into view: `/players/[id]` got 253 requests in one minute from one visitor. Links go through `AppLink`; a lint rule blocks importing `next/link` directly. `loading.tsx` skeletons give an instant response to a click. Pages with detail pages below them keep theirs in a route group, so a missing game still returns a real 404.
+- **Lookups use the primary key.** `ratingVersion` read all 50,592 snapshot rows on every football page to choose a name. `ratingFreshness` did much the same. The newest week's time is now the rebuild time, which also fixes the date shown: it had been the time the 2003–15 archive was written.
+- **Caching rule.** Cache only heavy reads that hold no prices, nothing personal and no model estimates, under a key that changes when the data does. Today that is the two `/data` coverage queries, keyed by the newest import and the hour. Fast queries aren't cached.
+- **The session is read once per page render** (`currentSession`). The owner role is still read from the database on every call (ADR-108).

@@ -1,7 +1,7 @@
 // Game-page "Model estimate" panel (MS-033b): the last stored estimate for the football game linked
 // to this odds event, its contributions, expected QBs, the market consensus beside it, and, once
 // final, the result vs the model vs the close.
-import Link from "next/link";
+import { AppLink as Link } from "@/components/app-link";
 import type { Matchup } from "@marketscope/db";
 import type { ConsensusResult } from "@marketscope/shared";
 import { Notice } from "@/components/data-states";

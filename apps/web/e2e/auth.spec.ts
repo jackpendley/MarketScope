@@ -84,3 +84,16 @@ test("signed in: the account page shows the user, and signing out ends the sessi
   await expect(page).toHaveURL(/\/login\?next=%2Fratings$/);
   await context.close();
 });
+
+test("an expired session cache cookie is renewed by the next page load", async ({ context }) => {
+  // Better Auth caches the session in a cookie for five minutes. Unless a page load renews it, every
+  // later request looks the session up in the database (MS-098).
+  const cache = async () =>
+    (await context.cookies()).find((c) => c.name.endsWith("session_data"))?.value;
+  await context.clearCookies({ name: /session_data$/ });
+  expect(await cache()).toBeUndefined();
+  const page = await context.newPage();
+  await page.goto("/methods");
+  await expect(page.getByRole("link", { name: E2E_USER.username })).toBeVisible();
+  expect(await cache()).toBeTruthy();
+});

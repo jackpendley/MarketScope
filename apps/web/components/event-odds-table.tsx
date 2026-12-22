@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AppLink as Link } from "@/components/app-link";
 import { MARKET_LABELS, formatAmericanOdds, formatPoint, type Market } from "@marketscope/shared";
 import type { BoardCell, EventBoard } from "@/lib/odds-board";
 import { formatKickoff, formatTimestamp } from "@/lib/time";

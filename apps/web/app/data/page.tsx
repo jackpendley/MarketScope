@@ -1,14 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/app-link";
 import { connection } from "next/server";
-import {
-  databaseBytes,
-  footballDataStatus,
-  gameCoverage,
-  latestCompletedRun,
-  leadTimeCoverage,
-  recentRuns,
-} from "@marketscope/db";
+import { databaseBytes, footballDataStatus, latestCompletedRun, recentRuns } from "@marketscope/db";
 import {
   formatAge,
   isMarket,
@@ -24,7 +17,6 @@ import {
   coverageCell,
   DATABASE_LIMIT_MB,
   databaseUsage,
-  FEED_COLUMNS,
   LEAD_BUCKET_LABELS,
   leadTimeCells,
   SOURCE_LABELS,
@@ -32,13 +24,13 @@ import {
   type CoverageLevel,
 } from "@/lib/coverage-view";
 import { isConnectionError } from "@/lib/server/api";
+import { loadCoverage, MAX_GAMES } from "@/lib/server/coverage";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
 import { formatTimestamp } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Data Coverage" };
 
 const DAY = 86_400_000;
-const MAX_GAMES = 400;
 
 // One hue, light → strong, always paired with the percentage text (never color alone).
 const LEVEL_CLASS: Record<CoverageLevel, string> = {
@@ -68,13 +60,12 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
     const db = getDb();
     const from = new Date(now.getTime() - 150 * DAY).toISOString();
     const to = new Date(now.getTime() + 14 * DAY).toISOString();
-    const [rows, latest, runs, football, bytes, leads] = await Promise.all([
-      gameCoverage(db, { from, to, feedColumns: FEED_COLUMNS, limit: MAX_GAMES }),
+    const [{ rows, leads }, latest, runs, football, bytes] = await Promise.all([
+      loadCoverage(now),
       latestCompletedRun(db),
       recentRuns(db, 12),
       footballDataStatus(db, { from, to, limit: 20 }),
       databaseBytes(db),
-      leadTimeCoverage(db, { from, to, now: now.toISOString(), feedColumns: FEED_COLUMNS }),
     ]);
     data = { rows, latest, runs, football, bytes, leads };
   } catch (err) {

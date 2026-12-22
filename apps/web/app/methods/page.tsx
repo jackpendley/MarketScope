@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/app-link";
 import { Notice } from "@/components/data-states";
 import { PricingCalculator } from "@/components/pricing-calculator";
 import { EVIDENCE_LEVELS } from "@/lib/evidence";

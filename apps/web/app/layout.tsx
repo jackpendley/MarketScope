@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/app-link";
 import { SignOutButton } from "@/components/sign-out-button";
-import { getAuth } from "@/lib/server/auth";
+import { currentSession } from "@/lib/server/session";
 import "./globals.css";
 
 /**
@@ -37,8 +36,7 @@ const NAV: { label: string; href?: string }[] = [
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // The proxy already requires a session for every page except /login; here it only decides
   // whether to show the navigation and who is signed in.
-  const requestHeaders = await headers(); // first: marks the page dynamic before any auth code runs
-  const session = await getAuth().api.getSession({ headers: requestHeaders });
+  const session = await currentSession();
   const user = session?.user as
     { username?: string; displayUsername?: string; email: string } | undefined;
   return (

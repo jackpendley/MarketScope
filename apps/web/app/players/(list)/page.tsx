@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/app-link";
 import { connection } from "next/server";
 import { playerValueBoard, playerValueSeasons, type PlayerValueRow } from "@marketscope/db";
 import { DataUnavailable, Notice } from "@/components/data-states";

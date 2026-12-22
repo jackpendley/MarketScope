@@ -3,7 +3,7 @@
 
 import { sql } from "drizzle-orm";
 import type { Database } from "../client";
-import type { RatingWeek } from "./ratings";
+import { storedWeeks, type RatingWeek } from "./ratings";
 
 export type ProjectionRow = {
   team: string;
@@ -30,11 +30,7 @@ export type ProjectionRow = {
 
 /** Every (season, week) with projections for a version, oldest first. */
 export async function projectionWeeks(db: Database, version: string): Promise<RatingWeek[]> {
-  const rows = await db.execute<{ season: number; week: number }>(sql`
-    SELECT DISTINCT season, week FROM season_projections WHERE model_version = ${version}
-    ORDER BY season, week
-  `);
-  return rows.map((r) => ({ season: r.season, week: r.week }));
+  return storedWeeks(db, "season_projections", version);
 }
 
 /** All teams' projections after one week, best playoff odds first. */
