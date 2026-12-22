@@ -8,6 +8,7 @@ kept as "pfr:<id>", as the snap counts are). Teams use the franchise codes of nf
 from __future__ import annotations
 
 import nflreadpy as nfl
+import numpy as np
 import pandas as pd
 import polars as pl
 
@@ -176,3 +177,104 @@ def ftn_charting(seasons: list[int], refresh: bool | set[int] = False) -> pd.Dat
                                               "is_created_reception", "is_qb_fault_sack").to_pandas()
         return d
     return per_season("ftn_charting", [s for s in seasons if s >= 2022], fetch, refresh)
+
+
+# ---------- MS-106 (design_ms106.py) ----------
+
+def participation_detail(seasons: list[int], refresh: bool | set[int] = False) -> pd.DataFrame:
+    """Per play (nflverse participation, 2016-25): was_pressure (1/0, NaN when not recorded) and time_to_throw.
+    2016-22 NGS-sourced; 2023+ FTN-sourced, CC-BY-SA (ADR-088)."""
+    def fetch(s):
+        d = nfl.load_participation([s]).select(pl.col("nflverse_game_id").alias("game_id"), "play_id",
+                                               "was_pressure", "time_to_throw").to_pandas()
+        d["was_pressure"] = d["was_pressure"].astype(float)
+        d["time_to_throw"] = pd.to_numeric(d["time_to_throw"], errors="coerce")
+        return d
+    return per_season("participation_detail", [s for s in seasons if 2016 <= s <= 2025], fetch, refresh)
+
+
+def penalty_players(seasons: list[int], refresh: bool | set[int] = False) -> pd.DataFrame:
+    """Per accepted penalty: game_id, play_id, player (penalty_player_id), penalty_team, penalty_type (full nflverse
+    play-by-play; the cached play-by-play keeps no penalty player)."""
+    def fetch(s):
+        d = nfl.load_pbp([s]).filter((pl.col("penalty") == 1) & pl.col("penalty_player_id").is_not_null()).select(
+            "game_id", "play_id", pl.col("penalty_player_id").alias("player"), "penalty_team",
+            "penalty_type").to_pandas()
+        d["penalty_team"] = d["penalty_team"].map(_fr)
+        return d
+    return per_season("penalty_players", seasons, fetch, refresh)
+
+
+def _pfr_week(s: int, stat_type: str, cols: dict) -> pd.DataFrame:
+    d = nfl.load_pfr_advstats([s], stat_type=stat_type, summary_level="week").to_pandas()
+    out = pd.DataFrame({"game_id": d["game_id"], "team": d["team"].map(_fr), "player": _with_gsis(d)})
+    for src, dst in cols.items():
+        out[dst] = pd.to_numeric(d[src], errors="coerce") if src in d else np.nan
+    return out
+
+
+def pfr_full(seasons: list[int], refresh: bool | set[int] = False) -> pd.DataFrame:
+    """PFR advanced stats per player-game (2018+), every type merged: passing (bad throws, pressures), rushing
+    (yards after contact, broken tackles), receiving (drops, broken tackles) and defense (coverage, pass rush,
+    tackling). Rates that PFR gives per target are multiplied back to totals (rating_x_tgt)."""
+    def fetch(s):
+        frames = [
+            _pfr_week(s, "pass", {"passing_bad_throws": "bad_throws", "times_pressured": "pressured",
+                                  "times_sacked": "sacked_pfr"}),
+            _pfr_week(s, "rush", {"carries": "pfr_carries", "rushing_yards_before_contact": "ybc",
+                                  "rushing_yards_after_contact": "rush_yac", "rushing_broken_tackles": "rush_bt"}),
+            _pfr_week(s, "rec", {"receiving_broken_tackles": "rec_broken_tackles", "receiving_drop": "drops_pfr"}),
+            _pfr_week(s, "def", {"def_targets": "def_targets", "def_yards_allowed": "yards_allowed",
+                                 "def_air_yards_completed": "air_completed", "def_yards_after_catch": "yac_allowed",
+                                 "def_passer_rating_allowed": "rating_allowed", "def_times_blitzed": "blitzes",
+                                 "def_times_hurried": "hurries", "def_pressures": "pressures",
+                                 "def_tackles_combined": "tackles_pfr", "def_missed_tackles": "missed"}),
+        ]
+        out = frames[0]
+        for f in frames[1:]:
+            out = out.merge(f, on=["game_id", "team", "player"], how="outer")
+        out["rating_x_tgt"] = out["rating_allowed"] * out["def_targets"]
+        return out.drop(columns=["rating_allowed"]).groupby(["game_id", "team", "player"], as_index=False).sum()
+    return per_season("pfr_full", [s for s in seasons if s >= 2018], fetch, refresh)
+
+
+def ngs_pass_rec(seasons: list[int], refresh: bool | set[int] = False) -> pd.DataFrame:
+    """Next Gen Stats per weekly qualifying passer or receiver: season, week, team, player, and totals:
+    ngs_pass_att, ttt_x_att (time to throw x attempts), aggr_x_att (aggressiveness % x attempts); ngs_tgt,
+    sep_x_tgt (separation x targets), ngs_rec, yacoe_x_rec (YAC above expectation x receptions)."""
+    def fetch(s):
+        p = nfl.load_nextgen_stats([s], stat_type="passing").to_pandas()
+        p = p[p["week"] > 0]
+        att = p["attempts"].astype(float)
+        pa = pd.DataFrame({"season": p["season"].astype(int), "week": p["week"].astype(int),
+                           "team": p["team_abbr"].map(_fr), "player": p["player_gsis_id"], "ngs_pass_att": att,
+                           "ttt_x_att": pd.to_numeric(p["avg_time_to_throw"], errors="coerce") * att,
+                           "aggr_x_att": pd.to_numeric(p["aggressiveness"], errors="coerce") * att})
+        r = nfl.load_nextgen_stats([s], stat_type="receiving").to_pandas()
+        r = r[r["week"] > 0]
+        tgt, rec = r["targets"].astype(float), r["receptions"].astype(float)
+        re = pd.DataFrame({"season": r["season"].astype(int), "week": r["week"].astype(int),
+                           "team": r["team_abbr"].map(_fr), "player": r["player_gsis_id"], "ngs_tgt": tgt,
+                           "sep_x_tgt": pd.to_numeric(r["avg_separation"], errors="coerce") * tgt, "ngs_rec": rec,
+                           "yacoe_x_rec": pd.to_numeric(r["avg_yac_above_expectation"], errors="coerce") * rec})
+        out = pa.merge(re, on=["season", "week", "team", "player"], how="outer")
+        return out.groupby(["season", "week", "team", "player"], as_index=False).sum()
+    return per_season("ngs_pass_rec", [s for s in seasons if s >= 2016], fetch, refresh)
+
+
+def receptions(seasons: list[int], refresh: bool | set[int] = False) -> pd.DataFrame:
+    """nflverse player stats per player-game: receptions (not in player_stats_full)."""
+    def fetch(s):
+        d = nfl.load_player_stats([s]).select("game_id", "player_id", "receptions").to_pandas()
+        return d.rename(columns={"player_id": "player"}).dropna(subset=["player"])
+    return per_season("receptions", seasons, fetch, refresh)
+
+
+def draft_and_birth(refresh: bool = False) -> pd.DataFrame:
+    """gsis_id, draft_year, draft_pick (overall; NaN undrafted), birth_date (nflverse players table)."""
+    path = CACHE_DIR / "players_draft.parquet"
+    if refresh or not path.exists():
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        nfl.load_players().select("gsis_id", "draft_year", "draft_pick", "birth_date").drop_nulls("gsis_id") \
+            .write_parquet(path)
+    return pd.read_parquet(path)
