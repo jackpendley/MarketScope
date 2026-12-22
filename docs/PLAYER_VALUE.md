@@ -204,3 +204,50 @@ Each component's plus-minus is predicted from box-score stats, and that predicti
 - **2026 has no lineups yet.** This season's values are box-score estimates until nflverse publishes participation.
 - **Running back value is small and noisy everywhere.** Public research agrees, and we expect running backs' values to stay small.
 - **The ratings model is untouched.** Using these values in a ratings version needs its own pre-registration. ratings-v1.4's player term made estimates worse (ADR-105).
+
+## 8. MS-113: linemen, blockers and the other limits (pre-registered 2026-12-22)
+
+The frozen version is `apps/football/src/marketscope_football/ratings/design_ms113.py`; if the two differ, the design file wins.
+
+### 8.1 The exact limitation
+
+A plus-minus model learns a player's effect only from the plays his team runs without him.
+
+| Regular starters (≥60% of team plays, 2020–25) | Median on-field share | Team plays without him per season |
+| ---------------------------------------------- | --------------------- | --------------------------------- |
+| Offensive line                                 | 91%                   | **100**                           |
+| Quarterback                                    | 92%                   | 90                                |
+| Wide receiver                                  | 76%                   | 261                               |
+| Tight end                                      | 72%                   | 305                               |
+| Running back                                   | 66%                   | 354                               |
+| DB / LB / DL                                   | 83% / 79% / 69%       | 188 / 223 / 330                   |
+
+- **Why 100 plays isn't enough.** EPA per play has a standard deviation of 1.38, so 100 plays leave a standard error near 0.14 EPA per play. A real individual lineman effect is likely 0.01–0.03.
+- **Why quarterbacks escape it.** They have rich individual box scores. Linemen have none, because no public source charges a pressure or a run result to a blocker.
+- **Blocking tight ends.** They rotate enough to be measured. The problem is that public lineups don't say whether a tight end ran a route or blocked.
+
+### 8.2 What MS-113 adds
+
+1. **Run direction.** The depth chart gives every lineman's slot (LT/LG/C/RG/RT), and play-by-play gives each run's direction. A run aimed at left tackle is charged mostly to the LT and LG, and a run off the right end to the RT and the tight ends. This separates the left tackle from the right tackle inside one line, with about 150–250 aimed runs per lineman per season instead of about 100 plays without him.
+2. **Charted pass protection (Big Data Bowl, ADR-129).** PFF-charted pressures allowed per blocker on 17 weeks of 2021–22 serve two purposes:
+   - they show how much linemen truly differ, which sets how much the model should shrink them;
+   - they train a prior from public stats (penalties, the line's pressure rate with and without him, draft position, contract), applied to every season.
+3. **Line units, then individuals.** The team's protection and run-blocking unit values are kept and published. Each lineman gets his individual estimate plus a snap-weighted share of his line's value, so the linemen of a team add up to the line.
+4. **Tight ends: route or block.** The Big Data Bowl's route flags train a route-rate model from public stats. Each tight end's value is split into receiving and blocking.
+5. **Special teams.** Kickers, punters and returners get a value, and K and P join the board.
+6. **The other limits:**
+   - κ is chosen against the rest of the season, which removes MS-106's circularity;
+   - forecasts are calibrated to the points scale from earlier seasons (defense was compressed about 1.7×);
+   - values come with intervals and rank ranges;
+   - a garbage-time variant is tested;
+   - a charted coverage prior is added for defensive backs.
+
+### 8.3 How we'll know
+
+- **Rules against MS-106:**
+  - team reconstruction (R1) must not get worse;
+  - the All-Pro + Pro Bowl panel percentile (R4) must not fall.
+- **The line changes ship only if:**
+  - linemen's year-to-year stability is at least MS-106's (O1);
+  - linemen's pass-protection values track the charted pressures of a Big Data Bowl season they weren't fitted on better than MS-106's do (O2).
+- **If the line changes fail,** team line values are still published, and individual linemen stay as in MS-106.
