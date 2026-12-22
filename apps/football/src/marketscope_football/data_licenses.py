@@ -33,6 +33,13 @@ LOADERS = {
     "play_values": CC_BY,
     "player_stats_full": CC_BY,
     "ftn_charting": SHARE_ALIKE,
+    # MS-106
+    "participation_detail": SHARE_ALIKE,  # as participation
+    "penalty_players": CC_BY,
+    "pfr_full": MODEL_INPUT,
+    "ngs_pass_rec": MODEL_INPUT,
+    "receptions": CC_BY,
+    "draft_and_birth": CC_BY,
 }
 
 RESEARCH_ONLY_CALLS: tuple[str, ...] = ()  # FTN loaders moved to share-alike (ADR-088); none left in code

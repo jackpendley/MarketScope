@@ -2885,3 +2885,80 @@ So since about 2026-12-17 every live estimate combines 2026 ratings on the new E
 - **Gate 2:** v3 is shown only if it is no worse than the shown version over its first 40 forward games (v1.2's bounds).
 - v1.1 stays shown and v1.2 stays a candidate. Their 2026 estimates after about 2026-12-17 mix builds (ADR-122).
 - **No exceptions:** the bound isn't relaxed after the fact, even for a 0.001 miss.
+
+## ADR-127 — Player value 2.0: components, sample-size shrinkage and current role pass both rules; the site switches (MS-106) (2026-12-22)
+
+**Context.** Jack reviewed `/players` and found rankings that didn't match the season:
+
+- Jaxson Dart 6th among QBs after 2 games, and Malik Willis 7th;
+- Kyren Williams 3rd among RBs after Blake Corum took his snaps;
+- backup running backs near the top;
+- Alec Pierce shown with 5 games when he'd played 2;
+- a blocking tight end low;
+- offensive-line ranks that looked like team ranks.
+
+He asked for the same review of the defense. The diagnostics (exploratory, `apps/football/reports/ms106-diagnostics.md`) traced every case to seven defects in MS-067b's forecast value. The worst were:
+
+- raw small-sample box-score rates;
+- a blend that ignored how much evidence the old value held;
+- a 365-day window for role, games and snaps;
+- one EPA plus-minus spreading a quarterback's value across the linemen who always play with him.
+
+MS-106 was pre-registered in `ratings/design_ms106.py` (f2a34e4), with the plan in `docs/PLAYER_VALUE.md` and an AP All-Pro panel 2016–25 kept for validation only.
+
+- **Code:** c30154c (the run cited its pre-rebase twin f9c644a; identical MS-106 code).
+- **Report:** `apps/football/reports/ms106-player-value.md`. It was rerun from a clean tree with fresh caches, and identical to the first run.
+
+**Method.**
+
+- **Three component plus-minus models on 2016–25 lineups:**
+  - **pressure:** offensive QB, RB, TE and OL against every defender;
+  - **passing beyond pressure:** QB, receivers, the targeted receiver, LBs and DBs. Linemen get no passing column: on pass plays they act through pressure;
+  - **designed runs:** all 22 players plus the ball carrier.
+- **Team-season unit columns** in every model.
+- **Penalties per position and role**, chosen once by cross-validation on 2016–18.
+- **Penalties charged to the player** (no-play penalties), counted rather than fitted.
+- **Every box-score rate is shrunk toward its position mean** by its own split-half reliability.
+- **Role and market priors:** draft pick, contract cap share, age, career snaps and last season's share.
+- **Three views:** season value (what he did, ranked by WAR); forecast quality (the window value updated by this season); current value (quality × expected plays from recent games).
+- **Replacement** comes from actual fill-ins, pooled over seasons.
+
+**Results.**
+
+- **R1, team reconstruction out of sample (rule Δ ≤ 0): passes, not significant.**
+  - Pooled Δ MSE of team-game offensive EPA per play is −0.0011 (season blocks −0.0036 to +0.0008), over 3,804 team-games 2020–26.
+  - Better in 2020–22 and 2024, slightly worse in 2023, 2025 and 2026.
+  - The fitted offense coefficient is about 1.0 every season, against MS-067b's 1.2–1.7, so values are now on the points scale. Defense values remain compressed (coefficient about −1.7).
+- **R4, All-Pro panel (rule Δ ≥ 0): passes.**
+  - Mean percentile 0.858 against 0.839 (Δ +0.019, −0.001 to +0.037), 472 player-seasons.
+  - Better at RB, TE, LB, DB and OL. Worse at DL, and slightly worse at QB.
+- **R3, year to year:** QB 0.58 (was 0.20), TE 0.46, WR 0.40, RB 0.32; defense 0.25–0.30, all up. OL fell from 0.53 to 0.33.
+- **What cross-validation said about linemen:**
+  - Individual offensive linemen get the heaviest penalty in the grid on pressure (30,000) and runs (10,000), while team units stay cheap.
+  - Public lineups barely separate one lineman from his linemates, so line value sits mostly in the unit, and individual OL WAR is near zero.
+  - Defensive backs are similar in pressure and run defense.
+- **κ, the weight on past seasons:** chosen at the grid's floor (0.25) for every position. The selection target is the season value, which leans on that season's box scores, so κ = 0.25 partly reflects that circularity. Reported, not changed.
+- **Pressure flag:** the EPA cost of a pressure rises from 0.21 to 0.67 once FTN-sourced lineups (2023+) enter the window. FTN flags pressure differently from NGS, so values are comparable within a window, not across the 2022/23 seam.
+- **Role:** expected plays from a 2-game half-life beat the 365-day average (mean error 10.7 against 11.1 snaps on 2016–18).
+- **Jack's cases (2026 to date, before → after):**
+  - Corum now ranks above Kyren Williams (season 6th against 12th).
+  - Estime, Gainwell, Perine and Ray Davis drop out; Ty Johnson and Emmett Johnson fall to the middle.
+  - Dart (76 plays) and Pierce (49) are unranked; Willis falls from 7th to 25th.
+  - McBride, Bowers and Likely are 1st, 2nd and 4th among TEs; Kraft is 15th.
+  - Darnell Washington stays low (34th): blocking isn't separable in public data.
+  - Trent Williams 11th, Sewell 23rd, Nelson 47th: individual line value isn't separable either.
+
+**Decision (as registered).**
+
+- **The site switches to MS-106 (MS-107):**
+  - the season view (2016–25 from lineups, 2026 to date from box scores) is the default, ranked by WAR;
+  - a current view is ranked among players active in one of their team's last three games;
+  - player pages show components.
+- **The ratings model is untouched.** Any use of these values in a ratings version needs its own pre-registration (ADR-105).
+- **The site says plainly** that linemen and defenders are measured least well.
+
+**Consequences.**
+
+- Rankings now follow role and sample size, and quarterback values are on the points scale.
+- The two things Jack cared about most on the line can't be fixed with free data: individual linemen, and blocking tight ends. Unit-level line value exists in the model's team columns but isn't published yet.
+- The next free lever would be an independent individual line signal. None was found (ESPN's win rates publish top 10s only, SIS's free DataHub can't be downloaded, PFF is paid).

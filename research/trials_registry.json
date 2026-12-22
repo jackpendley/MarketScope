@@ -1123,6 +1123,13 @@
       "candidates": 1,
       "kept": 1,
       "what": "v1.2's design on nflfastR 7.0 play-by-play: non-inferior on 2023–25 against v1.2 and v1.1 and on retrospective 2026 against v1.2, but +0.101 MAE against v1.1 in 2026 (bound +0.10); live as a candidate, not shown"
+    },
+    {
+      "milestone": "MS-106",
+      "adr": "ADR-127",
+      "candidates": 1,
+      "kept": 1,
+      "what": "Player value 2.0 (components, sample-size shrinkage, role and market priors, current role): team reconstruction out of sample no worse than MS-067b (Δ MSE −0.0011, interval crosses 0) and the All-Pro panel no worse (+0.019); the site switches"
     }
   ]
 }
