@@ -1666,9 +1666,10 @@ The questions come from OddsJam's "crossed +EV" method and from a tip account th
 through the playoffs, run once after the last game. Our own collector's snapshots corroborate.
 
 **Books a bettor could use.** DraftKings, FanDuel, BetMGM, Caesars, Hard Rock, bet365, Fanatics, theScore,
-BetRivers, Bally Bet, Desert Diamond, Betfred, Kalshi, ProphetX. BetRivers, Bally Bet and Desert Diamond
-appear to share a supplier and count as one opinion. Kalshi and ProphetX prices are after fees (Addendum K)
-and need at least $100 offered. Novig (blocked in Arizona) and Polymarket (ADR-102) are left out.
+BetRivers, Bally Bet, Desert Diamond, Betfred. BetRivers, Bally Bet and Desert Diamond appear to share a
+supplier and count as one opinion. Kalshi and ProphetX are reported beside the primaries, after fees
+(Addendum K), and are not part of them: the lake keeps no order size for exchanges, so a good price there
+could be for a few dollars. Novig (blocked in Arizona) and Polymarket (ADR-102) are left out.
 
 **Fair price.** At a time t and an exact line: the mean Shin no-vig probability of Pinnacle, Circa and
 Bookmaker over those quoting both sides of that exact line at t. No engine conversion anywhere. On whole
@@ -1708,7 +1709,7 @@ Outcome as in AC-1.
 - Both rules join the confirmation family (Holm).
 
 **Reported beside them, never claimed:** thresholds of 0%, 2% and 3%; by market, horizon and book; the
-added books alone; positions our collector also saw; actual results; how long each price stood.
+added books alone; Kalshi and ProphetX included; positions our collector also saw; actual results; how long each price stood.
 
 **Power (standing rule).**
 
@@ -1719,14 +1720,16 @@ added books alone; positions our collector also saw; actual results; how long ea
 - **Needed:** `trades_needed(0.01, 0.023)` = 29 independent positions for AC-1, and `trades_needed(0.01, 0.04)`
   = 87 for AC-2.
 - **Expected:** those four books alone gave 22 AC-1 positions in 15 of the 45 games, so about 65 in weeks 1–9
-  and more with fourteen books. S3 found several Pinnacle moves per game, so AC-2 should pass 87. Both can
+  and more with twelve books. S3 found several Pinnacle moves per game, so AC-2 should pass 87. Both can
   reach a claim. If either has fewer positions than it needs, it is reported as inconclusive.
 
 **Descriptive only, no claim possible:**
 
 - **AC-D1, the published soccer rule** (Kaunitz et al., 2017), unchanged: at 6 and 1 hours, bet the best
   moneyline when its decimal odds exceed 1 / (1 / mean odds − 0.05), with at least four independent books.
-  In an even NFL game that needs a price about 10% above the average, so few or none are expected.
+  Rule 4
+  doesn't apply to it, because it looks for exactly such outliers. In an even NFL game that needs a price about
+  10% above the average, so few or none are expected.
 - **AC-D2, Wong teasers by price.** No feed carries teaser prices. The leg win rate and its interval are
   compared with the break-even at −110, −120, −125, −130 and −135.
 - **AC-D3, best-price hold and middles** with the added books: Addendum Z's tables again.
