@@ -339,7 +339,9 @@ test.describe("paper portfolio", () => {
     );
     await table.getByRole("link", { name: /F1 Home underdogs/ }).click();
     await expect(page).toHaveURL(/strategy=F1/);
-    await expect(page.getByRole("heading", { name: "F1 Home underdogs", level: 2 })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "F1 Home underdogs", exact: true }),
+    ).toBeVisible();
     await expect(page.getByRole("heading", { name: /Positions: F1 Home underdogs/ })).toBeVisible();
     await page
       .getByRole("navigation", { name: "Position source" })
