@@ -549,6 +549,13 @@ Jack's request (2026-12-22): track Wong teasers as real two-leg bets, find the b
 - [x] **MS-104 This week's board:** every system's picks for upcoming games, at the best current price, valued against Pinnacle.
 - [x] **MS-105 Props model** (Addendum AG): a football-only projection tested against prop prices. Discovery: prices move slightly toward it and it adds information on results, but its own probabilities lose to the books' margin. The blended rule is registered for week 10 onward (Addendum AH).
 
+## Phase 22 — Player value 2.0 (MS-106, ADR-127+)
+
+Jack's request (2026-12-22): the `/players` rankings put a 2-game QB, backup running backs and a replaced starter near the top, show 365-day games, rank linemen like their teams, and miss blocking tight ends. Re-evaluate the model and its data with advanced stats and free providers, on offense and defense. Plan: `docs/PLAYER_VALUE.md`.
+
+- [ ] **MS-106 Player value 2.0** (pre-registered in `ratings/design_ms106.py`; diagnostics in `apps/football/reports/ms106-diagnostics.md`): pressure, passing and run components with position-specific penalties, penalties charged to the player, sample-size shrinkage of every box-score rate, role and market priors, season / forecast / current views, replacement from actual fill-ins. Rules: team reconstruction no worse than MS-067b out of sample (R1) and the All-Pro panel no worse (R4).
+- [ ] **MS-107 Site:** season, current and quality views on `/players`, components on player pages, team pages and the injuries view (after MS-106's result).
+
 ## Out of scope until the core works
 
 Props, alternate lines, live betting, bet placement, other leagues, betting splits, CLV tracking, and alerts. (Sharp-book references are done: Pinnacle is a reference book since MS-022.) See spec §5 "Future releases".
