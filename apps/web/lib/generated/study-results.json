@@ -38,6 +38,32 @@
     "dataset": "lake-587e825f59f93bd9",
     "report": "reports/alt-ladders-confirmation.md"
   },
+  "AC-1": {
+    "value": 0.032844,
+    "low": 0.023865,
+    "high": 0.042193,
+    "digits": 3,
+    "positions": 86,
+    "games": 62,
+    "weeks": 9,
+    "commit": "e341ce0",
+    "dirty": false,
+    "dataset": "arizona-3b4cc0b353d58ca6",
+    "report": "reports/arizona-value-discovery.md"
+  },
+  "AC-2": {
+    "value": -0.002961,
+    "low": -0.008923,
+    "high": 0.003098,
+    "digits": 3,
+    "positions": 267,
+    "games": 127,
+    "weeks": 9,
+    "commit": "e341ce0",
+    "dirty": false,
+    "dataset": "arizona-3b4cc0b353d58ca6",
+    "report": "reports/arizona-value-discovery.md"
+  },
   "C1": {
     "value": -0.048705,
     "low": -0.062936,

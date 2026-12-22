@@ -516,7 +516,10 @@ Jack's decisions:
 - [x] **MS-091 All Arizona books, free** (ADR-107): one book catalog with Arizona status; theScore, BetRivers, Bally, Kalshi and ProphetX in the live feed at the same 3 credits; 2026 backfill of the new books in the lake; `/data` separates "not posted yet" from "missing".
 - [x] **MS-092 My books and `/shop`** (ADR-108): owner role, registered books, best price per exact line with fees and quote age. The manual refresh button waits for Jack to approve a new hosting secret.
 - [x] **MS-093 Portfolio at real prices** (ADR-109): results at any book's price from the stored snapshots, and an owner-only log of real bets at `/portfolio/bets`.
-- [ ] **MS-094 Strategy tests, pre-registered:** crossed +EV, consensus outlier, Pinnacle lean, teaser price shopping, low hold and middles.
+- [ ] **MS-094 Strategy tests, pre-registered** (Addendum AC). Discovery on weeks 1–9 is done (`research/reports/arizona-value-discovery.md`):
+  - Crossed prices met the rule at +3.3% per unit, but our own snapshots confirm only 1 of 6 checkable prices. The edge may be feed errors.
+  - Following Pinnacle's moves failed (−0.3%).
+  - Next: the crossed-price rule live, on prices we collect ourselves. Confirmation runs after the Super Bowl.
 - [ ] **MS-095 +EV finder and game brief** (owner only), with a bonus and boost calculator.
 - [ ] **Paid-data gate:** buy only for a confirmed strategy that needs fresher quotes, live Caesars and Fanatics if OddsPapi declines polling, or props.
 - [ ] **MS-096 Core props** (after the gate).

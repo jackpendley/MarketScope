@@ -877,10 +877,10 @@
       "name": "Value at the close of the best Arizona price at least 1% above the sharp no-vig price",
       "kind": "primary",
       "phase": "discovery",
-      "run": false,
-      "claim": false,
-      "confirmation": "none",
-      "note": "Registered 2026-12-21, not run yet."
+      "run": true,
+      "claim": true,
+      "confirmation": "pending",
+      "note": "Discovery +3.28% (+2.39% to +4.22%), 86 positions. Doubtful: few of our own snapshots show the same prices."
     },
     {
       "id": "AC-2",
@@ -889,10 +889,10 @@
       "name": "Value at the close of the best Arizona price after a Pinnacle lean",
       "kind": "primary",
       "phase": "discovery",
-      "run": false,
+      "run": true,
       "claim": false,
-      "confirmation": "none",
-      "note": "Registered 2026-12-21, not run yet."
+      "confirmation": "pending",
+      "note": "Discovery −0.30% (−0.89% to +0.31%), 267 positions."
     }
   ],
   "best_of": [
