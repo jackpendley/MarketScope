@@ -1,5 +1,5 @@
 {
-  "registered": 74,
+  "registered": 76,
   "run": 73,
   "claims": 17,
   "claim_ids": [
@@ -33,6 +33,7 @@
   "addenda": [
     "A",
     "AA",
+    "AC",
     "B",
     "C",
     "D",

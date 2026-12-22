@@ -869,6 +869,30 @@
       "claim": true,
       "confirmation": "none",
       "note": "CLV +1.19 points (+0.47 to +1.81)."
+    },
+    {
+      "id": "AC-1",
+      "addendum": "AC",
+      "milestone": "MS-094",
+      "name": "Value at the close of the best Arizona price at least 1% above the sharp no-vig price",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Registered 2026-12-21, not run yet."
+    },
+    {
+      "id": "AC-2",
+      "addendum": "AC",
+      "milestone": "MS-094",
+      "name": "Value at the close of the best Arizona price after a Pinnacle lean",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Registered 2026-12-21, not run yet."
     }
   ],
   "best_of": [
