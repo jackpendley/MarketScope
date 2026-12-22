@@ -13,7 +13,7 @@ def test_every_player_data_loader_is_registered():
     loaders = {n for n, f in inspect.getmembers(player_data, inspect.isfunction)
                if f.__module__ == player_data.__name__ and not n.startswith("_")}
     assert loaders == set(dl.LOADERS)
-    assert set(dl.LOADERS.values()) <= {dl.CC_BY, dl.MODEL_INPUT, dl.SHARE_ALIKE}
+    assert set(dl.LOADERS.values()) <= {dl.CC_BY, dl.MODEL_INPUT, dl.SHARE_ALIKE, dl.NONCOMMERCIAL}
 
 
 def test_no_product_module_reads_a_research_only_source():

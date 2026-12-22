@@ -556,6 +556,25 @@ Jack's request (2026-12-22): the `/players` rankings put a 2-game QB, backup run
 - [x] **MS-106 Player value 2.0** (ADR-127; pre-registered in `ratings/design_ms106.py`; report `apps/football/reports/ms106-player-value.md`): pressure, passing and run components with position-specific penalties, penalties charged to the player, sample-size shrinkage, role and market priors, season / forecast / current views. Both rules pass: team reconstruction Δ MSE −0.0011 (not significant), All-Pro panel +0.019. QB values now on the points scale; individual linemen and blocking tight ends still can't be separated with free data.
 - [x] **MS-107 Site** (ADR-127): `/players` opens on season value ranked by WAR (2026 to date from box scores), with a current view (quality × expected plays, players active in their team's last three games); components on player pages; team pages use current values; migration 0033.
 
+## Phase 24 — Linemen, blockers and absences (MS-113, MS-114, ratings-v4)
+
+Jack's request (2026-12-22):
+
+- explain exactly why individual linemen and blocking tight ends can't be separated, and research ways past it;
+- fix the other player-value limits;
+- use player data in the ratings and matchups model (Puka Nacua out should move the Rams' win and cover probabilities).
+
+He chose to use the Big Data Bowl's charted data in the model (ADR-129).
+
+- [ ] **Data** (ADR-129): depth-chart slots, run direction, Big Data Bowl loaders, Pro Bowl panel; the non-commercial license class.
+- [ ] **MS-113 Player value 3.0:**
+  - What it adds: directional run blocking, charted pass protection, line unit values and their allocation, the tight-end route/block split, special teams, κ chosen on next-season prediction, pressure-flag rescaling, value intervals.
+  - Rules: team reconstruction, the All-Pro + Pro Bowl panel, OL stability, held-out charted protection.
+- [ ] **MS-113 Site:** line unit values on team pages, intervals, the TE split; migration 0035.
+- [ ] **MS-114 Absences:** exposure and power, market-implied player value (open→close moves on injury news, 2016–26), and a point-in-time value history shared with the props work.
+- [ ] **ratings-v4:** v3 with a structural absence term from player values (weight centered on −1) and the line's unit continuity; gate 1, then the forward test.
+- [ ] **Matchup "if he plays / if he's out":** win and cover probability from the shown version's own term, beside the player value and the market's typical move.
+
 ## Phase 23 — The system factory (MS-108–112)
 
 Jack's request (2026-12-22): find edges with our models and data, not teasers, by testing hundreds of thousands of systems instead of 10–17, and check leads before relying on them. Approved 2026-12-22, without the $59 purchase of prop history.

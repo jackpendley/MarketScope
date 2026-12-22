@@ -2981,3 +2981,40 @@ MS-106 was pre-registered in `ratings/design_ms106.py` (f2a34e4), with the plan 
 **Result of the first run.** 3,651,898 rules made 36,390 distinct systems with enough games. None passed, and neither did the control group. An edge of 5% planted in the real prices was found, so the engine can see one.
 
 **Trade-offs.** The later periods were partly read by an earlier exploratory scan, so only new games can confirm a system. With one season of real prices, an edge under about 3% can't be seen yet.
+
+## ADR-129 — Big Data Bowl data in the model, under a non-commercial license class (MS-113) (2026-12-22)
+
+**Context.** After MS-106 (ADR-127), Jack asked what exactly limits lineman and blocking tight-end values, and how to get past it.
+
+- **The limit is measured.** A regular starting lineman is on the field for 91% of team plays, about 100 plays a season without him (2020–25 lineups).
+- **What that does to the model.** Off 100 plays, his on/off EPA has a standard error of about 0.14 per play, against a likely individual effect of 0.01–0.03. Cross-validation therefore pushed individual linemen to the heaviest penalty, and line value sat in the team column.
+- **No free source fills the gap.** None attributes a pressure or a run result to a blocker, and public lineups don't say whether a tight end ran a route.
+
+The only free per-blocker labels are the NFL Big Data Bowl releases on Kaggle:
+
+- the 2023 edition: PFF charting on 2021 weeks 1–8 pass plays;
+- the 2025 edition: route and block flags and pressure allowed on 2022 weeks 1–9.
+
+Their rules allow non-commercial and academic use. Jack was offered validation only, skipping it, or using it in the model. He chose to **use it in the model** (2026-12-22).
+
+**Decision.**
+
+- **A new license class, `noncommercial`,** in `data_licenses.py` for the two BDB loaders (`bdb_2021_blocking`, `bdb_2022_player_play`).
+- **What may use it.** Derived values may feed models and the values shown on the site, attributed "NFL Big Data Bowl (NGS tracking, PFF charting) via Kaggle", while the site stays non-commercial. Today it is invite-only, earns nothing and has no ads.
+- **Raw files** stay in Jack's local download (`fixtures/bdb/local/`, gitignored). They are never committed, uploaded or republished; reports show aggregates only.
+- **Every derived feature is listed** in `data_licenses.NONCOMMERCIAL_DERIVED`. If the site ever earns money, those features come out and the values are refitted without them.
+- **The free signals MS-113 adds beside BDB:**
+  - slots and run direction (`depth_slots`, `pbp_direction`), both CC-BY;
+  - a Pro Bowl validation panel (`ratings/pro_bowl_2016_2025.csv`), parsed from Wikipedia by `research_only/pro_bowl_build.py`.
+
+**Consequences.**
+
+- MS-113 can learn individual pass protection and the tight-end route/block split from charted plays, and apply them to every season through public features.
+- The BDB weeks cover 17 of about 1,000 team-weeks, so they inform priors and calibration, not season values directly.
+- Monetizing the site would first require removing these features; the list in code makes that mechanical.
+
+**Alternatives rejected.**
+
+- **Validation only:** cleaner licensing, but Jack preferred using the only charted blocker data in the model.
+- **Paid charting** (PFF, SIS): still closed.
+- **Hand-copying ESPN player win rates:** top 10s only. ESPN team tables stay a local, validation-only check.
