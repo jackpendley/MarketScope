@@ -1,0 +1,477 @@
+# AP All-Pro first and second teams 2016-2025, offense and defense (ties included), transcribed from Wikipedia's
+# "<season> All-Pro Team" pages (https://en.wikipedia.org/wiki/2025_All-Pro_Team etc.) on 2026-12-22. Facts used only to
+# validate player values (MS-106 R4); never a model input.
+season,team,position,player,nfl_team,gsis_id
+2025,1,QB,Matthew Stafford,Los Angeles Rams,00-0026498
+2025,2,QB,Drake Maye,New England,00-0039851
+2025,1,RB,Bijan Robinson,Atlanta,00-0038542
+2025,2,RB,James Cook,Buffalo,00-0037248
+2025,1,FB,Kyle Juszczyk,San Francisco,00-0029892
+2025,2,FB,Patrick Ricard,Baltimore,00-0033376
+2025,1,All-purpose,Christian McCaffrey,San Francisco,00-0033280
+2025,1,WR,Puka Nacua,Los Angeles Rams,00-0039075
+2025,1,WR,Jaxon Smith-Njigba,Seattle,00-0038543
+2025,1,WR,Ja'Marr Chase,Cincinnati,00-0036900
+2025,2,WR,George Pickens,Dallas,00-0037247
+2025,2,WR,Chris Olave,New Orleans,00-0037239
+2025,2,WR,Amon-Ra St. Brown,Detroit,00-0036963
+2025,1,TE,Trey McBride,Arizona,00-0037744
+2025,2,TE,Kyle Pitts,Atlanta,00-0036970
+2025,1,LT,Garett Bolles,Denver,00-0033538
+2025,2,LT,Trent Williams,San Francisco,00-0027857
+2025,1,LG,Joe Thuney,Chicago,00-0032391
+2025,2,LG,Quenton Nelson,Indianapolis,00-0034342
+2025,1,C,Creed Humphrey,Kansas City,00-0036623
+2025,2,C,Aaron Brewer,Miami,00-0036171
+2025,1,RG,Quinn Meinerz,Denver,00-0037001
+2025,2,RG,Chris Lindstrom,Atlanta,00-0035630
+2025,1,RT,Penei Sewell,Detroit,00-0036880
+2025,2,RT,Darnell Wright,Chicago,00-0038932
+2025,1,Edge,Myles Garrett,Cleveland,00-0033868
+2025,1,Edge,Micah Parsons,Green Bay,00-0036932
+2025,1,Edge,Will Anderson Jr.,Houston,00-0039108
+2025,2,Edge,Aidan Hutchinson,Detroit,00-0037236
+2025,2,Edge,Danielle Hunter,Houston,00-0031565
+2025,2,Edge,Brian Burns,New York Giants,00-0035713
+2025,1,DT,Jeffery Simmons,Tennessee,00-0035643
+2025,1,DT,Zach Allen,Denver,00-0035248
+2025,2,DT,Leonard Williams,Seattle,00-0031933
+2025,2,DT,Cameron Heyward,Pittsburgh,00-0027969
+2025,1,LB,Jordyn Brooks,Miami,00-0036409
+2025,1,LB,Jack Campbell,Detroit,00-0039018
+2025,2,LB,Ernest Jones IV,Seattle,00-0036994
+2025,2,LB,Devin Lloyd,Jacksonville,00-0037244
+2025,1,CB,Derek Stingley Jr.,Houston,00-0037237
+2025,1,CB,Quinyon Mitchell,Philadelphia,00-0039888
+2025,2,CB,Devon Witherspoon,Seattle,00-0039169
+2025,2,CB,Patrick Surtain II,Denver,00-0036874
+2025,1,Slot CB,Cooper DeJean,Philadelphia,00-0039841
+2025,2,Slot CB,Derwin James,Los Angeles Chargers,00-0034790
+2025,1,S,Kyle Hamilton,Baltimore,00-0038038
+2025,1,S,Kevin Byard,Chicago,00-0033132
+2025,2,S,Jessie Bates,Atlanta,00-0034675
+2025,2,S,Talanoa Hufanga,Denver,00-0036564
+2025,2,S,Xavier McKinney,Green Bay,00-0036388
+2024,1,QB,Lamar Jackson,Baltimore,00-0034796
+2024,2,QB,Josh Allen,Buffalo,00-0034857
+2024,1,RB,Saquon Barkley,Philadelphia,00-0034844
+2024,2,RB,Derrick Henry,Baltimore,00-0032764
+2024,1,FB,Patrick Ricard,Baltimore,00-0033376
+2024,2,FB,Kyle Juszczyk,San Francisco,00-0029892
+2024,1,WR,Ja'Marr Chase,Cincinnati,00-0036900
+2024,1,WR,Justin Jefferson,Minnesota,00-0036322
+2024,1,WR,Amon-Ra St. Brown,Detroit,00-0036963
+2024,2,WR,Terry McLaurin,Washington,00-0035659
+2024,2,WR,CeeDee Lamb,Dallas,00-0036358
+2024,2,WR,A. J. Brown,Philadelphia,00-0035676
+2024,1,TE,Brock Bowers,Las Vegas,00-0039338
+2024,2,TE,George Kittle,San Francisco,00-0033288
+2024,1,LT,Tristan Wirfs,Tampa Bay,00-0036406
+2024,2,LT,Jordan Mailata,Philadelphia,00-0034429
+2024,1,LG,Joe Thuney,Kansas City,00-0032391
+2024,2,LG,Quenton Nelson,Indianapolis,00-0034342
+2024,1,C,Creed Humphrey,Kansas City,00-0036623
+2024,2,C,Frank Ragnow,Detroit,00-0034345
+2024,1,RG,Quinn Meinerz,Denver,00-0037001
+2024,2,RG,Chris Lindstrom,Atlanta,00-0035630
+2024,1,RT,Penei Sewell,Detroit,00-0036880
+2024,2,RT,Lane Johnson,Philadelphia,00-0030561
+2024,1,Edge,Myles Garrett,Cleveland,00-0033868
+2024,1,Edge,Trey Hendrickson,Cincinnati,00-0033935
+2024,2,Edge,T. J. Watt,Pittsburgh,00-0033886
+2024,2,Edge,Nik Bonitto,Denver,00-0037249
+2024,2,Edge,Andrew Van Ginkel,Minnesota,00-0035272
+2024,1,DT,Cameron Heyward,Pittsburgh,00-0027969
+2024,1,DT,Chris Jones,Kansas City,00-0032762
+2024,2,DT,Zach Allen,Denver,00-0035248
+2024,2,DT,Jalen Carter,Philadelphia,00-0038386
+2024,1,LB,Zack Baun,Philadelphia,00-0036418
+2024,1,LB,Fred Warner,San Francisco,00-0034815
+2024,1,LB,Roquan Smith,Baltimore,00-0034874
+2024,2,LB,Frankie Luvu,Washington,00-0034302
+2024,2,LB,Bobby Wagner,Washington,00-0029255
+2024,2,LB,Zaire Franklin,Indianapolis,00-0034431
+2024,1,CB,Patrick Surtain II,Denver,00-0036874
+2024,1,CB,Derek Stingley Jr.,Houston,00-0037237
+2024,2,CB,Trent McDuffie,Kansas City,00-0037191
+2024,2,CB,Christian Gonzalez,New England,00-0039147
+2024,1,Slot CB,Marlon Humphrey,Baltimore,00-0033281
+2024,2,Slot CB,Derwin James,Los Angeles Chargers,00-0034790
+2024,1,S,Kerby Joseph,Detroit,00-0037667
+2024,1,S,Xavier McKinney,Green Bay,00-0036388
+2024,2,S,Kyle Hamilton,Baltimore,00-0038038
+2024,2,S,Budda Baker,Arizona,00-0033890
+2023,1,QB,Lamar Jackson,Baltimore,00-0034796
+2023,2,QB,Dak Prescott,Dallas,00-0033077
+2023,1,RB,Christian McCaffrey,San Francisco,00-0033280
+2023,2,RB,Kyren Williams,Los Angeles Rams,00-0037840
+2023,1,FB,Kyle Juszczyk,San Francisco,00-0029892
+2023,2,FB,Patrick Ricard,Baltimore,00-0033376
+2023,1,WR,Tyreek Hill,Miami,00-0033040
+2023,1,WR,CeeDee Lamb,Dallas,00-0036358
+2023,1,WR,Amon-Ra St. Brown,Detroit,00-0036963
+2023,2,WR,A. J. Brown,Philadelphia,00-0035676
+2023,2,WR,Puka Nacua,Los Angeles Rams,00-0039075
+2023,2,WR,Brandon Aiyuk,San Francisco,00-0036261
+2023,2,WR,Mike Evans,Tampa Bay,00-0031408
+2023,1,TE,George Kittle,San Francisco,00-0033288
+2023,2,TE,Sam LaPorta,Detroit,00-0039065
+2023,1,T,Trent Williams,San Francisco,00-0027857
+2023,2,T,Tyron Smith,Dallas,00-0027947
+2023,1,G,Joe Thuney,Kansas City,00-0032391
+2023,2,G,Tyler Smith,Dallas,00-0037243
+2023,1,C,Jason Kelce,Philadelphia,00-0028129
+2023,2,C,Frank Ragnow,Detroit,00-0034345
+2023,1,G,Zack Martin,Dallas,00-0031402
+2023,2,G,Chris Lindstrom,Atlanta,00-0035630
+2023,1,T,Penei Sewell,Detroit,00-0036880
+2023,2,T,Lane Johnson,Philadelphia,00-0030561
+2023,1,Edge,Myles Garrett,Cleveland,00-0033868
+2023,1,Edge,T. J. Watt,Pittsburgh,00-0033886
+2023,2,Edge,Micah Parsons,Dallas,00-0036932
+2023,2,Edge,Maxx Crosby,Las Vegas,00-0034973
+2023,1,DT,Aaron Donald,Los Angeles Rams,00-0031388
+2023,1,DT,Chris Jones,Kansas City,00-0032762
+2023,2,DT,Nnamdi Madubuike,Baltimore,00-0036130
+2023,2,DT,Dexter Lawrence,New York Giants,00-0035683
+2023,1,LB,Fred Warner,San Francisco,00-0034815
+2023,1,LB,Roquan Smith,Baltimore,00-0034874
+2023,1,LB,Quincy Williams,New York Jets,00-0035680
+2023,2,LB,Demario Davis,New Orleans,00-0029607
+2023,2,LB,Bobby Wagner,Seattle,00-0029255
+2023,2,LB,Patrick Queen,Baltimore,00-0036323
+2023,1,CB,DaRon Bland,Dallas,00-0037275
+2023,1,CB,Sauce Gardner,New York Jets,00-0037190
+2023,2,CB,Jaylon Johnson,Chicago,00-0036292
+2023,2,CB,Charvarius Ward,San Francisco,00-0034573
+2023,1,Slot CB,Trent McDuffie,Kansas City,00-0037191
+2023,2,Slot CB,Taron Johnson,Buffalo,00-0034376
+2023,1,S,Kyle Hamilton,Baltimore,00-0038038
+2023,1,S,Antoine Winfield Jr.,Tampa Bay,00-0036411
+2023,2,S,Jessie Bates III,Atlanta,00-0034675
+2023,2,S,Justin Simmons,Denver,00-0032971
+2022,1,QB,Patrick Mahomes,Kansas City,00-0033873
+2022,2,QB,Jalen Hurts,Philadelphia,00-0036389
+2022,1,RB,Josh Jacobs,Las Vegas,00-0035700
+2022,2,RB,Nick Chubb,Cleveland,00-0034791
+2022,1,WR,Justin Jefferson,Minnesota,00-0036322
+2022,1,WR,Tyreek Hill,Miami,00-0033040
+2022,1,WR,Davante Adams,Las Vegas,00-0031381
+2022,2,WR,A. J. Brown,Philadelphia,00-0035676
+2022,2,WR,Stefon Diggs,Buffalo,00-0031588
+2022,2,WR,CeeDee Lamb,Dallas,00-0036358
+2022,1,TE,Travis Kelce,Kansas City,00-0030506
+2022,2,TE,George Kittle,San Francisco,00-0033288
+2022,1,LT,Trent Williams,San Francisco,00-0027857
+2022,2,LT,Andrew Thomas,New York Giants,00-0036386
+2022,1,LG,Joel Bitonio,Cleveland,00-0031426
+2022,2,LG,Joe Thuney,Kansas City,00-0032391
+2022,1,C,Jason Kelce,Philadelphia,00-0028129
+2022,2,C,Creed Humphrey,Kansas City,00-0036623
+2022,1,RG,Zack Martin,Dallas,00-0031402
+2022,2,RG,Chris Lindstrom,Atlanta,00-0035630
+2022,1,RT,Lane Johnson,Philadelphia,00-0030561
+2022,2,RT,Tristan Wirfs,Tampa Bay,00-0036406
+2022,1,Edge,Nick Bosa,San Francisco,00-0035717
+2022,1,Edge,Micah Parsons,Dallas,00-0036932
+2022,2,Edge,Haason Reddick,Philadelphia,00-0033875
+2022,2,Edge,Myles Garrett,Cleveland,00-0033868
+2022,1,DT,Chris Jones,Kansas City,00-0032762
+2022,1,DT,Quinnen Williams,New York Jets,00-0035718
+2022,2,DT,Jeffery Simmons,Tennessee,00-0035643
+2022,2,DT,Dexter Lawrence,New York Giants,00-0035683
+2022,1,LB,Fred Warner,San Francisco,00-0034815
+2022,1,LB,Matt Milano,Buffalo,00-0033571
+2022,1,LB,Roquan Smith,Baltimore,00-0034874
+2022,2,LB,Bobby Wagner,Los Angeles Rams,00-0029255
+2022,2,LB,C. J. Mosley,New York Jets,00-0031296
+2022,2,LB,Demario Davis,New Orleans,00-0029607
+2022,1,CB,Sauce Gardner,New York Jets,00-0037190
+2022,1,CB,Patrick Surtain II,Denver,00-0036874
+2022,2,CB,James Bradberry,Philadelphia,00-0032890
+2022,2,CB,Jaire Alexander,Green Bay,00-0034728
+2022,1,S,Minkah Fitzpatrick,Pittsburgh,00-0034789
+2022,1,S,Talanoa Hufanga,San Francisco,00-0036564
+2022,2,S,Derwin James,Los Angeles Chargers,00-0034790
+2022,2,S,Justin Simmons,Denver,00-0032971
+2021,1,QB,Aaron Rodgers,Green Bay,00-0023459
+2021,2,QB,Tom Brady,Tampa Bay,00-0019596
+2021,1,RB,Jonathan Taylor,Indianapolis,00-0036223
+2021,1,WR,Davante Adams,Green Bay,00-0031381
+2021,1,WR,Cooper Kupp,Los Angeles Rams,00-0033908
+2021,1,WR,Deebo Samuel,San Francisco,00-0035719
+2021,2,WR,Ja'Marr Chase,Cincinnati,00-0036900
+2021,2,WR,Justin Jefferson,Minnesota,00-0036322
+2021,1,TE,Mark Andrews,Baltimore,00-0034753
+2021,2,TE,Travis Kelce,Kansas City,00-0030506
+2021,1,LT,Trent Williams,San Francisco,00-0027857
+2021,2,LT,Rashawn Slater,Los Angeles Chargers,00-0037009
+2021,1,LG,Joel Bitonio,Cleveland,00-0031426
+2021,2,LG,Quenton Nelson,Indianapolis,00-0034342
+2021,1,C,Jason Kelce,Philadelphia,00-0028129
+2021,2,C,Corey Linsley,Los Angeles Chargers,00-0031019
+2021,1,RG,Zack Martin,Dallas,00-0031402
+2021,2,RG,Wyatt Teller,Cleveland,00-0034399
+2021,1,RT,Tristan Wirfs,Tampa Bay,00-0036406
+2021,2,RT,Lane Johnson,Philadelphia,00-0030561
+2021,1,Edge,T. J. Watt,Pittsburgh,00-0033886
+2021,1,Edge,Myles Garrett,Cleveland,00-0033868
+2021,2,Edge,Robert Quinn,Chicago,00-0027952
+2021,2,Edge,Maxx Crosby,Las Vegas,00-0034973
+2021,1,DT,Aaron Donald,Los Angeles Rams,00-0031388
+2021,1,DT,Cameron Heyward,Pittsburgh,00-0027969
+2021,2,DT,Jeffery Simmons,Tennessee,00-0035643
+2021,2,DT,Chris Jones,Kansas City,00-0032762
+2021,1,LB,Micah Parsons,Dallas,00-0036932
+2021,1,LB,Darius Leonard,Indianapolis,00-0034846
+2021,1,LB,De'Vondre Campbell,Green Bay,00-0032401
+2021,2,LB,Demario Davis,New Orleans,00-0029607
+2021,2,LB,Roquan Smith,Chicago,00-0034874
+2021,2,LB,Bobby Wagner,Seattle,00-0029255
+2021,1,CB,Trevon Diggs,Dallas,00-0036361
+2021,1,CB,Jalen Ramsey,Los Angeles Rams,00-0033055
+2021,2,CB,A. J. Terrell,Atlanta,00-0036285
+2021,2,CB,J. C. Jackson,New England,00-0034591
+2021,1,S,Kevin Byard,Tennessee,00-0033132
+2021,1,S,Jordan Poyer,Buffalo,00-0030114
+2021,2,S,Justin Simmons,Denver,00-0032971
+2021,2,S,Micah Hyde,Buffalo,00-0030090
+2021,2,S,Budda Baker,Arizona,00-0033890
+2020,1,QB,Aaron Rodgers,Green Bay,00-0023459
+2020,2,QB,Patrick Mahomes,Kansas City,00-0033873
+2020,2,QB,Josh Allen,Buffalo,00-0034857
+2020,1,RB,Derrick Henry,Tennessee,00-0032764
+2020,2,RB,Alvin Kamara,New Orleans,00-0033906
+2020,1,WR,Tyreek Hill,Kansas City,00-0033040
+2020,1,WR,Stefon Diggs,Buffalo,00-0031588
+2020,1,WR,Davante Adams,Green Bay,00-0031381
+2020,2,WR,DeAndre Hopkins,Arizona,00-0030564
+2020,2,WR,Justin Jefferson,Minnesota,00-0036322
+2020,2,WR,Calvin Ridley,Atlanta,00-0034837
+2020,2,WR,DK Metcalf,Seattle,00-0035640
+2020,2,WR,Cole Beasley,Buffalo,00-0029000
+2020,1,TE,Travis Kelce,Kansas City,00-0030506
+2020,1,T,David Bakhtiari,Green Bay,00-0030074
+2020,2,T,Garett Bolles,Denver,00-0033538
+2020,1,G,Quenton Nelson,Indianapolis,00-0034342
+2020,2,G,Joel Bitonio,Cleveland,00-0031426
+2020,1,C,Corey Linsley,Green Bay,00-0031019
+2020,2,C,Ryan Kelly,Indianapolis,00-0032383
+2020,2,C,Frank Ragnow,Detroit,00-0034345
+2020,1,G,Brandon Scherff,Washington,00-0032053
+2020,2,G,Wyatt Teller,Cleveland,00-0034399
+2020,1,T,Jack Conklin,Cleveland,00-0033057
+2020,2,T,Ryan Ramczyk,New Orleans,00-0033888
+2020,1,Edge,T. J. Watt,Pittsburgh,00-0033886
+2020,1,Edge,Myles Garrett,Cleveland,00-0033868
+2020,2,Edge,Za'Darius Smith,Green Bay,00-0031576
+2020,2,Edge,Khalil Mack,Chicago,00-0031040
+2020,1,DT,Aaron Donald,Los Angeles Rams,00-0031388
+2020,1,DT,DeForest Buckner,Indianapolis,00-0032378
+2020,2,DT,Chris Jones,Kansas City,00-0032762
+2020,2,DT,Cameron Heyward,Pittsburgh,00-0027969
+2020,1,LB,Fred Warner,San Francisco,00-0034815
+2020,1,LB,Bobby Wagner,Seattle,00-0029255
+2020,1,LB,Darius Leonard,Indianapolis,00-0034846
+2020,2,LB,Devin White,Tampa Bay,00-0035707
+2020,2,LB,Roquan Smith,Chicago,00-0034874
+2020,2,LB,Demario Davis,New Orleans,00-0029607
+2020,2,LB,Lavonte David,Tampa Bay,00-0029562
+2020,1,CB,Xavien Howard,Miami,00-0033050
+2020,1,CB,Jalen Ramsey,Los Angeles Rams,00-0033055
+2020,2,CB,Tre'Davious White,Buffalo,00-0033884
+2020,2,CB,Jaire Alexander,Green Bay,00-0034728
+2020,1,S,Tyrann Mathieu,Kansas City,00-0030459
+2020,1,S,Minkah Fitzpatrick,Pittsburgh,00-0034789
+2020,1,S,Budda Baker,Arizona,00-0033890
+2020,2,S,Jessie Bates,Cincinnati,00-0034675
+2020,2,S,Jamal Adams,Seattle,00-0033872
+2019,1,QB,Lamar Jackson,Baltimore,00-0034796
+2019,1,RB,Christian McCaffrey,Carolina,00-0033280
+2019,1,TE,George Kittle,San Francisco,00-0033288
+2019,1,WR,Michael Thomas,New Orleans,00-0032765
+2019,1,WR,DeAndre Hopkins,Houston,00-0030564
+2019,1,LT,Ronnie Stanley,Baltimore,00-0032965
+2019,1,LG,Quenton Nelson,Indianapolis,00-0034342
+2019,1,C,Jason Kelce,Philadelphia,00-0028129
+2019,1,RG,Zack Martin,Dallas,00-0031402
+2019,1,RT,Ryan Ramczyk,New Orleans,00-0033888
+2019,1,Edge,T. J. Watt,Pittsburgh,00-0033886
+2019,1,Edge,Chandler Jones,Arizona,00-0029585
+2019,1,DT,Aaron Donald,Los Angeles Rams,00-0031388
+2019,1,DT,Cameron Heyward,Pittsburgh,00-0027969
+2019,1,LB,Bobby Wagner,Seattle,00-0029255
+2019,1,LB,Demario Davis,New Orleans,00-0029607
+2019,1,LB,Eric Kendricks,Minnesota,00-0031554
+2019,1,CB,Stephon Gilmore,New England,00-0029542
+2019,1,CB,Tre'Davious White,Buffalo,00-0033884
+2019,1,S,Jamal Adams,New York Jets,00-0033872
+2019,1,S,Minkah Fitzpatrick,Pittsburgh,00-0034789
+2019,1,DB,Marlon Humphrey,Baltimore,00-0033281
+2019,1,DB,Tyrann Mathieu,Kansas City,00-0030459
+2019,1,DB,Marcus Peters,Baltimore,00-0032165
+2019,2,QB,Russell Wilson,Seattle,00-0029263
+2019,2,RB,Derrick Henry,Tennessee,00-0032764
+2019,2,TE,Travis Kelce,Kansas City,00-0030506
+2019,2,WR,Julio Jones,Atlanta,00-0027944
+2019,2,WR,Chris Godwin,Tampa Bay,00-0033921
+2019,2,LT,David Bakhtiari,Green Bay,00-0030074
+2019,2,LG,Joel Bitonio,Cleveland,00-0031426
+2019,2,LG,Joe Thuney,New England,00-0032391
+2019,2,C,Rodney Hudson,Oakland,00-0027993
+2019,2,RG,Marshal Yanda,Baltimore,00-0025473
+2019,2,RT,Mitchell Schwartz,Kansas City,00-0029253
+2019,2,Edge,Shaquil Barrett,Tampa Bay,00-0031101
+2019,2,Edge,Cameron Jordan,New Orleans,00-0027962
+2019,2,DT,Grady Jarrett,Atlanta,00-0031583
+2019,2,DT,DeForest Buckner,San Francisco,00-0032378
+2019,2,LB,Luke Kuechly,Carolina,00-0029248
+2019,2,LB,Darius Leonard,Indianapolis,00-0034846
+2019,2,CB,Richard Sherman,San Francisco,00-0028092
+2019,2,S,Justin Simmons,Denver,00-0032971
+2018,1,QB,Patrick Mahomes,Kansas City,00-0033873
+2018,2,QB,Drew Brees,New Orleans,00-0020531
+2018,1,RB,Todd Gurley,Los Angeles Rams,00-0032241
+2018,2,RB,Ezekiel Elliott,Dallas,00-0033045
+2018,2,Flex,Christian McCaffrey,Carolina,00-0033280
+2018,1,TE,Travis Kelce,Kansas City,00-0030506
+2018,2,TE,George Kittle,San Francisco,00-0033288
+2018,1,WR,Michael Thomas,New Orleans,00-0032765
+2018,1,WR,DeAndre Hopkins,Houston,00-0030564
+2018,2,WR,Tyreek Hill,Kansas City,00-0033040
+2018,2,WR,Julio Jones,Atlanta,00-0027944
+2018,1,LT,David Bakhtiari,Green Bay,00-0030074
+2018,2,LT,Terron Armstead,New Orleans,00-0030067
+2018,2,LT,Duane Brown,Seattle,00-0026166
+2018,1,LG,Quenton Nelson,Indianapolis,00-0034342
+2018,2,LG,Joel Bitonio,Cleveland,00-0031426
+2018,1,C,Jason Kelce,Philadelphia,00-0028129
+2018,2,C,Maurkice Pouncey,Pittsburgh,00-0027870
+2018,1,RG,Zack Martin,Dallas,00-0031402
+2018,2,RG,Marshal Yanda,Baltimore,00-0025473
+2018,1,RT,Mitchell Schwartz,Kansas City,00-0029253
+2018,2,RT,Ryan Ramczyk,New Orleans,00-0033888
+2018,1,Edge,J. J. Watt,Houston,00-0027949
+2018,1,Edge,Khalil Mack,Chicago,00-0031040
+2018,2,Edge,Danielle Hunter,Minnesota,00-0031565
+2018,2,Edge,Myles Garrett,Cleveland,00-0033868
+2018,2,Edge,Cameron Jordan,New Orleans,00-0027962
+2018,1,DT,Fletcher Cox,Philadelphia,00-0029653
+2018,1,DT,Aaron Donald,Los Angeles Rams,00-0031388
+2018,2,DT,Chris Jones,Kansas City,00-0032762
+2018,1,LB,Luke Kuechly,Carolina,00-0029248
+2018,1,LB,Bobby Wagner,Seattle,00-0029255
+2018,1,LB,Darius Leonard,Indianapolis,00-0034846
+2018,2,LB,Von Miller,Denver,00-0027940
+2018,2,LB,C. J. Mosley,Baltimore,00-0031296
+2018,2,LB,Leighton Vander Esch,Dallas,00-0034674
+2018,1,CB,Stephon Gilmore,New England,00-0029542
+2018,1,CB,Kyle Fuller,Chicago,00-0031041
+2018,2,CB,Xavien Howard,Miami,00-0033050
+2018,2,CB,Byron Jones,Dallas,00-0032239
+2018,1,S,Eddie Jackson,Chicago,00-0033784
+2018,1,S,Derwin James,Los Angeles Chargers,00-0034790
+2018,2,S,Harrison Smith,Minnesota,00-0029606
+2018,2,S,Jamal Adams,New York Jets,00-0033872
+2018,1,DB,Desmond King,Los Angeles Chargers,00-0033566
+2017,1,QB,Tom Brady,New England,00-0019596
+2017,2,QB,Carson Wentz,Philadelphia,00-0032950
+2017,1,RB,Todd Gurley,Los Angeles Rams,00-0032241
+2017,2,RB,Le'Veon Bell,Pittsburgh,00-0030496
+2017,2,Flex,Alvin Kamara,New Orleans,00-0033906
+2017,1,TE,Rob Gronkowski,New England,00-0027656
+2017,2,TE,Travis Kelce,Kansas City,00-0030506
+2017,1,WR,Antonio Brown,Pittsburgh,00-0027793
+2017,1,WR,DeAndre Hopkins,Houston,00-0030564
+2017,2,WR,Julio Jones,Atlanta,00-0027944
+2017,2,WR,Adam Thielen,Minnesota,00-0030035
+2017,1,T,Andrew Whitworth,Los Angeles Rams,00-0024270
+2017,2,T,David Bakhtiari,Green Bay,00-0030074
+2017,1,LG,Andrew Norwell,Carolina,00-0031122
+2017,2,LG,Rodger Saffold,Los Angeles Rams,00-0027648
+2017,1,C,Jason Kelce,Philadelphia,00-0028129
+2017,2,C,Alex Mack,Atlanta,00-0026997
+2017,1,RG,David DeCastro,Pittsburgh,00-0029678
+2017,2,RG,Zack Martin,Dallas,00-0031402
+2017,1,T,Lane Johnson,Philadelphia,00-0030561
+2017,2,T,Mitchell Schwartz,Kansas City,00-0029253
+2017,2,T,Daryl Williams,Carolina,00-0031567
+2017,1,DE,Calais Campbell,Jacksonville,00-0026190
+2017,1,DE,Cameron Jordan,New Orleans,00-0027962
+2017,2,DE,Everson Griffen,Minnesota,00-0027701
+2017,2,DE,Demarcus Lawrence,Dallas,00-0031411
+2017,1,DT,Cameron Heyward,Pittsburgh,00-0027969
+2017,1,DT,Aaron Donald,Los Angeles Rams,00-0031388
+2017,2,DT,Fletcher Cox,Philadelphia,00-0029653
+2017,1,LB,Chandler Jones,Arizona,00-0029585
+2017,1,LB,Luke Kuechly,Carolina,00-0029248
+2017,1,LB,Bobby Wagner,Seattle,00-0029255
+2017,2,LB,Von Miller,Denver,00-0027940
+2017,2,LB,C. J. Mosley,Baltimore,00-0031296
+2017,2,LB,Telvin Smith,Jacksonville,00-0031309
+2017,1,CB,Jalen Ramsey,Jacksonville,00-0033055
+2017,1,CB,Xavier Rhodes,Minnesota,00-0030575
+2017,2,CB,A. J. Bouye,Jacksonville,00-0030228
+2017,2,CB,Casey Hayward,Los Angeles Chargers,00-0029261
+2017,1,S,Kevin Byard,Tennessee,00-0033132
+2017,1,S,Harrison Smith,Minnesota,00-0029606
+2017,2,S,Micah Hyde,Buffalo,00-0030090
+2017,2,S,Earl Thomas,Seattle,00-0027866
+2017,1,DB,Darius Slay,Detroit,00-0030062
+2016,1,QB,Matt Ryan,Atlanta,00-0026143
+2016,2,QB,Tom Brady,New England,00-0019596
+2016,1,RB,Ezekiel Elliott,Dallas,00-0033045
+2016,2,RB,David Johnson,Arizona,00-0032187
+2016,2,Flex,Le'Veon Bell,Pittsburgh,00-0030496
+2016,1,TE,Travis Kelce,Kansas City,00-0030506
+2016,2,TE,Greg Olsen,Carolina,00-0025418
+2016,1,WR,Antonio Brown,Pittsburgh,00-0027793
+2016,1,WR,Julio Jones,Atlanta,00-0027944
+2016,2,WR,Mike Evans,Tampa Bay,00-0031408
+2016,2,WR,Odell Beckham Jr.,New York Giants,00-0031235
+2016,1,LT,Tyron Smith,Dallas,00-0027947
+2016,2,LT,David Bakhtiari,Green Bay,00-0030074
+2016,1,LG,Kelechi Osemele,Oakland,00-0029259
+2016,2,LG,Marshal Yanda,Baltimore,00-0025473
+2016,1,C,Travis Frederick,Dallas,00-0030546
+2016,2,C,Alex Mack,Atlanta,00-0026997
+2016,1,RG,Zack Martin,Dallas,00-0031402
+2016,2,RG,David DeCastro,Pittsburgh,00-0029678
+2016,1,RT,Jack Conklin,Tennessee,00-0033057
+2016,2,RT,Mitchell Schwartz,Kansas City,00-0029253
+2016,2,RT,Marcus Cannon,New England,00-0028076
+2016,1,Edge,Khalil Mack,Oakland,00-0031040
+2016,1,Edge,Vic Beasley,Atlanta,00-0032240
+2016,2,Edge,Brandon Graham,Philadelphia,00-0027865
+2016,2,Edge,Jadeveon Clowney,Houston,00-0031364
+2016,2,Edge,Cameron Wake,Miami,00-0023368
+2016,2,Edge,Olivier Vernon,New York Giants,00-0029693
+2016,1,DT,Aaron Donald,Los Angeles Rams,00-0031388
+2016,1,DT,Damon Harrison,New York Giants,00-0029040
+2016,2,DT,Ndamukong Suh,Miami,00-0027855
+2016,2,DT,Calais Campbell,Arizona,00-0026190
+2016,2,DT,Gerald McCoy,Tampa Bay,00-0027856
+2016,1,LB,Von Miller,Denver,00-0027940
+2016,1,LB,Sean Lee,Dallas,00-0027663
+2016,1,LB,Bobby Wagner,Seattle,00-0029255
+2016,2,LB,Dont'a Hightower,New England,00-0029669
+2016,2,LB,Benardrick McKinney,Houston,00-0031553
+2016,2,LB,Whitney Mercilus,Houston,00-0029643
+2016,2,LB,Alec Ogletree,Los Angeles Rams,00-0030527
+2016,2,LB,Zach Orr,Baltimore,00-0030700
+2016,2,LB,Zach Brown,Buffalo,00-0029566
+2016,2,LB,C. J. Mosley,Baltimore,00-0031296
+2016,2,LB,Lavonte David,Tampa Bay,00-0029562
+2016,2,LB,Luke Kuechly,Carolina,00-0029248
+2016,2,LB,Lorenzo Alexander,Buffalo,00-0023259
+2016,1,CB,Marcus Peters,Kansas City,00-0032165
+2016,1,CB,Aqib Talib,Denver,00-0026160
+2016,2,CB,Janoris Jenkins,New York Giants,00-0029681
+2016,2,CB,Casey Hayward,San Diego,00-0029261
+2016,2,CB,Malcolm Butler,New England,00-0031218
+2016,1,S,Eric Berry,Kansas City,00-0027858
+2016,1,S,Landon Collins,New York Giants,00-0032262
+2016,2,S,Ha Ha Clinton-Dix,Green Bay,00-0031333
+2016,2,S,Devin McCourty,New England,00-0027647
+2016,1,DB,Chris Harris Jr.,Denver,00-0028224
+2016,2,DB,Dominique Rodgers-Cromartie,New York Giants,00-0026156
