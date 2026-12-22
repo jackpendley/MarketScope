@@ -5,8 +5,6 @@ name: Pinned play-by-play check
 
 on:
   workflow_dispatch:
-  push:
-    branches: [pin-pre7-pbp]
 
 permissions:
   contents: read
