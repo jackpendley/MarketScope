@@ -1,7 +1,7 @@
 import type { Market, NormalizedQuote, Selection } from "@marketscope/shared";
 import { describe, expect, it } from "vitest";
 import { formStatuses, myBookIds, parseBookForm } from "./my-books";
-import { parseShopFilters, SHOP_BOOKS, shopLines } from "./shop";
+import { SHOP_BOOKS, shopLines } from "./shop";
 
 const NEW = "2026-12-21T12:07:00.000Z";
 const OLD = "2026-12-21T06:07:00.000Z";
@@ -89,16 +89,7 @@ describe("shopLines", () => {
   });
 });
 
-describe("filters and my books", () => {
-  it("offers My books only to the owner, and falls back to every book", () => {
-    expect(parseShopFilters({ set: "mine" }, ["kalshi"]).books).toEqual(new Set(["kalshi"]));
-    expect(parseShopFilters({ set: "mine" }, null)).toMatchObject({ set: "all", books: ALL });
-    expect(
-      parseShopFilters({ set: "custom", books: ["kalshi", "nope"], days: "3" }, null),
-    ).toMatchObject({ set: "custom", books: new Set(["kalshi"]), days: 3 });
-    expect(parseShopFilters({ set: "custom" }, null).set).toBe("all");
-  });
-
+describe("my books", () => {
   it("starts from the five board books, then uses exactly the registered ones", () => {
     expect(myBookIds({})).toEqual(["draftkings", "fanduel", "betmgm", "caesars", "hardrock"]);
     const marked = { kalshi: "registered", betmgm: "limited" } as const;

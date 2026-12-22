@@ -1,6 +1,4 @@
-import type { Metadata } from "next";
 import { AppLink as Link } from "@/components/app-link";
-import { connection } from "next/server";
 import { listUserBooks, type GameRow } from "@marketscope/db";
 import {
   FEE_NOTES,
@@ -8,29 +6,19 @@ import {
   formatAmericanOdds,
   formatPoint,
   MARKET_LABELS,
-  MARKETS,
 } from "@marketscope/shared";
 import { DataUnavailable, Notice } from "@/components/data-states";
-import { matchesTeamSearch } from "@/lib/board-filters";
+import { OddsFilters } from "@/components/odds-filters";
 import { toNormalizedQuote } from "@/lib/game-data";
 import { myBookIds } from "@/lib/my-books";
+import { matchesTeamSearch, parseOddsFilters, type SearchParams } from "@/lib/odds-filters";
 import { MAX_GAMES } from "@/lib/params";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
 import { hasSyntheticData, loadGamesWithQuotes } from "@/lib/server/games";
 import { currentOwnerId } from "@/lib/server/owner";
-import {
-  parseShopFilters,
-  SHOP_BOOKS,
-  SHOP_DAYS,
-  shopLines,
-  type ShopFilters,
-  type ShopLine,
-  type ShopSide,
-} from "@/lib/shop";
+import { shopLines, type ShopLine, type ShopSide } from "@/lib/shop";
 import { formatKickoff } from "@/lib/time";
-
-export const metadata: Metadata = { title: "Line Shop" };
 
 const HOUR = 3_600_000;
 /** Older than this, a price is a lead to check rather than something to act on. */
@@ -38,15 +26,15 @@ const RECHECK_MINUTES = 30;
 
 const short = (team: string) => team.split(" ").at(-1) ?? team;
 
-export default async function ShopPage(props: PageProps<"/shop">) {
-  await connection();
+/** The best price at every exact line, across every book we collect (MS-092). */
+export async function PriceView({ params }: { params: SearchParams }) {
   const now = new Date();
   let data;
   try {
     const db = getDb();
     const owner = await currentOwnerId();
     const mine = owner ? myBookIds(await listUserBooks(db, owner)) : null;
-    const filters = parseShopFilters(await props.searchParams, mine);
+    const filters = parseOddsFilters(params, mine);
     const games = await loadGamesWithQuotes(db, {
       from: now.toISOString(),
       to: new Date(now.getTime() + filters.days * 24 * HOUR).toISOString(),
@@ -74,7 +62,7 @@ export default async function ShopPage(props: PageProps<"/shop">) {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">Line Shop</h1>
+        <h1 className="text-xl font-semibold tracking-tight">Best Price</h1>
         <p className="max-w-3xl text-sm text-muted">
           The best price at every exact line, after exchange fees. Margin left is what the two best
           prices together still cost: the closer to zero, the better the shopping. A good price is
@@ -88,7 +76,7 @@ export default async function ShopPage(props: PageProps<"/shop">) {
         </Notice>
       )}
 
-      <Filters filters={filters} hasMine={mine !== null} />
+      <OddsFilters filters={filters} hasMine={mine !== null} />
 
       {shown.length === 0 ? (
         <Notice title="No prices match these filters.">
@@ -108,95 +96,6 @@ export default async function ShopPage(props: PageProps<"/shop">) {
         Caesars, bet365 and Fanatics have no live prices on the current data plan.
       </p>
     </div>
-  );
-}
-
-function Filters({ filters, hasMine }: { filters: ShopFilters; hasMine: boolean }) {
-  const field = "rounded border border-line bg-canvas px-2 py-1 text-fg";
-  // Presets keep the other filters. Submitting the form uses exactly the books checked.
-  const presets: [ShopFilters["set"], string][] = [
-    ["all", "All Arizona books"],
-    ...(hasMine ? ([["mine", "My books"]] as [ShopFilters["set"], string][]) : []),
-  ];
-  const presetHref = (set: string) =>
-    `/shop?${new URLSearchParams({ set, q: filters.q, market: filters.market ?? "", days: String(filters.days) })}`;
-  return (
-    <form
-      method="get"
-      action="/shop"
-      className="flex flex-wrap items-end gap-x-5 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm"
-    >
-      <label className="flex flex-col gap-1">
-        <span className="text-xs text-muted">Team</span>
-        <input type="search" name="q" defaultValue={filters.q} className={`w-36 ${field}`} />
-      </label>
-      <label className="flex flex-col gap-1">
-        <span className="text-xs text-muted">Market</span>
-        <select name="market" defaultValue={filters.market ?? ""} className={field}>
-          <option value="">All markets</option>
-          {MARKETS.map((m) => (
-            <option key={m} value={m}>
-              {MARKET_LABELS[m]}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="flex flex-col gap-1">
-        <span className="text-xs text-muted">Kickoff within</span>
-        <select name="days" defaultValue={String(filters.days)} className={field}>
-          {SHOP_DAYS.map((d) => (
-            <option key={d} value={d}>
-              {d === 1 ? "24 hours" : `${d} days`}
-            </option>
-          ))}
-        </select>
-      </label>
-      <input type="hidden" name="set" value="custom" />
-      <fieldset>
-        <legend className="mb-1 text-xs text-muted">Books</legend>
-        <div className="mb-1.5 flex flex-wrap gap-x-4">
-          {presets.map(([set, label]) => (
-            <Link
-              key={set}
-              href={presetHref(set)}
-              aria-current={filters.set === set ? "true" : undefined}
-              className={
-                filters.set === set ? "font-medium text-fg" : "text-accent hover:underline"
-              }
-            >
-              {label}
-            </Link>
-          ))}
-          {hasMine && (
-            <Link href="/account#my-books" className="text-accent hover:underline">
-              Edit my books
-            </Link>
-          )}
-        </div>
-        <div className="flex flex-wrap gap-x-3 gap-y-1">
-          {SHOP_BOOKS.map((b) => (
-            <label key={`${b.id}|${filters.books.has(b.id)}`} className="flex items-center gap-1.5">
-              <input
-                type="checkbox"
-                name="books"
-                value={b.id}
-                defaultChecked={filters.books.has(b.id)}
-                className="accent-accent"
-              />
-              {b.displayName}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <div className="flex items-center gap-3">
-        <button
-          type="submit"
-          className="rounded bg-accent px-3 py-1 font-medium text-canvas hover:bg-accent/90"
-        >
-          Apply
-        </button>
-      </div>
-    </form>
   );
 }
 

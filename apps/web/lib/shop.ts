@@ -3,7 +3,6 @@
 import {
   BOARD_BOOKS,
   decimalAfterFees,
-  MARKETS,
   SHOPPING_BOOKS,
   type Market,
   type NormalizedQuote,
@@ -130,43 +129,5 @@ function toSide(selection: Selection, point: number | null, offers: SideOffer[])
     best: new Set(
       sorted.length >= 2 ? sorted.filter((o) => o.netDecimal === top).map((o) => o.bookId) : [],
     ),
-  };
-}
-
-export type BookSet = "all" | "mine" | "custom";
-
-export interface ShopFilters {
-  set: BookSet;
-  books: ReadonlySet<string>;
-  market: Market | null;
-  days: number;
-  q: string;
-}
-
-export const SHOP_DAYS = [1, 3, 7, 14] as const;
-
-type SearchParams = Record<string, string | string[] | undefined>;
-const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-
-/** `mine` is null for anyone but the owner, who alone has a My books view. */
-export function parseShopFilters(sp: SearchParams, mine: readonly string[] | null): ShopFilters {
-  const valid = new Set(SHOP_BOOKS.map((b) => b.id));
-  const chosen = [sp.books ?? []].flat().filter((b) => valid.has(b));
-  const wanted = first(sp.set);
-  const set: BookSet =
-    wanted === "custom" && chosen.length > 0
-      ? "custom"
-      : wanted === "mine" && mine
-        ? "mine"
-        : "all";
-  const books = set === "custom" ? chosen : set === "mine" ? mine! : [...valid];
-  const market = first(sp.market);
-  const days = Number(first(sp.days));
-  return {
-    set,
-    books: new Set(books),
-    market: MARKETS.find((m) => m === market) ?? null,
-    days: SHOP_DAYS.find((d) => d === days) ?? 7,
-    q: (first(sp.q) ?? "").trim().slice(0, 50),
   };
 }

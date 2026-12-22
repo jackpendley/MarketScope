@@ -1,8 +1,30 @@
 import { expect, test } from "@playwright/test";
 
-test("line shop: best prices by exact line, then only my books", async ({ page }) => {
-  await page.goto("/shop");
-  await expect(page.getByRole("heading", { name: "Line Shop" })).toBeVisible();
+test("Board and Best price are one page: switching keeps the team, market and dates", async ({
+  page,
+}) => {
+  await page.goto("/nfl?q=Packers&market=spreads&days=14&set=custom&books=draftkings");
+  const views = page.getByRole("navigation", { name: "Odds sections" });
+  await expect(views.getByRole("link", { name: "Board" })).toHaveAttribute("aria-current", "page");
+  await views.getByRole("link", { name: "Best price" }).click();
+  await expect(page.getByRole("heading", { name: "Best Price", level: 1 })).toBeVisible();
+  await expect(page).toHaveURL("/nfl?view=price&q=Packers&market=spreads&days=14");
+  await expect(page.getByRole("table", { name: /Best prices for/ })).toHaveCount(1);
+  // The books differ between the views, so they start from every book again.
+  await expect(page.getByRole("checkbox", { name: "Kalshi" })).toBeChecked();
+  await page.getByLabel("Team").fill("");
+  await page.getByRole("button", { name: "Apply" }).click();
+  await expect(page).toHaveURL(/view=price/);
+  await views.getByRole("link", { name: "Board" }).click();
+  await expect(page.getByRole("heading", { name: "NFL Odds Board" })).toBeVisible();
+  await expect(page).toHaveURL("/nfl?market=spreads&days=14");
+});
+
+test("best prices by exact line, then only my books", async ({ page }) => {
+  // The old address still works, with its filters.
+  await page.goto("/shop?days=14");
+  await expect(page).toHaveURL(/\/nfl\?(?=.*view=price)(?=.*days=14)/);
+  await expect(page.getByRole("heading", { name: "Best Price", level: 1 })).toBeVisible();
   await expect(page.getByText("Synthetic data: not real odds.")).toBeVisible();
   const games = page.getByRole("table", { name: /Best prices for/ });
   await expect(games.first()).toContainText("FanDuel");
@@ -18,7 +40,7 @@ test("line shop: best prices by exact line, then only my books", async ({ page }
   await expect(page.getByLabel(/^FanDuel/)).toHaveValue("not_interested");
   await expect(page.getByLabel(/^DraftKings/)).toHaveValue("registered");
 
-  await page.goto("/shop");
+  await page.goto("/nfl?view=price");
   await page.getByRole("link", { name: "My books", exact: true }).click();
   await expect(page).toHaveURL(/set=mine/);
   await expect(games.first()).toContainText("DraftKings");

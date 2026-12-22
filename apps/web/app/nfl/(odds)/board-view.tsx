@@ -1,18 +1,14 @@
-import type { Metadata } from "next";
-import { connection } from "next/server";
 import { latestCompletedRun } from "@marketscope/db";
-import { BoardFilters } from "@/components/board-filters";
 import { DataUnavailable, Notice, SnapshotMeta } from "@/components/data-states";
 import { EventOddsTable } from "@/components/event-odds-table";
-import { matchesTeamSearch, parseBoardFilters } from "@/lib/board-filters";
+import { OddsFilters } from "@/components/odds-filters";
 import type { EventBoard } from "@/lib/odds-board";
+import { matchesTeamSearch, parseOddsFilters, type SearchParams } from "@/lib/odds-filters";
 import { MAX_GAMES } from "@/lib/params";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb, quoteFreshnessMinutes } from "@/lib/server/db";
 import { hasSyntheticData, loadGamesWithQuotes, toBoard } from "@/lib/server/games";
 import { formatDateHeading } from "@/lib/time";
-
-export const metadata: Metadata = { title: "NFL Odds Board" };
 
 const HOUR = 3_600_000;
 
@@ -38,9 +34,9 @@ function groupByDate(boards: EventBoard[]): [string, EventBoard[]][] {
   return [...groups];
 }
 
-export default async function NflOddsBoardPage(props: PageProps<"/nfl">) {
-  await connection(); // always render per request: odds come from the live database
-  const filters = parseBoardFilters(await props.searchParams);
+/** The board books side by side for every game (MS-007). */
+export async function BoardView({ params }: { params: SearchParams }) {
+  const filters = parseOddsFilters(params, null);
   const now = new Date();
 
   let data: Awaited<ReturnType<typeof loadBoard>>;
@@ -86,7 +82,7 @@ export default async function NflOddsBoardPage(props: PageProps<"/nfl">) {
         </Notice>
       )}
 
-      <BoardFilters values={filters} />
+      <OddsFilters filters={filters} hasMine={false} />
 
       {!data.latestRun ? (
         <Notice title="No odds collected yet.">

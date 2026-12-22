@@ -2716,3 +2716,24 @@ Reproduced against production with constant `SELECT`s, a query without parameter
 - **Lookups use the primary key.** `ratingVersion` read all 50,592 snapshot rows on every football page to choose a name. `ratingFreshness` did much the same. The newest week's time is now the rebuild time, which also fixes the date shown: it had been the time the 2003–15 archive was written.
 - **Caching rule.** Cache only heavy reads that hold no prices, nothing personal and no model estimates, under a key that changes when the data does. Today that is the two `/data` coverage queries, keyed by the newest import and the hour. Fast queries aren't cached.
 - **The session is read once per page render** (`currentSession`). The owner role is still read from the database on every call (ADR-108).
+
+## ADR-111 — Five tabs; the odds board and best prices are one page (MS-099) (2026-12-21)
+
+**Context.** The header had 14 links with no grouping, and the Odds Board and Line Shop showed the same games with two near-identical filter forms.
+
+**Decision** (Jack chose the grouping, the default view and the depth).
+
+| Tab       | Sections                                              |
+| --------- | ----------------------------------------------------- |
+| Odds      | Board, Best price, Replay                             |
+| Matchups  |                                                       |
+| Ratings   | Ratings, Projections, Players                         |
+| Portfolio |                                                       |
+| Research  | Studies, Systems, Signals, ML Lab, Methods, Scorecard |
+
+- **`lib/navigation.ts` is the one list** of tabs and sections. Detail pages say which section they belong to there, so a team page highlights Ratings. Data coverage is linked in the footer.
+- **`/nfl` has two views.** It opens on the board; `?view=price` is the former Line Shop. Each view loads only its own data. Switching keeps team, market and dates. It doesn't keep books, because the board stays the original five (ADR-107) and Best price covers every book we collect.
+- **No address breaks.** `/shop` redirects with its filters; every other page keeps its address.
+- **Research pages stay separate** under one section bar. Nothing was rewritten.
+
+**Consequences.** MS-095's owner-only view goes in as a third odds view, with its own `currentOwnerId()` check (ADR-108). The section bar is outside `<main>`, so "Skip to main content" skips it too.

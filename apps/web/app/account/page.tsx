@@ -47,7 +47,7 @@ export default async function AccountPage(props: PageProps<"/account">) {
             My books
           </h2>
           <p className="max-w-2xl text-sm text-muted">
-            Books marked Registered make up the My books view on the Line Shop and the Portfolio.
+            Books marked Registered make up the My books filter on Best price and the Portfolio.
             Only you can see this.
           </p>
           <form action={saveMyBooks} className="space-y-3">

@@ -20,6 +20,7 @@ async function shoot(page: Page, file: string, desktop: boolean) {
 }
 const PAGES: [string, string][] = [
   ["board", "/nfl"],
+  ["best-price", "/nfl?view=price"],
   ["replay", "/replay"],
   ["signals", "/signals"],
   ["ratings", "/ratings"],

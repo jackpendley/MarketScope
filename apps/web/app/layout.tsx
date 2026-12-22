@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { AppLink as Link } from "@/components/app-link";
 import { SignOutButton } from "@/components/sign-out-button";
+import { PrimaryNav, SectionTabs } from "@/components/site-nav";
+import { FOOTER_LINKS } from "@/lib/navigation";
 import { currentSession } from "@/lib/server/session";
 import "./globals.css";
 
@@ -14,24 +16,6 @@ export const metadata: Metadata = {
   title: { default: "MarketScope", template: "%s · MarketScope" },
   description: "NFL sportsbook market intelligence: compare, replay, investigate, test.",
 };
-
-// Only built features are links; planned sections are shown as clearly unavailable.
-const NAV: { label: string; href?: string }[] = [
-  { label: "Odds Board", href: "/nfl" },
-  { label: "Line Shop", href: "/shop" },
-  { label: "Market Replay", href: "/replay" },
-  { label: "Ratings", href: "/ratings" },
-  { label: "Matchups", href: "/matchups" },
-  { label: "Players", href: "/players" },
-  { label: "Projections", href: "/projections" },
-  { label: "Signal Lab", href: "/signals" },
-  { label: "Data", href: "/data" },
-  { label: "Research", href: "/research" },
-  { label: "Systems", href: "/systems" },
-  { label: "Portfolio", href: "/portfolio" },
-  { label: "ML Lab", href: "/ml-lab" },
-  { label: "Methods", href: "/methods" },
-];
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // The proxy already requires a session for every page except /login; here it only decides
@@ -54,40 +38,30 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               <Link href="/nfl" className="font-semibold tracking-tight">
                 Market<span className="text-accent">Scope</span>
               </Link>
-              {user && (
-                <nav aria-label="Primary" className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-                  {NAV.map((item) =>
-                    item.href ? (
-                      <Link key={item.label} href={item.href} className="text-fg hover:text-accent">
-                        {item.label}
-                      </Link>
-                    ) : (
-                      <span
-                        key={item.label}
-                        className="cursor-default text-subtle"
-                        title="Planned, not built yet"
-                      >
-                        {item.label} <span className="text-xs">(soon)</span>
-                      </span>
-                    ),
-                  )}
-                </nav>
-              )}
-              {user && (
-                <div className="ml-auto flex items-center gap-4 text-sm">
-                  <Link href="/account" className="text-fg hover:text-accent">
-                    {user.displayUsername ?? user.username ?? user.email}
-                  </Link>
-                  <SignOutButton />
-                </div>
-              )}
+              <PrimaryNav />
+              <div className="ml-auto flex items-center gap-4 text-sm">
+                <Link href="/account" className="text-fg hover:text-accent">
+                  {user.displayUsername ?? user.username ?? user.email}
+                </Link>
+                <SignOutButton />
+              </div>
             </div>
           </header>
         )}
+        {user && <SectionTabs />}
         <main id="main" tabIndex={-1} className="mx-auto max-w-7xl px-4 py-6 outline-none">
           {children}
         </main>
         <footer className="mx-auto max-w-7xl space-y-1 px-4 pb-8 pt-4 text-xs text-subtle">
+          {user && (
+            <nav aria-label="Footer" className="pb-1">
+              {FOOTER_LINKS.map((l) => (
+                <Link key={l.href} href={l.href} className="underline hover:text-muted">
+                  {l.label}
+                </Link>
+              ))}
+            </nav>
+          )}
           <p>
             MarketScope is an analytics and education project. It is not betting advice and does not
             take or place wagers. Odds are periodic snapshots from The Odds API (history before
