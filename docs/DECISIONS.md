@@ -2780,3 +2780,32 @@ Reproduced against production with constant `SELECT`s, a query without parameter
 
 - `computed_at` is now when a season's rows last changed, so "Updated" on the ratings pages is the last time the numbers changed. `rows_upserted` on `/data` is the rows really written.
 - **Found while testing: nflverse has revised past play-by-play.** Files downloaded today have different EPA for nearly every play since 2012 (mean change 0.15–0.21 per play in the four seasons measured, correlation about 0.99) from those downloaded on 2026-10-18. Projections built from today's files differ from production's in every past season, by up to 1.4 points of team strength. Production still uses the October files because the Actions cache (`football-v3-…`) keeps them, and the frozen parameters were fit on them. If that cache were lost, the next run would change every rating with no code change. The likely cause is nflfastR 7.0.0 (2026-12-13), which rebuilt the expected-points model; its release notes say not to mix its data with older data. Our 2026 file, downloaded again on every run, probably already uses it (not confirmed). Whether to pin the files or adopt the revision is a ratings decision, not made here.
+
+## ADR-122 — Pre-nflfastR 7.0 play-by-play pinned; 2026 already runs on the new EPA (2026-12-22)
+
+**Context.** nflfastR 7.0.0 (2026-12-13) rebuilt the expected points, win probability and expected dropback models, and nflverse republished past play-by-play. Its notes ask users not to mix 7.0 data with older data.
+
+- ratings-v1, v1.1 and v1.2 were fitted on the pre-7.0 files our cache downloaded on 2026-10-18 (ADR-112 found the difference).
+- Production's past seasons still reproduce exactly, but only because GitHub's Actions cache kept those files. An eviction would have silently rebuilt history from the new EPA under parameters fitted on the old.
+
+**Pin (done).**
+
+- **Where:** 2012–25 are pinned by sha256 in `apps/football/src/marketscope_football/pbp_pins.json`. The files are in the private bucket (`lake-snapshots/pbp/nflfastr-pre7/`), and a restore from the bucket round-trips and verifies.
+- **The guard:** `pbp.load_season` reads a pinned season only from a file with its exact hash. It never downloads or refreshes one, and stops with `PinnedSeasonError` otherwise.
+- **Commands:** `python -m marketscope_football.pbp verify|restore|upload`. `football-data.yml` verifies first; `pbp-check.yml` (manual) shows what the Actions cache holds. On 2026-12-22 it held exactly the pinned files.
+- **Not automatic:** restoring from the bucket inside Actions would need the storage key as a repo secret (Jack's approval). Without it, an eviction fails loudly and the restore is run by hand.
+
+**2026 is already on the new EPA.** The current season is re-downloaded every run.
+
+- **The comparison:** the 2026-10-22 backup (weeks 1–6, pre-7.0) against production now (the same 186 team-games, the same code version, identical play counts).
+- **League:** EPA per play +0.013 and rushing +0.048, so runs are valued more.
+- **Teams:** the team-level shift runs from −0.023 to +0.051.
+- **Spread:** the sd of team EPA per play narrows from 0.101 to 0.084 (17%), while rank order holds (0.993).
+
+So since about 2026-12-17 every live estimate combines 2026 ratings on the new EPA with filters, priors and game layers fitted on the old. Gaps between teams are likely understated.
+
+**Decision (Jack, 2026-12-22): new versions on the new EPA, option (b).**
+
+- **The rule:** history is never rebuilt under existing version names. The pinned files keep v1, v1.1 and v1.2 reproducible.
+- **Recorded rows:** the forward-test rows already made stay as recorded (immutable). Each version's report labels 2026 estimates made after 2026-12-17 as built on mixed EPA.
+- **Next:** a re-estimation on the 7.0 files, pre-registered as "same design, every parameter re-fitted". The plan is in the pre-registration.

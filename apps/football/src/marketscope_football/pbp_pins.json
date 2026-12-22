@@ -1,0 +1,20 @@
+{
+  "why": "nflfastR 7.0.0 (2026-12-13) rebuilt expected points, win probability and expected dropback; nflverse republished past play-by-play. ratings-v1, v1.1 and v1.2 were fitted on these pre-7.0 files (cached 2026-10-18). Pinned so a past season is never silently replaced (ADR-122).",
+  "storage": "lake-snapshots/pbp/nflfastr-pre7/",
+  "sha256": {
+    "2012": "0a5b7f654816d3204cfc83137579cd9b10bf8497f00faa333ac4f3415d21c57b",
+    "2013": "f6e995a66d44fe54e231405da7d47ac8471fe1f11ca0fa04aff55c57a3715996",
+    "2014": "f66222914668473740f9292bb794df10f2daa548ef26d8373b77c2c2f4e7bd59",
+    "2015": "c58fcd5d035d45277165e7ed37e2fde1f083dc6b631c69c6a525775549724c10",
+    "2016": "83f139033af9d71dccbe2ae136feb2eee88bd795ee061e680c5e338f95d50f55",
+    "2017": "15d33c173ae00ecccc0aee3f71391391b4676ae81725bd8ee2ddcb638beab366",
+    "2018": "68752a95086add84ba01baaa9ccda57ef3401191ac8874101094014c0c2e6f67",
+    "2019": "2094ab36de0ca1dea2440b6de0bc91a6c67175c744e81fcf45054c0a6a6ebad7",
+    "2020": "46c97e900fac6d7059e4a557101f0d1b376ae4c17196db12b9d71dd2bcf7bce5",
+    "2021": "e4b5d7ee1c748672bf091f747fad94cda8a32fd88636b82a12ed9d99b2077211",
+    "2022": "43aebc3812bfde0a03a461d4a75f7009ad5df92392820e754cf11652d88b7186",
+    "2023": "4df1f4541dda8f897b78bf95c97c35029b6a3e137af36b5231a97bfea739e1f8",
+    "2024": "f88a62077f3dcec1a2484046681481c5fa288834610039ceed48a4ad89f42576",
+    "2025": "899616fa3cfb2acb3a6207b2939b4e64562ab1a857bd9e4ddaff59821ad0c0ec"
+  }
+}

@@ -1,12 +1,27 @@
 """Local play-by-play cache (ADR-028): nflverse play-by-play is large and never stored in
 Postgres. Each season is cached as Parquet under apps/football/.cache/pbp/ (gitignored), with
 a manifest recording the nflreadpy version, row count and content hash, so every aggregate in
-the database can name the exact data it was built from."""
+the database can name the exact data it was built from.
+
+Pinned seasons (ADR-122): nflfastR 7.0.0 (2026-12-13) rebuilt expected points and win probability, and nflverse
+republished past seasons. ratings-v1, v1.1 and v1.2 were fitted on the pre-7.0 files, so 2012-25 are pinned by sha256
+in pbp_pins.json: a pinned season is read only from a cached file with that exact hash and is never downloaded or
+refreshed. A missing or different file stops the run (PinnedSeasonError) instead of silently mixing EPA models.
+
+    PYTHONPATH=src .venv/bin/python -m marketscope_football.pbp restore [--from-dir DIR]  # bucket, or a local copy
+    SUPABASE_URL=... SUPABASE_STORAGE_KEY=... python -m marketscope_football.pbp upload   # once, from the cache
+"""
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
+import os
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -29,6 +44,33 @@ PBP_COLUMNS = [
 ]
 
 
+PINS_PATH = Path(__file__).resolve().parent / "pbp_pins.json"
+BUCKET = "lake-snapshots"
+_verified: set[tuple[str, float]] = set()
+
+
+class PinnedSeasonError(RuntimeError):
+    """A pinned season's file is missing or differs from its pinned hash (ADR-122)."""
+
+
+def pins() -> dict[str, str]:
+    """season -> sha256 of the pinned (pre-nflfastR 7.0) file."""
+    return json.loads(PINS_PATH.read_text())["sha256"]
+
+
+def _check_pinned(season: int, path: Path, pin: str) -> None:
+    if not path.exists():
+        raise PinnedSeasonError(f"play-by-play {season} is pinned (pre-nflfastR 7.0, ADR-122) and missing from "
+                                f"{CACHE_DIR}: restore it with `python -m marketscope_football.pbp restore`")
+    key = (str(path), path.stat().st_mtime)
+    if key in _verified:
+        return
+    if file_sha256(path) != pin:
+        raise PinnedSeasonError(f"play-by-play {season} differs from its pinned file (ADR-122): the cache holds "
+                                "another nflfastR build. Restore with `python -m marketscope_football.pbp restore`")
+    _verified.add(key)
+
+
 def _manifest_path() -> Path:
     return CACHE_DIR / "manifest.json"
 
@@ -47,8 +89,15 @@ def file_sha256(path: Path) -> str:
 
 
 def load_season(season: int, refresh: bool = False) -> pl.DataFrame:
-    """One season's play-by-play (selected columns). Downloads on a cache miss or `refresh`."""
+    """One season's play-by-play (selected columns). Downloads on a cache miss or `refresh`; a pinned season
+    (ADR-122) is only read, after checking its hash."""
     path = CACHE_DIR / f"pbp_{season}.parquet"
+    pin = pins().get(str(season))
+    if pin is not None:
+        if refresh:
+            raise PinnedSeasonError(f"play-by-play {season} is pinned (ADR-122): it is never refreshed")
+        _check_pinned(season, path, pin)
+        return pl.read_parquet(path)
     if refresh or not path.exists():
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         df = nfl.load_pbp([season]).select(PBP_COLUMNS)
@@ -72,3 +121,67 @@ def source_version(seasons: list[int]) -> str:
         "".join(manifest.get(str(s), {}).get("sha256", "?") for s in seasons).encode()
     ).hexdigest()[:16]
     return f"nflreadpy {nfl.__version__}; pbp {seasons[0]}-{seasons[-1]} sha256:{digest}"
+
+
+def _storage() -> tuple[str, dict]:
+    url, key = os.environ.get("SUPABASE_URL"), os.environ.get("SUPABASE_STORAGE_KEY")
+    if not url or not key:
+        raise SystemExit("SUPABASE_URL and SUPABASE_STORAGE_KEY are needed (research/.env.local)")
+    return url.rstrip("/") + "/storage/v1", {"Authorization": f"Bearer {key}", "apikey": key}
+
+
+def _object(base: str, name: str) -> str:
+    prefix = json.loads(PINS_PATH.read_text())["storage"].removeprefix(f"{BUCKET}/")
+    return f"{base}/object/{{kind}}{BUCKET}/{urllib.parse.quote(prefix + name)}"
+
+
+def upload() -> None:
+    """Upload the pinned files from the cache to the private bucket (each checked against its pin first)."""
+    base, headers = _storage()
+    for season, pin in pins().items():
+        path = CACHE_DIR / f"pbp_{season}.parquet"
+        _check_pinned(int(season), path, pin)
+        req = urllib.request.Request(_object(base, path.name).format(kind=""), data=path.read_bytes(), method="POST",
+                                     headers={**headers, "Content-Type": "application/octet-stream", "x-upsert": "false"})
+        try:
+            urllib.request.urlopen(req, timeout=120).read()
+            print(f"uploaded {path.name}")
+        except urllib.error.HTTPError as e:  # 400/409: already there (verified on restore)
+            print(f"{path.name}: HTTP {e.code} (already uploaded?)")
+
+
+def restore(from_dir: Path | None = None) -> None:
+    """Put every pinned file into the cache, from a local copy or the private bucket, verifying each hash."""
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    for season, pin in pins().items():
+        name = f"pbp_{season}.parquet"
+        if from_dir is not None:
+            data = (from_dir / name).read_bytes()
+        else:
+            base, headers = _storage()
+            req = urllib.request.Request(_object(base, name).format(kind="authenticated/"), headers=headers)
+            data = urllib.request.urlopen(req, timeout=120).read()
+        if hashlib.sha256(data).hexdigest() != pin:
+            raise PinnedSeasonError(f"{name} from {'the copy' if from_dir else 'the bucket'} doesn't match its pin")
+        (CACHE_DIR / name).write_bytes(data)
+        print(f"restored {name}")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("command", choices=["upload", "restore", "verify"])
+    ap.add_argument("--from-dir", type=Path)
+    a = ap.parse_args()
+    if a.command == "upload":
+        upload()
+    elif a.command == "restore":
+        restore(a.from_dir)
+    else:
+        bad = []
+        for season, pin in pins().items():
+            try:
+                _check_pinned(int(season), CACHE_DIR / f"pbp_{season}.parquet", pin)
+            except PinnedSeasonError as e:
+                bad.append(str(e))
+        print("\n".join(bad) or f"{len(pins())} pinned seasons verified")
+        sys.exit(1 if bad else 0)
