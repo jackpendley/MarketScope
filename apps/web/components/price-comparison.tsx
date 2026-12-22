@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AppLink as Link } from "@/components/app-link";
 import { priceLabel, type PriceChoice, type PriceComparison } from "@/lib/portfolio-prices";
 import { signed } from "@/lib/portfolio-view";
 

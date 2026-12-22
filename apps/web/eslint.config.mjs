@@ -6,8 +6,8 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    // components/app-link.tsx turns prefetching off (ADR-110). The portfolio page follows after MS-093.
-    ignores: ["components/app-link.tsx", "app/portfolio/page.tsx"],
+    // components/app-link.tsx turns prefetching off (ADR-110).
+    ignores: ["components/app-link.tsx"],
     rules: {
       "no-restricted-imports": [
         "error",
