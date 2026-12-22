@@ -1,5 +1,5 @@
 {
-  "registered": 79,
+  "registered": 82,
   "run": 77,
   "claims": 19,
   "claim_ids": [
@@ -38,6 +38,7 @@
     "AC",
     "AD",
     "AE",
+    "AG",
     "B",
     "C",
     "D",
