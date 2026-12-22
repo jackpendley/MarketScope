@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import { PhoneScroll } from "@/components/phone-scroll";
+import { PhoneAutoSelect } from "@/components/phone-auto-select";
+import { PhoneJump } from "@/components/phone-jump";
+import { PhoneIntro } from "@/components/phone-intro";
 import { AppLink as Link } from "@/components/app-link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -145,10 +149,10 @@ export default async function PortfolioPage(props: PageProps<"/portfolio/benchma
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-sm:space-y-5">
       <div className="space-y-2">
         <h1 className="text-xl font-semibold tracking-tight">Benchmarks</h1>
-        <p className="max-w-3xl text-sm text-muted">
+        <PhoneIntro lines={4} className="max-w-3xl text-sm text-muted">
           The hand-picked systems that came before the system factory, teasers included, kept as a
           yardstick. This is a live, <strong className="text-fg">hypothetical</strong> forward test
           of every pre-registered system on the{" "}
@@ -160,10 +164,13 @@ export default async function PortfolioPage(props: PageProps<"/portfolio/benchma
           grades it after the game against the result and Pinnacle&apos;s closing line. Wong teasers
           are two-leg tickets, settled as one bet. No money is wagered; this is analysis, not
           betting advice. {season} season.
-        </p>
+        </PhoneIntro>
         {mine && (
           <p className="text-sm">
-            <Link href="/portfolio/bets" className="text-accent underline">
+            <Link
+              href="/portfolio/bets"
+              className="text-accent underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
+            >
               My real bets
             </Link>{" "}
             <span className="text-muted">(only you can see this)</span>
@@ -198,7 +205,7 @@ export default async function PortfolioPage(props: PageProps<"/portfolio/benchma
         </Notice>
       )}
 
-      <nav aria-label="Position source" className="flex gap-1 text-sm">
+      <nav aria-label="Position source" className="flex gap-1 text-sm phone-strip">
         {(Object.keys(MODES) as ModeKey[]).map((k) => (
           <Link
             key={k}
@@ -221,7 +228,7 @@ export default async function PortfolioPage(props: PageProps<"/portfolio/benchma
           <label htmlFor="price" className="text-muted">
             Show results at
           </label>
-          <select
+          <PhoneAutoSelect
             key={price}
             id="price"
             name="price"
@@ -233,8 +240,11 @@ export default async function PortfolioPage(props: PageProps<"/portfolio/benchma
                 {priceLabel(c)}
               </option>
             ))}
-          </select>
-          <button type="submit" className="rounded border border-line px-3 py-1 hover:text-accent">
+          </PhoneAutoSelect>
+          <button
+            type="submit"
+            className="rounded border border-line px-3 py-1 hover:text-accent max-sm:hidden"
+          >
             Apply
           </button>
         </form>
@@ -270,6 +280,15 @@ export default async function PortfolioPage(props: PageProps<"/portfolio/benchma
               <SystemGuideBody guide={guide} />
             </section>
           )}
+          <PhoneJump
+            links={[
+              ["by-strategy", "By strategy"],
+              ...(comparison.length > 0 ? [["shopping", "Prices"] as const] : []),
+              ...(!strategy || isTeaser(strategy) ? [["teasers", "Teasers"] as const] : []),
+              ["risk", "Sizing and luck"],
+              ["positions", "Positions"],
+            ]}
+          />
           <PortfolioCharts
             points={points}
             strategies={strategies}
@@ -297,7 +316,7 @@ export default async function PortfolioPage(props: PageProps<"/portfolio/benchma
               .
             </p>
             <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-              <table className="w-full min-w-[760px] text-sm">
+              <table className="w-full min-w-[760px] text-sm phone-cards">
                 <caption className="sr-only">Paper results by strategy</caption>
                 <thead>
                   <tr className="text-left text-xs text-muted">
@@ -335,12 +354,14 @@ export default async function PortfolioPage(props: PageProps<"/portfolio/benchma
                           {s.info.label}
                         </Link>
                       </th>
-                      <td className="px-3 py-2 text-xs text-muted">{s.info.backtest}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">
+                      <td data-label="Backtest" className="px-3 py-2 text-xs text-muted phone-wide">
+                        {s.info.backtest}
+                      </td>
+                      <td data-label="Positions" className="px-3 py-2 text-right tabular-nums">
                         {s.positions}
                         {s.open > 0 && <span className="text-xs text-muted"> ({s.open} open)</span>}
                       </td>
-                      <td className="px-3 py-2 tabular-nums">
+                      <td data-label="Won–lost–pushed" className="px-3 py-2 tabular-nums">
                         {s.wins}–{s.losses}–{s.pushes}
                         {s.legs && s.legs.decided > 0 && (
                           <span className="block text-xs text-muted">
@@ -348,15 +369,20 @@ export default async function PortfolioPage(props: PageProps<"/portfolio/benchma
                           </span>
                         )}
                       </td>
-                      <td className="px-3 py-2 text-right tabular-nums">
+                      <td data-label="Settled" className="px-3 py-2 text-right tabular-nums">
                         {s.settled}
                         {s.legs && <span className="text-xs text-muted"> tickets</span>}
                       </td>
-                      <td className="px-3 py-2 text-right tabular-nums">{signed(s.units, 1)}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">
+                      <td
+                        data-label="Units"
+                        className="px-3 py-2 text-right tabular-nums phone-key"
+                      >
+                        {signed(s.units, 1)}
+                      </td>
+                      <td data-label="Return" className="px-3 py-2 text-right tabular-nums">
                         {s.roi === null ? "–" : `${signed(100 * s.roi, 1)}%`}
                       </td>
-                      <td className="px-3 py-2 text-right tabular-nums">
+                      <td data-label="Mean CLV" className="px-3 py-2 text-right tabular-nums">
                         {s.meanClv === null ? "–" : signed(s.meanClv)}
                       </td>
                     </tr>
@@ -432,7 +458,7 @@ function PositionTable({ title, rows }: { title: string; rows: PaperPositionRow[
           aria-label={title}
           className="relative max-h-[28rem] overflow-auto rounded-lg border border-line bg-surface"
         >
-          <table className="w-full min-w-[760px] text-sm">
+          <table className="w-full min-w-[760px] text-sm phone-cards">
             <caption className="sr-only">{title}</caption>
             <thead className="sticky top-0 bg-surface">
               <tr className="text-left text-xs text-muted">
@@ -468,24 +494,32 @@ function PositionTable({ title, rows }: { title: string; rows: PaperPositionRow[
                   <td className="whitespace-nowrap px-4 py-1.5 text-xs text-muted">
                     {formatTimestamp(p.kickoffUtc)}
                   </td>
-                  <td className="whitespace-nowrap px-3 py-1.5">
+                  <td data-label="Game" className="whitespace-nowrap px-3 py-1.5">
                     {p.awayTeam} <span className="text-muted">@</span> {p.homeTeam}
                   </td>
-                  <td className="px-3 py-1.5 text-muted">{p.strategy}</td>
-                  <td className="whitespace-nowrap px-3 py-1.5 font-mono tabular-nums">
+                  <td data-label="Strategy" className="px-3 py-1.5 text-muted">
+                    {p.strategy}
+                  </td>
+                  <td
+                    data-label="Position"
+                    className="whitespace-nowrap px-3 py-1.5 font-mono tabular-nums"
+                  >
                     {positionText(p)}
                   </td>
-                  <td className="px-3 py-1.5 text-right tabular-nums">
+                  <td data-label="Price" className="px-3 py-1.5 text-right tabular-nums">
                     {p.price === null ? "–" : formatAmericanOdds(p.price)}
                   </td>
-                  <td className="whitespace-nowrap px-3 py-1.5 text-xs text-muted">
+                  <td
+                    data-label="Book (quote time)"
+                    className="whitespace-nowrap px-3 py-1.5 text-xs text-muted phone-2"
+                  >
                     {getBookmakerInfo(p.bookmakerKey)?.displayName ?? p.bookmakerKey} (
                     {formatTimestamp(p.quoteObservedAt)})
                   </td>
-                  <td className="px-3 py-1.5">
+                  <td data-label="Result" className="px-3 py-1.5">
                     {p.result ?? <span className="text-muted">open</span>}
                   </td>
-                  <td className="px-3 py-1.5 text-right tabular-nums">
+                  <td data-label="CLV" className="px-3 py-1.5 text-right tabular-nums">
                     {p.clv === null ? "–" : signed(p.clv)}
                   </td>
                 </tr>
@@ -523,7 +557,7 @@ function RiskSection({ risks, teaserPrice }: { risks: StrategyRisk[]; teaserPric
       <h2 id="risk" className="text-sm font-medium uppercase tracking-wide text-muted">
         Sizing and luck (hypothetical)
       </h2>
-      <p className="max-w-3xl text-sm text-muted">
+      <PhoneIntro lines={3} className="max-w-3xl text-sm text-muted">
         How large a stake each record would justify, and how much of it could be luck. Sizes are
         quarter-Kelly capped at {pct(KELLY_CAP, 0)} of a bankroll, first at the hit rate observed
         (shrunk toward 50%), then at the rate the record can defend (the low end of its 95%
@@ -535,7 +569,7 @@ function RiskSection({ risks, teaserPrice }: { risks: StrategyRisk[]; teaserPric
         ). No paper strategy is there, so every size it would use is zero. The ranges come from
         resampling the season&apos;s own weeks {RESAMPLES.toLocaleString("en-US")} times: they show
         luck within this record, not what the future holds. Analysis only, not betting advice.
-      </p>
+      </PhoneIntro>
       {fans.length > 0 ? (
         <RiskFan series={fans} initial={initial} />
       ) : (
@@ -544,8 +578,11 @@ function RiskSection({ risks, teaserPrice }: { risks: StrategyRisk[]; teaserPric
           {MIN_SETTLED} results).
         </p>
       )}
-      <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-        <table className="w-full min-w-[860px] text-sm">
+      <PhoneScroll
+        label="Sizing by strategy"
+        className="relative overflow-x-auto rounded-lg border border-line bg-surface"
+      >
+        <table className="w-full min-w-[860px] text-sm phone-sticky">
           <caption className="sr-only">Hypothetical sizing and bootstrap range by strategy</caption>
           <thead>
             <tr className="text-left text-xs text-muted">
@@ -609,7 +646,7 @@ function RiskSection({ risks, teaserPrice }: { risks: StrategyRisk[]; teaserPric
             ))}
           </tbody>
         </table>
-      </div>
+      </PhoneScroll>
       <p className="text-xs text-subtle">
         Hit rate counts decided results (pushes left out); break-even comes from the prices taken
         (teasers at −{-teaserPrice}). The defensible rate is the Wilson 95% lower bound. Ranges need

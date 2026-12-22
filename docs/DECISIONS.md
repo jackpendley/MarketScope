@@ -3070,7 +3070,7 @@ Their rules allow non-commercial and academic use. Jack was offered validation o
   - `phone-books`: the five books side by side, line over price;
   - `phone-cards`: each row is a card, and a cell prints its column name from `data-label`. Used where you act on one row;
   - `phone-sticky`: still a table, with the team or player column frozen. Used where you compare down a column, such as ratings.
-- **Filters and introductions** fold up (`PhoneFilters`, `PhoneIntro`). Labels such as "model estimate", "hypothetical" and the age of a price are never folded away.
+- **Filters, introductions and exploratory results** fold up (`PhoneFilters`, `PhoneIntro`, `PhoneMore`), and long pages link to their sections (`PhoneJump`). Labels such as "model estimate", "hypothetical" and the age of a price are never folded away.
 - **The Home Screen app** has no reload button. So it refreshes when pulled down, and by itself when reopened after 5 minutes (`components/phone-app.tsx`). A browser tab does neither.
 - **Still no offline copy.** The service worker handles notifications only: an old price is worse than no page.
 

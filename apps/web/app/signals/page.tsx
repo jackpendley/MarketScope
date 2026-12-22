@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { PhoneFilters } from "@/components/phone-filters";
+import { PhoneIntro } from "@/components/phone-intro";
 import { AppLink as Link } from "@/components/app-link";
 import { connection } from "next/server";
 import { databaseHasSyntheticData, getGame, listSignals, type SignalRow } from "@marketscope/db";
@@ -21,6 +23,13 @@ function replayHref(s: SignalRow): string {
   const params = new URLSearchParams({ market: s.market, selection, at: s.detectedAt });
   return `/nfl/games/${s.eventId}/history?${params}`;
 }
+
+const WINDOW_LABELS: Record<SignalWindow, string> = {
+  "24h": "24 hours",
+  "3d": "3 days",
+  "7d": "7 days",
+  "30d": "30 days",
+};
 
 export default async function SignalLabPage(props: PageProps<"/signals">) {
   await connection();
@@ -61,14 +70,14 @@ export default async function SignalLabPage(props: PageProps<"/signals">) {
   for (const r of rows) counts.set(r.type, (counts.get(r.type) ?? 0) + 1);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 max-sm:space-y-4">
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Signal Lab</h1>
-        <p className="max-w-3xl text-sm text-muted">
+        <PhoneIntro className="max-w-3xl text-sm text-muted">
           Reproducible, versioned detections of observable market behavior, each backed by the
           stored observations that produced it. Signals describe what the market did. They do not
           identify professional betting activity and are not betting advice.
-        </p>
+        </PhoneIntro>
       </div>
 
       {synthetic && (
@@ -77,54 +86,59 @@ export default async function SignalLabPage(props: PageProps<"/signals">) {
         </Notice>
       )}
 
-      <form
-        method="get"
-        className="flex flex-wrap items-end gap-x-5 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm"
+      <PhoneFilters
+        summary={`${type ? SIGNAL_DEFINITIONS[type].title : "All types"} · ${WINDOW_LABELS[window]}`}
       >
-        <label className="flex flex-col gap-1">
-          <span className="text-xs text-muted">Signal type</span>
-          <select
-            name="type"
-            defaultValue={type ?? ""}
-            className="rounded border border-line bg-canvas px-2 py-1 text-fg"
-          >
-            <option value="">All types</option>
-            {SIGNAL_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {SIGNAL_DEFINITIONS[t].title}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-xs text-muted">Detected within</span>
-          <select
-            name="window"
-            defaultValue={window}
-            className="rounded border border-line bg-canvas px-2 py-1 text-fg"
-          >
-            <option value="24h">24 hours</option>
-            <option value="3d">3 days</option>
-            <option value="7d">7 days</option>
-            <option value="30d">30 days</option>
-          </select>
-        </label>
-        {eventId && <input type="hidden" name="event" value={eventId} />}
-        <button
-          type="submit"
-          className="rounded bg-accent px-3 py-1 font-medium text-canvas hover:bg-accent/90"
+        <form
+          method="get"
+          className="flex flex-wrap items-end gap-x-5 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm max-sm:grid max-sm:gap-3 max-sm:p-3"
         >
-          Apply
-        </button>
-        {(type || eventId || window !== "7d") && (
-          <a
-            href="/signals"
-            className="rounded border border-line px-3 py-1 text-muted hover:text-fg"
+          <label className="flex flex-col gap-1">
+            <span className="text-xs text-muted">Signal type</span>
+            <select
+              name="type"
+              defaultValue={type ?? ""}
+              className="rounded border border-line bg-canvas px-2 py-1 text-fg"
+            >
+              <option value="">All types</option>
+              {SIGNAL_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {SIGNAL_DEFINITIONS[t].title}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-xs text-muted">Detected within</span>
+            <select
+              name="window"
+              defaultValue={window}
+              className="rounded border border-line bg-canvas px-2 py-1 text-fg"
+            >
+              {Object.entries(WINDOW_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          {eventId && <input type="hidden" name="event" value={eventId} />}
+          <button
+            type="submit"
+            className="rounded bg-accent px-3 py-1 font-medium text-canvas hover:bg-accent/90 phone-button"
           >
-            Reset
-          </a>
-        )}
-      </form>
+            Apply
+          </button>
+          {(type || eventId || window !== "7d") && (
+            <a
+              href="/signals"
+              className="rounded border border-line px-3 py-1 text-muted hover:text-fg phone-button"
+            >
+              Reset
+            </a>
+          )}
+        </form>
+      </PhoneFilters>
 
       {eventId && (
         <p className="text-sm text-muted">
@@ -135,7 +149,10 @@ export default async function SignalLabPage(props: PageProps<"/signals">) {
         </p>
       )}
 
-      <div className="flex flex-wrap gap-2 text-xs" aria-label="Signal counts by type">
+      <div
+        className="flex flex-wrap gap-2 text-xs max-sm:gap-1.5"
+        aria-label="Signal counts by type"
+      >
         {SIGNAL_TYPES.map((t) => (
           <span key={t} className="rounded border border-line bg-surface px-2 py-1 text-muted">
             {SIGNAL_DEFINITIONS[t].title}:{" "}
@@ -144,13 +161,20 @@ export default async function SignalLabPage(props: PageProps<"/signals">) {
         ))}
       </div>
 
+      <a
+        href="#definitions"
+        className="inline-flex min-h-11 items-center text-sm text-accent sm:hidden"
+      >
+        What each signal means
+      </a>
+
       {rows.length === 0 ? (
         <Notice title="No signals in this window.">
           Signals are recomputed after every collection run.
         </Notice>
       ) : (
         <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-          <table className="w-full min-w-[760px] text-sm">
+          <table className="w-full min-w-[760px] text-sm phone-cards phone-cols-2">
             <thead>
               <tr className="text-left text-xs text-muted">
                 <th scope="col" className="px-4 py-2 font-medium">
@@ -196,7 +220,7 @@ export default async function SignalLabPage(props: PageProps<"/signals">) {
                       {s.awayTeam.split(" ").at(-1)} @ {s.homeTeam.split(" ").at(-1)}
                     </Link>
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-3 py-2 phone-wide">
                     {describeSignal(s)}
                     {Boolean((s.details as { acrossGap?: boolean }).acrossGap) && (
                       <span className="ml-2 rounded bg-warn/15 px-1.5 py-0.5 text-xs text-warn">
@@ -207,7 +231,7 @@ export default async function SignalLabPage(props: PageProps<"/signals">) {
                       Evidence: {s.evidence.length} observation{s.evidence.length === 1 ? "" : "s"}
                     </div>
                   </td>
-                  <td className="whitespace-nowrap px-3 py-2 text-right">
+                  <td className="whitespace-nowrap px-3 py-2 text-right phone-key">
                     <Link href={replayHref(s)} className="text-accent hover:underline">
                       Replay →
                     </Link>
@@ -219,7 +243,7 @@ export default async function SignalLabPage(props: PageProps<"/signals">) {
         </div>
       )}
 
-      <section className="space-y-3">
+      <section id="definitions" className="space-y-3">
         <h2 className="text-sm font-medium uppercase tracking-wide text-muted">
           Definitions (algorithm v1)
         </h2>

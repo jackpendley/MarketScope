@@ -39,10 +39,13 @@ export default async function SystemPage(props: PageProps<"/portfolio/systems/[i
   const stage = STAGES[s.stage]!;
   const needed = betsNeeded(s);
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="max-w-3xl space-y-6 max-sm:space-y-5">
       <div className="space-y-2">
         <p className="text-sm">
-          <Link href={factoryHref({ slate: s.slate })} className="text-accent underline">
+          <Link
+            href={factoryHref({ slate: s.slate })}
+            className="text-accent underline max-sm:-mt-2 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
+          >
             All systems
           </Link>
         </p>

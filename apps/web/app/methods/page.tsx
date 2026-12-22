@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PhoneIntro } from "@/components/phone-intro";
 import { AppLink as Link } from "@/components/app-link";
 import { Notice } from "@/components/data-states";
 import { PricingCalculator } from "@/components/pricing-calculator";
@@ -38,16 +39,16 @@ const STEPS: { name: string; question: string; where: { href: string; label: str
 
 export default function MethodsPage() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-sm:space-y-5">
       <div className="space-y-2">
         <h1 className="text-xl font-semibold tracking-tight">Methods</h1>
-        <p className="max-w-3xl text-sm text-muted">
+        <PhoneIntro className="max-w-3xl text-sm text-muted">
           How MarketScope reads a price: five questions, each answered somewhere on the site, and a
           calculator for the arithmetic behind them. The checklist follows two public notes on
           pricing statistics (Jasper Bell on prediction markets; Goaty on sports pricing); the
           formulas are the shared quant core the research code uses, tested against the notes&apos;
           worked examples.
-        </p>
+        </PhoneIntro>
       </div>
 
       <Notice title="Educational calculator, not advice.">

@@ -98,6 +98,18 @@ test.describe("phone layout", () => {
     "/players?kind=current",
     "/players/SYN-BUF-QB-1",
     "/account",
+    "/portfolio",
+    "/portfolio/systems/synthetic-prices-0",
+    "/portfolio/benchmarks",
+    "/portfolio/bets",
+    "/portfolio/bonuses?amount=200",
+    "/research",
+    "/systems",
+    "/signals",
+    "/ml-lab",
+    "/methods",
+    "/model",
+    "/data",
   ];
 
   const gameHref = async (page: Page) => {

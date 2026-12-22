@@ -74,7 +74,7 @@ export function PortfolioCharts({
     });
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[2fr_1fr]">
+    <div className="grid gap-4 max-sm:grid-cols-[minmax(0,1fr)] xl:grid-cols-[2fr_1fr]">
       <figure className="rounded-lg border border-line bg-surface px-3 pb-2 pt-3">
         <figcaption className="mb-2 px-1 text-sm font-medium">
           Cumulative units by strategy (hypothetical, one unit per position or teaser)
@@ -83,7 +83,7 @@ export function PortfolioCharts({
         <div
           role="group"
           aria-label="Strategies shown"
-          className="mb-2 flex flex-wrap gap-1.5 px-1"
+          className="mb-2 flex flex-wrap gap-1.5 px-1 phone-strip"
         >
           {strategies.map((id) => {
             const on = shown.has(id);
@@ -94,7 +94,7 @@ export function PortfolioCharts({
                 aria-pressed={on}
                 onClick={() => toggle(id)}
                 title={labels[id]}
-                className={`flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs ${
+                className={`flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs max-sm:min-h-11 max-sm:px-3 ${
                   on ? "border-line text-fg" : "border-line/50 text-subtle line-through"
                 }`}
               >

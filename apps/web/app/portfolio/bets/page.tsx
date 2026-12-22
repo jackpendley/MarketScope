@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PhoneIntro } from "@/components/phone-intro";
 import { AppLink as Link } from "@/components/app-link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -82,16 +83,16 @@ export default async function BetsPage(props: PageProps<"/portfolio/bets">) {
           <Link href="/portfolio" className="text-accent underline">
             ← Paper Portfolio
           </Link>
-          <Link href="/portfolio/bonuses" className="ml-4 text-accent underline">
+          <Link href="/portfolio/bonuses" className="ml-4 text-accent underline max-sm:hidden">
             Bonus calculator
           </Link>
         </p>
         <h1 className="text-xl font-semibold tracking-tight">My Bets</h1>
-        <p className="max-w-3xl text-sm text-muted">
+        <PhoneIntro className="max-w-3xl text-sm text-muted">
           A record of bets you placed yourself. Only you can see it, and nothing here places a bet.
           Results come from the final score. Closing-line value (CLV) compares your line with the
           nflverse closing line, and shows good bets long before the profit does.
-        </p>
+        </PhoneIntro>
       </div>
 
       <section aria-labelledby="add" className="space-y-3">
@@ -99,8 +100,8 @@ export default async function BetsPage(props: PageProps<"/portfolio/bets">) {
           Add a bet
         </h2>
         <form action={addBet} className="max-w-3xl space-y-3 text-sm">
-          <div className="grid gap-3 sm:grid-cols-3">
-            <label className="sm:col-span-2">
+          <div className="grid gap-3 max-sm:grid-cols-2 max-sm:items-end sm:grid-cols-3">
+            <label className="max-sm:col-span-2 sm:col-span-2">
               Game
               <select name="game" required defaultValue="" className={FIELD}>
                 <option value="" disabled>
@@ -123,7 +124,7 @@ export default async function BetsPage(props: PageProps<"/portfolio/bets">) {
                 )}
               </select>
             </label>
-            <label>
+            <label className="max-sm:col-span-2">
               Bet
               <select name="type" required defaultValue="spread:away" className={FIELD}>
                 {BET_TYPES.map((t) => (
@@ -168,7 +169,7 @@ export default async function BetsPage(props: PageProps<"/portfolio/bets">) {
                 ))}
               </select>
             </label>
-            <label className="sm:col-span-2">
+            <label className="max-sm:col-span-2 sm:col-span-2">
               Strategy followed (optional)
               <select name="strategy" defaultValue="" className={FIELD}>
                 <option value="">None</option>
@@ -180,23 +181,23 @@ export default async function BetsPage(props: PageProps<"/portfolio/bets">) {
               </select>
             </label>
           </div>
-          <label className="flex items-center gap-2">
+          <label className="flex items-center gap-2 max-sm:min-h-11">
             <input type="checkbox" name="bonus" /> Bonus bet (a win pays the profit only, a loss
             costs nothing)
           </label>
           <button
             type="submit"
-            className="rounded bg-accent px-3 py-1 font-medium text-canvas hover:bg-accent/90"
+            className="rounded bg-accent px-3 py-1 font-medium text-canvas hover:bg-accent/90 phone-button"
           >
             Save bet
           </button>
           {error && (
-            <span role="alert" className="ml-3 text-warn">
+            <span role="alert" className="ml-3 text-warn max-sm:ml-0">
               Not saved. {BET_ERRORS[error]}
             </span>
           )}
           {!error && sp.saved === "1" && (
-            <span role="status" className="ml-3 text-best">
+            <span role="status" className="ml-3 text-best max-sm:ml-0">
               ✓ Saved
             </span>
           )}
@@ -232,7 +233,7 @@ function TotalsTable({ title, rows }: { title: string; rows: readonly BetTotals[
     <section className="space-y-2">
       <h2 className={HEADING}>{title}</h2>
       <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-        <table className="w-full min-w-[680px] text-sm">
+        <table className="w-full min-w-[680px] text-sm phone-cards">
           <caption className="sr-only">{title}</caption>
           <thead>
             <tr className="text-left text-xs text-muted">
@@ -254,18 +255,28 @@ function TotalsTable({ title, rows }: { title: string; rows: readonly BetTotals[
                 <th scope="row" className="px-4 py-2 text-left font-normal">
                   {t.key}
                 </th>
-                <td className="px-3 py-2">
+                <td data-label="Bets" className="px-3 py-2">
                   {t.bets}
                   {t.open > 0 && <span className="text-xs text-muted"> ({t.open} open)</span>}
                 </td>
-                <td className="px-3 py-2">
+                <td data-label="Won–lost–pushed" className="px-3 py-2">
                   {t.wins}–{t.losses}–{t.pushes}
                 </td>
-                <td className="px-3 py-2">{dollars(t.staked)}</td>
-                <td className="px-3 py-2">{gain(t.cashProfit)}</td>
-                <td className="px-3 py-2">{t.roi === null ? "–" : `${signed(100 * t.roi, 1)}%`}</td>
-                <td className="px-3 py-2">{gain(t.bonusProfit)}</td>
-                <td className="px-3 py-2">{t.meanClv === null ? "–" : signed(t.meanClv)}</td>
+                <td data-label="Staked" className="px-3 py-2">
+                  {dollars(t.staked)}
+                </td>
+                <td data-label="Profit" className="px-3 py-2 phone-key">
+                  {gain(t.cashProfit)}
+                </td>
+                <td data-label="Return" className="px-3 py-2">
+                  {t.roi === null ? "–" : `${signed(100 * t.roi, 1)}%`}
+                </td>
+                <td data-label="From bonuses" className="px-3 py-2">
+                  {gain(t.bonusProfit)}
+                </td>
+                <td data-label="CLV" className="px-3 py-2">
+                  {t.meanClv === null ? "–" : signed(t.meanClv)}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -286,7 +297,7 @@ function BetTable({ bets }: { bets: readonly GradedBet[] }) {
     <section className="space-y-2">
       <h2 className={HEADING}>Bets</h2>
       <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-        <table className="w-full min-w-[820px] text-sm">
+        <table className="w-full min-w-[820px] text-sm phone-cards">
           <caption className="sr-only">Every logged bet, latest game first</caption>
           <thead>
             <tr className="text-left text-xs text-muted">
@@ -308,27 +319,40 @@ function BetTable({ bets }: { bets: readonly GradedBet[] }) {
                 <td className="whitespace-nowrap px-3 py-2 text-xs text-muted">
                   {formatKickoff(b.kickoffUtc)}
                 </td>
-                <td className="whitespace-nowrap px-3 py-2">
+                <td data-label="Game" className="whitespace-nowrap px-3 py-2">
                   {b.awayTeam} <span className="text-muted">@</span> {b.homeTeam}
                 </td>
-                <td className="whitespace-nowrap px-3 py-2">{describe(b)}</td>
-                <td className="px-3 py-2">{formatAmericanOdds(b.price)}</td>
-                <td className="whitespace-nowrap px-3 py-2">{bookName(b.bookId)}</td>
-                <td className="whitespace-nowrap px-3 py-2">
+                <td data-label="Bet" className="whitespace-nowrap px-3 py-2">
+                  {describe(b)}
+                </td>
+                <td data-label="Odds" className="px-3 py-2">
+                  {formatAmericanOdds(b.price)}
+                </td>
+                <td data-label="Book" className="whitespace-nowrap px-3 py-2">
+                  {bookName(b.bookId)}
+                </td>
+                <td data-label="Stake" className="whitespace-nowrap px-3 py-2">
                   {dollars(b.stake)}
                   {b.bonusBet && <span className="text-xs text-muted"> bonus</span>}
                 </td>
-                <td className="px-3 py-2">
+                <td data-label="Result" className="px-3 py-2">
                   {b.result ?? <span className="text-muted">open</span>}
                 </td>
-                <td className="px-3 py-2">{b.profit === null ? "–" : gain(b.profit)}</td>
-                <td className="px-3 py-2">{b.clv === null ? "–" : signed(b.clv)}</td>
-                <td className="px-3 py-2">
+                <td data-label="Profit" className="px-3 py-2">
+                  {b.profit === null ? "–" : gain(b.profit)}
+                </td>
+                <td data-label="CLV" className="px-3 py-2">
+                  {b.clv === null ? "–" : signed(b.clv)}
+                </td>
+                <td className="px-3 py-2 phone-wide">
                   <details>
                     <summary className="cursor-pointer text-xs text-muted">Remove</summary>
                     <form action={removeBet}>
                       <input type="hidden" name="id" value={b.id} />
-                      <button type="submit" className="text-xs text-accent underline">
+                      <button
+                        type="submit"
+                        className="text-xs text-accent underline max-sm:min-h-11 max-sm:text-sm"
+                      >
                         Remove for good
                       </button>
                     </form>

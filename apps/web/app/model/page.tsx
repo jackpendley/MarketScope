@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { PhoneScroll } from "@/components/phone-scroll";
+import { PhoneIntro } from "@/components/phone-intro";
 import { AppLink as Link } from "@/components/app-link";
 import { connection } from "next/server";
 import {
@@ -71,18 +73,27 @@ function MetricRow({
       </th>
       {m ? (
         <>
-          <td className="px-3 py-2 text-right tabular-nums">{m.model.toFixed(digits)}</td>
-          <td className="px-3 py-2 text-right tabular-nums">{m.close.toFixed(digits)}</td>
-          <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">
+          <td data-label="Model" className="px-3 py-2 text-right tabular-nums">
+            {m.model.toFixed(digits)}
+          </td>
+          <td data-label="Close" className="px-3 py-2 text-right tabular-nums">
+            {m.close.toFixed(digits)}
+          </td>
+          <td
+            data-label="Model − close (95% CI)"
+            className="whitespace-nowrap px-3 py-2 text-right tabular-nums phone-wide max-sm:order-1"
+          >
             {signed(m.diff, digits)}
             <span className="block text-xs text-subtle">
               {m.ci ? ci(m.ci[0], m.ci[1], digits, true) : `CI after ${MIN_CI_GAMES} games`}
             </span>
           </td>
-          <td className="px-3 py-2 text-right tabular-nums text-muted">{m.games}</td>
+          <td data-label="Games" className="px-3 py-2 text-right tabular-nums text-muted">
+            {m.games}
+          </td>
         </>
       ) : (
-        <td colSpan={4} className="px-3 py-2 text-right text-subtle">
+        <td colSpan={4} className="px-3 py-2 text-right text-subtle phone-wide">
           not available yet
         </td>
       )}
@@ -106,7 +117,10 @@ function ValidationRecords({ runs, version }: { runs: ModelRunRecord[]; version:
   };
   return (
     <div className="overflow-x-auto rounded-lg border border-line bg-surface">
-      <table className="w-full min-w-[40rem] text-sm" aria-label={`${version} evaluation records`}>
+      <table
+        className="w-full min-w-[40rem] text-sm phone-cards"
+        aria-label={`${version} evaluation records`}
+      >
         <thead className="text-xs text-muted">
           <tr>
             <th scope="col" className="px-4 py-2 text-left font-medium">
@@ -141,15 +155,22 @@ function ValidationRecords({ runs, version }: { runs: ModelRunRecord[]; version:
                 <th scope="row" className="whitespace-nowrap px-4 py-1.5 text-left font-normal">
                   {r.seasons}
                 </th>
-                <td className="px-3 py-1.5 text-right tabular-nums">{r.games}</td>
-                <td className="px-3 py-1.5 text-right tabular-nums">
+                <td data-label="Games" className="px-3 py-1.5 text-right tabular-nums">
+                  {r.games}
+                </td>
+                <td data-label="Margin MAE" className="px-3 py-1.5 text-right tabular-nums">
                   {mae === null ? "–" : mae.toFixed(2)}
                 </td>
-                <td className="whitespace-nowrap px-3 py-1.5 text-right tabular-nums">
+                <td
+                  data-label={`vs ${reference(rows[0]!, version)} (95% CI)`}
+                  className="whitespace-nowrap px-3 py-1.5 text-right tabular-nums phone-wide"
+                >
                   {d === null ? "–" : signed(d, 2)}{" "}
                   {interval && <span className="text-xs text-subtle">({interval})</span>}
                 </td>
-                <td className="px-3 py-1.5 text-muted">{r.notes}</td>
+                <td data-label="What it is" className="px-3 py-1.5 text-muted phone-wide">
+                  {r.notes}
+                </td>
               </tr>
             );
           })}
@@ -199,20 +220,20 @@ export default async function ModelPage(props: PageProps<"/model">) {
   const recent = [...ft.scored].reverse().slice(0, 20);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-sm:space-y-5">
       <div className="space-y-1">
         <h1 className="text-xl font-semibold tracking-tight">Model scorecard</h1>
-        <p className="max-w-3xl text-sm text-muted">
+        <PhoneIntro className="max-w-3xl text-sm text-muted">
           How the <strong className="text-fg">model estimates</strong> ({version}) have done. The
           live forward test scores each game&apos;s last estimate made before kickoff (stored
           immutably) against the result and the nflverse closing line. The parameters were frozen
           before the 2025 test and before any live estimate. Lower is better for every metric. Not
           betting advice.
-        </p>
+        </PhoneIntro>
       </div>
 
       {versions.length > 1 && (
-        <nav aria-label="Model version" className="flex flex-wrap gap-2 text-sm">
+        <nav aria-label="Model version" className="flex flex-wrap gap-2 text-sm phone-strip">
           {[...versions].reverse().map((v) => (
             <Link
               key={v}
@@ -290,7 +311,7 @@ export default async function ModelPage(props: PageProps<"/model">) {
           <>
             <div className="overflow-x-auto rounded-lg border border-line bg-surface">
               <table
-                className="w-full min-w-[36rem] text-sm"
+                className="w-full min-w-[36rem] text-sm phone-cards"
                 aria-label="Live forward test vs the close"
               >
                 <thead className="text-xs text-muted">
@@ -331,7 +352,10 @@ export default async function ModelPage(props: PageProps<"/model">) {
             </p>
 
             <div className="overflow-x-auto rounded-lg border border-line bg-surface">
-              <table className="w-full min-w-[32rem] text-sm" aria-label="Margin error by week">
+              <table
+                className="w-full min-w-[32rem] text-sm phone-sticky"
+                aria-label="Margin error by week"
+              >
                 <thead className="text-xs text-muted">
                   <tr>
                     <th scope="col" className="px-4 py-2 text-left font-medium">
@@ -380,8 +404,14 @@ export default async function ModelPage(props: PageProps<"/model">) {
             </div>
 
             {s.calibration ? (
-              <div className="overflow-x-auto rounded-lg border border-line bg-surface">
-                <table className="w-full min-w-[28rem] text-sm" aria-label="Calibration">
+              <PhoneScroll
+                label="Calibration"
+                className="overflow-x-auto rounded-lg border border-line bg-surface"
+              >
+                <table
+                  className="w-full min-w-[28rem] text-sm phone-sticky"
+                  aria-label="Calibration"
+                >
                   <caption className="px-4 pt-2 text-left text-xs text-muted">
                     Calibration: when the model gave the home team X%, how often did it win?
                   </caption>
@@ -414,15 +444,21 @@ export default async function ModelPage(props: PageProps<"/model">) {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </PhoneScroll>
             ) : (
               <p className="text-xs text-subtle">
                 A calibration table appears after {MIN_CALIBRATION_GAMES} scored games.
               </p>
             )}
 
-            <div className="overflow-x-auto rounded-lg border border-line bg-surface">
-              <table className="w-full min-w-[40rem] text-sm" aria-label="Recent scored games">
+            <PhoneScroll
+              label="Recent scored games"
+              className="overflow-x-auto rounded-lg border border-line bg-surface"
+            >
+              <table
+                className="w-full min-w-[40rem] text-sm phone-sticky"
+                aria-label="Recent scored games"
+              >
                 <caption className="px-4 pt-2 text-left text-xs text-muted">
                   Most recent scored games
                 </caption>
@@ -476,7 +512,7 @@ export default async function ModelPage(props: PageProps<"/model">) {
                   })}
                 </tbody>
               </table>
-            </div>
+            </PhoneScroll>
           </>
         )}
       </section>
@@ -506,9 +542,12 @@ export default async function ModelPage(props: PageProps<"/model">) {
               {version === DEFAULT_MODEL_VERSION &&
                 " It beat the naive baseline clearly, finished level with Elo and SRS (intervals include zero), and was less accurate than the close."}
             </p>
-            <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+            <PhoneScroll
+              label="One-time test"
+              className="overflow-x-auto rounded-lg border border-line bg-surface"
+            >
               <table
-                className="w-full min-w-[48rem] text-sm"
+                className="w-full min-w-[48rem] text-sm phone-sticky"
                 aria-label={`${test.seasons} test record`}
               >
                 <thead className="text-xs text-muted">
@@ -558,7 +597,7 @@ export default async function ModelPage(props: PageProps<"/model">) {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </PhoneScroll>
             <p className="text-xs text-subtle">
               95% intervals from a paired game bootstrap. &ldquo;vs close&rdquo; is that model minus
               the close; &ldquo;{version} vs this&rdquo; is {version} minus that model (negative

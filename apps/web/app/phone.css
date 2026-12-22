@@ -213,7 +213,11 @@
     z-index: 1;
     background: var(--color-surface);
   }
-  .phone-sticky:not(.phone-sticky-2) tr > :first-child,
+  /* A footer's first cell can span columns: frozen, it would cover the table. */
+  .phone-sticky tfoot tr > :first-child {
+    position: static;
+  }
+  .phone-sticky:not(.phone-sticky-2) :is(thead, tbody) tr > :first-child,
   .phone-sticky.phone-sticky-2 tr > :nth-child(2) {
     box-shadow: 1px 0 0 var(--color-line);
   }
