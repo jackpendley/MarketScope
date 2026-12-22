@@ -20,7 +20,8 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 - **Why nothing beat luck** (`research/reports/limits-audit.md`): one season of prices, and only 9% of good prices stand at the factory's eight fixed times.
 - **MS-115:** the paid-history downloader is built and tested on synthetic responses. No credits spent on it.
-- **Next:** register Addendum AK (MS-116), then the live checker (MS-117). Then Jack buys the $119 month, ideally before week 17.
+- **MS-116 registered** (Addendum AK): AK-1, the good-price rule, and AK-2, a model that picks among good prices. Not run.
+- **Next:** AK's code, tested on synthetic prices, and the live checker (MS-117). Then Jack buys the $119 month, ideally before week 17.
 - **First steps after buying:** `fetch --pull pilot --step 60 --cap 10000`, check that a call costs 30 credits, `build`, compare with the free feed, then `main`, `props`, `extra`.
 - **Dates:** cancel the plan before it renews.
 

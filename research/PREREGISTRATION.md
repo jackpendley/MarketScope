@@ -2052,3 +2052,72 @@ its own addendum. Prop weeks 10 on stay unread until AE, AG and AH are confirmed
 6. **Promote** at most 10 at a time, by shrunk estimate, never from `closing`. Each gets its own registration first.
 
 If `closing` passes anything at step 4, the engine is suspect and nothing is promoted until that is explained.
+
+## Addendum AK (2026-12-22): MS-116 good prices, 2020–2025, on paid history nobody here has read
+
+Committed before any paid price was bought and before the study's code was written.
+
+**What was seen.** An exploratory audit of 2026 weeks 1–9 (`reports/limits-audit.md`) suggested the rule: retail prices
+at least 1% better than Pinnacle's no-vig price, still standing 15 minutes later, were worth +3.0% at the close over
+178 positions. AC-1 found a similar +3.3%. At fixed times such prices were worth only +0.4% in weeks 10–15. The
+2020–25 seasons' price movements are unread. Their openers, closes and results have been used by earlier studies,
+2025's results only by the ratings' and projections' one-time checks.
+
+**The 2025 seal.** No study may load a 2025 price from the paid history until one registration lists every finalist of
+MS-116 and MS-118 to MS-121 (MS-122). Row counts, book coverage and gaps may be reported for it; prices, values and
+results may not. The loader enforces this.
+
+**Data.** The Odds API history (ADR-133): main spreads, totals and moneylines every 15 minutes, and Pinnacle's
+alternate lines from 15 minutes before kickoff for 2023 on. Before any test, a pilot compares one 2026 week with the
+free feed. If fewer than 90% of DraftKings and FanDuel quotes agree on line and price at the same moment, nothing is
+tested until the difference is explained.
+
+**Fair price.** Pinnacle's no-vig probability (Shin) at its main line. A retail line that differs from Pinnacle's is
+converted with the share of games landing on each margin or total, by size of line, from nflverse closes of 2003 up to
+the season before. Moneylines need no conversion.
+
+**A good price** at a snapshot t, for one game, market and side:
+
+1. DraftKings, FanDuel, Caesars, BetMGM, BetRivers, Hard Rock, theScore/ESPN Bet, PointsBet or Barstool offers it.
+   The reference books (Pinnacle, Circa, BetOnline, LowVig) don't count.
+2. It is worth at least 1% and at most 10% at the fair price. Larger values are counted as errors and left out.
+3. American odds are from −200 to +200, and spreads and totals are within 3 points of Pinnacle's line.
+4. Both quotes were updated within 20 minutes of the snapshot.
+5. t is from 7 days to 1 hour before kickoff.
+
+**A position.** The first time a book's price is good at one snapshot and the same line and price are still there, and
+still good, at the next (at most 20 minutes later). It is taken at that second snapshot, so it uses nothing later. If
+several books qualify, the best-valued one is taken. Each game, market and side counts once.
+
+**Value at the close.**
+
+- **Exact:** Pinnacle's no-vig price at the position's own line, 15 minutes before kickoff, from its main and alternate
+  lines. Available for 2023 on. Moneylines are always exact.
+- **Converted:** the same from Pinnacle's last main line before kickoff, using the conversion above. Every season.
+
+**AK-1 (primary): the rule.**
+
+- **Build, 2020–22:** the mean converted value's 95% interval lies above 0. If it doesn't, the rule fails here.
+- **Check, 2023–24:** the mean **exact** value's 95% interval lies above 0 **and** the mean converted value over the
+  same seasons is above 0. Both are required. Positions with no exact price are counted and reported.
+
+**AK-2 (primary): a model that picks among them.** A gradient-boosted regression predicts a position's converted value
+from: value and line gap now, market, side, book, days to kickoff, how long the price has stood, each quote's age,
+Pinnacle's moves over 1, 6 and 24 hours, how many other books share the price, and the gap to the other reference books.
+It is trained on earlier seasons only, with the size of the trees chosen by leaving one training season out. It keeps
+positions predicted at 1% or more. **It passes** if, on 2023–24, the kept positions' mean exact value beats that of all
+AK-1 positions with a 95% interval above 0, and it keeps at least a third of them. Otherwise the plain rule is used.
+
+**Statistics.** Game bootstrap, 5,000 draws, seed 2026. Holm across AK-1 and AK-2. Passing makes a rule a finalist for
+the sealed 2025 test. It is not a claim, and nothing is staked on it.
+
+**Power (standing rule).** The effect worth finding is 1%. In the audit a position's value had an effective standard
+deviation of 6.2%, so 1% needs about 300 positions. It found about 20 a week, so each season should supply about 350.
+If the check has fewer than 300 exact positions, a failure is reported as inconclusive.
+
+**Reported beside them, never claimed:** by season, book, market, days to kickoff and size of line gap; thresholds of
+0%, 2% and 3%; prices on Pinnacle's own number alone; without the longest-standing tenth; Circa and BetOnline as the
+fair price; actual results (their noise hides anything under about 7%); positions a week per book.
+
+**What this can't see.** Prices that last less than 15 minutes, whether the feed was behind the app, stake limits,
+refused bets, and books limiting accounts. MS-117 measures the first two going forward.
