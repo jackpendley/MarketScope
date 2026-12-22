@@ -1,0 +1,49 @@
+{
+  "corrections": [],
+  "generated_at": "2026-12-22T02:01:32+00:00",
+  "git_commit": "bd4d5bdb0c40f33cc4e8837f2310f524fd406696",
+  "git_dirty": false,
+  "inputs": [
+    {
+      "dataset_id": "props-05d4d3b8c559cb09",
+      "fixtures": 136,
+      "kind": "prop histories"
+    },
+    {
+      "kind": "nflverse stats_player_week_2026",
+      "sha256": "47f98512cbff01f3360a047150617a9159f849ba0bce7033ea18c44105cc73dc"
+    }
+  ],
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "phase": "discovery",
+  "python": "3.11.6",
+  "results": {
+    "AE-1": {
+      "games": 135,
+      "high": 0.03326691603893687,
+      "low": 0.02415897594453592,
+      "n": 456,
+      "p": 0.0,
+      "value": 0.028701035050365004,
+      "verdict": "passes discovery"
+    },
+    "AE-2": {
+      "games": 136,
+      "high": 0.0378230689980091,
+      "low": -0.04234164359389909,
+      "n": 3410,
+      "p": 0.9112,
+      "value": -0.0018730205278592398,
+      "verdict": "fails discovery"
+    }
+  },
+  "study": "MS-096 player props"
+}

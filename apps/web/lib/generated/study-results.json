@@ -64,6 +64,32 @@
     "dataset": "arizona-3b4cc0b353d58ca6",
     "report": "reports/arizona-value-discovery.md"
   },
+  "AE-1": {
+    "value": 0.028701,
+    "low": 0.024159,
+    "high": 0.033267,
+    "digits": 3,
+    "positions": 456,
+    "games": 135,
+    "weeks": null,
+    "commit": "bd4d5bd",
+    "dirty": false,
+    "dataset": "props-05d4d3b8c559cb09",
+    "report": "reports/props-discovery.md"
+  },
+  "AE-2": {
+    "value": -0.001873,
+    "low": -0.042342,
+    "high": 0.037823,
+    "digits": 3,
+    "positions": 3410,
+    "games": 136,
+    "weeks": null,
+    "commit": "bd4d5bd",
+    "dirty": false,
+    "dataset": "props-05d4d3b8c559cb09",
+    "report": "reports/props-discovery.md"
+  },
   "C1": {
     "value": -0.048705,
     "low": -0.062936,
