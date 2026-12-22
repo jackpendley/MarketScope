@@ -383,7 +383,8 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 ## Known issues / open decisions
 
-- **nflverse has revised past play-by-play (found 2026-12-21, ADR-112).** Production's ratings rest on October copies kept only in the GitHub Actions cache; losing that cache would change every rating (up to 1.4 points in past seasons). Decide between keeping a durable copy of those files and a pre-registered refit on the new ones.
+- **nflverse has revised past play-by-play (found 2026-12-21, ADR-112).** Production's ratings rest on October copies kept only in the GitHub Actions cache; losing that cache would change every rating (up to 1.4 points in past seasons). Likely cause: nflfastR 7.0.0 (2026-12-13), whose notes warn against mixing its data with older files, and 2026 probably already uses it. Jack's local copy of the 2012–25 October files, with checksums, is in `backups/pbp-2026-10-18/`. To decide: a durable copy outside the Actions cache, then a new pre-registered version fitted on the new files.
+- **Vercel's free plan limits deployments per day** (hit 2026-12-21): merges then don't reach the site until it resets. Preview builds of every branch push count too.
 
 - **nflverse quirks found:**
   - schedule QB fields are projected starters, not always corrected after the game (ADR-077; use `*_starter_qb_id`)
