@@ -544,9 +544,9 @@ Jack's decisions: five tabs (Odds, Matchups, Ratings, Portfolio, Research) with 
 
 Jack's request (2026-12-22): track Wong teasers as real two-leg bets, find the best teaser price in Arizona, describe every system in plain words, show where value is in this week's games, and build machine-learning models on our data.
 
-- [ ] **MS-102 Teaser tickets:** two-leg tickets that could really have been placed (both legs from one book in one snapshot, before the first kickoff), with each book's published price and push rule.
-- [ ] **MS-103 System guide:** what each system does, why it might work and what the evidence says, F10 included.
-- [ ] **MS-104 This week's board:** every system's picks for upcoming games, at the best current price, valued against Pinnacle.
+- [x] **MS-102 Teaser tickets:** two-leg tickets that could really have been placed (both legs from one book in one snapshot, before the first kickoff), with each book's published price and push rule.
+- [x] **MS-103 System guide:** what each system does, why it might work and what the evidence says, F10 included.
+- [x] **MS-104 This week's board:** every system's picks for upcoming games, at the best current price, valued against Pinnacle.
 - [ ] **MS-105 Props model** (Addendum AG): a football-only projection tested against prop prices.
 
 ## Out of scope until the core works

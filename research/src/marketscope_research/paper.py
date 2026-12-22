@@ -1,12 +1,15 @@
 """Paper portfolio job (MS-045b, ADR-056): place and grade hypothetical positions.
 
-This is the one research module that writes, and it writes only `paper_positions`. Studies stay
-read-only (data.connect). Every position is hypothetical: nothing is wagered.
+This is the one research module that writes, and it writes only `paper_positions`, `paper_teasers` and
+`system_picks`. Studies stay read-only (data.connect). Every position is hypothetical: nothing is wagered.
 
     PAPER_DATABASE_URL=... python -m marketscope_research.paper place        # live, before kickoff
     PAPER_DATABASE_URL=... python -m marketscope_research.paper reconstruct  # finished games, from stored snapshots
     PAPER_DATABASE_URL=... python -m marketscope_research.paper grade        # results, close and CLV
     PAPER_DATABASE_URL=... python -m marketscope_research.paper place-openers  # MS-068's forward test
+    PAPER_DATABASE_URL=... python -m marketscope_research.paper place-teasers  # two-leg tickets (MS-102)
+    PAPER_DATABASE_URL=... python -m marketscope_research.paper reconstruct-teasers  # finished weeks
+    PAPER_DATABASE_URL=... python -m marketscope_research.paper picks          # the week's preview (MS-104)
 
 Rules are the pre-registered systems (Addenda E and F) from systems.py, applied to a real book's
 posted line instead of the nflverse close: Caesars (williamhill_us), else DraftKings.
@@ -24,6 +27,7 @@ import psycopg
 
 from . import fair_value as fv
 from . import systems as sy
+from . import teaser_tickets as tt
 from . import teasers_model as tm
 from .data import _frame
 from .run_catalog import SIDE_FIELDS, attach_context
@@ -104,10 +108,11 @@ def selections(games: pd.DataFrame, history: pd.DataFrame) -> pd.DataFrame:
     model_legs = tm.select_upcoming(games, fv.load_engine(history))
     out.append(pd.DataFrame({"strategy": "wong-model", "game_id": model_legs["game_id"], "market": "teaser_leg",
                              "side": model_legs["team"], "line": model_legs["line"],
-                             "teased_line": model_legs["teased"]}))
+                             "teased_line": model_legs["teased"], "estimate": model_legs["p"]}))
     rules = pd.concat([sy.rule_positions(upcoming), sy.f10_select(history, upcoming)], ignore_index=True)
     out.append(pd.DataFrame({"strategy": rules["system"], "game_id": rules["game_id"], "market": rules["market"],
-                             "side": rules["side"], "line": rules["line"], "teased_line": np.nan}))
+                             "side": rules["side"], "line": rules["line"], "teased_line": np.nan,
+                             "estimate": rules["p"]}))
     return pd.concat(out, ignore_index=True)
 
 
@@ -237,6 +242,87 @@ def place(conn, season: int, mode: str, now: datetime) -> int:
     return inserted
 
 
+TICKET_COLUMNS = ("strategy", "mode", "season", "week", "bookmaker_key", "quote_observed_at", "placed_at",
+                  "game1", "kickoff1", "side1", "line1", "teased1", "game2", "kickoff2", "side2", "line2", "teased2")
+
+
+def place_teasers(conn, season: int, mode: str, now: datetime) -> int:
+    """Two-leg tickets (teaser_tickets.py). Live: at the latest snapshot, for the weeks being played.
+    Reconstructed: finished weeks without a live ticket, over every snapshot stored during them."""
+    from .run_catalog import load_games
+
+    games = load_season_games(conn, season)
+    games = games[games["event_id"].notna()]
+    done = _frame(conn, "SELECT strategy, mode, week, game1, game2 FROM paper_teasers WHERE season = %s", (season,))
+    if mode == "live":
+        soon = (games["kickoff"] > now + MIN_LEAD) & (games["kickoff"] <= now + LIVE_WINDOW)
+        weeks = sorted(games.loc[soon & games["margin"].isna(), "week"].unique())
+    else:
+        over = games.groupby("week")["margin"].apply(lambda m: m.notna().all())
+        weeks = sorted(set(over[over].index) - set(done.loc[done["mode"] == "live", "week"]))
+    if not weeks:
+        return 0
+    engine = fv.load_engine(load_games(conn, (2016, season - 1)))
+    rows = []
+    for week in weeks:
+        g = games[games["week"] == week]
+        quotes = load_quotes(conn, list(g["event_id"]))
+        if mode == "live":
+            snapshots = [pd.Timestamp(now)]
+        else:
+            q = quotes[quotes["bookmaker_key"] == tt.BOOK]
+            first = g["kickoff"].min() - LIVE_WINDOW
+            snapshots = [t for t in q["observed_at"].unique() if first <= t < g["kickoff"].max()]
+        d = done[done["week"] == week]
+        used = {s: set(x["game1"]) | set(x["game2"]) for s, x in d.groupby("strategy")}
+        t = tt.week_tickets(g, quotes, snapshots, engine, pd.Timedelta(LIVE_WINDOW), pd.Timedelta(MIN_LEAD), used)
+        if mode == "live" and len(t):
+            # The snapshot the lines came from, not the time the job ran.
+            t["quote_observed_at"] = quotes.loc[quotes["bookmaker_key"] == tt.BOOK, "observed_at"].max()
+        rows += [(r["strategy"], mode, season, int(week), tt.BOOK, r["quote_observed_at"], now,
+                  *(r[c] for c in TICKET_COLUMNS[7:])) for r in t.to_dict("records")]
+    with conn.cursor() as cur:
+        cur.executemany(f"""INSERT INTO paper_teasers ({", ".join(TICKET_COLUMNS)})
+                            VALUES ({", ".join(["%s"] * len(TICKET_COLUMNS))}) ON CONFLICT DO NOTHING""", rows)
+        inserted = cur.rowcount if rows else 0
+    conn.commit()
+    return inserted
+
+
+PICKS_AHEAD = timedelta(days=8)
+PICK_COLUMNS = ("strategy", "game_id", "market", "side", "line", "teased_line", "bookmaker_key",
+                "quote_observed_at", "estimate", "computed_at")
+
+
+def preview_picks(conn, season: int, now: datetime) -> int:
+    """What every catalog and teaser system would pick now in the next 8 days (a preview: positions are
+    still placed on game day). Replaces the whole table."""
+    from .run_catalog import load_games
+
+    games = load_season_games(conn, season)
+    todo = games[(games["kickoff"] > now) & (games["kickoff"] <= now + PICKS_AHEAD) & games["margin"].isna()
+                 & games["event_id"].notna()]
+    rows = []
+    if len(todo):
+        quotes = load_quotes(conn, list(todo["event_id"]))
+        lines = pd.DataFrame([{"game_id": g.game_id, **b} for g in todo.itertuples()
+                              if (b := book_line(quotes, g.event_id, pd.Timestamp(now)))
+                              and b["observed_at"] > now - tt.MAX_QUOTE_AGE * 2])
+        if len(lines):
+            priced = todo.drop(columns=["margin", "points"]).merge(lines, on="game_id")
+            sel = selections(priced, load_games(conn, (2016, season - 1)))
+            rows = [(r["strategy"], r["game_id"], r["market"], r["side"], float(r["line"]),
+                     None if pd.isna(r["teased_line"]) else float(r["teased_line"]), r["book"], r["observed_at"],
+                     None if pd.isna(r["estimate"]) else float(r["estimate"]), now)
+                    for r in sel.merge(lines[["game_id", "book", "observed_at"]], on="game_id").to_dict("records")]
+    with conn.cursor() as cur:
+        cur.execute("DELETE FROM system_picks")
+        cur.executemany(f"""INSERT INTO system_picks ({", ".join(PICK_COLUMNS)})
+                            VALUES ({", ".join(["%s"] * len(PICK_COLUMNS))})""", rows)
+    conn.commit()
+    return len(rows)
+
+
 def grade_one(market: str, side: str, line: float, teased: float | None, home: str, margin: float,
               points: float) -> str:
     if market == "total":
@@ -255,6 +341,26 @@ def pinnacle_closes(conn, event_ids: list[str]) -> pd.DataFrame:
         WHERE m.event_id = ANY(%s::uuid[]) AND m.bookmaker_key = 'pinnacle' AND m.price1 IS NOT NULL
           AND m.market_type IN ('spreads', 'totals') AND m.changed_at < e.commence_time_utc
         ORDER BY m.event_id, m.market_type, m.changed_at DESC""", (event_ids,))
+
+
+def grade_teasers(conn, season: int) -> int:
+    """Fills in each leg's result once its game is final."""
+    games = load_season_games(conn, season)
+    final = games[games["margin"].notna()].set_index("game_id")
+    open_ = _frame(conn, """SELECT id, game1, side1, teased1::float8 AS teased1, result1,
+                                   game2, side2, teased2::float8 AS teased2, result2
+                            FROM paper_teasers WHERE season = %s AND (result1 IS NULL OR result2 IS NULL)""", (season,))
+    updates = []
+    for r in open_.to_dict("records"):
+        res = [r[f"result{n}"] or (None if r[f"game{n}"] not in final.index else grade_one(
+            "teaser_leg", r[f"side{n}"], 0.0, r[f"teased{n}"], final.at[r[f"game{n}"], "home"],
+            final.at[r[f"game{n}"], "margin"], 0.0)) for n in (1, 2)]
+        if res != [r["result1"], r["result2"]]:
+            updates.append((*res, r["id"]))
+    with conn.cursor() as cur:
+        cur.executemany("UPDATE paper_teasers SET result1 = %s, result2 = %s, graded_at = now() WHERE id = %s", updates)
+    conn.commit()
+    return len(updates)
 
 
 def grade(conn, season: int) -> int:
@@ -293,7 +399,8 @@ def grade(conn, season: int) -> int:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["place", "reconstruct", "grade", "place-openers"])
+    ap.add_argument("command", choices=["place", "reconstruct", "grade", "place-openers", "place-teasers",
+                                       "reconstruct-teasers", "picks"])
     ap.add_argument("--season", type=int, default=2026)
     args = ap.parse_args()
     dsn = os.environ.get("PAPER_DATABASE_URL")
@@ -302,9 +409,14 @@ def main() -> None:
     now = datetime.now(timezone.utc)
     with connect_writer(dsn) as conn:
         if args.command == "grade":
-            print(f"graded {grade(conn, args.season)} positions")
+            print(f"graded {grade(conn, args.season)} positions and {grade_teasers(conn, args.season)} teasers")
         elif args.command == "place-openers":
             print(f"placed {place_openers(conn, args.season, now)} opener positions")
+        elif args.command.endswith("teasers"):
+            mode = "live" if args.command == "place-teasers" else "reconstructed"
+            print(f"placed {place_teasers(conn, args.season, mode, now)} {mode} teasers")
+        elif args.command == "picks":
+            print(f"stored {preview_picks(conn, args.season, now)} picks")
         else:
             mode = "live" if args.command == "place" else "reconstructed"
             print(f"placed {place(conn, args.season, mode, now)} {mode} positions")

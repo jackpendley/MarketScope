@@ -1,15 +1,14 @@
 // View model for /portfolio (MS-045b, ADR-056). Pure: no I/O, so it is unit-tested.
 //
 // Positions are hypothetical: placed by the paper job from pre-registered systems at a real book's
-// line, graded after the game. Straight positions pay their recorded price. Wong teaser legs are
-// paired the same way as the backtest (research/backtest.py pair_chronological): within each
-// season-week, by kickoff then team, 1-2, 3-4, …; a push loses the teaser; priced at TEASER_PRICE.
+// line, graded after the game. Straight positions pay their recorded price. Wong teasers settle as the
+// two-leg tickets the paper job placed (paper_teasers, MS-102), at the price the reader picks; their
+// single legs stay in paper_positions for the leg win rate and closing-line value.
 
-import type { PaperPositionRow } from "@marketscope/db";
+import type { PaperPositionRow, PaperTeaserRow } from "@marketscope/db";
 import catalog from "./generated/systems-catalog.json";
 import wong from "./generated/wong-teasers.json";
-
-export const TEASER_PRICE = -125;
+import { DEFAULT_TEASER_PRICE, ticketRecord, ticketResult, ticketUnits } from "./teasers";
 
 export type Group = "Wong teasers" | "System catalog" | "Model edge at the opener";
 export interface StrategyInfo {
@@ -87,46 +86,6 @@ export function straightUnits(
   return stake * (p.result === "win" ? win : p.result === "push" ? 0 : -1);
 }
 
-export interface Teaser {
-  season: number;
-  week: number;
-  /** Kickoff of the later leg: when the teaser is settled. */
-  settledAt: string;
-  legs: [PaperPositionRow, PaperPositionRow];
-  units: number | null;
-}
-
-export function pairTeasers(legs: readonly PaperPositionRow[]): Teaser[] {
-  const byWeek = new Map<string, PaperPositionRow[]>();
-  for (const l of legs) {
-    const k = `${l.season}-${l.week}`;
-    byWeek.set(k, [...(byWeek.get(k) ?? []), l]);
-  }
-  const out: Teaser[] = [];
-  for (const group of byWeek.values()) {
-    const sorted = [...group].sort(
-      (a, b) => a.kickoffUtc.localeCompare(b.kickoffUtc) || a.side.localeCompare(b.side),
-    );
-    for (let i = 0; i + 1 < sorted.length; i += 2) {
-      const pair: [PaperPositionRow, PaperPositionRow] = [sorted[i]!, sorted[i + 1]!];
-      const results = pair.map((l) => l.result);
-      const units = results.includes(null)
-        ? null
-        : results.includes("loss") || results.includes("push")
-          ? -1
-          : profit(TEASER_PRICE);
-      out.push({
-        season: pair[0].season,
-        week: pair[0].week,
-        settledAt: pair[1].kickoffUtc,
-        legs: pair,
-        units,
-      });
-    }
-  }
-  return out.sort((a, b) => a.settledAt.localeCompare(b.settledAt));
-}
-
 /** One settled unit result in time order, for summaries, the equity curve and the risk bootstrap. */
 export interface Settlement {
   at: string;
@@ -137,11 +96,20 @@ export interface Settlement {
   staked: number;
 }
 
-export function settlements(strategy: string, rows: readonly PaperPositionRow[]): Settlement[] {
-  if (strategy.startsWith("wong-"))
-    return pairTeasers(rows)
-      .filter((t) => t.units !== null)
-      .map((t) => ({ at: t.settledAt, week: `${t.season}-${t.week}`, units: t.units!, staked: 1 }));
+/** Everything a page settles: straight positions, teaser tickets, and the price tickets pay. */
+export interface PaperBook {
+  rows: readonly PaperPositionRow[];
+  teasers: readonly PaperTeaserRow[];
+  teaserPrice: number;
+}
+export const straightBook = (rows: readonly PaperPositionRow[]): PaperBook => ({
+  rows,
+  teasers: [],
+  teaserPrice: DEFAULT_TEASER_PRICE,
+});
+
+/** Settled straight positions in time order. Teaser legs have no price of their own and never settle here. */
+export function settleStraight(rows: readonly PaperPositionRow[]): Settlement[] {
   return rows
     .map((r) => ({
       at: r.kickoffUtc,
@@ -153,6 +121,43 @@ export function settlements(strategy: string, rows: readonly PaperPositionRow[])
     .sort((a, b) => a.at.localeCompare(b.at));
 }
 
+/** Settled tickets in time order. A lost ticket counts from its first losing game, others from the second. */
+export function settleTeasers(tickets: readonly PaperTeaserRow[], price: number): Settlement[] {
+  return tickets
+    .map((t) => ({ t, result: ticketResult(t.legs) }))
+    .filter((x) => x.result !== null)
+    .map(({ t, result }) => ({
+      at: (t.legs.find((l) => l.result === "loss") ?? t.legs[1]).kickoffUtc,
+      week: `${t.season}-${t.week}`,
+      units: ticketUnits(result!, price),
+      staked: 1,
+    }))
+    .sort((a, b) => a.at.localeCompare(b.at));
+}
+
+function groupBy<T extends { strategy: string }>(items: readonly T[]): Map<string, T[]> {
+  const out = new Map<string, T[]>();
+  for (const x of items) out.set(x.strategy, [...(out.get(x.strategy) ?? []), x]);
+  return out;
+}
+
+/** Settlements per strategy, in the page's strategy order. */
+export function settlementsByStrategy(book: PaperBook): [string, Settlement[]][] {
+  const rows = groupBy(book.rows);
+  const teasers = groupBy(book.teasers);
+  const order = new Map(STRATEGIES.map((s, i) => [s.id, i]));
+  return [...new Set([...rows.keys(), ...teasers.keys()])]
+    .sort((a, b) => (order.get(a) ?? 99) - (order.get(b) ?? 99) || a.localeCompare(b))
+    .map((id) => [
+      id,
+      isTeaser(id)
+        ? settleTeasers(teasers.get(id) ?? [], book.teaserPrice)
+        : settleStraight(rows.get(id) ?? []),
+    ]);
+}
+
+export const isTeaser = (strategy: string): boolean => strategy.startsWith("wong-");
+
 export interface StrategySummary {
   info: StrategyInfo;
   positions: number;
@@ -160,7 +165,7 @@ export interface StrategySummary {
   wins: number;
   losses: number;
   pushes: number;
-  /** Stakes settled: teasers for Wong strategies, positions otherwise. */
+  /** Bets settled: two-leg tickets for Wong strategies, positions otherwise. */
   settled: number;
   units: number;
   /** Units per unit staked; null before anything settles. */
@@ -168,32 +173,43 @@ export interface StrategySummary {
   /** Mean CLV in points over graded positions with a close; null if none. */
   meanClv: number | null;
   clvCount: number;
+  /** Wong strategies only: the legs behind the tickets, and qualifying legs that found no partner. */
+  legs: { won: number; decided: number; unpaired: number } | null;
 }
 
-export function summarize(rows: readonly PaperPositionRow[]): StrategySummary[] {
-  const byStrategy = new Map<string, PaperPositionRow[]>();
-  for (const r of rows) byStrategy.set(r.strategy, [...(byStrategy.get(r.strategy) ?? []), r]);
-  const order = new Map(STRATEGIES.map((s, i) => [s.id, i]));
-  return [...byStrategy.entries()]
-    .sort(([a], [b]) => (order.get(a) ?? 99) - (order.get(b) ?? 99) || a.localeCompare(b))
-    .map(([strategy, list]) => {
-      const s = settlements(strategy, list);
-      const units = s.reduce((n, x) => n + x.units, 0);
-      const clvs = list.map((r) => r.clv).filter((v): v is number => v !== null);
-      return {
-        info: strategyInfo(strategy),
-        positions: list.length,
-        open: list.filter((r) => r.result === null).length,
-        wins: list.filter((r) => r.result === "win").length,
-        losses: list.filter((r) => r.result === "loss").length,
-        pushes: list.filter((r) => r.result === "push").length,
-        settled: s.length,
-        units,
-        roi: s.length ? units / s.reduce((n, x) => n + x.staked, 0) : null,
-        meanClv: clvs.length ? clvs.reduce((a, b) => a + b, 0) / clvs.length : null,
-        clvCount: clvs.length,
-      };
-    });
+export function summarize(book: PaperBook): StrategySummary[] {
+  const rows = groupBy(book.rows);
+  const teasers = groupBy(book.teasers);
+  return settlementsByStrategy(book).map(([strategy, s]) => {
+    const list = rows.get(strategy) ?? [];
+    const tickets = teasers.get(strategy) ?? [];
+    const units = s.reduce((n, x) => n + x.units, 0);
+    const clvs = list.map((r) => r.clv).filter((v): v is number => v !== null);
+    const count = (result: string) => list.filter((r) => r.result === result).length;
+    const record = ticketRecord(tickets, book.teaserPrice);
+    const onTicket = new Set(tickets.flatMap((t) => t.legs.map((l) => l.gameId)));
+    const teaser = isTeaser(strategy);
+    return {
+      info: strategyInfo(strategy),
+      positions: teaser ? tickets.length : list.length,
+      open: teaser ? record.open : list.filter((r) => r.result === null).length,
+      wins: teaser ? record.won : count("win"),
+      losses: teaser ? record.lost : count("loss"),
+      pushes: teaser ? record.refunded : count("push"),
+      settled: s.length,
+      units,
+      roi: s.length ? units / s.reduce((n, x) => n + x.staked, 0) : null,
+      meanClv: clvs.length ? clvs.reduce((a, b) => a + b, 0) / clvs.length : null,
+      clvCount: clvs.length,
+      legs: teaser
+        ? {
+            won: count("win"),
+            decided: count("win") + count("loss") + count("push"),
+            unpaired: list.filter((r) => !onTicket.has(r.gameId)).length,
+          }
+        : null,
+    };
+  });
 }
 
 export interface EquityPoint {
@@ -203,23 +219,17 @@ export interface EquityPoint {
 }
 
 /** Cumulative units per strategy at the end of each day with a settlement. */
-export function equityByDay(rows: readonly PaperPositionRow[]): {
-  points: EquityPoint[];
-  strategies: string[];
-} {
-  const byStrategy = new Map<string, PaperPositionRow[]>();
-  for (const r of rows) byStrategy.set(r.strategy, [...(byStrategy.get(r.strategy) ?? []), r]);
+export function equityByDay(book: PaperBook): { points: EquityPoint[]; strategies: string[] } {
+  const settled = settlementsByStrategy(book).filter(([, s]) => s.length > 0);
   const daily = new Map<string, Map<string, number>>();
-  for (const [strategy, list] of byStrategy)
-    for (const s of settlements(strategy, list)) {
+  for (const [strategy, list] of settled)
+    for (const s of list) {
       const day = s.at.slice(0, 10);
       const m = daily.get(day) ?? new Map<string, number>();
       m.set(strategy, (m.get(strategy) ?? 0) + s.units);
       daily.set(day, m);
     }
-  const strategies = summarize(rows)
-    .filter((s) => s.settled > 0)
-    .map((s) => s.info.id);
+  const strategies = settled.map(([id]) => id);
   const running = new Map<string, number>();
   const points = [...daily.keys()].sort().map((day) => {
     const point: EquityPoint = { day };

@@ -225,6 +225,13 @@
       "when": 1797915691636,
       "tag": "0031_props_request_type",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797940834138,
+      "tag": "0032_paper_teasers",
+      "breakpoints": true
     }
   ]
 }

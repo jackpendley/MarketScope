@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { EquityChart } from "@/components/equity-chart";
+import { SystemGuideBody } from "@/components/system-guide";
+import { strategyInfo } from "@/lib/portfolio-view";
+import { SYSTEM_GUIDES } from "@/lib/systems-guide";
 import {
   CATALOG,
   CATALOG_REPORT,
@@ -40,6 +43,27 @@ export default function SystemsPage() {
           advice.
         </p>
       </div>
+
+      <section aria-labelledby="guide" className="space-y-3">
+        <h2 id="guide" className="text-lg font-semibold tracking-tight">
+          What each system does
+        </h2>
+        <p className="max-w-3xl text-sm text-muted">
+          Every strategy in the paper portfolio, in plain words. Most made no money in ten seasons
+          of testing. They are still tracked, so that this season&apos;s record isn&apos;t limited
+          to the ones that looked good in the past.
+        </p>
+        {SYSTEM_GUIDES.map((g) => (
+          <article
+            key={g.id}
+            id={`guide-${g.id}`}
+            className="scroll-mt-24 space-y-2 rounded-lg border border-line bg-surface px-4 py-3"
+          >
+            <h3 className="text-sm font-medium">{strategyInfo(g.id).label}</h3>
+            <SystemGuideBody guide={g} />
+          </article>
+        ))}
+      </section>
 
       <section aria-labelledby="wong" className="space-y-4">
         <div className="space-y-1">

@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       command:
-        description: "place, grade or reconstruct"
+        description: "place, grade, reconstruct or reconstruct-teasers"
         default: grade
 
 permissions:
@@ -54,6 +54,16 @@ jobs:
       - name: Place opener positions
         if: github.event_name == 'workflow_run' || inputs.command == 'place'
         run: PYTHONPATH=src python -m marketscope_research.paper place-openers
+      # Two-leg teaser tickets (MS-102, ADR-124), and the preview of the week's picks (MS-104, ADR-125).
+      - name: Place teaser tickets
+        if: github.event_name == 'workflow_run' || inputs.command == 'place'
+        run: PYTHONPATH=src python -m marketscope_research.paper place-teasers
+      - name: Preview the week's picks
+        if: github.event_name == 'workflow_run' || inputs.command == 'place'
+        run: PYTHONPATH=src python -m marketscope_research.paper picks
+      - name: Reconstruct teaser tickets
+        if: inputs.command == 'reconstruct-teasers'
+        run: PYTHONPATH=src python -m marketscope_research.paper reconstruct-teasers
       - name: Reconstruct finished games
         if: inputs.command == 'reconstruct'
         run: PYTHONPATH=src python -m marketscope_research.paper reconstruct

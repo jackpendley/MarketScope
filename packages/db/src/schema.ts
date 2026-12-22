@@ -372,6 +372,96 @@ export const paperPositions = pgTable(
   ],
 ).enableRLS();
 
+/**
+ * Two-leg teasers as they could really have been placed (MS-102, ADR-124): both legs from one book's
+ * lines in one snapshot, before the first kickoff. No price is stored: no feed carries teaser prices, so
+ * the site applies a published one. Placement is immutable; only the two results may be filled in.
+ */
+export const paperTeasers = pgTable(
+  "paper_teasers",
+  {
+    id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    /** wong-V0, wong-V1, wong-V2 or wong-model, as in paper_positions. */
+    strategy: text().notNull(),
+    mode: text().notNull(),
+    season: integer().notNull(),
+    week: integer().notNull(),
+    bookmakerKey: text()
+      .notNull()
+      .references(() => bookmakers.key),
+    quoteObservedAt: tstz().notNull(),
+    placedAt: tstz().notNull().defaultNow(),
+    /** Leg 1 kicks off first (ties by team). Lines are from the leg's team's perspective. */
+    game1: text()
+      .notNull()
+      .references(() => nflGames.gameId),
+    kickoff1: tstz().notNull(),
+    side1: text().notNull(),
+    line1: numeric({ precision: 5, scale: 1, mode: "number" }).notNull(),
+    teased1: numeric({ precision: 5, scale: 1, mode: "number" }).notNull(),
+    result1: text(),
+    game2: text()
+      .notNull()
+      .references(() => nflGames.gameId),
+    kickoff2: tstz().notNull(),
+    side2: text().notNull(),
+    line2: numeric({ precision: 5, scale: 1, mode: "number" }).notNull(),
+    teased2: numeric({ precision: 5, scale: 1, mode: "number" }).notNull(),
+    result2: text(),
+    gradedAt: tstz(),
+  },
+  (t) => [
+    unique("paper_teasers_leg1_uq").on(t.strategy, t.mode, t.game1),
+    unique("paper_teasers_leg2_uq").on(t.strategy, t.mode, t.game2),
+    index("paper_teasers_season_idx").on(t.season, t.strategy),
+    check("paper_teasers_mode", sql`${t.mode} IN ('live', 'reconstructed', 'synthetic')`),
+    check("paper_teasers_two_games", sql`${t.game1} <> ${t.game2}`),
+    check(
+      "paper_teasers_order",
+      sql`${t.kickoff1} <= ${t.kickoff2} AND ${t.quoteObservedAt} < ${t.kickoff1}`,
+    ),
+    check(
+      "paper_teasers_live_before_kickoff",
+      sql`${t.mode} <> 'live' OR ${t.placedAt} < ${t.kickoff1}`,
+    ),
+    check(
+      "paper_teasers_results",
+      sql`(${t.result1} IS NULL OR ${t.result1} IN ('win', 'loss', 'push'))
+        AND (${t.result2} IS NULL OR ${t.result2} IN ('win', 'loss', 'push'))`,
+    ),
+  ],
+).enableRLS();
+
+/**
+ * What each system picks in the coming games at the latest snapshot (MS-104): rewritten after every odds
+ * collection, so it is a preview, not a record. The record is paper_positions.
+ */
+export const systemPicks = pgTable(
+  "system_picks",
+  {
+    strategy: text().notNull(),
+    gameId: text()
+      .notNull()
+      .references(() => nflGames.gameId),
+    /** spread, total or teaser_leg, with side and line as in paper_positions. */
+    market: text().notNull(),
+    side: text().notNull(),
+    line: numeric({ precision: 5, scale: 1, mode: "number" }).notNull(),
+    teasedLine: numeric({ precision: 5, scale: 1, mode: "number" }),
+    bookmakerKey: text()
+      .notNull()
+      .references(() => bookmakers.key),
+    quoteObservedAt: tstz().notNull(),
+    /** The system's own probability or model margin, where it has one. */
+    estimate: doublePrecision(),
+    computedAt: tstz().notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.strategy, t.gameId] }),
+    check("system_picks_market", sql`${t.market} IN ('spread', 'total', 'teaser_leg')`),
+  ],
+).enableRLS();
+
 // ---- Football context (ADR-028) -------------------------------------------------------------
 // Written only by the Python app `apps/football` (nflverse ingest). The schema lives here so
 // there is one migration history, one drift check, and RLS on every table.

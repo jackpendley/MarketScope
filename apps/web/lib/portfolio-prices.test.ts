@@ -2,7 +2,7 @@ import type { PaperPositionQuote, PaperPositionRow } from "@marketscope/db";
 import { decimalAfterFees } from "@marketscope/shared";
 import { describe, expect, it } from "vitest";
 import { comparePrices, gradeAt, indexQuotes, parsePriceChoice, reprice } from "./portfolio-prices";
-import { straightUnits, summarize } from "./portfolio-view";
+import { straightBook, straightUnits, summarize } from "./portfolio-view";
 
 const row = (over: Partial<PaperPositionRow> = {}): PaperPositionRow => ({
   id: 1,
@@ -46,7 +46,9 @@ describe("portfolio prices", () => {
   it("leaves the recorded view exactly as it was", () => {
     const rows = [row(), row({ id: 2, market: "teaser_leg", price: null, teasedLine: 9.5 })];
     expect(reprice(rows, index, "recorded").rows).toEqual(rows);
-    expect(summarize(reprice(rows, index, "recorded").rows)).toEqual(summarize(rows));
+    expect(summarize(straightBook(reprice(rows, index, "recorded").rows))).toEqual(
+      summarize(straightBook(rows)),
+    );
   });
 
   it("takes the best price at the recorded line only, after exchange fees", () => {

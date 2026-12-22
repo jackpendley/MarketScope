@@ -1,8 +1,9 @@
 // Paper portfolio (MS-045b, ADR-056): hypothetical positions from pre-registered systems.
 
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import type { Database } from "../client";
-import { nflGames, paperPositions } from "../schema";
+import { nflGames, paperPositions, paperTeasers, systemPicks } from "../schema";
 
 export interface PaperPositionRow {
   id: number;
@@ -149,4 +150,115 @@ export async function listPaperPositionQuotes(
     line: r.line,
     price: r.price,
   }));
+}
+
+export interface TeaserLeg {
+  gameId: string;
+  kickoffUtc: string;
+  homeTeam: string;
+  awayTeam: string;
+  side: string;
+  line: number;
+  teasedLine: number;
+  result: string | null;
+}
+export interface PaperTeaserRow {
+  id: number;
+  strategy: string;
+  mode: string;
+  season: number;
+  week: number;
+  bookmakerKey: string;
+  quoteObservedAt: string;
+  placedAt: string;
+  /** First kickoff first. */
+  legs: [TeaserLeg, TeaserLeg];
+}
+
+/** A season's two-leg teaser tickets (MS-102) in the given modes, by first kickoff. */
+export async function listPaperTeasers(
+  db: Database,
+  { season, modes }: { season: number; modes: readonly string[] },
+): Promise<PaperTeaserRow[]> {
+  const a = alias(nflGames, "a");
+  const b = alias(nflGames, "b");
+  const rows = await db
+    .select({ t: paperTeasers, a, b })
+    .from(paperTeasers)
+    .innerJoin(a, eq(a.gameId, paperTeasers.game1))
+    .innerJoin(b, eq(b.gameId, paperTeasers.game2))
+    .where(and(eq(paperTeasers.season, season), inArray(paperTeasers.mode, [...modes])))
+    .orderBy(asc(paperTeasers.kickoff1), asc(paperTeasers.strategy), asc(paperTeasers.id));
+  return rows.map(({ t, a, b }) => ({
+    id: t.id,
+    strategy: t.strategy,
+    mode: t.mode,
+    season: t.season,
+    week: t.week,
+    bookmakerKey: t.bookmakerKey,
+    quoteObservedAt: t.quoteObservedAt,
+    placedAt: t.placedAt,
+    legs: [
+      {
+        gameId: t.game1,
+        kickoffUtc: t.kickoff1,
+        homeTeam: a.homeTeam,
+        awayTeam: a.awayTeam,
+        side: t.side1,
+        line: t.line1,
+        teasedLine: t.teased1,
+        result: t.result1,
+      },
+      {
+        gameId: t.game2,
+        kickoffUtc: t.kickoff2,
+        homeTeam: b.homeTeam,
+        awayTeam: b.awayTeam,
+        side: t.side2,
+        line: t.line2,
+        teasedLine: t.teased2,
+        result: t.result2,
+      },
+    ],
+  }));
+}
+
+export interface SystemPickRow {
+  strategy: string;
+  gameId: string;
+  eventId: string | null;
+  kickoffUtc: string;
+  homeTeam: string;
+  awayTeam: string;
+  market: string;
+  side: string;
+  line: number;
+  teasedLine: number | null;
+  bookmakerKey: string;
+  quoteObservedAt: string;
+  estimate: number | null;
+}
+
+/** The latest preview of what each system picks in games that haven't kicked off (MS-104). */
+export async function listSystemPicks(db: Database, now: string): Promise<SystemPickRow[]> {
+  return db
+    .select({
+      strategy: systemPicks.strategy,
+      gameId: systemPicks.gameId,
+      eventId: nflGames.eventId,
+      kickoffUtc: nflGames.kickoffUtc,
+      homeTeam: nflGames.homeTeam,
+      awayTeam: nflGames.awayTeam,
+      market: systemPicks.market,
+      side: systemPicks.side,
+      line: systemPicks.line,
+      teasedLine: systemPicks.teasedLine,
+      bookmakerKey: systemPicks.bookmakerKey,
+      quoteObservedAt: systemPicks.quoteObservedAt,
+      estimate: systemPicks.estimate,
+    })
+    .from(systemPicks)
+    .innerJoin(nflGames, eq(nflGames.gameId, systemPicks.gameId))
+    .where(sql`${nflGames.kickoffUtc} > ${now}`)
+    .orderBy(asc(nflGames.kickoffUtc), asc(systemPicks.gameId), asc(systemPicks.strategy));
 }
