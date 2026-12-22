@@ -4,25 +4,27 @@
 import {
   authAccounts,
   authSessions,
-  createDb,
+  createPooledDb,
   listUserBooks,
   replaceUserBooks,
   setAccountRole,
 } from "@marketscope/db";
-import { resetDatabase, TEST_DATABASE_URL } from "@marketscope/db/testing";
+import { openTestDb, resetDatabase, TEST_DATABASE_URL } from "@marketscope/db/testing";
 import { randomBytes, randomUUID } from "node:crypto";
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { inspect } from "node:util";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAccount, createAuth, resetPassword, SIGN_IN_LIMIT } from "@/lib/auth-config";
 import { ownerId } from "@/lib/server/owner";
 
-const { db, sql, close } = createDb(TEST_DATABASE_URL, { max: 2 });
+const { db, sql, close } = openTestDb("pooled"); // the web app's driver
 afterAll(() => close());
 
 const ORIGIN = "http://localhost:3200";
 // Credentials are generated per run: nothing credential-shaped is committed (secret scanners).
 const secret = () => `Pw!-${randomUUID()}`; // meets the rule: capital + special character
+const SECRET = randomBytes(32).toString("hex");
 const auth = createAuth(db, {
-  BETTER_AUTH_SECRET: randomBytes(32).toString("hex"),
+  BETTER_AUTH_SECRET: SECRET,
   BETTER_AUTH_URL: ORIGIN,
 });
 const WRONG = secret();
@@ -171,6 +173,33 @@ describe("site accounts", () => {
     expect(((await weak.json()) as { code?: string }).code).toBe("PASSWORD_POLICY");
     expect((await change("Q".padEnd(12, "x"))).status).toBe(400); // no special character
     expect((await change(NEW_PASSWORD)).status).toBe(200);
+  });
+});
+
+describe("when the database fails", () => {
+  it("a failed session lookup is an error, and the session token stays out of the logs", async () => {
+    await resetDatabase(sql);
+    await createAccount(auth, USER);
+    const res = await post("/sign-in/username", { username: "jack_p", password: USER.password });
+    const token = /session_token=([^;.]+)/.exec(res.headers.get("set-cookie") ?? "")![1]!;
+    const cookie = /[^,;\s]*session_token=[^;]+/.exec(res.headers.get("set-cookie") ?? "")![0];
+
+    const broken = createPooledDb(TEST_DATABASE_URL);
+    await broken.close();
+    const lines: unknown[] = [];
+    const spies = (["error", "warn", "log"] as const).map((m) =>
+      vi.spyOn(console, m).mockImplementation((...args) => void lines.push(...args)),
+    );
+    const brokenAuth = createAuth(broken.db, {
+      BETTER_AUTH_SECRET: SECRET,
+      BETTER_AUTH_URL: ORIGIN,
+    });
+    const lookup = brokenAuth.api.getSession({ headers: new Headers({ cookie }) });
+    await expect(lookup).rejects.toThrow();
+    spies.forEach((s) => s.mockRestore());
+
+    expect(lines.join("\n")).toMatch(/Failed query/); // the failure is still reported
+    expect(inspect(lines, { depth: 10 })).not.toContain(token);
   });
 });
 

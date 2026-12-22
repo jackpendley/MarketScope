@@ -6,12 +6,13 @@ _Rewrite this file at the end of every session. Last updated: 2026-12-21, after 
 
 Jack ran four sessions at once on 2026-12-21; they were consolidated so that every result is merged and every follow-up is written here or in the ROADMAP. At consolidation: 0 open PRs, every merged branch deleted; the only active branch is Phase 19's.
 
-| Line of work                                                        | Status                                | Open items                                                                                                         |
-| ------------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Ratings, live pipeline and forward tests (Phase 16)                 | continues                             | ratings-v1.2 gate 2 (40 forward games); MS-068 forward test; MS-062 source leads; the Christmas multi-window check |
-| Phase 19: every Arizona book, line shopping, +EV tests (MS-090–096) | continues (worktree `MarketScope-ev`) | MS-091 onward (ROADMAP Phase 19)                                                                                   |
-| Phase 17: quant method layer (MS-069–075)                           | done and closed                       | dated follow-ups below                                                                                             |
-| Phase 18: champion lens (MS-076–078)                                | done and closed                       | 2026 added to MS-077 after the Super Bowl                                                                          |
+| Line of work                                                        | Status                                  | Open items                                                                                                         |
+| ------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Ratings, live pipeline and forward tests (Phase 16)                 | continues                               | ratings-v1.2 gate 2 (40 forward games); MS-068 forward test; MS-062 source leads; the Christmas multi-window check |
+| Phase 19: every Arizona book, line shopping, +EV tests (MS-090–096) | continues (worktree `MarketScope-ev`)   | MS-091 onward (ROADMAP Phase 19)                                                                                   |
+| Phase 20: stability, speed, five tabs (MS-097–101)                  | continues (worktree `MarketScope-perf`) | MS-098 onward (ROADMAP Phase 20); no migration planned                                                             |
+| Phase 17: quant method layer (MS-069–075)                           | done and closed                         | dated follow-ups below                                                                                             |
+| Phase 18: champion lens (MS-076–078)                                | done and closed                         | 2026 added to MS-077 after the Super Bowl                                                                          |
 
 ## Current milestone
 

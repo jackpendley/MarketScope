@@ -4,6 +4,8 @@ import { parseRatingsQuery, resolveWeek } from "@/lib/ratings-view";
 import { apiError, handleUnexpected, ok, searchParamsObject } from "@/lib/server/api";
 import { getDb } from "@/lib/server/db";
 
+export const maxDuration = 30; // the limit in app/layout.tsx covers pages only
+
 /**
  * GET /api/ratings?season&week
  *

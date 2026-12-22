@@ -25,7 +25,9 @@
   },
   "devDependencies": {
     "@types/node": "^22",
+    "@types/pg": "^8.23.1",
     "eslint": "^9",
+    "pg": "^8.23.1",
     "tsx": "^4.23.0",
     "typescript": "^5",
     "vite": "~8.3.8",

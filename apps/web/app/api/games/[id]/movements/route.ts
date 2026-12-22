@@ -11,6 +11,8 @@ import {
 import { getDb } from "@/lib/server/db";
 import { loadMarketReplay, REPLAY_GAP_MINUTES } from "@/lib/server/replay";
 
+export const maxDuration = 30; // the limit in app/layout.tsx covers pages only
+
 const querySchema = z
   .object({
     market: z.enum(["spreads", "totals", "h2h"]).default("spreads"),
