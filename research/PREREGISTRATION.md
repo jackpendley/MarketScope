@@ -1875,3 +1875,65 @@ of our response? Reported by book, for two sets:
 
 **How it will be read.** AE-1 is treated as unusable if fewer than 80% of set 2 match, whatever its value, and as
 undecided with fewer than 30 prices in set 2.
+
+## Addendum AG (2026-12-22): MS-105 a player-projection model against prop prices, 2026
+
+Committed before any MS-105 code was written. The question: does a machine-learning projection built only from
+football data know something the prop market doesn't?
+
+**What has been seen.** Addendum AE's report on weeks 1–9: crossed prices, unders and their results, all in
+aggregate. The best price on each side still leaves a 5% margin there, and overs lost more than unders. No
+projection has been compared with any price or with any 2026 prop. Weeks 10 onward have not been downloaded.
+
+**Why props, not spreads.** Six earlier tests of models against spreads and totals (F10, MS-035, MS-036, MS-046,
+MS-057, MS-068) found nothing against the closing line. One season also has about 25 times as many props as games,
+so a prop test can see smaller effects.
+
+**The projection.** One model each for receptions, receiving yards, rushing yards and passing yards.
+
+- **Trained on** regular-season and playoff player-games of 2016–2025 (nflverse), for players who averaged at
+  least 2 targets, 4 carries or 15 pass attempts over their last five games. 2026 is never trained on.
+- **Features, all known a day before kickoff:** the player's exponentially weighted opportunities, share of team
+  opportunities, production and efficiency, at half-lives of 3 and 10 games; games of history; position; the team's
+  pass attempts and carries; what the opponent allows to that position; home, indoor and week; the point spread and
+  total; and the share of the team's recent targets or carries that belongs to teammates listed Out or Doubtful on
+  the final injury report.
+- **Spread and total:** the nflverse close in training; Pinnacle's main line 24 hours before kickoff in 2026.
+- **Model:** gradient-boosted trees for the mean (Poisson loss). Settings come from a small grid scored on
+  2022–2024, rolling one season at a time; 2025 is a check before any price is read.
+- **Probability of going over a line:** the share of past player-games with a similar projected mean that went over
+  it (out-of-season projections only, weighted by closeness).
+
+**The props.** Addendum AE's data, books and quote rules. At 24 hours and at 1 hour before kickoff, each player
+and stat is tested at one line: the main line most retail books share (AE-2's rule). The market's probability is
+the sharp books' no-vig price at that line, or the average no-vig price of at least three retail books where no
+sharp book quotes it.
+
+**Three primary tests** on weeks 1–9 (Holm across them):
+
+- **AG-1, does the price move toward the model?** The change in the market's probability at the same line from
+  24 hours before to just before kickoff, regressed on model minus market at 24 hours. Passes if the slope's
+  interval lies above 0. (On spreads this held: MS-068, confirmed on 2022–24.)
+- **AG-2, does the model know something about results?** Over or under, on the market's log odds at 1 hour (fixed
+  weight 1) plus b × (model log odds − market log odds), with one intercept. Passes if b's interval lies above 0.
+- **AG-3, is it worth money?** At 24 hours, bet each side whose value at the model's probability, at the best
+  counted retail price, is at least 5%. Outcome: value at the close against the market's probability just before
+  kickoff. Passes if the mean's interval lies above 0.
+
+Intervals: 95%, game bootstrap, 5,000 draws, seed 2026. A pass at discovery is a lead, not a claim, and earns no
+stake. Confirmation runs once, on week 10 through the playoffs, after the last game, with everything frozen,
+and joins the confirmation family.
+
+**Reported beside them, never claimed:** by stat and side; AG-3's actual results and at 3% and 10%; the model's
+error against a plain weighted average on 2025; calibration; which features matter; only players with an absent
+teammate; an average of model and market weighted by AG-2's b, fitted on earlier weeks only.
+
+**Power.** About 3,400 graded props are expected.
+
+- AG-2: if model and market log odds differ by 0.4 on average, b's standard error is about 0.09, so it can find
+  b of about 0.25.
+- AG-3: with AE-1's noise of 4.5% per position, a 1% effect needs about 160 positions.
+- AG-1's noise isn't known. Its interval is reported either way.
+
+**What this can't see.** Whether the history feed's prices could really be bet (Addendum AF decides that), prop
+limits, late news after the final injury report, and depth-chart changes that never appear on it.
