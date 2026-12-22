@@ -905,6 +905,30 @@
       "claim": false,
       "confirmation": "none",
       "note": "Registered 2026-12-21, forward only. Scored after the last game of the season."
+    },
+    {
+      "id": "AE-1",
+      "addendum": "AE",
+      "milestone": "MS-096",
+      "name": "Value at the close of player-prop prices at least 2% above the sharp no-vig price",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Registered 2026-12-21, before any prop price was analyzed."
+    },
+    {
+      "id": "AE-2",
+      "addendum": "AE",
+      "milestone": "MS-096",
+      "name": "Profit per unit on player-prop unders at the best price an hour before kickoff",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Registered 2026-12-21, before any prop price was analyzed."
     }
   ],
   "best_of": [
