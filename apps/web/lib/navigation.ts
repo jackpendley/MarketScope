@@ -44,7 +44,16 @@ export const NAV_TABS: readonly NavTab[] = [
       { label: "Players", href: "/players", also: /^\/players\// },
     ],
   },
-  { label: "Portfolio", href: "/portfolio", also: /^\/portfolio\//, sections: [] },
+  {
+    label: "Portfolio",
+    href: "/portfolio",
+    sections: [
+      { label: "Systems", href: "/portfolio", also: /^\/portfolio\/systems\// },
+      { label: "Benchmarks", href: "/portfolio/benchmarks" },
+      { label: "My bets", href: "/portfolio/bets", ownerOnly: true },
+      { label: "Bonuses", href: "/portfolio/bonuses", ownerOnly: true },
+    ],
+  },
   {
     label: "Research",
     href: "/research",

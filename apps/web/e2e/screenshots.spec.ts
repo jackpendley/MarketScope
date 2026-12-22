@@ -31,6 +31,7 @@ const PAGES: [string, string][] = [
   ["research", "/research"],
   ["systems", "/systems"],
   ["portfolio", "/portfolio"],
+  ["benchmarks", "/portfolio/benchmarks"],
   ["data", "/data"],
 ];
 

@@ -59,12 +59,12 @@ import { DEFAULT_TEASER_PRICE, parseTeaserPrice } from "@/lib/teasers";
 import { formatTimestamp } from "@/lib/time";
 import { positionText } from "@/lib/game-brief";
 
-export const metadata: Metadata = { title: "Paper Portfolio" };
+export const metadata: Metadata = { title: "Benchmarks" };
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const RECENT = 60;
 
-export default async function PortfolioPage(props: PageProps<"/portfolio">) {
+export default async function PortfolioPage(props: PageProps<"/portfolio/benchmarks">) {
   await connection();
   const sp = await props.searchParams;
   const modeParam = first(sp.mode);
@@ -141,16 +141,17 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
     if (next.price && next.price !== "recorded") p.set("price", next.price);
     if (next.teaser && next.teaser !== String(DEFAULT_TEASER_PRICE)) p.set("teaser", next.teaser);
     const q = p.toString();
-    return q ? `/portfolio?${q}` : "/portfolio";
+    return q ? `/portfolio/benchmarks?${q}` : "/portfolio/benchmarks";
   };
 
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <h1 className="text-xl font-semibold tracking-tight">Paper Portfolio</h1>
+        <h1 className="text-xl font-semibold tracking-tight">Benchmarks</h1>
         <p className="max-w-3xl text-sm text-muted">
-          A live, <strong className="text-fg">hypothetical</strong> forward test of every
-          pre-registered system on the{" "}
+          The hand-picked systems that came before the system factory, teasers included, kept as a
+          yardstick. This is a live, <strong className="text-fg">hypothetical</strong> forward test
+          of every pre-registered system on the{" "}
           <Link href="/systems" className="text-accent underline">
             Systems
           </Link>{" "}

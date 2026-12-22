@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("portfolio at another price, then log and remove a real bet", async ({ page }) => {
-  await page.goto("/portfolio");
+  await page.goto("/portfolio/benchmarks");
   const shopping = page.getByRole("table", { name: /Units by book price/ });
   await expect(shopping).toContainText("Best price, any book");
   await page.getByLabel("Show results at").selectOption("fanduel");

@@ -32,7 +32,7 @@ const STEPS: { name: string; question: string; where: { href: string; label: str
   {
     name: "Size",
     question: "How much would the edge you can defend justify, and how bad could the luck get?",
-    where: { href: "/portfolio", label: "Paper Portfolio" },
+    where: { href: "/portfolio/benchmarks", label: "Benchmarks" },
   },
 ];
 

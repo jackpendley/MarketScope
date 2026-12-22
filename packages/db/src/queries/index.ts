@@ -13,3 +13,4 @@ export * from "./health";
 export * from "./player-values";
 export * from "./user-bets";
 export * from "./weather";
+export * from "./factory";

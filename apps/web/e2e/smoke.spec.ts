@@ -306,10 +306,38 @@ test.describe("systems", () => {
   });
 });
 
+test.describe("system factory", () => {
+  test("shows the funnel, filters the systems and explains one", async ({ page }) => {
+    await openSection(page, "Portfolio");
+    await expect(page.getByRole("heading", { name: "Portfolio", level: 1 })).toBeVisible();
+    await expect(page.getByText("Synthetic results: not real.")).toBeVisible();
+    await expect(page.getByRole("table", { name: /From rules to candidates/ })).toContainText(
+      "Control group",
+    );
+    // The owner sees what qualifies this week: nothing, until a system is promoted.
+    await expect(page.getByRole("heading", { name: "This week", level: 2 })).toBeVisible();
+    await expect(page.getByText("Nothing qualifies this week.")).toBeVisible();
+
+    const systems = page.getByRole("table", { name: /Best systems/ });
+    await expect(systems.getByRole("row")).toHaveCount(51); // a page of 50, and the header
+    await page.getByRole("link", { name: "Next page" }).click();
+    await expect(page).toHaveURL(/page=2/);
+    await page.getByLabel("Kind").selectOption("movement");
+    await page.getByLabel("Contains").fill("unchanged");
+    await page.getByRole("button", { name: "Apply" }).click();
+    await expect(page).toHaveURL(/family=movement/);
+    await expect(page).not.toHaveURL(/page=2/);
+    await expect(systems.getByRole("row").nth(1)).toContainText("unchanged for a day");
+    await systems.getByRole("link").first().click();
+    await expect(page.getByRole("heading", { name: "The rule", level: 2 })).toBeVisible();
+    await expect(page.getByRole("table", { name: "Record by period" })).toContainText("60");
+  });
+});
+
 test.describe("paper portfolio", () => {
   test("charts synthetic positions, filters by source and strategy", async ({ page }) => {
-    await openSection(page, "Portfolio");
-    await expect(page.getByRole("heading", { name: "Paper Portfolio", level: 1 })).toBeVisible();
+    await openSection(page, "Portfolio", "Benchmarks");
+    await expect(page.getByRole("heading", { name: "Benchmarks", level: 1 })).toBeVisible();
     await expect(page.getByText("Synthetic positions: not real odds or results.")).toBeVisible();
     await expect(page.locator("figure").first().locator(".recharts-line").first()).toBeVisible();
     const table = page.getByRole("table", { name: "Paper results by strategy" });
@@ -356,6 +384,9 @@ test.describe("paper portfolio as a member", () => {
   test.use({ storageState: MEMBER_STORAGE_STATE });
   test("never shows this week's picks (ADR-108)", async ({ page }) => {
     await page.goto("/portfolio");
+    await expect(page.getByRole("table", { name: /Best systems/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "This week" })).toHaveCount(0);
+    await page.goto("/portfolio/benchmarks");
     await expect(page.getByRole("table", { name: "Paper results by strategy" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "This week" })).toHaveCount(0);
   });
