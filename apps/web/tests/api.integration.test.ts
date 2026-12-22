@@ -1,13 +1,7 @@
 // Calls the route handlers directly against the test database: validation, envelopes,
 // status codes, freshness metadata, and stale-book handling.
-import {
-  createDb,
-  events,
-  ingestionRuns,
-  oddsObservations,
-  replaceEventSignals,
-} from "@marketscope/db";
-import { resetDatabase, TEST_DATABASE_URL } from "@marketscope/db/testing";
+import { events, ingestionRuns, oddsObservations, replaceEventSignals } from "@marketscope/db";
+import { openTestDb, resetDatabase } from "@marketscope/db/testing";
 import { NextRequest } from "next/server";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { GET as getGameHistory } from "@/app/api/games/[id]/history/route";
@@ -20,7 +14,7 @@ import { isConnectionError } from "@/lib/server/api";
 
 const SHOPPING = ["espnbet", "betrivers", "ballybet", "kalshi", "prophetx"];
 
-const { db, sql, close } = createDb(TEST_DATABASE_URL, { max: 2 });
+const { db, sql, close } = openTestDb("pooled"); // the web app's driver
 afterAll(() => close());
 
 const MIN = 60_000;
@@ -232,6 +226,16 @@ describe("isConnectionError", () => {
     });
     expect(isConnectionError(err)).toBe(true);
     expect(isConnectionError(new Error("syntax error"))).toBe(false);
+  });
+
+  it("detects a query or connection that timed out", () => {
+    const wrapped = (message: string, code?: string) =>
+      new Error("Failed query", { cause: Object.assign(new Error(message), code && { code }) });
+    expect(isConnectionError(wrapped("Query read timeout"))).toBe(true);
+    expect(isConnectionError(wrapped("timeout exceeded when trying to connect"))).toBe(true);
+    expect(isConnectionError(wrapped("Connection terminated unexpectedly"))).toBe(true);
+    expect(isConnectionError(wrapped("canceling statement", "57014"))).toBe(true);
+    expect(isConnectionError(wrapped("division by zero", "22012"))).toBe(false);
   });
 });
 

@@ -3,6 +3,8 @@ import { collectionStatus } from "@/lib/coverage-view";
 import { handleUnexpected, ok } from "@/lib/server/api";
 import { getDb } from "@/lib/server/db";
 
+export const maxDuration = 30; // the limit in app/layout.tsx covers pages only
+
 /** GET /api/health/data — safe ingestion health summary (no credentials or infrastructure details). */
 export async function GET() {
   try {

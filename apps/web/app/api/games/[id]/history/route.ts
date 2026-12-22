@@ -10,6 +10,8 @@ import {
 import { getDb } from "@/lib/server/db";
 import { loadGameHistory } from "@/lib/server/history";
 
+export const maxDuration = 30; // the limit in app/layout.tsx covers pages only
+
 /**
  * GET /api/games/:id/history?market&selection&books&from&to&resolution&gapMinutes&includeLive
  *

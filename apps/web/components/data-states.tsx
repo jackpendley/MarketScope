@@ -22,9 +22,15 @@ export function Notice({
 
 export function DataUnavailable() {
   return (
-    <Notice tone="warn" title="The odds database is unavailable.">
-      MarketScope reads only from its own database. Check that PostgreSQL is running and that{" "}
-      <code>DATABASE_URL</code> is set in <code>apps/web/.env.local</code>.
+    <Notice tone="warn" title="The database didn’t answer.">
+      This is usually brief: reload the page to try again.
+      {process.env.NODE_ENV === "development" && (
+        <>
+          {" "}
+          Check that PostgreSQL is running and that <code>DATABASE_URL</code> is set in{" "}
+          <code>apps/web/.env.local</code>.
+        </>
+      )}
     </Notice>
   );
 }

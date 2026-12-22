@@ -1,7 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { createDb } from "../client";
 import { authUsers, nflGames, nflTeams } from "../schema";
-import { resetDatabase, TEST_DATABASE_URL } from "../testing";
+import { openTestDb, resetDatabase } from "../testing";
 import {
   addUserBet,
   deleteUserBet,
@@ -10,7 +9,7 @@ import {
   type NewUserBet,
 } from "./user-bets";
 
-const { db, sql, close } = createDb(TEST_DATABASE_URL, { max: 2 });
+const { db, sql, close } = openTestDb();
 afterAll(() => close());
 
 const bet: NewUserBet = {

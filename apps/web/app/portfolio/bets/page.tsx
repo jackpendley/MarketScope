@@ -51,9 +51,14 @@ export default async function BetsPage(props: PageProps<"/portfolio/bets">) {
     if (owner) {
       const db = getDb();
       const { from, to } = bettingWindow(now);
-      bets = (await listUserBets(db, owner)).map(gradeBet);
-      games = await listGamesBetween(db, from, to);
-      mine = new Set(myBookIds(await listUserBooks(db, owner)));
+      const [logged, inWindow, marked] = await Promise.all([
+        listUserBets(db, owner),
+        listGamesBetween(db, from, to),
+        listUserBooks(db, owner),
+      ]);
+      bets = logged.map(gradeBet);
+      games = inWindow;
+      mine = new Set(myBookIds(marked));
     }
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))

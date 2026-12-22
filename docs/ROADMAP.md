@@ -521,6 +521,18 @@ Jack's decisions:
 - [ ] **Paid-data gate:** buy only for a confirmed strategy that needs fresher quotes, live Caesars and Fanatics if OddsPapi declines polling, or props.
 - [ ] **MS-096 Core props** (after the gate).
 
+## Phase 20 — Stability, speed and fewer tabs (MS-097–101, ADR-110+)
+
+Jack's request (2026-12-21): the site is slow and crashes, and it has too many tabs. Jack uses Ratings, Matchups and Portfolio most.
+
+Jack's decisions: five tabs (Odds, Matchups, Ratings, Portfolio, Research) with Data in the footer; Odds opens on the board; the research pages stay separate under one tab bar.
+
+- [x] **MS-097 Stop the hangs** (ADR-110): node-postgres in the web app, time limits, error pages, a 503 when the session check fails, and no session tokens in logs.
+- [ ] **MS-098 Cut wasted work:** no link prefetching inside pages, index lookups for the ratings version and freshness, cached heavy reads, one session check per request, loading states.
+- [ ] **MS-099 Five tabs:** Odds Board and Line Shop become two views of `/nfl`; old addresses keep working.
+- [ ] **MS-100 Lighter pages:** charts load only where they are shown, if the bundle report confirms it helps.
+- [ ] **MS-101 Lighter jobs:** the ratings and projections jobs write only seasons whose rows changed, compared by content.
+
 ## Out of scope until the core works
 
 Props, alternate lines, live betting, bet placement, other leagues, betting splits, CLV tracking, and alerts. (Sharp-book references are done: Pinnacle is a reference book since MS-022.) See spec §5 "Future releases".

@@ -78,11 +78,14 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
     const db = getDb();
     const seasons = await paperSeasons(db);
     season = Number(first(sp.season)) || seasons[0] || new Date().getUTCFullYear();
-    // One at a time on purpose: the pooled connection runs one query at once anyway.
-    recorded = await listPaperPositions(db, { season, modes: MODES[mode].modes });
-    quotes = await listPaperPositionQuotes(db, { season, modes: MODES[mode].modes });
-    const owner = await currentOwnerId();
-    mine = owner ? new Set(myBookIds(await listUserBooks(db, owner))) : null;
+    const query = { season, modes: MODES[mode].modes };
+    [recorded, quotes, mine] = await Promise.all([
+      listPaperPositions(db, query),
+      listPaperPositionQuotes(db, query),
+      currentOwnerId().then(async (owner) =>
+        owner ? new Set(myBookIds(await listUserBooks(db, owner))) : null,
+      ),
+    ]);
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
       return <DataUnavailable />;

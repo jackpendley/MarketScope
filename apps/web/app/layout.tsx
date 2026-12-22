@@ -5,6 +5,12 @@ import { SignOutButton } from "@/components/sign-out-button";
 import { getAuth } from "@/lib/server/auth";
 import "./globals.css";
 
+/**
+ * No page needs more than a few seconds, and queries give up after 10 (ADR-110). Without this a
+ * stuck request would hold its server instance for Vercel's default of 300 seconds.
+ */
+export const maxDuration = 30;
+
 export const metadata: Metadata = {
   title: { default: "MarketScope", template: "%s · MarketScope" },
   description: "NFL sportsbook market intelligence: compare, replay, investigate, test.",

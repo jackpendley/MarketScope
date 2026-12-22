@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isSameOriginMutation } from "@/lib/same-origin";
+import { describeError, log } from "@/lib/log";
 import { authConfigured, getAuth } from "@/lib/server/auth";
 
 /**
@@ -27,7 +28,14 @@ export async function proxy(request: NextRequest) {
     );
   if (PUBLIC.some((p) => pathname === p || pathname.startsWith(p))) return NextResponse.next();
 
-  const session = await getAuth().api.getSession({ headers: request.headers });
+  let session;
+  try {
+    session = await getAuth().api.getSession({ headers: request.headers });
+  } catch (err) {
+    // Couldn't check who this is, which is not "signed out": say so, and let nothing through.
+    log("error", "proxy.session_check_failed", { path: pathname, ...describeError(err) });
+    return unavailable(pathname);
+  }
   if (session) return NextResponse.next();
 
   if (pathname.startsWith("/api/"))
@@ -38,6 +46,19 @@ export async function proxy(request: NextRequest) {
   const login = new URL("/login", request.url);
   if (pathname !== "/") login.searchParams.set("next", `${pathname}${search}`);
   return NextResponse.redirect(login);
+}
+
+function unavailable(pathname: string) {
+  const headers = { "Retry-After": "5", "Cache-Control": "no-store" };
+  if (pathname.startsWith("/api/"))
+    return NextResponse.json(
+      { error: { code: "DATABASE_UNAVAILABLE", message: "Try again in a few seconds." } },
+      { status: 503, headers },
+    );
+  return new NextResponse(
+    `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>MarketScope</title><body style="font-family:system-ui;max-width:32rem;margin:4rem auto;padding:0 1rem"><h1 style="font-size:1.25rem">The database didn’t answer.</h1><p>This is usually brief. <a href="">Try again</a></p></body></html>`,
+    { status: 503, headers: { ...headers, "Content-Type": "text/html; charset=utf-8" } },
+  );
 }
 
 export const config = {

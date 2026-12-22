@@ -12,16 +12,19 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file-if-exists=.env.local --import tsx src/scripts/migrate.ts",
     "explain": "node --env-file-if-exists=.env.local --import tsx src/scripts/explain.ts",
+    "pool-check": "node --import tsx src/scripts/pool-check.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run && TEST_DB_DRIVER=pooled vitest run src/queries"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1",
     "postgres": "^3.4.9"
   },
   "devDependencies": {
     "@types/node": "^22",
+    "@types/pg": "^8.23.1",
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "tsx": "^4.23.0",

@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { isQueryTimeout } from "@marketscope/db";
 import { DatabaseNotConfiguredError } from "./db";
 
 // Every API response uses one of two envelopes:
@@ -55,13 +56,19 @@ export function handleUnexpected(err: unknown, route: string): Response {
   return apiError(500, "INTERNAL_ERROR", "Unexpected server error.");
 }
 
+/** Messages node-postgres gives without an error code: no free connection, or a dropped one. */
+const CONNECTION_MESSAGES =
+  /^(timeout exceeded when trying to connect|Connection terminated|Client (was closed|has encountered a connection error) and is not queryable)/;
+
+/** True when the database couldn't be reached or didn't answer in time: trying again may work. */
 export function isConnectionError(err: unknown): boolean {
   const codes = new Set([
     "ECONNREFUSED",
+    "ECONNRESET",
+    "EPIPE",
     "ENOTFOUND",
     "ETIMEDOUT",
-    "CONNECTION_CLOSED",
-    "CONNECT_TIMEOUT",
+    "57014", // statement timeout
     "57P01",
     "3D000",
   ]);
@@ -69,6 +76,8 @@ export function isConnectionError(err: unknown): boolean {
   for (let depth = 0; current && depth < 4; depth++) {
     const code = (current as { code?: string }).code;
     if (code && codes.has(code)) return true;
+    if (isQueryTimeout(current)) return true;
+    if (current instanceof Error && CONNECTION_MESSAGES.test(current.message)) return true;
     current = (current as { cause?: unknown }).cause;
   }
   return false;

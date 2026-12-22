@@ -2678,3 +2678,34 @@ At that rate most kickoff windows would get no post-inactives estimate: Monday n
 
 - The five new books have prices only for positions placed from 2026-12-22 UTC. Their earlier history is in the research lake, and stays unread until MS-094 is registered.
 - Snapshots behind paper positions must be kept: deleting old `odds_observations` would remove these comparisons.
+
+## ADR-110 — The web app uses node-postgres; queries and requests have time limits (MS-097) (2026-12-21)
+
+**Context.** The site hung often. In one 55-minute window of production logs, 16 of 18 error records were requests killed after 300 seconds, on pages whose normal response takes 10–500 ms.
+
+**Cause.** postgres.js pipelines: it starts the next query on a connection before the last one has answered. Supabase's transaction pooler can hand the server connection to another client between the two, so the rest of a query reaches a connection that never saw its start, and no answer ever comes. The site ran one connection per instance, so one stuck query blocked every later request there too.
+
+Reproduced against production with constant `SELECT`s, a query without parameters started together with queries with them:
+
+| Setup                                            | Result                                                 |
+| ------------------------------------------------ | ------------------------------------------------------ |
+| postgres.js, transaction pooler, one connection  | hung on the first page load, 3 of 3 runs               |
+| Same, only queries with parameters               | 60 of 60 fine                                          |
+| Same, session pooler (port 5432)                 | 60 of 60 fine                                          |
+| postgres.js with pipelining off (`max_pipeline`) | fine, but transactions fail (`UNSAFE_TRANSACTION`)     |
+| node-postgres, transaction pooler, 4 connections | 72 of 72 page loads fine, with transactions and errors |
+
+**Decision.**
+
+- **The web app uses node-postgres** (`createPooledDb`, `packages/db/src/client-pooled.ts`): one query at a time per connection, four connections per instance. It returns the same `Database` type, and `execute()` still returns rows, so no query changed. The collector and scripts keep postgres.js (`createDb`) on the session pooler, where pipelining is safe.
+- **Time limits:** 5 s to get a connection, 10 s for a query, 30 s for a request (Vercel's default is 300 s). A connection whose query timed out is closed, never reused.
+- **Failures say so.** Timeouts show the "database didn't answer" notice, and any other page error gets a "Try again" button. If the proxy can't check the session it answers 503: never "signed out", and never through.
+- **Logs:** queries over 1 s are logged by statement, without parameters. Better Auth's default logger printed the session token when a session lookup failed, so it now goes through `describeError()`.
+
+**Rejected.** `max_pipeline: 0` (breaks transactions, undocumented). The session pooler for the site (its few connections are shared with the jobs).
+
+**Consequences.**
+
+- Local Postgres and CI have no pooler, so they can't catch this. Run `pnpm --filter @marketscope/db pool-check` against production after any change to the client. It only selects constants.
+- The query suites run on both drivers.
+- `pg` and `@types/pg` are also listed in the web app and the collector, only so that pnpm installs one copy of Drizzle.
