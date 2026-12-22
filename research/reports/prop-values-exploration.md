@@ -30,6 +30,6 @@ Figures are percentages of the current model's deviance. Player-games: 9,980 for
 
 ## Limits
 
-Seven input sets were tried on four stats, so the weaker results should not be trusted. The settings were tuned on 2022–24 for the current inputs. MS-106's quality rates and penalties were set with data through 2025, a mild look ahead that favors the values, and they still add nothing.
+Seven input sets were tried on four stats, so the weaker results should not be trusted. The settings were tuned on 2022–24 for the current inputs. MS-106's shrinkage and penalties come from 2016–18 and its weights from earlier seasons, so the values don't look ahead.
 
 _Player stats, snaps and injuries: nflverse (CC-BY 4.0) and PFR via nflverse. Player values derive from FTN Data via nflverse (CC-BY-SA 4.0)._
