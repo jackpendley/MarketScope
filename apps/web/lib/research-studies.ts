@@ -842,7 +842,7 @@ export const MARKET_STUDIES: Study[] = [
     status: "inconclusive",
     primary: generatedPrimary("AE-1", "Mean value per unit at the sharp books' close"),
     finding:
-      "It met its registered rule, but no claim is made because two other yardsticks don't agree. The other sportsbooks' closing prices valued the same positions at only +0.6% (+0.1% to +1.1%), and the bets themselves returned −4.7% per unit (−13.0% to +4.0%), an interval too wide to settle it. The prices come from a history feed that matched few of our own snapshots in the main-line study, and we have no prop snapshots to check it against.",
+      "It met its registered rule, but no claim is made because two other yardsticks don't agree. The other sportsbooks' closing prices valued the same positions at only +0.6% (+0.1% to +1.1%), and the actual results came to −4.7% per unit (−13.0% to +4.0%), an interval too wide to settle it. The prices come from a history feed that matched few of our own snapshots in the main-line study, and we have no prop snapshots to check it against.",
     exploratory: [
       "The sharp price had moved by the close for 374 of the 456 positions, so the result isn't a price that stood still.",
       "Three in four positions were receptions, and bet365 supplied a third of them.",
@@ -853,12 +853,12 @@ export const MARKET_STUDIES: Study[] = [
     id: "AE-2",
     title: "Player-prop unders at the best price",
     question:
-      "Does betting every under on receptions and yardage at the best price an hour before kickoff make money?",
+      "Is every under on receptions and yardage, at the best price an hour before kickoff, profitable on average?",
     window: "2026 weeks 1–9, 136 games",
     status: "no claim",
     primary: generatedPrimary("AE-2", "Profit per unit staked"),
     finding:
-      "No. Unders at the best price roughly broke even. The test could only have found an edge of about 4% or more. The overs beside them lost 8.0% per unit (3.8% to 12.2%), so the books' margin sits mostly on the over.",
+      "No. Unders at the best price roughly broke even. The test could only have detected an effect of about 4% or more. The overs beside them lost 8.0% per unit (3.8% to 12.2%), so the books' margin sits mostly on the over.",
     exploratory: [
       "Rushing-yard unders returned +7.4% (−0.3% to +14.7%). One of four stats looking good is what chance often produces, so it is not a finding.",
     ],
