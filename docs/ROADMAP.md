@@ -571,7 +571,8 @@ Jack's request (2026-12-22): find edges with our models and data, not teasers, b
 
 **Unblocked by player value 2.0 (MS-106, MS-107 merged 2026-12-22).** Jack's order: first update everything that reads player values, and only then build:
 
-- Player-prop systems with a new projection version, and any system condition on absences or player value.
+- **Prop projections, version 2.** Exploratory (`research/reports/prop-values-exploration.md`): expected snaps cut the error of all four stats by 1–2% in 2022–24; player quality adds nothing reliable. Register the version with expected snaps before any week 10+ prop price is read.
+- System conditions on absences or player value.
 - **The quarterback term in the model total.** `model_total` uses pace and points per drive only. Exploratory, walk-forward 2019–24 (1,675 games): adding both teams' quarterback terms changes the total's MAE by −0.071 (−0.150 to +0.009), and by −0.72 in the tenth of games with the weakest quarterback situations. Today's absence weights add nothing (+0.001). The close already prices most of it, so this makes the total more accurate and is not an edge by itself. It needs a pre-registered model version, best bundled with the new player values.
 
 ## Out of scope until the core works

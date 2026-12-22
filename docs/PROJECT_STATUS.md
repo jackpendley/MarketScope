@@ -16,12 +16,12 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 ## Current milestone
 
-**Phase 23: the system factory (MS-108–112), 2026-12-22, in progress.** Addenda AI and AJ, ADR-128, worktree `MarketScope-ev`.
+**Phase 23: the system factory (MS-108–112), 2026-12-22, in progress; `/portfolio` is live.** Addenda AI and AJ, ADR-128, worktree `MarketScope-ev`.
 
 - **MS-108 (#187):** early totals on 2026 are inconclusive (+0.49% at the first line, −3.49% on Tuesday).
 - **MS-109 (#189):** `research/src/marketscope_research/factory/` makes every one- to three-condition system and tests it against luck. 3,651,898 rules, 36,390 distinct systems with enough games, none passed; the control group fails as it should, and a planted 5% edge is found.
 - **MS-110 (#191):** `/portfolio` shows the funnel, a searchable list and a page per system. The hand-picked systems and teasers moved to `/portfolio/benchmarks`. Migration 0034 adds `factory_runs` and `factory_systems`; `system-factory.yml` refreshes `prices` and `closing` at 11:45 UTC. The `openers` slate needs a local spreadsheet, so it is stored by hand (`factory.run --slates openers --store`).
-- **Next:** more slates, each under its own addendum: the twelve Arizona books in the lake, moneylines, related markets and weather. Player value 2.0 is finished, so the waiting list under ROADMAP Phase 23 can start: prop projections first, then the quarterback term in the model total. Injury weights add nothing with the old values; retest with the new ones.
+- **Next:** more slates, each under its own addendum: the twelve Arizona books in the lake, moneylines, related markets and weather. Player value 2.0 is finished, and every live page already reads it. For props, expected snaps help and player quality does not (`research/reports/prop-values-exploration.md`); register a version 2 before any week 10+ prop price is read. Then the quarterback term in the model total. Injury weights add nothing with the old values; retest with the new ones.
 - **Disclose at confirmation:** the exploratory scan read 2026 weeks 10–15, which overlap AC-1's confirmation weeks. AC-1's rule was already frozen; its report must say so.
 
 **Phase 22: player value 2.0 (MS-106–107, ADR-127), 2026-12-22.** Plan and results: `docs/PLAYER_VALUE.md`.
