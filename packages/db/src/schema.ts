@@ -462,6 +462,71 @@ export const systemPicks = pgTable(
   ],
 ).enableRLS();
 
+/**
+ * One run of the system factory on one slate of bets (MS-109, Addendum AJ), written by the nightly research job.
+ * `info` holds the funnel: rules generated, systems scored, how many passed and how many luck would pass.
+ */
+export const factoryRuns = pgTable(
+  "factory_runs",
+  {
+    id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    /** prices, openers or closing (the control group). */
+    slate: text().notNull(),
+    ranAt: tstz().notNull().defaultNow(),
+    gitCommit: text().notNull(),
+    /** Kickoff of the latest game included. */
+    through: tstz().notNull(),
+    info: jsonb().notNull(),
+  },
+  (t) => [
+    index("factory_runs_slate_idx").on(t.slate, t.ranAt.desc()),
+    check("factory_runs_slate", sql`${t.slate} IN ('prices', 'openers', 'closing')`),
+  ],
+).enableRLS();
+
+/**
+ * The best systems of each slate's latest run, replaced by the next run: at most a thousand a slate, plus every
+ * system that passed. All of them would not fit the free database; the full results are Parquet files.
+ */
+export const factorySystems = pgTable(
+  "factory_systems",
+  {
+    /** Hash of the system's definition, the same in every run. */
+    id: text().primaryKey(),
+    runId: bigint({ mode: "number" })
+      .notNull()
+      .references(() => factoryRuns.id, { onDelete: "cascade" }),
+    /** model, movement, price or situation: the most specific information the system uses. */
+    family: text().notNull(),
+    market: text().notNull(),
+    /** A retail book, `best` of them, or `standard` (-110). */
+    source: text().notNull(),
+    hours: integer(),
+    conditions: text().array().notNull(),
+    gamesEarly: integer().notNull(),
+    early: doublePrecision().notNull(),
+    gamesLater: integer().notNull(),
+    later: doublePrecision().notNull(),
+    bets: integer().notNull(),
+    /** Raw average value per unit over both periods, and its standard error. */
+    mean: doublePrecision().notNull(),
+    se: doublePrecision().notNull(),
+    /** The average shrunk toward similar systems: what to expect next. */
+    estimate: doublePrecision().notNull(),
+    /** scored, passed (more than luck explains), or validated (held up in the later period too). */
+    stage: text().notNull(),
+  },
+  (t) => [
+    index("factory_systems_run_idx").on(t.runId, t.estimate.desc()),
+    check("factory_systems_stage", sql`${t.stage} IN ('scored', 'passed', 'validated')`),
+    check(
+      "factory_systems_family",
+      sql`${t.family} IN ('model', 'movement', 'price', 'situation')`,
+    ),
+    check("factory_systems_market", sql`${t.market} IN ('spreads', 'totals')`),
+  ],
+).enableRLS();
+
 // ---- Football context (ADR-028) -------------------------------------------------------------
 // Written only by the Python app `apps/football` (nflverse ingest). The schema lives here so
 // there is one migration history, one drift check, and RLS on every table.

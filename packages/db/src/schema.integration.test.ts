@@ -155,6 +155,8 @@ describe("Data API lock-down (ADR-018)", () => {
       "auth_verifications",
       "bookmakers",
       "events",
+      "factory_runs",
+      "factory_systems",
       "ingestion_payloads",
       "ingestion_runs",
       "line_move_fixes",

@@ -14,6 +14,7 @@ import { collectNflOdds } from "../collect";
 import { jsonLogger } from "../log";
 import { recomputeSignals } from "../signals-job";
 import { assertSyntheticTarget, generateSyntheticHistory } from "../synthetic";
+import { seedSyntheticFactory } from "../synthetic-factory";
 import { seedSyntheticLineMoves } from "../synthetic-line-moves";
 import { seedSyntheticPaper } from "../synthetic-paper";
 import { seedSyntheticPlayerValues } from "../synthetic-players";
@@ -78,6 +79,7 @@ try {
   jsonLogger.info("seed.ratings", { snapshots: ratings });
   jsonLogger.info("seed.paper", { positions: await seedSyntheticPaper(db) });
   jsonLogger.info("seed.player_values", { rows: await seedSyntheticPlayerValues(db, new Date()) });
+  jsonLogger.info("seed.factory", { systems: await seedSyntheticFactory(db) });
 } finally {
   await close();
 }

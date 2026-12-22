@@ -208,6 +208,16 @@ One row per hypothetical ticket. Both legs come from one book's lines in one sna
 
 No price is stored: no feed carries teaser prices, so the page applies the one the reader picks.
 
+### `factory_runs` and `factory_systems`: the system factory (MS-109, ADR-128)
+
+Written nightly by `system-factory.yml`. `factory_runs` keeps one row per run and slate (`prices`, `openers`, `closing`): when, which commit, the latest kickoff included, and the funnel as JSON (`info`: rules generated, systems, passes, passes expected from luck, validated, and counts by family). `factory_systems` holds the best 1,000 systems of each slate's latest run plus any that passed, and is replaced by the next run.
+
+- `id`: a hash of the definition, the same in every run.
+- `conditions`, `market`, `source` (a retail book, `best` of four, or `standard` −110) and `hours` before kickoff define the system.
+- `early` and `later` are the average value per unit in the two periods of Addendum AJ; `mean` and `se` cover both.
+- `estimate` is `mean` shrunk toward similar systems.
+- `stage`: `scored`, `passed` (beats luck early) or `validated` (also holds up later). All hypothetical.
+
 ### `system_picks`: what each system selects now (MS-104, ADR-125)
 
 A preview of the games still to come, rewritten after every collection. Not a record: `paper_positions` and `paper_teasers` are. `estimate` is F10's chance of covering, or a Wong 2.0 leg's modeled chance; other systems leave it empty.

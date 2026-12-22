@@ -1,7 +1,8 @@
-"""Run the system factory (Addendum AJ). Read-only on the database.
+"""Run the system factory (Addendum AJ). Read-only on the database, except with --store.
 
     STUDY_DATABASE_URL=... .venv/bin/python -m marketscope_research.factory.run --out reports/system-factory.md
 
+`--store` also writes each run and its best systems to FACTORY_DATABASE_URL (factory/store.py), as the nightly job does.
 Writes every system to fixtures/factory/local/<slate>.parquet (gitignored) and a summary beside the report.
 """
 
@@ -20,7 +21,7 @@ from .. import market_history as mh
 from .. import provenance
 from ..data import connect
 from . import engine as en
-from . import slates
+from . import slates, store
 
 REPO = Path(__file__).resolve().parents[4]
 LOCAL = REPO / "fixtures/factory/local"
@@ -122,6 +123,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path)
     ap.add_argument("--slates", default=",".join(SLATES))
+    ap.add_argument("--store", action="store_true")
     args = ap.parse_args()
     want, built = args.slates.split(","), []
     with connect(os.environ["STUDY_DATABASE_URL"]) as conn:
@@ -140,6 +142,13 @@ def main() -> None:
         results[slate.name], info[slate.name] = evaluate(slate)
         results[slate.name].drop(columns=["cell", "c1", "c2", "c3"]).to_parquet(LOCAL / f"{slate.name}.parquet")
     commit, _ = provenance.git_state(REPO)
+    if args.store:
+        done = games[games["margin"].notna()]
+        last = {"prices": 2026, "openers": 2024, "closing": 2024}
+        for name, s in results.items():
+            through = done.loc[done["season"] <= last[name], "kickoff"].max().to_pydatetime()
+            n = store.write(os.environ["FACTORY_DATABASE_URL"], name, s, info[name], commit[:7], through)
+            print(f"stored {name}: {n} systems")
     text = report(results, info, datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), commit)
     print(text)
     if args.out:

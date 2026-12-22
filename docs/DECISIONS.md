@@ -2962,3 +2962,22 @@ MS-106 was pre-registered in `ratings/design_ms106.py` (f2a34e4), with the plan 
 - Rankings now follow role and sample size, and quarterback values are on the points scale.
 - The two things Jack cared about most on the line can't be fixed with free data: individual linemen, and blocking tight ends. Unit-level line value exists in the model's team columns but isn't published yet.
 - The next free lever would be an independent individual line signal. None was found (ESPN's win rates publish top 10s only, SIS's free DataHub can't be downloaded, PFF is paid).
+
+## ADR-128 — The system factory: test every combination against luck, and store only the best (MS-108–110)
+
+**Date:** 2026-12-22. Rules: `research/PREREGISTRATION.md` Addendum AJ. (ADR-127 is player value 2.0's.)
+
+**Problem.** The portfolio followed 10–17 hand-picked systems. Jack asked for hundreds of thousands to be tested. Testing that many by eye guarantees false winners.
+
+**Decision.**
+
+- **Systems are data.** A system is a market, a price source, a time and one to three conditions, with an ID hashed from its definition. One engine (`research/src/marketscope_research/factory/`) scores them all.
+- **Luck is simulated, not assumed.** Each game's result is flipped at random, the same way for every system, so overlap between systems is kept. A system passes only where luck would supply at most 10% of the passes.
+- **Closing-line trends are a control group.** They should fail. If they ever pass, the engine is suspect.
+- **Estimates are shrunk** toward similar systems, because the top of a long list is mostly luck.
+- **Postgres keeps the best 1,000 systems per slate** and each run's funnel (`factory_runs`, `factory_systems`, about 1 MB). Every system goes to local Parquet files. Storing each system's bets would exceed the free 500 MB.
+- **`/portfolio` is now the factory.** The ten hand-picked systems and the teasers moved to `/portfolio/benchmarks`, unchanged.
+
+**Result of the first run.** 3,651,898 rules made 36,390 distinct systems with enough games. None passed, and neither did the control group. An edge of 5% planted in the real prices was found, so the engine can see one.
+
+**Trade-offs.** The later periods were partly read by an earlier exploratory scan, so only new games can confirm a system. With one season of real prices, an edge under about 3% can't be seen yet.
