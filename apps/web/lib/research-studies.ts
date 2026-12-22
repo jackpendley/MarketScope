@@ -864,6 +864,56 @@ export const MARKET_STUDIES: Study[] = [
     ],
     report: `${REPO}/research/reports/props-discovery.md`,
   },
+  {
+    id: "AG-1",
+    title: "Do prop prices move toward a player model?",
+    question:
+      "A machine-learning model projects receptions and yardage from football data only, trained on 2016–2025. When it disagrees with the market a day before kickoff, does the price move its way?",
+    window: "2026 weeks 1–9, 136 games",
+    status: "discovery claim",
+    primary: generatedPrimary(
+      "AG-1",
+      "Change in the market's probability per unit of disagreement",
+    ),
+    finding:
+      "Yes, but very little: the price closed about 2% of the gap by kickoff. Noise in the early price can create part of that by itself. Measured with different books on each side, the slope was +0.012 (+0.001 to +0.024). Weeks 10 onward will be tested once, after the season.",
+    exploratory: [
+      "The slope was about twice as large when absent teammates had at least 10% of the team's recent targets or carries: +0.037 (+0.007 to +0.071).",
+    ],
+    report: `${REPO}/research/reports/props-model-discovery.md`,
+  },
+  {
+    id: "AG-2",
+    title: "Does the player model know something the prop market doesn't?",
+    question:
+      "Given the market's price an hour before kickoff, does the model's disagreement help predict whether the player goes over the line?",
+    window: "2026 weeks 1–9, 136 games",
+    status: "discovery claim",
+    primary: generatedPrimary(
+      "AG-2",
+      "Weight the model earns beside the market (0 = none, 1 = all)",
+    ),
+    finding:
+      "Yes. About a quarter of its disagreement with the market was real information. The market by itself was still more accurate than the model by itself, so the model is useful only as an adjustment to the price. Weeks 10 onward will be tested once, after the season.",
+    exploratory: [
+      "Receptions (+0.41) and receiving yards (+0.30) carried the result; rushing yards showed nothing.",
+      "Mixing model and market at that weight, positions worth at least 2% returned +7.2% per unit (−1.2% to +15.8%) over 558, nearly all unders. Three cutoffs were tried and zero is inside the interval, so this is a lead. The rule is registered for week 10 onward (AH-1).",
+    ],
+    report: `${REPO}/research/reports/props-model-discovery.md`,
+  },
+  {
+    id: "AG-3",
+    title: "Prop prices that look good to the player model",
+    question:
+      "When the model alone says a prop price is worth at least 5%, is it worth anything at the close?",
+    window: "2026 weeks 1–9, 136 games",
+    status: "no claim",
+    primary: generatedPrimary("AG-3", "Mean value per unit at the close"),
+    finding:
+      "No. The model thought these prices were worth 19% on average; the closing market put them at −3.8%, which is the sportsbooks' margin. It overstates how much it knows.",
+    exploratory: ["Actual results were +3.5% per unit (−2.1% to +9.2%), too wide to say anything."],
+    report: `${REPO}/research/reports/props-model-discovery.md`,
+  },
 ];
 
 const FOOTBALL_REPORTS = `${REPO}/apps/football/reports`;

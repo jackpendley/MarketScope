@@ -1,7 +1,7 @@
 {
-  "registered": 82,
-  "run": 77,
-  "claims": 19,
+  "registered": 83,
+  "run": 80,
+  "claims": 21,
   "claim_ids": [
     "R2w",
     "S1",
@@ -21,16 +21,28 @@
     "AA-D3-1.0",
     "AA-D3-1.5",
     "AC-1",
-    "AE-1"
+    "AE-1",
+    "AG-1",
+    "AG-2"
   ],
   "confirmed": ["S1", "S2", "S3", "S2b", "E2", "D3-0.5", "D3-1.0", "D3-1.5"],
   "not_confirmed": ["MS-057", "C2", "A1", "E2-5"],
-  "awaiting_confirmation": ["AC-1", "AE-1", "R2w", "AA-E2", "AA-D3-0.5", "AA-D3-1.0", "AA-D3-1.5"],
-  "expected_by_chance": 1.9,
+  "awaiting_confirmation": [
+    "AC-1",
+    "AE-1",
+    "AG-1",
+    "AG-2",
+    "R2w",
+    "AA-E2",
+    "AA-D3-0.5",
+    "AA-D3-1.0",
+    "AA-D3-1.5"
+  ],
+  "expected_by_chance": 2.0,
   "alpha_one_sided": 0.025,
   "best_of_all_run": {
-    "median": 2.37,
-    "p95": 3.21
+    "median": 2.38,
+    "p95": 3.22
   },
   "addenda": [
     "A",
@@ -39,6 +51,7 @@
     "AD",
     "AE",
     "AG",
+    "AH",
     "B",
     "C",
     "D",

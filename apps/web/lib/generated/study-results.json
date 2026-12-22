@@ -90,6 +90,45 @@
     "dataset": "props-05d4d3b8c559cb09",
     "report": "reports/props-discovery.md"
   },
+  "AG-1": {
+    "value": 0.018454,
+    "low": 0.009181,
+    "high": 0.028086,
+    "digits": 3,
+    "positions": 2384,
+    "games": 136,
+    "weeks": null,
+    "commit": "4e8d4ae",
+    "dirty": false,
+    "dataset": "props-05d4d3b8c559cb09",
+    "report": "reports/props-model-discovery.md"
+  },
+  "AG-2": {
+    "value": 0.23806,
+    "low": 0.04979,
+    "high": 0.438149,
+    "digits": 3,
+    "positions": 3028,
+    "games": 136,
+    "weeks": null,
+    "commit": "4e8d4ae",
+    "dirty": false,
+    "dataset": "props-05d4d3b8c559cb09",
+    "report": "reports/props-model-discovery.md"
+  },
+  "AG-3": {
+    "value": -0.038113,
+    "low": -0.040759,
+    "high": -0.035519,
+    "digits": 3,
+    "positions": 1578,
+    "games": 136,
+    "weeks": null,
+    "commit": "4e8d4ae",
+    "dirty": false,
+    "dataset": "props-05d4d3b8c559cb09",
+    "report": "reports/props-model-discovery.md"
+  },
   "C1": {
     "value": -0.048705,
     "low": -0.062936,

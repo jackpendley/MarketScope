@@ -547,7 +547,7 @@ Jack's request (2026-12-22): track Wong teasers as real two-leg bets, find the b
 - [x] **MS-102 Teaser tickets:** two-leg tickets that could really have been placed (both legs from one book in one snapshot, before the first kickoff), with each book's published price and push rule.
 - [x] **MS-103 System guide:** what each system does, why it might work and what the evidence says, F10 included.
 - [x] **MS-104 This week's board:** every system's picks for upcoming games, at the best current price, valued against Pinnacle.
-- [ ] **MS-105 Props model** (Addendum AG): a football-only projection tested against prop prices.
+- [x] **MS-105 Props model** (Addendum AG): a football-only projection tested against prop prices. Discovery: prices move slightly toward it and it adds information on results, but its own probabilities lose to the books' margin. The blended rule is registered for week 10 onward (Addendum AH).
 
 ## Out of scope until the core works
 

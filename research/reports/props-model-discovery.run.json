@@ -1,0 +1,182 @@
+{
+  "corrections": [],
+  "frozen_sha256": "421965da2569d9f36a92cc322dc3770c763d0cd2126bc9c97d6d856e11a7760d",
+  "generated_at": "2026-12-22T12:20:44+00:00",
+  "git_commit": "4e8d4ae643fdd3cf96d3b325b35efe0e987e9bc4",
+  "git_dirty": false,
+  "inputs": [
+    {
+      "dataset_id": "props-05d4d3b8c559cb09",
+      "fixtures": 136,
+      "kind": "prop histories"
+    },
+    {
+      "kind": "stats_player_week_2016.parquet",
+      "sha256": "cc263553686af69d52d848cff6c95180c9cce922fcec7f790c9094ec303f6ade"
+    },
+    {
+      "kind": "snap_counts_2016.parquet",
+      "sha256": "02fbeb10dd1369d858ac460ef67b0a2e9a4da689e24149d81dec57863f975198"
+    },
+    {
+      "kind": "injuries_2016.parquet",
+      "sha256": "0f771af175147ec1f782aafdc0561e2601f7d843494c533a43d2951115b8495c"
+    },
+    {
+      "kind": "stats_player_week_2017.parquet",
+      "sha256": "41a4ff8af59d69ccc0b5ac4594c391f938224ef7efb773ca2452f1552866e71d"
+    },
+    {
+      "kind": "snap_counts_2017.parquet",
+      "sha256": "46805183af6d987bac7292a84d787343bd10d5323fba96e9ce624cfe9c085dc5"
+    },
+    {
+      "kind": "injuries_2017.parquet",
+      "sha256": "1838af2b2ff29eb5a0cf8da54a672ebc5835a0f430a0067528d675ea5f5c0a40"
+    },
+    {
+      "kind": "stats_player_week_2018.parquet",
+      "sha256": "be670231105e534df87651b8011b167a0a1c5dcf0c00d008ae771abc3f48dc11"
+    },
+    {
+      "kind": "snap_counts_2018.parquet",
+      "sha256": "db5ab19bb95e290ce38cd73c40795b15ecf9b01cbc90b6f339f8010c51c1d506"
+    },
+    {
+      "kind": "injuries_2018.parquet",
+      "sha256": "2ab4c15d0ce8e3afc57fb147d978076cfef848eec0a02f8da14c39b4a4a6db9b"
+    },
+    {
+      "kind": "stats_player_week_2019.parquet",
+      "sha256": "0fd27d9259da11a9469d278ad28b19ca30752986ccd955898f1cd72fd8d59e32"
+    },
+    {
+      "kind": "snap_counts_2019.parquet",
+      "sha256": "ef9068cc9eebaf01fa78c783a29cc1658a32b35fd7226e98146aa178e13aedc2"
+    },
+    {
+      "kind": "injuries_2019.parquet",
+      "sha256": "b03af1ed05bd6327bb01ce9f12d91ce7eb01ddf605c5755f0643fcfe8702efb4"
+    },
+    {
+      "kind": "stats_player_week_2020.parquet",
+      "sha256": "8080b8f3ae9448efe9bdd2eb4d68cfedaf8603882d6823edce84ab5a8b52ef4c"
+    },
+    {
+      "kind": "snap_counts_2020.parquet",
+      "sha256": "0dee77ab7595cbef05ce6239f04e7a97c56955e5a9b376dcccf58324f4dd8abc"
+    },
+    {
+      "kind": "injuries_2020.parquet",
+      "sha256": "fc8d9c2af770a1af11182a8a3203e8ead780bfb1c08874694f2a7a07b2a1f454"
+    },
+    {
+      "kind": "stats_player_week_2021.parquet",
+      "sha256": "e271f6c83b2721412fd652616df17c71f3f2f0201339307f812e852c3dc57eb8"
+    },
+    {
+      "kind": "snap_counts_2021.parquet",
+      "sha256": "1f6ab4c26a7d394c857652234dd39acd4088ffd92cfcf3f91ce03f4dc9fcaa2a"
+    },
+    {
+      "kind": "injuries_2021.parquet",
+      "sha256": "14729f0b5debda57df4fce30465a1dd7a34509472669ea01900dbe611b5f9cd7"
+    },
+    {
+      "kind": "stats_player_week_2022.parquet",
+      "sha256": "b31f6543a42684aa7f83d45ca95a251b155fcf7866fbb1b3c82809cac32c7069"
+    },
+    {
+      "kind": "snap_counts_2022.parquet",
+      "sha256": "3cfde83eb6d859e3477aba4238fa2fb8e0592a5fc5ab8b26128fce085d4b7fea"
+    },
+    {
+      "kind": "injuries_2022.parquet",
+      "sha256": "e25a1bd89d5a0c8ac384beef9a08b18de73e4b2e9457e43b4cad7c696ae469a7"
+    },
+    {
+      "kind": "stats_player_week_2023.parquet",
+      "sha256": "634301a0b960bce2f4f3b182fdc798c81f2ec1d1e1143fc8f5febf7248808821"
+    },
+    {
+      "kind": "snap_counts_2023.parquet",
+      "sha256": "97873cab365dfb39286bc1de3ac772fa4b51f09cce52ae5f8317e006cc007f62"
+    },
+    {
+      "kind": "injuries_2023.parquet",
+      "sha256": "5d8d881aabd613c3172231b33ac0b4397b3f383498f5e4509c31f3c77c3402a3"
+    },
+    {
+      "kind": "stats_player_week_2024.parquet",
+      "sha256": "72747f9277abd2cd3d4b3a172ba389d5eebcdc74727159ba7c16bd220767cf6a"
+    },
+    {
+      "kind": "snap_counts_2024.parquet",
+      "sha256": "9ec66a0c755939b329d4eba3f90e716bb874b5a6544f325ba220f003991ff99f"
+    },
+    {
+      "kind": "injuries_2024.parquet",
+      "sha256": "7ebabbba930a70bc7e4d257c7c41ca8708f147a4cdd4100956abcfbaf70f7fc1"
+    },
+    {
+      "kind": "stats_player_week_2025.parquet",
+      "sha256": "dc8496041f45d10b929686e09d294426a682071aca674492c4aa8985d8773be3"
+    },
+    {
+      "kind": "snap_counts_2025.parquet",
+      "sha256": "47220218fecda7af7ee5b0272a8ecce7c1bfb1f4e1f0a2c8c90047571728ce20"
+    },
+    {
+      "kind": "injuries_2025.parquet",
+      "sha256": "c7637c2f6347194426a8582a984aac82a6bf8ab06af72cdd96666a2e0733ab24"
+    },
+    {
+      "kind": "stats_player_week_2026.parquet",
+      "sha256": "47f98512cbff01f3360a047150617a9159f849ba0bce7033ea18c44105cc73dc"
+    }
+  ],
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "phase": "discovery",
+  "python": "3.11.6",
+  "results": {
+    "AG-1": {
+      "games": 136,
+      "high": 0.028086087261721373,
+      "holm": true,
+      "low": 0.009180612780543211,
+      "n": 2384,
+      "p": 0.0004,
+      "value": 0.018454350811637314,
+      "verdict": "passes discovery"
+    },
+    "AG-2": {
+      "games": 136,
+      "high": 0.4381491629706418,
+      "holm": true,
+      "low": 0.04979013663005185,
+      "n": 3028,
+      "p": 0.0156,
+      "value": 0.23805993716936774,
+      "verdict": "passes discovery"
+    },
+    "AG-3": {
+      "games": 136,
+      "high": -0.03551891514409933,
+      "holm": true,
+      "low": -0.04075913378261375,
+      "n": 1578,
+      "p": 0.0,
+      "value": -0.038112978293686366,
+      "verdict": "fails discovery (the interval lies below 0)"
+    }
+  },
+  "study": "MS-105 player projections against props"
+}

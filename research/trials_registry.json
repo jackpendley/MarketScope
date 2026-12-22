@@ -941,10 +941,10 @@
       "name": "Prop prices move toward a football-only projection between 24 hours and kickoff",
       "kind": "primary",
       "phase": "discovery",
-      "run": false,
-      "claim": false,
-      "confirmation": "none",
-      "note": "Registered 2026-12-22, before any projection was compared with a price."
+      "run": true,
+      "claim": true,
+      "confirmation": "pending",
+      "note": "Discovery slope +0.018 (+0.009 to +0.028), 2,384 props. With gap and move taken from different books: +0.012 (+0.001 to +0.024)."
     },
     {
       "id": "AG-2",
@@ -953,10 +953,10 @@
       "name": "A football-only projection adds information on prop results beyond the market's price",
       "kind": "primary",
       "phase": "discovery",
-      "run": false,
-      "claim": false,
-      "confirmation": "none",
-      "note": "Registered 2026-12-22, before any projection was compared with a price."
+      "run": true,
+      "claim": true,
+      "confirmation": "pending",
+      "note": "Discovery b +0.238 (+0.050 to +0.438), 3,028 props. The market alone is still more accurate than the projection alone."
     },
     {
       "id": "AG-3",
@@ -965,10 +965,22 @@
       "name": "Value at the close of props worth at least 5% at the projection's probability",
       "kind": "primary",
       "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Discovery −3.81% (−4.08% to −3.55%), 1,877 bets: the book's margin is far larger than what the projection knows."
+    },
+    {
+      "id": "AH-1",
+      "addendum": "AH",
+      "milestone": "MS-105",
+      "name": "Profit on props worth at least 2% at the blend of projection and market",
+      "kind": "primary",
+      "phase": "confirmation",
       "run": false,
       "claim": false,
       "confirmation": "none",
-      "note": "Registered 2026-12-22, before any projection was compared with a price."
+      "note": "Registered 2026-12-22 after AG's discovery on weeks 1–9 and before any later prop price was downloaded."
     }
   ],
   "best_of": [
