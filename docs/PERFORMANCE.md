@@ -79,6 +79,15 @@ The hangs were a driver problem, not slow queries (ADR-110). The review also fou
 
 Queries over 1 s are now logged as `db.slow_query` in the Vercel logs.
 
+**Pages (signed in, from a browser, after MS-099):** two passes over 17 addresses all returned 200. Most took 130–420 ms; portfolio took 535 and 661 ms. Before MS-097, 16 requests in 55 minutes hung until the 300 s limit.
+
+**Browser JavaScript (MS-100), compressed, beyond what every page loads:** ratings, matchups, odds and teams 21 KB each; systems 128 KB; portfolio 140 KB; game history 166 KB, now 135 KB.
+
+- The largest file is the chart library (109 KB), already loaded only on those last three. Their charts are the first thing on the page, so loading them later would delay them and save nothing. Portfolio finishes loading in 0.47 s.
+- Game history shipped zod without using it. `"sideEffects": false` in `packages/shared` lets the bundler drop it.
+
+**Job writes (MS-101):** `rating_snapshots` had 649,312 rows inserted over its life to hold 50,592, and `season_projections` 435,296 to hold 20,352: about 1.2 GB of write-ahead log for 40 MB of tables. The jobs now write only the seasons that changed (ADR-112).
+
 ## Findings and fixes
 
 1. **Index null ordering must match the query (migration 0006).**

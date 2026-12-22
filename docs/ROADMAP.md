@@ -536,8 +536,8 @@ Jack's decisions: five tabs (Odds, Matchups, Ratings, Portfolio, Research) with 
 - [x] **MS-097 Stop the hangs** (ADR-110): node-postgres in the web app, time limits, error pages, a 503 when the session check fails, and no session tokens in logs.
 - [x] **MS-098 Cut wasted work** (ADR-110 amendment): no link prefetching, index lookups for the ratings version, weeks and freshness, cached `/data` coverage, one session read per page render, loading states.
 - [x] **MS-099 Five tabs** (ADR-111): Odds Board and Line Shop are two views of `/nfl`; old addresses keep working.
-- [ ] **MS-100 Lighter pages:** charts load only where they are shown, if the bundle report confirms it helps.
-- [ ] **MS-101 Lighter jobs:** the ratings and projections jobs write only seasons whose rows changed, compared by content.
+- [x] **MS-100 Lighter pages:** the bundle report showed the chart library already loads only on the pages with charts, so nothing was split further. The validation library no longer reaches the browser (31 KB less on game history).
+- [x] **MS-101 Lighter jobs** (ADR-112): the ratings and projections jobs write only seasons whose rows changed, compared by content.
 
 ## Out of scope until the core works
 

@@ -1,20 +1,28 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-21, after consolidating the parallel sessions (Phases 16–18 closed out, Phase 19 started). **ADR numbering is sequential again:** take the next free number when a PR merges (latest: ADR-106; ADR-104 was never used, a leftover of the old split)._
+_Rewrite this file at the end of every session. Last updated: 2026-12-21, after consolidating the parallel sessions (Phases 16–18 closed out, Phase 19 started). **ADR numbering is sequential again:** take the next free number when a PR merges (latest: ADR-121, with 113–119 free; ADR-104 was never used, a leftover of the old split)._
 
 ## Sessions and ownership (2026-12-21)
 
 Jack ran four sessions at once on 2026-12-21; they were consolidated so that every result is merged and every follow-up is written here or in the ROADMAP. At consolidation: 0 open PRs, every merged branch deleted; the only active branch is Phase 19's.
 
-| Line of work                                                        | Status                                  | Open items                                                                                                         |
-| ------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Ratings, live pipeline and forward tests (Phase 16)                 | continues                               | ratings-v1.2 gate 2 (40 forward games); MS-068 forward test; MS-062 source leads; the Christmas multi-window check |
-| Phase 19: every Arizona book, line shopping, +EV tests (MS-090–096) | continues (worktree `MarketScope-ev`)   | MS-091 onward (ROADMAP Phase 19)                                                                                   |
-| Phase 20: stability, speed, five tabs (MS-097–101)                  | continues (worktree `MarketScope-perf`) | MS-100 onward (ROADMAP Phase 20); no migration planned                                                             |
-| Phase 17: quant method layer (MS-069–075)                           | done and closed                         | dated follow-ups below                                                                                             |
-| Phase 18: champion lens (MS-076–078)                                | done and closed                         | 2026 added to MS-077 after the Super Bowl                                                                          |
+| Line of work                                                        | Status                                | Open items                                                                                                         |
+| ------------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Ratings, live pipeline and forward tests (Phase 16)                 | continues                             | ratings-v1.2 gate 2 (40 forward games); MS-068 forward test; MS-062 source leads; the Christmas multi-window check |
+| Phase 19: every Arizona book, line shopping, +EV tests (MS-090–096) | continues (worktree `MarketScope-ev`) | MS-091 onward (ROADMAP Phase 19)                                                                                   |
+| Phase 20: stability, speed, five tabs (MS-097–101)                  | done and closed                       | the play-by-play revision (Known issues)                                                                           |
+| Phase 17: quant method layer (MS-069–075)                           | done and closed                       | dated follow-ups below                                                                                             |
+| Phase 18: champion lens (MS-076–078)                                | done and closed                       | 2026 added to MS-077 after the Super Bowl                                                                          |
 
 ## Current milestone
+
+**Phase 20: stability, speed, five tabs (MS-097–101), done 2026-12-21.**
+
+- **MS-097 (#165, ADR-110):** the hangs came from postgres.js pipelining through Supabase's transaction pooler. The site now uses node-postgres with time limits. After any change to the client, run `pnpm --filter @marketscope/db pool-check` against production; CI has no pooler.
+- **MS-098 (#168):** no link prefetching (`AppLink`, enforced by lint), index lookups for the ratings version and freshness, cached `/data` coverage, loading states.
+- **MS-099 (#170, ADR-111):** five tabs from `lib/navigation.ts`; `/nfl` holds Board and Best price; `/shop` redirects.
+- **MS-100:** charts already load only where they are shown; zod no longer reaches the browser.
+- **MS-101 (ADR-112):** the ratings and projections jobs write only the seasons whose content changed.
 
 **Phase 19 (ROADMAP), started 2026-12-21; MS-090 to MS-095 built.** Our ADRs are 106–109, 120 and 121.
 
@@ -22,6 +30,8 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 - **MS-094 discovery (#169, Addendum AC):** crossed prices met their registered rule (+3.28%, 86 positions), but only 1 of the 6 we could check against our own snapshots showed the same line and price, so the card says inconclusive. Pinnacle leans failed (−0.30%). The soccer rule never bet.
 - **Live Pinnacle (#171, ADR-120, Addendum AD):** a reference only, never in consensus or v1 signals. It lets AD-1 test the crossed-price rule forward on prices we saw ourselves.
 - **MS-095 (#172, ADR-121):** the value finder (`/nfl?view=value`), the bonus calculator (`/portfolio/bonuses`) and the brief on each game page. All three are owner-only and check `currentOwnerId()` themselves.
+- **MS-096 props, discovery (Addendum AE):** crossed prop prices met their rule (+2.87%, 456 positions), but the other retail closes say +0.6% and the bets returned −4.7% (−13.0% to +4.0%), so the card says inconclusive. Unders broke even (−0.2%).
+- **No near-live prices from OddsPapi:** its docs now limit free history to finished games, so the permission email was dropped. Caesars, bet365 and Fanatics stay history-only.
 
 **Phase 18: the champion lens (MS-076–078), done 2026-12-21.**
 
@@ -366,7 +376,6 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 ## Waiting on Jack (parked until he decides)
 
 - **Odds API key as a Vercel secret** for the manual refresh button. Without it most value-finder visits show leads but no stakes. The credit cap stays at 400 until then (475 is approved).
-- **OddsPapi permission email** (drafted; Jack sends it) for near-live Caesars, bet365 and Fanatics.
 - **Paid opener history** (ADR-089, ADR-095): The Odds API, $59–119 for one month, only for Pinnacle openers at a fixed lead time; MS-068 is already confirmed on free 2022–24 openers.
 - **External scheduler** for hourly news and odds runs that GitHub drops (needs a token secret).
 - **Best-price hold on game pages** (MS-074), after its second run.
@@ -374,6 +383,9 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 - **MS-048** live collector and alerts (needs a near-real-time feed), **MS-049** reverse line movement (needs licensed splits), **X API** for reporters' posts (MS-062, only if the free feeds leave a measured gap).
 
 ## Known issues / open decisions
+
+- **nflverse has revised past play-by-play (found 2026-12-21, ADR-112).** Production's ratings rest on October copies kept only in the GitHub Actions cache; losing that cache would change every rating (up to 1.4 points in past seasons). Likely cause: nflfastR 7.0.0 (2026-12-13), whose notes warn against mixing its data with older files, and 2026 probably already uses it. Jack's local copy of the 2012–25 October files, with checksums, is in `backups/pbp-2026-10-18/`. To decide: a durable copy outside the Actions cache, then a new pre-registered version fitted on the new files.
+- **Vercel's free plan limits deployments per day** (hit 2026-12-21): merges then don't reach the site until it resets. Preview builds of every branch push count too.
 
 - **nflverse quirks found:**
   - schedule QB fields are projected starters, not always corrected after the game (ADR-077; use `*_starter_qb_id`)
@@ -404,7 +416,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 **Ongoing:**
 
 1. **Forward evaluation:** ratings-v1.2's gate 2 at 40 forward games; the model-edge paper strategies (positions placed within 12 h only; sized only if confirmed); each news feed's lead over nflverse and its starter accuracy (MS-062).
-2. **Phase 19:** confirm the first collection with Pinnacle stored its quotes at 3 credits and made no signals from them; then the $59 gate and MS-096 (core props).
+2. **Phase 19:** confirm the first collection with Pinnacle stored its quotes at 3 credits and made no signals from them; then MS-096's price check: snapshots of receptions props from the live feed (1 credit a game), compared with OddsPapi's history once the games finish. **The $59 gate is not met:** no strategy is confirmed, and props can be studied free.
 3. **Model cards** as forward-test games accumulate.
 
 **Pre-registration default:** rolling origin 2019–26 (evaluation protocol), season-block intervals, Holm within families, confirmation on weeks 7–18 (standing rule), a power statement in every addendum (ADR-092), and every new test added to `research/trials_registry.json`.
