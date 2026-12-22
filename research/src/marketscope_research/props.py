@@ -71,6 +71,11 @@ class Props:
         ps = [p_over(*x) for b in SHARP if (x := self.pair(key, line, b, t))]
         return float(np.mean(ps)) if ps else None
 
+    def retail_fair(self, key, line: float, t: pd.Timestamp, without: str) -> tuple[float | None, int]:
+        """Post hoc yardstick: P(over) from the other retail books at this line, and how many there were."""
+        ps = [p_over(*x) for b in RETAIL if b != without and (x := self.quoted(key, line, b, t))]
+        return (float(np.mean(ps)) if ps else None), len(ps)
+
     def quoted(self, key, line: float, book: str, t: pd.Timestamp) -> tuple[float, float] | None:
         """Rule 1: both sides active, and the book's own margin is 0% to 15%."""
         x = self.pair(key, line, book, t)
@@ -120,8 +125,12 @@ def crossed(p: Props, kickoff: pd.Timestamp, min_edge: float = MIN_EDGE) -> tupl
                 done.add(side)
                 close = p.fair(key, r["line"], kickoff - EPS)
                 prob = None if close is None else close if side == "over" else 1 - close
+                retail, n = p.retail_fair(key, r["line"], kickoff - EPS, r["book"])
+                rp = None if retail is None else retail if side == "over" else 1 - retail
                 before, after = p.standing(key, r["line"], r["book"], side, t, kickoff)
                 out.append({**r, "value": None if prob is None else prob * r["price"] - 1,
+                            "retail": None if rp is None else rp * r["price"] - 1, "retail_books": n,
+                            "moved": close is not None and close != p.fair(key, r["line"], t),
                             "stood": before, "stands": after})
     return out, errors
 

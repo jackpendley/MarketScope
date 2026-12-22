@@ -47,6 +47,8 @@ def test_crossed_takes_the_best_price_once_and_scores_it_at_the_close():
     assert r["value_d"] == pytest.approx(0.04)
     assert r["value"] == pytest.approx(props.p_over(1.80, 2.04) * 2.08 - 1)
     assert (r["stood"], r["stands"]) == pytest.approx((6, 24))
+    assert r["moved"] and r["retail_books"] == 1
+    assert r["retail"] == pytest.approx(props.p_over(2.06, 1.75) * 2.08 - 1)
 
 
 @pytest.mark.parametrize("retail", [

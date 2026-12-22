@@ -123,6 +123,8 @@ def main() -> None:
     rows += [summary_row(NAMES[k], x) for k, x in d.groupby("book")]
     rows += [summary_row(f"{h} h before", d[d["h"] == h]) for h in props.HORIZONS]
     rows += [summary_row(f"Minimum value {e:.0%}", frame(runs, f"edge {e:.0%}")) for e in THRESHOLDS]
+    other = d.dropna(subset=["retail"])
+    three = other[other["retail_books"] >= 3]
     parts += ["## AE-1: crossed prop prices", "",
               f"**Result:** {verdicts['AE-1']}. Mean value at the close {pct(b)} over {len(scored)} positions in "
               f"{scored['event_id'].nunique()} games.", "",
@@ -132,6 +134,11 @@ def main() -> None:
               f"- **How long prices stood:** median {d['stood'].median():.1f} hours before the decision and "
               f"{d['stands'].median():.1f} hours after it.",
               f"- **Actual results, never a claim:** {pct(real)} per unit over {len(known)} graded positions.",
+              f"- **Did the sharp price just stand still? (post hoc)** No: it had changed by the close for "
+              f"{int(scored['moved'].sum())} of {len(scored)} positions, worth {pct(boot(scored[scored['moved']]))}.",
+              f"- **What the other retail books said at the close (post hoc):** {pct(boot(other.assign(value=other['retail'])))} "
+              f"over {len(other)} positions; {pct(boot(three.assign(value=three['retail'])))} over the {len(three)} with at "
+              "least three other books.",
               f"- **Noise found:** {100 * float((scored['value'] - scored['value_d']).std()):.1f}% per position from "
               "decision to close.", ""]
 
