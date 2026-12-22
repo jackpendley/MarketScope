@@ -2765,3 +2765,18 @@ Reproduced against production with constant `SELECT`s, a query without parameter
 - **Research pages stay separate** under one section bar. Nothing was rewritten.
 
 **Consequences.** MS-095's owner-only view goes in as a third odds view, with its own `currentOwnerId()` check (ADR-108). The section bar is outside `<main>`, so "Skip to main content" skips it too.
+
+## ADR-112 — The ratings and projections jobs write only the seasons that changed (MS-101) (2026-12-21)
+
+**Context.** Each run rebuilt every season since 2016 and rewrote all of it, several times a day, although usually only the current season had changed. It was the largest load by total time on a small database that also serves the site.
+
+**Decision.** The jobs still rebuild every season. Before writing, `_replace_changed_seasons` (`store.py`) reads the stored rows and rewrites only the seasons whose content differs.
+
+- **By content, never by cause.** Asking "did the parameters change?" would miss a corrected input or changed code and leave stale rows. Comparing rows can't.
+- **Numbers within 1e-9 count as equal.** Rebuilding finished seasons on another CPU moves ratings by up to 1e-13. A rank can still flip on a tie; that season is then rewritten.
+- **As before:** one transaction, seasons outside the built range are kept (the 2003–15 archive), and a season inside the range that is no longer built is deleted.
+
+**Consequences.**
+
+- `computed_at` is now when a season's rows last changed, so "Updated" on the ratings pages is the last time the numbers changed. `rows_upserted` on `/data` is the rows really written.
+- **Found while testing: nflverse has revised past play-by-play.** Files downloaded today have different EPA for nearly every play since 2012 (mean change 0.15–0.21 per play in the four seasons measured, correlation about 0.99) from those downloaded on 2026-10-18. Projections built from today's files differ from production's in every past season, by up to 1.4 points of team strength. Production still uses the October files because the Actions cache (`football-v3-…`) keeps them, and the frozen parameters were fit on them. If that cache were lost, the next run would change every rating with no code change. Whether to pin the files or adopt the revision is a ratings decision, not made here.

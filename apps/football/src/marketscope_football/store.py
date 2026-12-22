@@ -6,6 +6,7 @@ from datetime import datetime
 
 import pandas as pd
 import psycopg
+from psycopg.types.json import Jsonb
 
 from .linker import LinkResult
 
@@ -290,23 +291,66 @@ RATING_COLUMNS = [
 ]
 
 
-def replace_rating_snapshots(conn: psycopg.Connection, frame: pd.DataFrame, model_version: str) -> int:
-    """Replace one model version's snapshots for the seasons the frame covers. Filtered snapshots are
-    deterministic given the data, so a rebuild rewrites identical history and adds the new weeks.
-    Seasons outside the frame are kept: the daily rebuild (2016+) leaves the 2003-15 archive alone
-    (MS-076c)."""
-    def clean(v):
-        if v is None or v is pd.NA or (isinstance(v, float) and v != v):
-            return None
-        return v.item() if hasattr(v, "item") else v
+# Two numbers this close are the same value: rebuilding a finished season on another CPU moves ratings by
+# up to 1e-13. The same precision as the job keys' digests.
+SAME_WITHIN = 1e-9
 
+
+def _same(a, b) -> bool:
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(map(_same, a, b))
+    if isinstance(a, float) and isinstance(b, (int, float)) or isinstance(b, float) and isinstance(a, int):
+        return abs(a - b) <= SAME_WITHIN
+    return a == b
+
+
+def _replace_changed_seasons(conn: psycopg.Connection, table: str, columns: list[str], rows: list[list],
+                             model_version: str) -> int:
+    """Make `table` hold exactly `rows` for the model version and the seasons they cover, writing only the
+    seasons whose content differs from what is stored (MS-101): most runs change one season of eleven, and
+    rewriting the rest was the database's largest load. Decided by comparing content, never by why it
+    might have changed, so a corrected input or changed code can't leave stale rows. Runs inside the
+    caller's transaction. A season between the first and last covered that has no rows any more is deleted;
+    seasons outside that range are kept. Returns the rows written."""
+    si, wi, ti = (columns.index(c) for c in ("season", "week", "team"))
+    new: dict[int, dict] = {}
+    for r in rows:
+        new.setdefault(r[si], {})[(r[wi], r[ti])] = r
+    span = (model_version, min(new), max(new))
+    stored: dict[int, dict] = {}
+    for r in conn.execute(f"SELECT {', '.join(columns)} FROM {table} WHERE model_version = %s "
+                          "AND season BETWEEN %s AND %s", span):
+        stored.setdefault(r[si], {})[(r[wi], r[ti])] = r
+
+    def unchanged(season: int) -> bool:
+        a, b = new.get(season, {}), stored.get(season, {})
+        return a.keys() == b.keys() and all(all(map(_same, a[k], b[k])) for k in a)
+
+    changed = [s for s in sorted(new.keys() | stored.keys()) if not unchanged(s)]
+    if not changed:
+        return 0
+    write = [r for s in changed for r in new.get(s, {}).values()]
     with conn.cursor() as cur:
-        cur.execute("DELETE FROM rating_snapshots WHERE model_version = %s AND season BETWEEN %s AND %s",
-                    (model_version, int(frame["season"].min()), int(frame["season"].max())))
-        with cur.copy(f"COPY rating_snapshots ({', '.join(RATING_COLUMNS)}) FROM STDIN") as copy:
-            for r in frame[RATING_COLUMNS].itertuples(index=False):
-                copy.write_row([clean(v) for v in r])
-    return len(frame)
+        cur.execute(f"DELETE FROM {table} WHERE model_version = %s AND season = ANY(%s)", (model_version, changed))
+        with cur.copy(f"COPY {table} ({', '.join(columns)}) FROM STDIN") as copy:
+            for r in write:
+                copy.write_row([Jsonb(v) if isinstance(v, list) else v for v in r])
+    return len(write)
+
+
+def _plain(v):
+    """A value as the database returns it: Python numbers, and None for missing."""
+    if v is None or v is pd.NA or (isinstance(v, float) and v != v):
+        return None
+    return v.item() if hasattr(v, "item") else v
+
+
+def replace_rating_snapshots(conn: psycopg.Connection, frame: pd.DataFrame, model_version: str) -> int:
+    """Replace one model version's snapshots for the seasons the frame covers, writing only the seasons
+    that changed. Returns the rows written. Seasons outside the frame are kept: the daily rebuild (2016+)
+    leaves the 2003-15 archive alone (MS-076c)."""
+    rows = [[_plain(v) for v in r] for r in frame[RATING_COLUMNS].itertuples(index=False)]
+    return _replace_changed_seasons(conn, "rating_snapshots", RATING_COLUMNS, rows, model_version)
 
 
 PROJECTION_COLUMNS = ["model_version", "season", "week", "team", "sims", "games_played", "strength", "mean_wins",
@@ -314,20 +358,13 @@ PROJECTION_COLUMNS = ["model_version", "season", "week", "team", "sims", "games_
 
 
 def replace_season_projections(conn: psycopg.Connection, frame: pd.DataFrame, model_version: str) -> int:
-    """Replace one model version's season projections for the seasons the frame covers (deterministic
-    given the data and seeds, so a rebuild rewrites identical history and adds the new weeks). Seasons
-    outside the frame are kept: the daily rebuild (2016+) leaves the 2003-15 archive alone (MS-076d)."""
-    import json as _json
-
-    with conn.cursor() as cur:
-        cur.execute("DELETE FROM season_projections WHERE model_version = %s AND season BETWEEN %s AND %s",
-                    (model_version, int(frame["season"].min()), int(frame["season"].max())))
-        with cur.copy(f"COPY season_projections ({', '.join(PROJECTION_COLUMNS)}) FROM STDIN") as copy:
-            for r in frame.assign(model_version=model_version)[PROJECTION_COLUMNS].itertuples(index=False):
-                row = [v.item() if hasattr(v, "item") else v for v in r]
-                row[PROJECTION_COLUMNS.index("win_dist")] = _json.dumps([float(x) for x in r.win_dist])
-                copy.write_row(row)
-    return len(frame)
+    """Replace one model version's season projections for the seasons the frame covers, writing only the
+    seasons that changed. The simulations are seeded by season and week, so the same inputs give the same
+    odds. Returns the rows written. Seasons outside the frame are kept: the daily rebuild (2016+) leaves
+    the 2003-15 archive alone (MS-076d)."""
+    rows = [[[float(x) for x in v] if c == "win_dist" else _plain(v) for c, v in zip(PROJECTION_COLUMNS, r)]
+            for r in frame.assign(model_version=model_version)[PROJECTION_COLUMNS].itertuples(index=False)]
+    return _replace_changed_seasons(conn, "season_projections", PROJECTION_COLUMNS, rows, model_version)
 
 
 PROVENANCE_KEYS = ("params_sha256", "feature_schema_sha256", "code_sha", "input_sha256")

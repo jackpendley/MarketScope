@@ -86,6 +86,11 @@ def run_job(key: str, dataset: str, version: str, work: Callable[[psycopg.Connec
             raise
 
 
+def _wrote(n: int, frame: pd.DataFrame, what: str) -> tuple[int, str]:
+    """Rows written of those built: seasons that came out the same as stored are left alone (MS-101)."""
+    return n, f"wrote {n} of {len(frame)} {what} (seasons that changed)"
+
+
 def ingest_schedules(seasons: list[int], dry_run: bool, job_key: str | None) -> None:
     teams = nfl.load_teams().to_pandas()
     schedules = nfl.load_schedules(seasons).to_pandas()
@@ -361,8 +366,7 @@ def ingest_ratings(dry_run: bool, job_key: str | None) -> None:
         suffix = "" if version == "ratings-v1" else f":{version}"
         run_job((job_key + suffix if job_key else None) or f"ratings:{_today()}:{digest}{suffix}", "ratings",
                 f"{version} sha:{digest}",
-                lambda conn, frame=frame, v=version: (replace_rating_snapshots(conn, frame, v),
-                                                      f"wrote {len(frame)} snapshots"))
+                lambda conn, frame=frame, v=version: _wrote(replace_rating_snapshots(conn, frame, v), frame, "snapshots"))
 
 
 def ingest_ratings_archive(dry_run: bool, job_key: str | None) -> None:
@@ -387,8 +391,7 @@ def ingest_ratings_archive(dry_run: bool, job_key: str | None) -> None:
         digest = hashlib.sha256(pd.util.hash_pandas_object(archive.round(9).astype(str), index=False).values.tobytes()).hexdigest()[:12]
         run_job((f"{job_key}:{version}" if job_key else None) or f"ratings-archive:{version}:{digest}", "ratings",
                 f"{version} archive sha:{digest}",
-                lambda conn, a=archive, v=version: (replace_rating_snapshots(conn, a, v),
-                                                    f"wrote {len(a)} archive snapshots"))
+                lambda conn, a=archive, v=version: _wrote(replace_rating_snapshots(conn, a, v), a, "archive snapshots"))
 
 
 def ingest_predictions(dry_run: bool, job_key: str | None, horizon_days: int = 8,
@@ -475,7 +478,7 @@ def ingest_projections(dry_run: bool, job_key: str | None, history_sims: int = 2
     digest = hashlib.sha256(pd.util.hash_pandas_object(
         frame.drop(columns=["win_dist"]).round(9).astype(str), index=False).values.tobytes()).hexdigest()[:12]
     run_job(job_key or f"projections:{_today()}:{digest}", "projections", f"{spec.version} sha:{digest}",
-            lambda conn: (replace_season_projections(conn, frame, spec.version), f"wrote {len(frame)} projections"))
+            lambda conn: _wrote(replace_season_projections(conn, frame, spec.version), frame, "projections"))
 
 
 def ingest_projections_archive(dry_run: bool, job_key: str | None, sims: int = 2000) -> None:
@@ -506,7 +509,7 @@ def ingest_projections_archive(dry_run: bool, job_key: str | None, sims: int = 2
     digest = hashlib.sha256(pd.util.hash_pandas_object(
         frame.drop(columns=["win_dist"]).round(9).astype(str), index=False).values.tobytes()).hexdigest()[:12]
     run_job(job_key or f"projections-archive:{digest}", "projections", f"{spec.version} archive sha:{digest}",
-            lambda conn: (replace_season_projections(conn, frame, spec.version), f"wrote {len(frame)} projections"))
+            lambda conn: _wrote(replace_season_projections(conn, frame, spec.version), frame, "projections"))
 
 
 def ingest_model_runs(dry_run: bool, job_key: str | None) -> None:
