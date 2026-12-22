@@ -1,3 +1,4 @@
+import { openSection } from "./nav";
 import { expect, test, type Page } from "@playwright/test";
 
 const gameTables = (page: Page) => page.locator("section[aria-labelledby^='evt-']");
@@ -259,11 +260,7 @@ test.describe("data coverage", () => {
 
 test.describe("research", () => {
   test("lists the pre-registered studies with their status", async ({ page }) => {
-    await page.goto("/nfl");
-    await page
-      .getByRole("navigation", { name: "Primary" })
-      .getByRole("link", { name: "Research" })
-      .click();
+    await openSection(page, "Research");
     await expect(page.getByRole("heading", { name: "Research", level: 1 })).toBeVisible();
     await expect(page.locator("article[aria-labelledby^='study-']")).toHaveCount(37);
     // MS-073 (Addendum Y): a slope card judged against 1, not 0.
@@ -294,11 +291,7 @@ test.describe("research", () => {
 
 test.describe("systems", () => {
   test("shows the Wong-teaser backtest, labeled hypothetical", async ({ page }) => {
-    await page.goto("/nfl");
-    await page
-      .getByRole("navigation", { name: "Primary" })
-      .getByRole("link", { name: "Systems" })
-      .click();
+    await openSection(page, "Research", "Systems");
     await expect(page.getByRole("heading", { name: "Systems", level: 1 })).toBeVisible();
     await expect(page.getByRole("heading", { name: /Wong teasers/ })).toBeVisible();
     await expect(page.getByText("hypothetical", { exact: true }).first()).toBeVisible();
@@ -310,11 +303,7 @@ test.describe("systems", () => {
 
 test.describe("paper portfolio", () => {
   test("charts synthetic positions, filters by source and strategy", async ({ page }) => {
-    await page.goto("/nfl");
-    await page
-      .getByRole("navigation", { name: "Primary" })
-      .getByRole("link", { name: "Portfolio" })
-      .click();
+    await openSection(page, "Portfolio");
     await expect(page.getByRole("heading", { name: "Paper Portfolio", level: 1 })).toBeVisible();
     await expect(page.getByText("Synthetic positions: not real odds or results.")).toBeVisible();
     await expect(page.locator("figure").first().locator(".recharts-line").first()).toBeVisible();
@@ -344,11 +333,7 @@ test.describe("paper portfolio", () => {
 
 test.describe("ml lab", () => {
   test("lists the experiments with their verdicts", async ({ page }) => {
-    await page.goto("/nfl");
-    await page
-      .getByRole("navigation", { name: "Primary" })
-      .getByRole("link", { name: "ML Lab" })
-      .click();
+    await openSection(page, "Research", "ML Lab");
     await expect(page.getByRole("heading", { name: "ML Lab", level: 1 })).toBeVisible();
     await expect(page.locator("article[aria-labelledby^='exp-']")).toHaveCount(4);
     await expect(page.getByRole("article", { name: /MS-036b/ })).toContainText("worse");
@@ -358,11 +343,7 @@ test.describe("ml lab", () => {
 
 test.describe("methods", () => {
   test("the calculator works only on typed numbers", async ({ page }) => {
-    await page.goto("/nfl");
-    await page
-      .getByRole("navigation", { name: "Primary" })
-      .getByRole("link", { name: "Methods" })
-      .click();
+    await openSection(page, "Research", "Methods");
     await expect(page.getByRole("heading", { name: "Methods", level: 1 })).toBeVisible();
     await expect(page.getByText("Educational calculator, not advice.")).toBeVisible();
     // The note's −125/+105 example: a 4.34% margin.
@@ -377,4 +358,18 @@ test.describe("methods", () => {
     await page.getByLabel("Edge per unit (%)").fill("5");
     await expect(page.getByText(/About 1,968 independent/)).toBeVisible();
   });
+});
+
+test("links don't load their pages until they are clicked", async ({ page }) => {
+  // Prefetching every visible link made one page view hundreds of requests (ADR-110).
+  const prefetched: string[] = [];
+  page.on("request", (r) => {
+    if (r.headers()["next-router-prefetch"]) prefetched.push(new URL(r.url()).pathname);
+  });
+  for (const path of ["/players", "/ratings"]) {
+    await page.goto(path, { waitUntil: "networkidle" });
+    await page.mouse.wheel(0, 2000);
+    await page.waitForLoadState("networkidle");
+  }
+  expect(prefetched).toEqual([]);
 });

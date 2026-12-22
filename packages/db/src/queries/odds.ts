@@ -202,6 +202,17 @@ export async function recentRuns(db: Database, limit: number): Promise<RunSummar
     .limit(limit);
 }
 
+/** The newest finished import of any kind: it changes when stored odds do, so it can key a cache. */
+export async function latestImportId(db: Database): Promise<string | null> {
+  const [row] = await db
+    .select({ id: ingestionRuns.id })
+    .from(ingestionRuns)
+    .where(eq(ingestionRuns.status, "completed"))
+    .orderBy(desc(ingestionRuns.startedAt))
+    .limit(1);
+  return row?.id ?? null;
+}
+
 export const MAX_HISTORY_ROWS = 20_000;
 
 export interface HistoryQuery {

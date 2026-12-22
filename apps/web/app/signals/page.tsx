@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/app-link";
 import { connection } from "next/server";
 import { databaseHasSyntheticData, getGame, listSignals, type SignalRow } from "@marketscope/db";
 import { SIGNAL_DEFINITIONS, SIGNAL_TYPES, type SignalType } from "@marketscope/shared";

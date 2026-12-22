@@ -1,3 +1,4 @@
+import { openSection } from "./nav";
 import { expect, test } from "@playwright/test";
 import { SYNTHETIC_SEASON } from "./synthetic-season";
 
@@ -6,11 +7,7 @@ import { SYNTHETIC_SEASON } from "./synthetic-season";
 
 test.describe("player value", () => {
   test("ranks a position's forecast values and links to the player", async ({ page }) => {
-    await page.goto("/nfl");
-    await page
-      .getByRole("navigation", { name: "Primary" })
-      .getByRole("link", { name: "Players" })
-      .click();
+    await openSection(page, "Ratings", "Players");
     await expect(page.getByRole("heading", { name: "Player value", level: 1 })).toBeVisible();
     const table = page.getByRole("table");
     await expect(table.getByRole("row").nth(1)).toContainText("Synthetic BUF QB 1");

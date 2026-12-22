@@ -120,12 +120,16 @@ const RATING_COLUMNS = sql.raw(`
  * other version (e.g. synthetic).
  */
 export async function ratingVersion(db: Database): Promise<string | null> {
-  const rows = await db.execute<{ model_version: string }>(sql`
-    SELECT model_version FROM rating_snapshots GROUP BY model_version
-    ORDER BY CASE model_version WHEN ${DEFAULT_MODEL_VERSION} THEN 0 WHEN 'ratings-v1' THEN 1 ELSE 2 END,
-             max(computed_at) DESC LIMIT 1
+  // Nearly every football page asks this, so the known versions are one primary-key probe each.
+  // COALESCE stops at the first hit: the full scan runs only when neither exists.
+  const [row] = await db.execute<{ version: string | null }>(sql`
+    SELECT COALESCE(
+      (SELECT model_version FROM rating_snapshots WHERE model_version = ${DEFAULT_MODEL_VERSION} LIMIT 1),
+      (SELECT model_version FROM rating_snapshots WHERE model_version = 'ratings-v1' LIMIT 1),
+      (SELECT model_version FROM rating_snapshots GROUP BY model_version ORDER BY max(computed_at) DESC LIMIT 1)
+    ) AS version
   `);
-  return rows[0]?.model_version ?? null;
+  return row?.version ?? null;
 }
 
 export type Freshness = {
@@ -147,8 +151,11 @@ export async function ratingFreshness(db: Database, version: string): Promise<Fr
     kickoffUtc: string | null;
   }>(sql`
     SELECT
-      (SELECT ${iso("max(computed_at)")} FROM rating_snapshots WHERE model_version = ${version}) AS "ratingsAt",
-      (SELECT ${iso("max(computed_at)")} FROM season_projections WHERE model_version = ${version}) AS "projectionsAt",
+      -- The newest week is part of every rebuild, so its time is the last rebuild's.
+      (SELECT ${iso("computed_at")} FROM rating_snapshots WHERE model_version = ${version}
+       ORDER BY season DESC, week DESC, team DESC LIMIT 1) AS "ratingsAt",
+      (SELECT ${iso("computed_at")} FROM season_projections WHERE model_version = ${version}
+       ORDER BY season DESC, week DESC, team DESC LIMIT 1) AS "projectionsAt",
       g.away_team AS "awayTeam", g.home_team AS "homeTeam", ${iso("g.kickoff_utc")} AS "kickoffUtc"
     FROM (SELECT 1) one
     LEFT JOIN LATERAL (
@@ -168,9 +175,30 @@ export async function ratingFreshness(db: Database, version: string): Promise<Fr
 
 /** Every (season, week) snapshot of a version, oldest first (week 0 = preseason). */
 export async function ratingWeeks(db: Database, version: string): Promise<RatingWeek[]> {
-  const rows = await db.execute<{ season: number; week: number }>(sql`
-    SELECT DISTINCT season, week FROM rating_snapshots WHERE model_version = ${version}
-    ORDER BY season, week
+  return storedWeeks(db, "rating_snapshots", version);
+}
+
+/**
+ * The distinct (season, week) pairs of a version. SELECT DISTINCT would read all 32 teams of every
+ * week; this steps through the primary key from one week straight to the next.
+ */
+export async function storedWeeks(
+  db: Database,
+  table: "rating_snapshots" | "season_projections",
+  version: string,
+): Promise<RatingWeek[]> {
+  const from = sql.raw(table);
+  const rows = await db.execute<RatingWeek & Record<string, unknown>>(sql`
+    WITH RECURSIVE weeks AS (
+      (SELECT season, week FROM ${from} WHERE model_version = ${version} ORDER BY season, week LIMIT 1)
+      UNION ALL
+      SELECT nxt.season, nxt.week FROM weeks CROSS JOIN LATERAL (
+        SELECT season, week FROM ${from}
+        WHERE model_version = ${version} AND (season, week) > (weeks.season, weeks.week)
+        ORDER BY season, week LIMIT 1
+      ) nxt
+    )
+    SELECT season, week FROM weeks ORDER BY season, week
   `);
   return rows.map((r) => ({ season: r.season, week: r.week }));
 }

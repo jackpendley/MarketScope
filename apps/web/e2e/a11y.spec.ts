@@ -7,7 +7,7 @@ import { SYNTHETIC_SEASON, syntheticGameId } from "./synthetic-season";
 // reader checks are manual (docs/ACCESSIBILITY.md).
 const STATIC_PAGES = [
   "/nfl",
-  "/shop",
+  "/nfl?view=price",
   "/account",
   "/replay",
   "/signals",

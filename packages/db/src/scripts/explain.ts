@@ -25,13 +25,19 @@ import {
   matchupsForWeek,
   matchupWeeks,
   observationSummaries,
+  paperSeasons,
+  playerValueBoard,
+  playerValueSeasons,
   projectionsForWeek,
   projectionWeeks,
+  ratingFreshness,
   ratingsForWeek,
   ratingVersion,
   ratingWeeks,
   recentRuns,
+  seasonOutcomes,
   selectionHistory,
+  significantAbsences,
   teamGames,
   teamProjectionHistory,
   teamRatingHistory,
@@ -168,6 +174,7 @@ async function main() {
     const version = await step("ratingVersion (ratings pages)", () => ratingVersion(db));
     if (version) {
       const weeks = await step("ratingWeeks (ratings pages)", () => ratingWeeks(db, version));
+      await step("ratingFreshness (ratings, projections)", () => ratingFreshness(db, version));
       const at = weeks.at(-1);
       if (at) {
         const table = await step("ratingsForWeek (ratings table)", () =>
@@ -190,7 +197,17 @@ async function main() {
       if (cur) {
         await step("matchupsForWeek (matchups page)", () =>
           matchupsForWeek(db, { version, ...cur }),
+        ).then((games) =>
+          step("significantAbsences (matchups page)", () =>
+            significantAbsences(
+              db,
+              games.flatMap((g) =>
+                g.estimate ? [{ gameId: g.gameId, version: g.estimate.version }] : [],
+              ),
+            ),
+          ),
         );
+        await step("seasonOutcomes (ratings pages)", () => seasonOutcomes(db, cur.season));
       }
       await step("forwardTest (model scorecard)", () => forwardTest(db, version));
       const pweeks = await step("projectionWeeks (projections week picker)", () =>
@@ -209,6 +226,15 @@ async function main() {
         }
       }
     }
+
+    const valued = await step("playerValueSeasons (players)", () =>
+      playerValueSeasons(db, "season"),
+    );
+    if (valued[0])
+      await step("playerValueBoard (players)", () =>
+        playerValueBoard(db, { kind: "season", season: valued[0]!, group: "QB" }),
+      );
+    await step("paperSeasons (portfolio)", () => paperSeasons(db));
 
     const results: {
       name: string;

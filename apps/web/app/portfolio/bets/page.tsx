@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/app-link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { listGamesBetween, listUserBets, listUserBooks } from "@marketscope/db";
