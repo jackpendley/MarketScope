@@ -2615,6 +2615,7 @@ At that rate most kickoff windows would get no post-inactives estimate: Monday n
 - **Old prices show no stake.** Past 30 minutes the page says to recheck.
 - **The evidence comes first:** the warning that the rule is unproven sits above the results.
 - **The bonus calculator (`/portfolio/bonuses`)** is arithmetic, not a forecast: it hedges a bonus bet, a refunded first bet or a profit boost at another of Jack's books, at the same exact line, so the profit is the same whoever wins. Books without live prices (bet365, Fanatics, Caesars) take typed prices.
+- **The game brief** on `/nfl/games/[id]` gathers what the site already knows about one game: value at My books, line movement since we first saw it, the model estimate, absences, the forecast, system positions and logged bets. It adds no new claims, and it streams in separately so other accounts don't wait for it.
 
 **Consequences.** With snapshots about six hours apart, most visits will show leads to check and no stakes. A manual refresh fixes that, but needs the Odds API key as a hosting secret, which Jack must approve.
 
