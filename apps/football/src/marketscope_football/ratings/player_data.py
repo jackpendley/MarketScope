@@ -7,6 +7,8 @@ kept as "pfr:<id>", as the snap counts are). Teams use the franchise codes of nf
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import nflreadpy as nfl
 import numpy as np
 import pandas as pd
@@ -278,3 +280,100 @@ def draft_and_birth(refresh: bool = False) -> pd.DataFrame:
         nfl.load_players().select("gsis_id", "draft_year", "draft_pick", "birth_date").drop_nulls("gsis_id") \
             .write_parquet(path)
     return pd.read_parquet(path)
+
+
+# ---------- MS-113 (design_ms113.py) ----------
+
+OL_SLOTS = ("LT", "LG", "C", "RG", "RT")
+SLOTS = OL_SLOTS + ("TE", "FB", "LDE", "RDE", "LOLB", "ROLB")
+
+
+def depth_slots(seasons: list[int], refresh: bool | set[int] = False) -> pd.DataFrame:
+    """Depth-chart slots for linemen, tight ends, fullbacks and listed edge sides: season, week (weekly charts,
+    2016-24), dt (timestamped charts, 2025+; NaT before), team, player, slot, rank (1 = starter)."""
+    def fetch(s):
+        d = nfl.load_depth_charts([s]).to_pandas()
+        if "depth_position" in d:  # weekly charts
+            d = d[d["depth_position"].isin(SLOTS) & d["week"].notna()]
+            return pd.DataFrame({"season": s, "week": d["week"].astype(int), "dt": pd.NaT,
+                                 "team": d["club_code"].map(_fr), "player": d["gsis_id"],
+                                 "slot": d["depth_position"],
+                                 "rank": pd.to_numeric(d["depth_team"], errors="coerce")}).dropna(subset=["player"])
+        d = d[d["pos_abb"].isin(SLOTS)]
+        return pd.DataFrame({"season": s, "week": np.nan, "dt": pd.to_datetime(d["dt"], utc=True),
+                             "team": d["team"].map(_fr), "player": d["gsis_id"], "slot": d["pos_abb"],
+                             "rank": pd.to_numeric(d["pos_rank"], errors="coerce")}).dropna(subset=["player"])
+    return per_season("depth_slots", seasons, fetch, refresh)
+
+
+def pbp_direction(seasons: list[int], refresh: bool | set[int] = False) -> pd.DataFrame:
+    """Per play (full nflverse play-by-play): run_location (left/middle/right), run_gap (end/tackle/guard) and the
+    defenders credited with a sack, half sacks and QB hits (the cached play-by-play keeps none of these)."""
+    cols = ["run_location", "run_gap", "sack_player_id", "half_sack_1_player_id", "half_sack_2_player_id",
+            "qb_hit_1_player_id", "qb_hit_2_player_id"]
+
+    def fetch(s):
+        d = nfl.load_pbp([s])
+        return d.select("game_id", "play_id", *[c for c in cols if c in d.columns]).to_pandas()
+    return per_season("pbp_direction", seasons, fetch, refresh)
+
+
+# NFL Big Data Bowl (Kaggle; ADR-129): Jack's local download, never committed or republished. Non-commercial use only;
+# values derived from it are marked in data_licenses.NONCOMMERCIAL_DERIVED.
+BDB_DIR = Path(__file__).resolve().parents[5] / "fixtures" / "bdb" / "local"
+BDB_2021_COLUMNS = ["gameId", "playId", "nflId", "pff_role", "pff_positionLinedUp", "pff_hitAllowed",
+                    "pff_hurryAllowed", "pff_sackAllowed", "pff_beatenByDefender", "pff_nflIdBlockedPlayer",
+                    "pff_blockType"]
+BDB_2022_COLUMNS = ["gameId", "playId", "nflId", "wasRunningRoute", "routeRan", "pressureAllowedAsBlocker",
+                    "timeToPressureAllowedAsBlocker", "blockedPlayerNFLId1", "blockedPlayerNFLId2",
+                    "blockedPlayerNFLId3", "pff_defensiveCoverageAssignment",
+                    "pff_primaryDefensiveCoverageMatchupNflId"]
+
+
+def _bdb_file(edition: str, name: str) -> Path:
+    path = BDB_DIR / edition / name
+    if not path.exists():
+        raise FileNotFoundError(f"{path} is missing: download the NFL Big Data Bowl {edition} data from Kaggle "
+                                f"(after accepting the competition rules) and unzip it into {BDB_DIR / edition}")
+    return path
+
+
+def _bdb_keys(edition: str, season: int) -> tuple[pd.DataFrame, pd.Series]:
+    """nflverse game_id per BDB gameId, and gsis id per nflId (nflverse players table)."""
+    g = pd.read_csv(_bdb_file(edition, "games.csv"))
+    games = pd.DataFrame({"gameId": g["gameId"], "game_id": [
+        f"{season}_{int(w):02d}_{_fr(a)}_{_fr(h)}" for w, a, h in zip(g["week"], g["visitorTeamAbbr"],
+                                                                       g["homeTeamAbbr"])]})
+    players = nfl.load_players().select("nfl_id", "gsis_id").drop_nulls().to_pandas()
+    gsis = players.assign(nfl_id=pd.to_numeric(players["nfl_id"], errors="coerce")).dropna() \
+        .drop_duplicates("nfl_id").set_index("nfl_id")["gsis_id"]
+    return games, gsis
+
+
+def _bdb_frame(edition: str, season: int, name: str, columns: list[str], ids: dict[str, str]) -> pd.DataFrame:
+    """The edition's file with nflverse game_id and play_id, and each nflId column in `ids` mapped to a gsis id
+    under its new name."""
+    d = pd.read_csv(_bdb_file(edition, name), low_memory=False)
+    missing = [c for c in columns if c not in d.columns]
+    if missing:
+        raise ValueError(f"BDB {edition} {name} lacks {missing}: check the edition's data dictionary")
+    games, gsis = _bdb_keys(edition, season)
+    d = d[columns].merge(games, on="gameId", how="left")
+    for src, dst in ids.items():
+        d[dst] = pd.to_numeric(d[src], errors="coerce").map(gsis)
+    return d.drop(columns=list(ids)).rename(columns={"playId": "play_id"})
+
+
+def bdb_2021_blocking() -> pd.DataFrame:
+    """BDB 2023 edition (2021 weeks 1-8, pass plays): PFF scouting per player-play, with game_id (nflverse),
+    play_id, player (gsis), role, alignment, hit/hurry/sack allowed, beaten, the blocked player and block type."""
+    return _bdb_frame("2023", 2021, "pffScoutingData.csv", BDB_2021_COLUMNS,
+                      {"nflId": "player", "pff_nflIdBlockedPlayer": "blocked_player"})
+
+
+def bdb_2022_player_play() -> pd.DataFrame:
+    """BDB 2025 edition (2022 weeks 1-9, all plays): per player-play route/block flags, pressure allowed as a
+    blocker, blocked players and coverage assignments, with game_id (nflverse), play_id and player (gsis)."""
+    return _bdb_frame("2025", 2022, "player_play.csv", BDB_2022_COLUMNS,
+                      {"nflId": "player", "blockedPlayerNFLId1": "blocked_1", "blockedPlayerNFLId2": "blocked_2",
+                       "blockedPlayerNFLId3": "blocked_3", "pff_primaryDefensiveCoverageMatchupNflId": "matchup"})

@@ -155,6 +155,30 @@ License class in code: `apps/football/src/marketscope_football/data_licenses.py`
 | PFF Premium                                             | grades for every position, including OL                                       | all                                     | weekly                            | ~$100/yr                                | personal use                                      | paid gate (closed: OL-b correlates +0.41 with on-field plus-minus) |
 | FantasyPoints Data, SIS DataHub, SumerSports, TruMedia  | charting, Total Points, SumerScores                                           | all                                     | varies                            | $200/yr to enterprise; SIS free account | no redistribution                                 | not needed now                                                     |
 
+## Line and blocker data (MS-113, ADR-129; checked 2026-12-22)
+
+**Why it's needed.** A regular starting lineman is on the field for 91% of his team's plays, which leaves about 100 plays a season without him (2020–25 lineups). That is too few for a plus-minus model to separate him from his linemates. MS-113 adds signals that vary _within_ a line, plus charted labels.
+
+| Source                                  | What it adds                                                                                                            | Seasons                                 | Cost                                | License class           | Use                                                                          |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ----------------------------------- | ----------------------- | ---------------------------------------------------------------------------- |
+| nflverse depth charts                   | OL slot (LT/LG/C/RG/RT) for every lineman; TE/FB; edge sides (LDE/RDE, complete from 2025, sparse before)               | 2016–26 (weekly; timestamped from 2025) | free                                | CC-BY                   | slot per play for the directional run model                                  |
+| nflverse play-by-play (full)            | `run_location` (99% of designed runs) and `run_gap` (73%); sack and QB-hit defenders                                    | 2016–26                                 | free                                | CC-BY                   | which linemen a run was aimed at                                             |
+| NFL Big Data Bowl 2023 edition (Kaggle) | PFF charting per player-play on pass plays: role, alignment, hit/hurry/sack allowed, beaten, blocked player, block type | 2021 weeks 1–8                          | free (Kaggle account, accept rules) | noncommercial           | charted pass-protection labels: prior spread and a charted prior for linemen |
+| NFL Big Data Bowl 2025 edition (Kaggle) | per player-play: ran a route or not, route, pressure allowed as a blocker, blocked players, coverage matchups           | 2022 weeks 1–9                          | free (Kaggle account, accept rules) | noncommercial           | tight-end route/block split; pass protection; coverage                       |
+| Pro Bowl rosters (Wikipedia)            | selections (starter, reserve, alternate)                                                                                | 2016–25                                 | free                                | facts (validation only) | widens the All-Pro panel (216 OL selections)                                 |
+| ESPN pass/run-block win rates           | team tables (all 32) and top-10 players                                                                                 | irregular                               | free to read                        | research only, local    | unit-value check only                                                        |
+
+**Big Data Bowl terms.**
+
+- Kaggle's Big Data Bowl rules allow the competition data to be used for non-commercial purposes, including academic research and education. The 2024 data page lists CC BY-NC 4.0.
+- Jack chose (2026-12-22) to use it in the model, not just for validation.
+- ADR-129 records the conditions:
+  - raw files stay in `fixtures/bdb/local/` (gitignored);
+  - derived features are listed in `data_licenses.NONCOMMERCIAL_DERIVED`;
+  - the site stays non-commercial while it shows values derived from them.
+
+**Still not available free:** a downloadable per-lineman pressure or blown-block dataset. PFF, SIS and Sumer charting is paid or view-only, and articles cite single players.
+
 ## Historical openers (MS-068, ADR-089; checked 2026-12-21, free sources re-surveyed 2026-12-21)
 
 No free source gives systematic 2022–25 NFL openers under terms that allow automated collection. Two free sources cover them with Jack's help (2026-12-21): AusSportsBetting's spreadsheet, downloaded by hand, and a one-time ESPN pull he approved (Addendum AA).

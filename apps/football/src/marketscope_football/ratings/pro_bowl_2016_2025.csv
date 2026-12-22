@@ -1,0 +1,1027 @@
+# Pro Bowl selections 2016-2025 seasons (starter, reserve, alternate), parsed from Wikipedia's game pages
+# (https://en.wikipedia.org/wiki/2026_Pro_Bowl_Games etc.) by research_only/pro_bowl_build.py. Facts used
+# only to validate player values (MS-113 R4); never a model input.
+season,conference,position,selection,player,club,gsis_id
+2016,AFC,Quarterback,starter,Tom Brady,New England,00-0019596
+2016,AFC,Quarterback,reserve,Derek Carr,Oakland,00-0031280
+2016,AFC,Quarterback,reserve,Ben Roethlisberger,Pittsburgh,00-0022924
+2016,AFC,Quarterback,alternate,Alex Smith,Kansas City,00-0023436
+2016,AFC,Quarterback,alternate,Andy Dalton,Cincinnati,00-0027973
+2016,AFC,Quarterback,alternate,Philip Rivers,San Diego,00-0022942
+2016,AFC,Running back,starter,Le'Veon Bell,Pittsburgh,00-0030496
+2016,AFC,Running back,reserve,LeSean McCoy,Buffalo,00-0027029
+2016,AFC,Running back,reserve,DeMarco Murray,Tennessee,00-0028009
+2016,AFC,Running back,alternate,Jay Ajayi,Miami,00-0031590
+2016,AFC,Running back,alternate,Melvin Gordon,San Diego,00-0032144
+2016,AFC,Fullback,starter,Kyle Juszczyk,Baltimore,00-0029892
+2016,AFC,Wide receiver,starter,Antonio Brown,Pittsburgh,00-0027793
+2016,AFC,Wide receiver,starter,Amari Cooper,Oakland,00-0031544
+2016,AFC,Wide receiver,reserve,T. Y. Hilton,Indianapolis,00-0029608
+2016,AFC,Wide receiver,reserve,A. J. Green,Cincinnati,00-0027942
+2016,AFC,Wide receiver,alternate,Emmanuel Sanders,Denver,00-0027685
+2016,AFC,Wide receiver,alternate,Jarvis Landry,Miami,00-0031382
+2016,AFC,Wide receiver,alternate,Demaryius Thomas,Denver,00-0027874
+2016,AFC,Tight end,starter,Travis Kelce,Kansas City,00-0030506
+2016,AFC,Tight end,reserve,Delanie Walker,Tennessee,00-0024389
+2016,AFC,Offensive tackle,starter,Donald Penn,Oakland,00-0023894
+2016,AFC,Offensive tackle,starter,Joe Thomas,Cleveland,00-0025390
+2016,AFC,Offensive tackle,reserve,Taylor Lewan,Tennessee,00-0031442
+2016,AFC,Offensive tackle,alternate,Andrew Whitworth,Cincinnati,00-0024270
+2016,AFC,Offensive guard,starter,Kelechi Osemele,Oakland,00-0029259
+2016,AFC,Offensive guard,starter,Marshal Yanda,Baltimore,00-0025473
+2016,AFC,Offensive guard,reserve,David DeCastro,Pittsburgh,00-0029678
+2016,AFC,Offensive guard,alternate,Richie Incognito,Buffalo,00-0023516
+2016,AFC,Center,starter,Rodney Hudson,Oakland,00-0027993
+2016,AFC,Center,reserve,Maurkice Pouncey,Pittsburgh,00-0027870
+2016,AFC,Center,alternate,Jeremy Zuttah,Baltimore,00-0026223
+2016,AFC,Defensive end,starter,Khalil Mack,Oakland,00-0031040
+2016,AFC,Defensive end,starter,Cameron Wake,Miami,00-0023368
+2016,AFC,Defensive end,reserve,Jadeveon Clowney,Houston,00-0031364
+2016,AFC,Defensive end,alternate,Leonard Williams,NY Jets,00-0031933
+2016,AFC,Defensive end,alternate,Carlos Dunlap,Cincinnati,00-0027662
+2016,AFC,Defensive tackle,starter,Ndamukong Suh,Miami,00-0027855
+2016,AFC,Defensive tackle,starter,Geno Atkins,Cincinnati,00-0027720
+2016,AFC,Defensive tackle,reserve,Jurrell Casey,Tennessee,00-0028015
+2016,AFC,Defensive tackle,alternate,Kyle Williams,Buffalo,00-0024348
+2016,AFC,Outside linebacker,starter,Lorenzo Alexander,Buffalo,00-0023259
+2016,AFC,Outside linebacker,starter,Von Miller,Denver,00-0027940
+2016,AFC,Outside linebacker,reserve,Brian Orakpo,Tennessee,00-0026989
+2016,AFC,Inside linebacker,starter,Dont'a Hightower,New England,00-0029669
+2016,AFC,Inside linebacker,reserve,C. J. Mosley,Baltimore,00-0031296
+2016,AFC,Inside linebacker,alternate,Zach Brown,Buffalo,00-0029566
+2016,AFC,Inside linebacker,alternate,Ryan Shazier,Pittsburgh,00-0031365
+2016,AFC,Cornerback,starter,Aqib Talib,Denver,00-0026160
+2016,AFC,Cornerback,starter,Marcus Peters,Kansas City,00-0032165
+2016,AFC,Cornerback,reserve,Chris Harris Jr.,Denver,00-0028224
+2016,AFC,Cornerback,reserve,Casey Hayward,San Diego,00-0029261
+2016,AFC,Cornerback,alternate,Stephon Gilmore,Buffalo,00-0029542
+2016,AFC,Free safety,starter,Devin McCourty,New England,00-0027647
+2016,AFC,Free safety,reserve,Reggie Nelson,Oakland,00-0025408
+2016,AFC,Free safety,alternate,Eric Weddle,Baltimore,00-0025424
+2016,AFC,Strong safety,starter,Eric Berry,Kansas City,00-0027858
+2016,AFC,Strong safety,alternate,Darian Stewart,Denver,00-0027256
+2016,NFC,Quarterback,starter,Matt Ryan,Atlanta,00-0026143
+2016,NFC,Quarterback,reserve,Dak Prescott,Dallas,00-0033077
+2016,NFC,Quarterback,reserve,Aaron Rodgers,Green Bay,00-0023459
+2016,NFC,Quarterback,alternate,Kirk Cousins,Washington,00-0029604
+2016,NFC,Quarterback,alternate,Drew Brees,New Orleans,00-0020531
+2016,NFC,Running back,starter,Ezekiel Elliott,Dallas,00-0033045
+2016,NFC,Running back,reserve,Devonta Freeman,Atlanta,00-0031285
+2016,NFC,Running back,reserve,David Johnson,Arizona,00-0032187
+2016,NFC,Running back,alternate,Jordan Howard,Chicago,00-0032780
+2016,NFC,Running back,alternate,Darren Sproles,Philadelphia,00-0023564
+2016,NFC,Fullback,starter,Mike Tolbert,Carolina,00-0026069
+2016,NFC,Wide receiver,starter,Julio Jones,Atlanta,00-0027944
+2016,NFC,Wide receiver,starter,Odell Beckham Jr.,NY Giants,00-0031235
+2016,NFC,Wide receiver,reserve,Larry Fitzgerald,Arizona,00-0022921
+2016,NFC,Wide receiver,reserve,Mike Evans,Tampa Bay,00-0031408
+2016,NFC,Wide receiver,alternate,Dez Bryant,Dallas,00-0027902
+2016,NFC,Wide receiver,alternate,Doug Baldwin,Seattle,00-0028434
+2016,NFC,Tight end,starter,Greg Olsen,Carolina,00-0025418
+2016,NFC,Tight end,reserve,Jordan Reed,Washington,00-0030472
+2016,NFC,Tight end,alternate,Jimmy Graham,Seattle,00-0027696
+2016,NFC,Offensive tackle,starter,Trent Williams,Washington,00-0027857
+2016,NFC,Offensive tackle,starter,Tyron Smith,Dallas,00-0027947
+2016,NFC,Offensive tackle,reserve,Jason Peters,Philadelphia,00-0022531
+2016,NFC,Offensive tackle,alternate,David Bakhtiari,Green Bay,00-0030074
+2016,NFC,Offensive guard,starter,Zack Martin,Dallas,00-0031402
+2016,NFC,Offensive guard,starter,Brandon Scherff,Washington,00-0032053
+2016,NFC,Offensive guard,reserve,T. J. Lang,Green Bay,00-0027078
+2016,NFC,Offensive guard,alternate,Trai Turner,Carolina,00-0031362
+2016,NFC,Offensive guard,alternate,Josh Sitton,Chicago,00-0026275
+2016,NFC,Center,starter,Travis Frederick,Dallas,00-0030546
+2016,NFC,Center,reserve,Alex Mack,Atlanta,00-0026997
+2016,NFC,Center,alternate,Jason Kelce,Philadelphia,00-0028129
+2016,NFC,Defensive end,starter,Cliff Avril,Seattle,00-0026232
+2016,NFC,Defensive end,starter,Everson Griffen,Minnesota,00-0027701
+2016,NFC,Defensive end,reserve,Michael Bennett,Seattle,00-0026618
+2016,NFC,Defensive tackle,starter,Gerald McCoy,Tampa Bay,00-0027856
+2016,NFC,Defensive tackle,starter,Aaron Donald,Los Angeles,00-0031388
+2016,NFC,Defensive tackle,reserve,Fletcher Cox,Philadelphia,00-0029653
+2016,NFC,Defensive tackle,alternate,Linval Joseph,Minnesota,00-0027885
+2016,NFC,Outside linebacker,starter,Vic Beasley,Atlanta,00-0032240
+2016,NFC,Outside linebacker,starter,Ryan Kerrigan,Washington,00-0027954
+2016,NFC,Outside linebacker,reserve,Thomas Davis Sr.,Carolina,00-0023448
+2016,NFC,Outside linebacker,alternate,K. J. Wright,Seattle,00-0028037
+2016,NFC,Outside linebacker,alternate,Anthony Barr,Minnesota,00-0031256
+2016,NFC,Inside linebacker,starter,Bobby Wagner,Seattle,00-0029255
+2016,NFC,Inside linebacker,reserve,Luke Kuechly,Carolina,00-0029248
+2016,NFC,Inside linebacker,alternate,Sean Lee,Dallas,00-0027663
+2016,NFC,Cornerback,starter,Janoris Jenkins,NY Giants,00-0029681
+2016,NFC,Cornerback,starter,Patrick Peterson,Arizona,00-0027943
+2016,NFC,Cornerback,reserve,Richard Sherman,Seattle,00-0028092
+2016,NFC,Cornerback,reserve,Xavier Rhodes,Minnesota,00-0030575
+2016,NFC,Free safety,starter,Harrison Smith,Minnesota,00-0029606
+2016,NFC,Free safety,reserve,Ha Ha Clinton-Dix,Green Bay,00-0031333
+2016,NFC,Strong safety,starter,Landon Collins,NY Giants,00-0032262
+2017,AFC,Quarterback,starter,Tom Brady,New England,00-0019596
+2017,AFC,Quarterback,reserve,Ben Roethlisberger,Pittsburgh,00-0022924
+2017,AFC,Quarterback,reserve,Philip Rivers,LA Chargers,00-0022942
+2017,AFC,Quarterback,alternate,Alex Smith,Kansas City,00-0023436
+2017,AFC,Quarterback,alternate,Derek Carr,Oakland,00-0031280
+2017,AFC,Running back,starter,Le'Veon Bell,Pittsburgh,00-0030496
+2017,AFC,Running back,reserve,LeSean McCoy,Buffalo,00-0027029
+2017,AFC,Running back,reserve,Kareem Hunt,Kansas City,00-0033923
+2017,AFC,Fullback,starter,James Develin,New England,00-0027925
+2017,AFC,Fullback,alternate,Roosevelt Nix,Pittsburgh,00-0030741
+2017,AFC,Wide receiver,starter,DeAndre Hopkins,Houston,00-0030564
+2017,AFC,Wide receiver,starter,Antonio Brown,Pittsburgh,00-0027793
+2017,AFC,Wide receiver,reserve,Keenan Allen,LA Chargers,00-0030279
+2017,AFC,Wide receiver,reserve,A. J. Green,Cincinnati,00-0027942
+2017,AFC,Wide receiver,alternate,T. Y. Hilton,Indianapolis,00-0029608
+2017,AFC,Wide receiver,alternate,Jarvis Landry,Miami,00-0031382
+2017,AFC,Tight end,starter,Travis Kelce,Kansas City,00-0030506
+2017,AFC,Tight end,reserve,Rob Gronkowski,New England,00-0027656
+2017,AFC,Tight end,alternate,Delanie Walker,Tennessee,00-0024389
+2017,AFC,Tight end,alternate,Jack Doyle,Indianapolis,00-0030181
+2017,AFC,Offensive tackle,starter,Taylor Lewan,Tennessee,00-0031442
+2017,AFC,Offensive tackle,starter,Alejandro Villanueva,Pittsburgh,00-0030648
+2017,AFC,Offensive tackle,reserve,Donald Penn,Oakland,00-0023894
+2017,AFC,Offensive tackle,alternate,Russell Okung,LA Chargers,00-0027859
+2017,AFC,Offensive guard,starter,David DeCastro,Pittsburgh,00-0029678
+2017,AFC,Offensive guard,starter,Kelechi Osemele,Oakland,00-0029259
+2017,AFC,Offensive guard,reserve,Richie Incognito,Buffalo,00-0023516
+2017,AFC,Center,starter,Maurkice Pouncey,Pittsburgh,00-0027870
+2017,AFC,Center,reserve,Rodney Hudson,Oakland,00-0027993
+2017,AFC,Defensive end,starter,Calais Campbell,Jacksonville,00-0026190
+2017,AFC,Defensive end,starter,Joey Bosa,LA Chargers,00-0033156
+2017,AFC,Defensive end,reserve,Khalil Mack,Oakland,00-0031040
+2017,AFC,Defensive end,alternate,Melvin Ingram,LA Chargers,00-0029249
+2017,AFC,Defensive end,alternate,Cameron Heyward,Pittsburgh,00-0027969
+2017,AFC,Defensive end,alternate,Yannick Ngakoue,Jacksonville,00-0033123
+2017,AFC,Defensive tackle,starter,Geno Atkins,Cincinnati,00-0027720
+2017,AFC,Defensive tackle,starter,Jurrell Casey,Tennessee,00-0028015
+2017,AFC,Defensive tackle,reserve,Malik Jackson,Jacksonville,00-0029568
+2017,AFC,Outside linebacker,starter,Von Miller,Denver,00-0027940
+2017,AFC,Outside linebacker,starter,Jadeveon Clowney,Houston,00-0031364
+2017,AFC,Outside linebacker,reserve,Terrell Suggs,Baltimore,00-0022161
+2017,AFC,Outside linebacker,alternate,Telvin Smith,Jacksonville,00-0031309
+2017,AFC,Inside linebacker,starter,C.J. Mosley,Baltimore,00-0031296
+2017,AFC,Inside linebacker,reserve,Ryan Shazier,Pittsburgh,00-0031365
+2017,AFC,Inside linebacker,alternate,Joe Schobert,Cleveland,00-0033125
+2017,AFC,Cornerback,starter,Jalen Ramsey,Jacksonville,00-0033055
+2017,AFC,Cornerback,starter,A. J. Bouye,Jacksonville,00-0030228
+2017,AFC,Cornerback,reserve,Aqib Talib,Denver,00-0026160
+2017,AFC,Cornerback,reserve,Casey Hayward,LA Chargers,00-0029261
+2017,AFC,Free safety,starter,Eric Weddle,Baltimore,00-0025424
+2017,AFC,Free safety,reserve,Micah Hyde,Buffalo,00-0030090
+2017,AFC,Strong safety,starter,Reshad Jones,Miami,00-0027762
+2017,AFC,Strong safety,alternate,Kevin Byard,Tennessee,00-0033132
+2017,NFC,Quarterback,starter,Carson Wentz,Philadelphia,00-0032950
+2017,NFC,Quarterback,reserve,Russell Wilson,Seattle,00-0029263
+2017,NFC,Quarterback,reserve,Drew Brees,New Orleans,00-0020531
+2017,NFC,Quarterback,alternate,Jared Goff,LA Rams,00-0033106
+2017,NFC,Running back,starter,Todd Gurley,LA Rams,00-0032241
+2017,NFC,Running back,reserve,Mark Ingram II,New Orleans,00-0027966
+2017,NFC,Running back,reserve,Alvin Kamara,New Orleans,00-0033906
+2017,NFC,Fullback,starter,Kyle Juszczyk,San Francisco,00-0029892
+2017,NFC,Wide receiver,starter,Julio Jones,Atlanta,00-0027944
+2017,NFC,Wide receiver,starter,Adam Thielen,Minnesota,00-0030035
+2017,NFC,Wide receiver,reserve,Larry Fitzgerald,Arizona,00-0022921
+2017,NFC,Wide receiver,reserve,Michael Thomas,New Orleans,00-0032765
+2017,NFC,Wide receiver,alternate,Davante Adams,Green Bay,00-0031381
+2017,NFC,Wide receiver,alternate,Doug Baldwin,Seattle,00-0028434
+2017,NFC,Tight end,starter,Zach Ertz,Philadelphia,00-0030061
+2017,NFC,Tight end,reserve,Jimmy Graham,Seattle,00-0027696
+2017,NFC,Tight end,alternate,Jason Witten,Dallas,00-0022127
+2017,NFC,Tight end,alternate,Kyle Rudolph,Minnesota,00-0027981
+2017,NFC,Offensive tackle,starter,Trent Williams,Washington,00-0027857
+2017,NFC,Offensive tackle,starter,Tyron Smith,Dallas,00-0027947
+2017,NFC,Offensive tackle,reserve,Lane Johnson,Philadelphia,00-0030561
+2017,NFC,Offensive tackle,alternate,Andrew Whitworth,LA Rams,00-0024270
+2017,NFC,Offensive tackle,alternate,Joe Staley,San Francisco,00-0025415
+2017,NFC,Offensive tackle,alternate,Duane Brown,Seattle,00-0026166
+2017,NFC,Offensive guard,starter,Zack Martin,Dallas,00-0031402
+2017,NFC,Offensive guard,starter,Brandon Brooks,Philadelphia,00-0029679
+2017,NFC,Offensive guard,reserve,Brandon Scherff,Washington,00-0032053
+2017,NFC,Offensive guard,alternate,Trai Turner,Carolina,00-0031362
+2017,NFC,Offensive guard,alternate,T. J. Lang,Detroit,00-0027078
+2017,NFC,Offensive guard,alternate,Larry Warford,New Orleans,00-0030065
+2017,NFC,Center,starter,Alex Mack,Atlanta,00-0026997
+2017,NFC,Center,reserve,Travis Frederick,Dallas,00-0030546
+2017,NFC,Defensive end,starter,DeMarcus Lawrence,Dallas,00-0031411
+2017,NFC,Defensive end,starter,Everson Griffen,Minnesota,00-0027701
+2017,NFC,Defensive end,reserve,Cameron Jordan,New Orleans,00-0027962
+2017,NFC,Defensive end,alternate,Michael Bennett,Seattle,00-0026618
+2017,NFC,Defensive tackle,starter,Fletcher Cox,Philadelphia,00-0029653
+2017,NFC,Defensive tackle,starter,Aaron Donald,LA Rams,00-0031388
+2017,NFC,Defensive tackle,reserve,Gerald McCoy,Tampa Bay,00-0027856
+2017,NFC,Defensive tackle,alternate,Mike Daniels,Green Bay,00-0029284
+2017,NFC,Defensive tackle,alternate,Linval Joseph,Minnesota,00-0027885
+2017,NFC,Outside linebacker,starter,Chandler Jones,Arizona,00-0029585
+2017,NFC,Outside linebacker,starter,Ryan Kerrigan,Washington,00-0027954
+2017,NFC,Outside linebacker,reserve,Anthony Barr,Minnesota,00-0031256
+2017,NFC,Outside linebacker,alternate,Thomas Davis Sr.,Carolina,00-0023448
+2017,NFC,Inside linebacker,starter,Luke Kuechly,Carolina,00-0029248
+2017,NFC,Inside linebacker,reserve,Bobby Wagner,Seattle,00-0029255
+2017,NFC,Inside linebacker,alternate,Deion Jones,Atlanta,00-0032388
+2017,NFC,Inside linebacker,alternate,Kwon Alexander,Tampa Bay,00-0032109
+2017,NFC,Cornerback,starter,Patrick Peterson,Arizona,00-0027943
+2017,NFC,Cornerback,starter,Xavier Rhodes,Minnesota,00-0030575
+2017,NFC,Cornerback,reserve,Marshon Lattimore,New Orleans,00-0033874
+2017,NFC,Cornerback,reserve,Darius Slay,Detroit,00-0030062
+2017,NFC,Free safety,starter,Earl Thomas,Seattle,00-0027866
+2017,NFC,Free safety,reserve,Malcolm Jenkins,Philadelphia,00-0026990
+2017,NFC,Strong safety,starter,Landon Collins,NY Giants,00-0032262
+2017,NFC,Strong safety,alternate,Keanu Neal,Atlanta,00-0032382
+2017,NFC,Strong safety,alternate,Harrison Smith,Minnesota,00-0029606
+2018,AFC,Quarterback,starter,Patrick Mahomes,Kansas City,00-0033873
+2018,AFC,Quarterback,reserve,Philip Rivers,LA Chargers,00-0022942
+2018,AFC,Quarterback,reserve,Tom Brady,New England,00-0019596
+2018,AFC,Quarterback,alternate,Andrew Luck,Indianapolis,00-0029668
+2018,AFC,Quarterback,alternate,Deshaun Watson,Houston,00-0033537
+2018,AFC,Running back,starter,James Conner,Pittsburgh,00-0033553
+2018,AFC,Running back,reserve,Melvin Gordon,LA Chargers,00-0032144
+2018,AFC,Running back,reserve,Phillip Lindsay,Denver,00-0034109
+2018,AFC,Running back,alternate,Lamar Miller,Houston,00-0029615
+2018,AFC,Fullback,starter,Anthony Sherman,Kansas City,00-0028074
+2018,AFC,Wide receiver,starter,DeAndre Hopkins,Houston,00-0030564
+2018,AFC,Wide receiver,starter,Tyreek Hill,Kansas City,00-0033040
+2018,AFC,Wide receiver,reserve,Keenan Allen,LA Chargers,00-0030279
+2018,AFC,Wide receiver,reserve,Antonio Brown,Pittsburgh,00-0027793
+2018,AFC,Wide receiver,alternate,JuJu Smith-Schuster,Pittsburgh,00-0033857
+2018,AFC,Wide receiver,alternate,Jarvis Landry,Cleveland,00-0031382
+2018,AFC,Tight end,starter,Travis Kelce,Kansas City,00-0030506
+2018,AFC,Tight end,reserve,Eric Ebron,Indianapolis,00-0031387
+2018,AFC,Tight end,alternate,Jared Cook,Oakland,00-0027061
+2018,AFC,Offensive tackle,starter,Taylor Lewan,Tennessee,00-0031442
+2018,AFC,Offensive tackle,starter,Alejandro Villanueva,Pittsburgh,00-0030648
+2018,AFC,Offensive tackle,reserve,Eric Fisher,Kansas City,00-0030584
+2018,AFC,Offensive guard,starter,David DeCastro,Pittsburgh,00-0029678
+2018,AFC,Offensive guard,starter,Marshal Yanda,Baltimore,00-0025473
+2018,AFC,Offensive guard,reserve,Quenton Nelson,Indianapolis,00-0034342
+2018,AFC,Offensive guard,alternate,Joel Bitonio,Cleveland,00-0031426
+2018,AFC,Center,starter,Maurkice Pouncey,Pittsburgh,00-0027870
+2018,AFC,Center,reserve,Mike Pouncey,LA Chargers,00-0027953
+2018,AFC,Defensive end,starter,J. J. Watt,Houston,00-0027949
+2018,AFC,Defensive end,starter,Myles Garrett,Cleveland,00-0033868
+2018,AFC,Defensive end,reserve,Melvin Ingram,LA Chargers,00-0029249
+2018,AFC,Defensive end,alternate,Calais Campbell,Jacksonville,00-0026190
+2018,AFC,Defensive tackle,starter,Geno Atkins,Cincinnati,00-0027720
+2018,AFC,Defensive tackle,starter,Jurrell Casey,Tennessee,00-0028015
+2018,AFC,Defensive tackle,reserve,Cameron Heyward,Pittsburgh,00-0027969
+2018,AFC,Defensive tackle,alternate,Kyle Williams,Buffalo,00-0024348
+2018,AFC,Defensive tackle,alternate,Brandon Williams,Baltimore,00-0030511
+2018,AFC,Outside linebacker,starter,Von Miller,Denver,00-0027940
+2018,AFC,Outside linebacker,starter,Jadeveon Clowney,Houston,00-0031364
+2018,AFC,Outside linebacker,reserve,Dee Ford,Kansas City,00-0031297
+2018,AFC,Outside linebacker,alternate,T. J. Watt,Pittsburgh,00-0033886
+2018,AFC,Inside linebacker,starter,C. J. Mosley,Baltimore,00-0031296
+2018,AFC,Inside linebacker,reserve,Benardrick McKinney,Houston,00-0031553
+2018,AFC,Cornerback,starter,Xavien Howard,Miami,00-0033050
+2018,AFC,Cornerback,starter,Jalen Ramsey,Jacksonville,00-0033055
+2018,AFC,Cornerback,reserve,Stephon Gilmore,New England,00-0029542
+2018,AFC,Cornerback,reserve,Denzel Ward,Cleveland,00-0034856
+2018,AFC,Cornerback,alternate,Chris Harris Jr.,Denver,00-0028224
+2018,AFC,Free safety,starter,Derwin James,LA Chargers,00-0034790
+2018,AFC,Free safety,reserve,Eric Weddle,Baltimore,00-0025424
+2018,AFC,Strong safety,starter,Jamal Adams,NY Jets,00-0033872
+2018,NFC,Quarterback,starter,Drew Brees,New Orleans,00-0020531
+2018,NFC,Quarterback,reserve,Jared Goff,LA Rams,00-0033106
+2018,NFC,Quarterback,reserve,Aaron Rodgers,Green Bay,00-0023459
+2018,NFC,Quarterback,alternate,Russell Wilson,Seattle,00-0029263
+2018,NFC,Quarterback,alternate,Mitchell Trubisky,Chicago,00-0033869
+2018,NFC,Quarterback,alternate,Dak Prescott,Dallas,00-0033077
+2018,NFC,Running back,starter,Todd Gurley,LA Rams,00-0032241
+2018,NFC,Running back,reserve,Saquon Barkley,NY Giants,00-0034844
+2018,NFC,Running back,reserve,Ezekiel Elliott,Dallas,00-0033045
+2018,NFC,Running back,alternate,Alvin Kamara,New Orleans,00-0033906
+2018,NFC,Fullback,starter,Kyle Juszczyk,San Francisco,00-0029892
+2018,NFC,Wide receiver,starter,Michael Thomas,New Orleans,00-0032765
+2018,NFC,Wide receiver,starter,Julio Jones,Atlanta,00-0027944
+2018,NFC,Wide receiver,reserve,Davante Adams,Green Bay,00-0031381
+2018,NFC,Wide receiver,reserve,Adam Thielen,Minnesota,00-0030035
+2018,NFC,Wide receiver,alternate,Mike Evans,Tampa Bay,00-0031408
+2018,NFC,Wide receiver,alternate,Amari Cooper,Dallas,00-0031544
+2018,NFC,Tight end,starter,Zach Ertz,Philadelphia,00-0030061
+2018,NFC,Tight end,reserve,George Kittle,San Francisco,00-0033288
+2018,NFC,Tight end,alternate,Austin Hooper,Atlanta,00-0032392
+2018,NFC,Offensive tackle,starter,Terron Armstead,New Orleans,00-0030067
+2018,NFC,Offensive tackle,starter,Tyron Smith,Dallas,00-0027947
+2018,NFC,Offensive tackle,reserve,Trent Williams,Washington,00-0027857
+2018,NFC,Offensive tackle,alternate,Lane Johnson,Philadelphia,00-0030561
+2018,NFC,Offensive tackle,alternate,Charles Leno,Chicago,00-0031095
+2018,NFC,Offensive tackle,alternate,Jake Matthews,Atlanta,00-0031279
+2018,NFC,Offensive Guard,starter,Brandon Brooks,Philadelphia,00-0029679
+2018,NFC,Offensive Guard,starter,Zack Martin,Dallas,00-0031402
+2018,NFC,Offensive Guard,reserve,Trai Turner,Carolina,00-0031362
+2018,NFC,Offensive Guard,alternate,Andrus Peat,New Orleans,00-0032203
+2018,NFC,Offensive Guard,alternate,Larry Warford,New Orleans,00-0030065
+2018,NFC,Center,starter,Alex Mack,Atlanta,00-0026997
+2018,NFC,Center,reserve,Max Unger,New Orleans,00-0027025
+2018,NFC,Center,alternate,Cody Whitehair,Chicago,00-0032768
+2018,NFC,Defensive end,starter,Cameron Jordan,New Orleans,00-0027962
+2018,NFC,Defensive end,starter,DeMarcus Lawrence,Dallas,00-0031411
+2018,NFC,Defensive end,reserve,Danielle Hunter,Minnesota,00-0031565
+2018,NFC,Defensive tackle,starter,Aaron Donald,LA Rams,00-0031388
+2018,NFC,Defensive tackle,starter,Fletcher Cox,Philadelphia,00-0029653
+2018,NFC,Defensive tackle,reserve,Akiem Hicks,Chicago,00-0029657
+2018,NFC,Defensive tackle,alternate,DeForest Buckner,San Francisco,00-0032378
+2018,NFC,Defensive tackle,alternate,Kawann Short,Carolina,00-0030448
+2018,NFC,Outside linebacker,starter,Khalil Mack,Chicago,00-0031040
+2018,NFC,Outside linebacker,starter,Ryan Kerrigan,Washington,00-0027954
+2018,NFC,Outside linebacker,reserve,Anthony Barr,Minnesota,00-0031256
+2018,NFC,Outside linebacker,alternate,Olivier Vernon,NY Giants,00-0029693
+2018,NFC,Inside linebacker,starter,Luke Kuechly,Carolina,00-0029248
+2018,NFC,Inside linebacker,reserve,Bobby Wagner,Seattle,00-0029255
+2018,NFC,Inside linebacker,alternate,Leighton Vander Esch,Dallas,00-0034674
+2018,NFC,Cornerback,starter,Kyle Fuller,Chicago,00-0031041
+2018,NFC,Cornerback,starter,Patrick Peterson,Arizona,00-0027943
+2018,NFC,Cornerback,reserve,Darius Slay,Detroit,00-0030062
+2018,NFC,Cornerback,reserve,Byron Jones,Dallas,00-0032239
+2018,NFC,Free safety,starter,Eddie Jackson,Chicago,00-0033784
+2018,NFC,Free safety,reserve,Harrison Smith,Minnesota,00-0029606
+2018,NFC,Strong safety,starter,Landon Collins,NY Giants,00-0032262
+2018,NFC,Strong safety,alternate,Malcolm Jenkins,Philadelphia,00-0026990
+2019,AFC,Quarterback,starter,Lamar Jackson,Baltimore,00-0034796
+2019,AFC,Quarterback,reserve,Patrick Mahomes,Kansas City,00-0033873
+2019,AFC,Quarterback,reserve,Deshaun Watson,Houston,00-0033537
+2019,AFC,Quarterback,alternate,Ryan Tannehill,Tennessee,00-0029701
+2019,AFC,Running back,starter,Nick Chubb,Cleveland,00-0034791
+2019,AFC,Running back,reserve,Derrick Henry,Tennessee,00-0032764
+2019,AFC,Running back,reserve,Mark Ingram II,Baltimore,00-0027966
+2019,AFC,Fullback,starter,Patrick Ricard,Baltimore,00-0033376
+2019,AFC,Wide receiver,starter,DeAndre Hopkins,Houston,00-0030564
+2019,AFC,Wide receiver,starter,Keenan Allen,LA Chargers,00-0030279
+2019,AFC,Wide receiver,reserve,Jarvis Landry,Cleveland,00-0031382
+2019,AFC,Wide receiver,reserve,Tyreek Hill,Kansas City,00-0033040
+2019,AFC,Wide receiver,alternate,Courtland Sutton,Denver,00-0034348
+2019,AFC,Wide receiver,alternate,D. J. Chark,Jacksonville,00-0034777
+2019,AFC,Tight end,starter,Travis Kelce,Kansas City,00-0030506
+2019,AFC,Tight end,reserve,Mark Andrews,Baltimore,00-0034753
+2019,AFC,Tight end,alternate,Jack Doyle,Indianapolis,00-0030181
+2019,AFC,Offensive tackle,starter,Ronnie Stanley,Baltimore,00-0032965
+2019,AFC,Offensive tackle,starter,Laremy Tunsil,Houston,00-0032380
+2019,AFC,Offensive tackle,reserve,Trent Brown,Oakland,00-0032071
+2019,AFC,Offensive tackle,alternate,Orlando Brown Jr.,Baltimore,00-0034752
+2019,AFC,Guard,starter,Marshal Yanda,Baltimore,00-0025473
+2019,AFC,Guard,starter,Quenton Nelson,Indianapolis,00-0034342
+2019,AFC,Guard,reserve,David DeCastro,Pittsburgh,00-0029678
+2019,AFC,Guard,alternate,Joel Bitonio,Cleveland,00-0031426
+2019,AFC,Center,starter,Maurkice Pouncey,Pittsburgh,00-0027870
+2019,AFC,Center,reserve,Rodney Hudson,Oakland,00-0027993
+2019,AFC,Center,alternate,Ryan Kelly,Indianapolis,00-0032383
+2019,AFC,Defensive end,starter,Joey Bosa,LA Chargers,00-0033156
+2019,AFC,Defensive end,starter,Frank Clark,Kansas City,00-0032210
+2019,AFC,Defensive end,reserve,Calais Campbell,Jacksonville,00-0026190
+2019,AFC,Defensive end,alternate,Melvin Ingram,LA Chargers,00-0029249
+2019,AFC,Defensive end,alternate,Josh Allen,Jacksonville,00-0035642
+2019,AFC,Defensive tackle,starter,Cameron Heyward,Pittsburgh,00-0027969
+2019,AFC,Defensive tackle,starter,Chris Jones,Kansas City,00-0032762
+2019,AFC,Defensive tackle,reserve,Geno Atkins,Cincinnati,00-0027720
+2019,AFC,Defensive tackle,alternate,Jurrell Casey,Tennessee,00-0028015
+2019,AFC,Outside linebacker,starter,Von Miller,Denver,00-0027940
+2019,AFC,Outside linebacker,starter,T. J. Watt,Pittsburgh,00-0033886
+2019,AFC,Outside linebacker,reserve,Matthew Judon,Baltimore,00-0032415
+2019,AFC,Inside linebacker,starter,Darius Leonard,Indianapolis,00-0034846
+2019,AFC,Inside linebacker,reserve,Dont'a Hightower,New England,00-0029669
+2019,AFC,Inside linebacker,alternate,Tremaine Edmunds,Buffalo,00-0034673
+2019,AFC,Cornerback,starter,Stephon Gilmore,New England,00-0029542
+2019,AFC,Cornerback,starter,Tre'Davious White,Buffalo,00-0033884
+2019,AFC,Cornerback,reserve,Marcus Peters,Baltimore,00-0032165
+2019,AFC,Cornerback,reserve,Marlon Humphrey,Baltimore,00-0033281
+2019,AFC,Cornerback,alternate,Joe Haden,Pittsburgh,00-0027860
+2019,AFC,Free safety,starter,Minkah Fitzpatrick,Pittsburgh,00-0034789
+2019,AFC,Free safety,reserve,Earl Thomas,Baltimore,00-0027866
+2019,AFC,Strong safety,starter,Jamal Adams,NY Jets,00-0033872
+2019,NFC,Quarterback,starter,Russell Wilson,Seattle,00-0029263
+2019,NFC,Quarterback,reserve,Drew Brees,New Orleans,00-0020531
+2019,NFC,Quarterback,reserve,Aaron Rodgers,Green Bay,00-0023459
+2019,NFC,Quarterback,alternate,Kirk Cousins,Minnesota,00-0029604
+2019,NFC,Running back,starter,Dalvin Cook,Minnesota,00-0033893
+2019,NFC,Running back,reserve,Christian McCaffrey,Carolina,00-0033280
+2019,NFC,Running back,reserve,Ezekiel Elliott,Dallas,00-0033045
+2019,NFC,Running back,alternate,Alvin Kamara,New Orleans,00-0033906
+2019,NFC,Fullback,starter,Kyle Juszczyk,San Francisco,00-0029892
+2019,NFC,Fullback,alternate,C. J. Ham,Minnesota,00-0032918
+2019,NFC,Wide receiver,starter,Julio Jones,Atlanta,00-0027944
+2019,NFC,Wide receiver,starter,Michael Thomas,New Orleans,00-0032765
+2019,NFC,Wide receiver,reserve,Mike Evans,Tampa Bay,00-0031408
+2019,NFC,Wide receiver,reserve,Chris Godwin,Tampa Bay,00-0033921
+2019,NFC,Wide receiver,alternate,Amari Cooper,Dallas,00-0031544
+2019,NFC,Wide receiver,alternate,Kenny Golladay,Detroit,00-0033932
+2019,NFC,Wide receiver,alternate,Davante Adams,Green Bay,00-0031381
+2019,NFC,Tight end,starter,George Kittle,San Francisco,00-0033288
+2019,NFC,Tight end,reserve,Zach Ertz,Philadelphia,00-0030061
+2019,NFC,Tight end,alternate,Jared Cook,New Orleans,00-0027061
+2019,NFC,Tight end,alternate,Austin Hooper,Atlanta,00-0032392
+2019,NFC,Offensive tackle,starter,David Bakhtiari,Green Bay,00-0030074
+2019,NFC,Offensive tackle,starter,Tyron Smith,Dallas,00-0027947
+2019,NFC,Offensive tackle,reserve,Terron Armstead,New Orleans,00-0030067
+2019,NFC,Offensive tackle,alternate,Lane Johnson,Philadelphia,00-0030561
+2019,NFC,Guard,starter,Zack Martin,Dallas,00-0031402
+2019,NFC,Guard,starter,Brandon Brooks,Philadelphia,00-0029679
+2019,NFC,Guard,reserve,Brandon Scherff,Washington,00-0032053
+2019,NFC,Guard,alternate,Trai Turner,Carolina,00-0031362
+2019,NFC,Guard,alternate,Andrus Peat,New Orleans,00-0032203
+2019,NFC,Guard,alternate,Larry Warford,New Orleans,00-0030065
+2019,NFC,Center,starter,Jason Kelce,Philadelphia,00-0028129
+2019,NFC,Center,reserve,Travis Frederick,Dallas,00-0030546
+2019,NFC,Defensive end,starter,Cameron Jordan,New Orleans,00-0027962
+2019,NFC,Defensive end,starter,Nick Bosa,San Francisco,00-0035717
+2019,NFC,Defensive end,reserve,Danielle Hunter,Minnesota,00-0031565
+2019,NFC,Defensive end,alternate,Everson Griffen,Minnesota,00-0027701
+2019,NFC,Defensive tackle,starter,Aaron Donald,LA Rams,00-0031388
+2019,NFC,Defensive tackle,starter,Fletcher Cox,Philadelphia,00-0029653
+2019,NFC,Defensive tackle,reserve,Grady Jarrett,Atlanta,00-0031583
+2019,NFC,Defensive tackle,alternate,Kenny Clark,Green Bay,00-0033120
+2019,NFC,Outside linebacker,starter,Chandler Jones,Arizona,00-0029585
+2019,NFC,Outside linebacker,starter,Khalil Mack,Chicago,00-0031040
+2019,NFC,Outside linebacker,reserve,Shaquil Barrett,Tampa Bay,00-0031101
+2019,NFC,Outside linebacker,alternate,Za'Darius Smith,Green Bay,00-0031576
+2019,NFC,Inside linebacker,starter,Bobby Wagner,Seattle,00-0029255
+2019,NFC,Inside linebacker,reserve,Luke Kuechly,Carolina,00-0029248
+2019,NFC,Inside linebacker,alternate,Jaylon Smith,Dallas,00-0033052
+2019,NFC,Inside linebacker,alternate,Eric Kendricks,Minnesota,00-0031554
+2019,NFC,Cornerback,starter,Marshon Lattimore,New Orleans,00-0033874
+2019,NFC,Cornerback,starter,Richard Sherman,San Francisco,00-0028092
+2019,NFC,Cornerback,reserve,Darius Slay,Detroit,00-0030062
+2019,NFC,Cornerback,reserve,Jalen Ramsey,LA Rams,00-0033055
+2019,NFC,Cornerback,alternate,Kyle Fuller,Chicago,00-0031041
+2019,NFC,Cornerback,alternate,Shaquill Griffin,Seattle,00-0033926
+2019,NFC,Cornerback,alternate,Xavier Rhodes,Minnesota,00-0030575
+2019,NFC,Free safety,starter,Budda Baker,Arizona,00-0033890
+2019,NFC,Free safety,reserve,Eddie Jackson,Chicago,00-0033784
+2019,NFC,Strong safety,starter,Harrison Smith,Minnesota,00-0029606
+2020,AFC,Quarterback,starter,Patrick Mahomes,Kansas City,00-0033873
+2020,AFC,Quarterback,reserve,Josh Allen,Buffalo,00-0034857
+2020,AFC,Quarterback,reserve,Deshaun Watson,Houston,00-0033537
+2020,AFC,Running back,starter,Derrick Henry,Tennessee,00-0032764
+2020,AFC,Running back,reserve,Nick Chubb,Cleveland,00-0034791
+2020,AFC,Running back,reserve,Josh Jacobs,Las Vegas,00-0035700
+2020,AFC,Fullback,starter,Patrick Ricard,Baltimore,00-0033376
+2020,AFC,Wide receiver,starter,Tyreek Hill,Kansas City,00-0033040
+2020,AFC,Wide receiver,starter,Stefon Diggs,Buffalo,00-0031588
+2020,AFC,Wide receiver,reserve,Keenan Allen,LA Chargers,00-0030279
+2020,AFC,Wide receiver,reserve,A. J. Brown,Tennessee,00-0035676
+2020,AFC,Tight end,starter,Travis Kelce,Kansas City,00-0030506
+2020,AFC,Tight end,reserve,Darren Waller,Las Vegas,00-0031610
+2020,AFC,Offensive tackle,starter,Eric Fisher,Kansas City,00-0030584
+2020,AFC,Offensive tackle,starter,Laremy Tunsil,Houston,00-0032380
+2020,AFC,Offensive tackle,reserve,Orlando Brown Jr.,Baltimore,00-0034752
+2020,AFC,Offensive guard,starter,Joel Bitonio,Cleveland,00-0031426
+2020,AFC,Offensive guard,starter,Quenton Nelson,Indianapolis,00-0034342
+2020,AFC,Offensive guard,reserve,David DeCastro,Pittsburgh,00-0029678
+2020,AFC,Center,starter,Maurkice Pouncey,Pittsburgh,00-0027870
+2020,AFC,Center,reserve,Ryan Kelly,Indianapolis,00-0032383
+2020,AFC,Defensive end,starter,Joey Bosa,LA Chargers,00-0033156
+2020,AFC,Defensive end,starter,Myles Garrett,Cleveland,00-0033868
+2020,AFC,Defensive end,reserve,Frank Clark,Kansas City,00-0032210
+2020,AFC,Defensive tackle,starter,Cameron Heyward,Pittsburgh,00-0027969
+2020,AFC,Defensive tackle,starter,Chris Jones,Kansas City,00-0032762
+2020,AFC,Defensive tackle,reserve,Calais Campbell,Baltimore,00-0026190
+2020,AFC,Outside linebacker,starter,Bradley Chubb,Denver,00-0034832
+2020,AFC,Outside linebacker,starter,T. J. Watt,Pittsburgh,00-0033886
+2020,AFC,Outside linebacker,reserve,Matthew Judon,Baltimore,00-0032415
+2020,AFC,Inside linebacker,starter,Darius Leonard,Indianapolis,00-0034846
+2020,AFC,Inside linebacker,reserve,Tremaine Edmunds,Buffalo,00-0034673
+2020,AFC,Cornerback,starter,Xavien Howard,Miami,00-0033050
+2020,AFC,Cornerback,starter,Tre'Davious White,Buffalo,00-0033884
+2020,AFC,Cornerback,reserve,Stephon Gilmore,New England,00-0029542
+2020,AFC,Cornerback,reserve,Marlon Humphrey,Baltimore,00-0033281
+2020,AFC,Free safety,starter,Minkah Fitzpatrick,Pittsburgh,00-0034789
+2020,AFC,Free safety,reserve,Justin Simmons,Denver,00-0032971
+2020,AFC,Strong safety,starter,Tyrann Mathieu,Kansas City,00-0030459
+2020,NFC,Quarterback,starter,Aaron Rodgers,Green Bay,00-0023459
+2020,NFC,Quarterback,reserve,Russell Wilson,Seattle,00-0029263
+2020,NFC,Quarterback,reserve,Kyler Murray,Arizona,00-0035228
+2020,NFC,Running back,starter,Dalvin Cook,Minnesota,00-0033893
+2020,NFC,Running back,reserve,Alvin Kamara,New Orleans,00-0033906
+2020,NFC,Running back,reserve,Aaron Jones,Green Bay,00-0033293
+2020,NFC,Fullback,starter,Kyle Juszczyk,San Francisco,00-0029892
+2020,NFC,Wide receiver,starter,Davante Adams,Green Bay,00-0031381
+2020,NFC,Wide receiver,starter,DeAndre Hopkins,Arizona,00-0030564
+2020,NFC,Wide receiver,reserve,DK Metcalf,Seattle,00-0035640
+2020,NFC,Wide receiver,reserve,Justin Jefferson,Minnesota,00-0036322
+2020,NFC,Tight end,starter,T. J. Hockenson,Detroit,00-0035229
+2020,NFC,Tight end,reserve,Evan Engram,NY Giants,00-0033881
+2020,NFC,Offensive tackle,starter,David Bakhtiari,Green Bay,00-0030074
+2020,NFC,Offensive tackle,starter,Trent Williams,San Francisco,00-0027857
+2020,NFC,Offensive tackle,reserve,Terron Armstead,New Orleans,00-0030067
+2020,NFC,Offensive guard,starter,Brandon Scherff,Washington,00-0032053
+2020,NFC,Offensive guard,starter,Elgton Jenkins,Green Bay,00-0035526
+2020,NFC,Offensive guard,reserve,Andrus Peat,New Orleans,00-0032203
+2020,NFC,Center,starter,Jason Kelce,Philadelphia,00-0028129
+2020,NFC,Center,reserve,Frank Ragnow,Detroit,00-0034345
+2020,NFC,Defensive end,starter,Cameron Jordan,New Orleans,00-0027962
+2020,NFC,Defensive end,starter,Brandon Graham,Philadelphia,00-0027865
+2020,NFC,Defensive end,reserve,Chase Young,Washington,00-0036321
+2020,NFC,Defensive tackle,starter,Aaron Donald,LA Rams,00-0031388
+2020,NFC,Defensive tackle,starter,Fletcher Cox,Philadelphia,00-0029653
+2020,NFC,Defensive tackle,reserve,Grady Jarrett,Atlanta,00-0031583
+2020,NFC,Outside linebacker,starter,Za'Darius Smith,Green Bay,00-0031576
+2020,NFC,Outside linebacker,starter,Khalil Mack,Chicago,00-0031040
+2020,NFC,Outside linebacker,reserve,Jason Pierre-Paul,Tampa Bay,00-0027867
+2020,NFC,Inside linebacker,starter,Bobby Wagner,Seattle,00-0029255
+2020,NFC,Inside linebacker,reserve,Fred Warner,San Francisco,00-0034815
+2020,NFC,Cornerback,starter,Jalen Ramsey,LA Rams,00-0033055
+2020,NFC,Cornerback,starter,Jaire Alexander,Green Bay,00-0034728
+2020,NFC,Cornerback,reserve,Marshon Lattimore,New Orleans,00-0033874
+2020,NFC,Cornerback,reserve,James Bradberry,NY Giants,00-0032890
+2020,NFC,Free safety,starter,Quandre Diggs,Seattle,00-0031608
+2020,NFC,Free safety,reserve,Jamal Adams,Seattle,00-0033872
+2020,NFC,Strong safety,starter,Budda Baker,Arizona,00-0033890
+2021,AFC,Quarterback,starter,Justin Herbert,LA Chargers,00-0036355
+2021,AFC,Quarterback,reserve,Patrick Mahomes,Kansas City,00-0033873
+2021,AFC,Quarterback,reserve,Lamar Jackson,Baltimore,00-0034796
+2021,AFC,Quarterback,alternate,Mac Jones,New England,00-0036972
+2021,AFC,Running back,starter,Jonathan Taylor,Indianapolis,00-0036223
+2021,AFC,Running back,reserve,Nick Chubb,Cleveland,00-0034791
+2021,AFC,Running back,reserve,Joe Mixon,Cincinnati,00-0033897
+2021,AFC,Running back,alternate,Najee Harris,Pittsburgh,00-0036893
+2021,AFC,Fullback,starter,Patrick Ricard,Baltimore,00-0033376
+2021,AFC,Wide receiver,starter,Tyreek Hill,Kansas City,00-0033040
+2021,AFC,Wide receiver,starter,Ja'Marr Chase,Cincinnati,00-0036900
+2021,AFC,Wide receiver,reserve,Stefon Diggs,Buffalo,00-0031588
+2021,AFC,Wide receiver,reserve,Keenan Allen,LA Chargers,00-0030279
+2021,AFC,Wide receiver,alternate,Hunter Renfrow,Las Vegas,00-0034983
+2021,AFC,Wide receiver,alternate,Diontae Johnson,Pittsburgh,00-0035216
+2021,AFC,Tight end,starter,Mark Andrews,Baltimore,00-0034753
+2021,AFC,Tight end,reserve,Travis Kelce,Kansas City,00-0030506
+2021,AFC,Offensive tackle,starter,Rashawn Slater,LA Chargers,00-0037009
+2021,AFC,Offensive tackle,starter,Orlando Brown Jr.,Kansas City,00-0034752
+2021,AFC,Offensive tackle,reserve,Dion Dawkins,Buffalo,00-0033904
+2021,AFC,Offensive guard,starter,Quenton Nelson,Indianapolis,00-0034342
+2021,AFC,Offensive guard,starter,Joel Bitonio,Cleveland,00-0031426
+2021,AFC,Offensive guard,reserve,Wyatt Teller,Cleveland,00-0034399
+2021,AFC,Offensive guard,alternate,Rodger Saffold,Tennessee,00-0027648
+2021,AFC,Center,starter,Corey Linsley,LA Chargers,00-0031019
+2021,AFC,Center,reserve,Ryan Kelly,Indianapolis,00-0032383
+2021,AFC,Defensive end,starter,Myles Garrett,Cleveland,00-0033868
+2021,AFC,Defensive end,starter,Maxx Crosby,Las Vegas,00-0034973
+2021,AFC,Defensive end,reserve,Trey Hendrickson,Cincinnati,00-0033935
+2021,AFC,Defensive end,alternate,Frank Clark,Kansas City,00-0032210
+2021,AFC,Defensive tackle,starter,DeForest Buckner,Indianapolis,00-0032378
+2021,AFC,Defensive tackle,starter,Chris Jones,Kansas City,00-0032762
+2021,AFC,Defensive tackle,reserve,Cameron Heyward,Pittsburgh,00-0027969
+2021,AFC,Defensive tackle,alternate,Jeffery Simmons,Tennessee,00-0035643
+2021,AFC,Outside linebacker,starter,T. J. Watt,Pittsburgh,00-0033886
+2021,AFC,Outside linebacker,starter,Joey Bosa,LA Chargers,00-0033156
+2021,AFC,Outside linebacker,reserve,Matthew Judon,New England,00-0032415
+2021,AFC,Outside linebacker,alternate,Harold Landry,Tennessee,00-0034828
+2021,AFC,Inside linebacker,starter,Darius Leonard,Indianapolis,00-0034846
+2021,AFC,Inside linebacker,reserve,Denzel Perryman,Las Vegas,00-0032103
+2021,AFC,Cornerback,starter,J. C. Jackson,New England,00-0034591
+2021,AFC,Cornerback,starter,Xavien Howard,Miami,00-0033050
+2021,AFC,Cornerback,reserve,Denzel Ward,Cleveland,00-0034856
+2021,AFC,Cornerback,reserve,Kenny Moore II,Indianapolis,00-0033393
+2021,AFC,Free safety,starter,Kevin Byard,Tennessee,00-0033132
+2021,AFC,Free safety,reserve,Tyrann Mathieu,Kansas City,00-0030459
+2021,AFC,Strong safety,starter,Derwin James,LA Chargers,00-0034790
+2021,NFC,Quarterback,starter,Aaron Rodgers,Green Bay,00-0023459
+2021,NFC,Quarterback,reserve,Tom Brady,Tampa Bay,00-0019596
+2021,NFC,Quarterback,reserve,Kyler Murray,Arizona,00-0035228
+2021,NFC,Quarterback,alternate,Kirk Cousins,Minnesota,00-0029604
+2021,NFC,Quarterback,alternate,Russell Wilson,Seattle,00-0029263
+2021,NFC,Running back,starter,Dalvin Cook,Minnesota,00-0033893
+2021,NFC,Running back,reserve,James Conner,Arizona,00-0033553
+2021,NFC,Running back,reserve,Alvin Kamara,New Orleans,00-0033906
+2021,NFC,Fullback,starter,Kyle Juszczyk,San Francisco,00-0029892
+2021,NFC,Wide receiver,starter,Cooper Kupp,LA Rams,00-0033908
+2021,NFC,Wide receiver,starter,Davante Adams,Green Bay,00-0031381
+2021,NFC,Wide receiver,reserve,Justin Jefferson,Minnesota,00-0036322
+2021,NFC,Wide receiver,reserve,Deebo Samuel,San Francisco,00-0035719
+2021,NFC,Wide receiver,alternate,Mike Evans,Tampa Bay,00-0031408
+2021,NFC,Wide receiver,alternate,CeeDee Lamb,Dallas,00-0036358
+2021,NFC,Tight end,starter,George Kittle,San Francisco,00-0033288
+2021,NFC,Tight end,reserve,Kyle Pitts,Atlanta,00-0036970
+2021,NFC,Offensive tackle,starter,Trent Williams,San Francisco,00-0027857
+2021,NFC,Offensive tackle,starter,Tristan Wirfs,Tampa Bay,00-0036406
+2021,NFC,Offensive tackle,reserve,Tyron Smith,Dallas,00-0027947
+2021,NFC,Offensive tackle,alternate,Duane Brown,Seattle,00-0026166
+2021,NFC,Offensive tackle,alternate,Brian O'Neill,Minnesota,00-0034158
+2021,NFC,Offensive tackle,alternate,D. J. Humphries,Arizona,00-0032222
+2021,NFC,Offensive guard,starter,Zack Martin,Dallas,00-0031402
+2021,NFC,Offensive guard,starter,Brandon Scherff,Washington,00-0032053
+2021,NFC,Offensive guard,reserve,Ali Marpet,Tampa Bay,00-0032243
+2021,NFC,Offensive guard,alternate,Jonah Jackson,Detroit,00-0036258
+2021,NFC,Offensive guard,alternate,Laken Tomlinson,San Francisco,00-0032234
+2021,NFC,Center,starter,Jason Kelce,Philadelphia,00-0028129
+2021,NFC,Center,reserve,Ryan Jensen,Tampa Bay,00-0029895
+2021,NFC,Center,alternate,Alex Mack,San Francisco,00-0026997
+2021,NFC,Defensive end,starter,Nick Bosa,San Francisco,00-0035717
+2021,NFC,Defensive end,starter,Brian Burns,Carolina,00-0035713
+2021,NFC,Defensive end,reserve,Cameron Jordan,New Orleans,00-0027962
+2021,NFC,Defensive end,alternate,Josh Sweat,Philadelphia,00-0034381
+2021,NFC,Defensive tackle,starter,Aaron Donald,LA Rams,00-0031388
+2021,NFC,Defensive tackle,starter,Jonathan Allen,Washington,00-0033523
+2021,NFC,Defensive tackle,reserve,Kenny Clark,Green Bay,00-0033120
+2021,NFC,Defensive tackle,alternate,Javon Hargrave,Philadelphia,00-0033109
+2021,NFC,Defensive tackle,alternate,Vita Vea,Tampa Bay,00-0034773
+2021,NFC,Outside linebacker,starter,Chandler Jones,Arizona,00-0029585
+2021,NFC,Outside linebacker,starter,Robert Quinn,Chicago,00-0027952
+2021,NFC,Outside linebacker,reserve,Shaquil Barrett,Tampa Bay,00-0031101
+2021,NFC,Inside linebacker,starter,Micah Parsons,Dallas,00-0036932
+2021,NFC,Inside linebacker,reserve,Bobby Wagner,Seattle,00-0029255
+2021,NFC,Inside linebacker,alternate,Devin White,Tampa Bay,00-0035707
+2021,NFC,Cornerback,starter,Trevon Diggs,Dallas,00-0036361
+2021,NFC,Cornerback,starter,Jalen Ramsey,LA Rams,00-0033055
+2021,NFC,Cornerback,reserve,Darius Slay,Philadelphia,00-0030062
+2021,NFC,Cornerback,reserve,Marshon Lattimore,New Orleans,00-0033874
+2021,NFC,Cornerback,alternate,Stephon Gilmore,Carolina,00-0029542
+2021,NFC,Free safety,starter,Quandre Diggs,Seattle,00-0031608
+2021,NFC,Free safety,reserve,Harrison Smith,Minnesota,00-0029606
+2021,NFC,Free safety,alternate,Antoine Winfield Jr.,Tampa Bay,00-0036411
+2021,NFC,Strong safety,starter,Budda Baker,Arizona,00-0033890
+2022,AFC,Quarterback,starter,Patrick Mahomes,Kansas City,00-0033873
+2022,AFC,Quarterback,reserve,Josh Allen,Buffalo,00-0034857
+2022,AFC,Quarterback,reserve,Joe Burrow,Cincinnati,00-0036442
+2022,AFC,Quarterback,alternate,Tyler Huntley,Baltimore,00-0035993
+2022,AFC,Quarterback,alternate,Trevor Lawrence,Jacksonville,00-0036971
+2022,AFC,Quarterback,alternate,Derek Carr,Las Vegas,00-0031280
+2022,AFC,Running back,starter,Nick Chubb,Cleveland,00-0034791
+2022,AFC,Running back,reserve,Josh Jacobs,Las Vegas,00-0035700
+2022,AFC,Running back,reserve,Derrick Henry,Tennessee,00-0032764
+2022,AFC,Fullback,starter,Patrick Ricard,Baltimore,00-0033376
+2022,AFC,Wide receiver,starter,Tyreek Hill,Miami,00-0033040
+2022,AFC,Wide receiver,starter,Stefon Diggs,Buffalo,00-0031588
+2022,AFC,Wide receiver,reserve,Ja'Marr Chase,Cincinnati,00-0036900
+2022,AFC,Wide receiver,reserve,Davante Adams,Las Vegas,00-0031381
+2022,AFC,Tight end,starter,Travis Kelce,Kansas City,00-0030506
+2022,AFC,Tight end,reserve,Mark Andrews,Baltimore,00-0034753
+2022,AFC,Tight end,alternate,Dawson Knox,Buffalo,00-0035689
+2022,AFC,Offensive tackle,starter,Laremy Tunsil,Houston,00-0032380
+2022,AFC,Offensive tackle,starter,Terron Armstead,Miami,00-0030067
+2022,AFC,Offensive tackle,reserve,Orlando Brown Jr.,Kansas City,00-0034752
+2022,AFC,Offensive tackle,alternate,Dion Dawkins,Buffalo,00-0033904
+2022,AFC,Offensive guard,starter,Quenton Nelson,Indianapolis,00-0034342
+2022,AFC,Offensive guard,starter,Joel Bitonio,Cleveland,00-0031426
+2022,AFC,Offensive guard,reserve,Joe Thuney,Kansas City,00-0032391
+2022,AFC,Offensive guard,alternate,Rodger Saffold,Buffalo,00-0027648
+2022,AFC,Offensive guard,alternate,Wyatt Teller,Cleveland,00-0034399
+2022,AFC,Center,starter,Creed Humphrey,Kansas City,00-0036623
+2022,AFC,Center,reserve,Mitch Morse,Buffalo,00-0031936
+2022,AFC,Center,alternate,Ben Jones,Tennessee,00-0029413
+2022,AFC,Defensive end,starter,Myles Garrett,Cleveland,00-0033868
+2022,AFC,Defensive end,starter,Maxx Crosby,Las Vegas,00-0034973
+2022,AFC,Defensive end,reserve,Trey Hendrickson,Cincinnati,00-0033935
+2022,AFC,Defensive tackle,starter,Chris Jones,Kansas City,00-0032762
+2022,AFC,Defensive tackle,starter,Quinnen Williams,NY Jets,00-0035718
+2022,AFC,Defensive tackle,reserve,Jeffery Simmons,Tennessee,00-0035643
+2022,AFC,Defensive tackle,alternate,Cameron Heyward,Pittsburgh,00-0027969
+2022,AFC,Outside linebacker,starter,Matthew Judon,New England,00-0032415
+2022,AFC,Outside linebacker,starter,Khalil Mack,LA Chargers,00-0031040
+2022,AFC,Outside linebacker,reserve,T. J. Watt,Pittsburgh,00-0033886
+2022,AFC,Outside linebacker,alternate,Matt Milano,Buffalo,00-0033571
+2022,AFC,Outside linebacker,alternate,Bradley Chubb,Miami,00-0034832
+2022,AFC,Inside / middle linebacker,starter,Roquan Smith,Baltimore,00-0034874
+2022,AFC,Inside / middle linebacker,reserve,C. J. Mosley,NY Jets,00-0031296
+2022,AFC,Cornerback,starter,Sauce Gardner,NY Jets,00-0037190
+2022,AFC,Cornerback,starter,Patrick Surtain II,Denver,00-0036874
+2022,AFC,Cornerback,reserve,Marlon Humphrey,Baltimore,00-0033281
+2022,AFC,Cornerback,reserve,Xavien Howard,Miami,00-0033050
+2022,AFC,Free safety,starter,Minkah Fitzpatrick,Pittsburgh,00-0034789
+2022,AFC,Strong safety,starter,Derwin James,LA Chargers,00-0034790
+2022,AFC,Strong safety,reserve,Jordan Poyer,Buffalo,00-0030114
+2022,NFC,Quarterback,starter,Jalen Hurts,Philadelphia,00-0036389
+2022,NFC,Quarterback,reserve,Geno Smith,Seattle,00-0030565
+2022,NFC,Quarterback,reserve,Kirk Cousins,Minnesota,00-0029604
+2022,NFC,Quarterback,alternate,Jared Goff,Detroit,00-0033106
+2022,NFC,Running back,starter,Saquon Barkley,NY Giants,00-0034844
+2022,NFC,Running back,reserve,Tony Pollard,Dallas,00-0035261
+2022,NFC,Running back,reserve,Miles Sanders,Philadelphia,00-0035243
+2022,NFC,Running back,alternate,Dalvin Cook,Minnesota,00-0033893
+2022,NFC,Running back,alternate,Christian McCaffrey,San Francisco,00-0033280
+2022,NFC,Fullback,starter,Kyle Juszczyk,San Francisco,00-0029892
+2022,NFC,Wide receiver,starter,Justin Jefferson,Minnesota,00-0036322
+2022,NFC,Wide receiver,starter,A. J. Brown,Philadelphia,00-0035676
+2022,NFC,Wide receiver,reserve,CeeDee Lamb,Dallas,00-0036358
+2022,NFC,Wide receiver,reserve,Terry McLaurin,Washington,00-0035659
+2022,NFC,Wide receiver,alternate,Amon-Ra St. Brown,Detroit,00-0036963
+2022,NFC,Tight end,starter,George Kittle,San Francisco,00-0033288
+2022,NFC,Tight end,reserve,T. J. Hockenson,Minnesota,00-0035229
+2022,NFC,Offensive tackle,starter,Trent Williams,San Francisco,00-0027857
+2022,NFC,Offensive tackle,starter,Lane Johnson,Philadelphia,00-0030561
+2022,NFC,Offensive tackle,reserve,Tristan Wirfs,Tampa Bay,00-0036406
+2022,NFC,Offensive tackle,alternate,Penei Sewell,Detroit,00-0036880
+2022,NFC,Offensive guard,starter,Zack Martin,Dallas,00-0031402
+2022,NFC,Offensive guard,starter,Landon Dickerson,Philadelphia,00-0037002
+2022,NFC,Offensive guard,reserve,Chris Lindstrom,Atlanta,00-0035630
+2022,NFC,Offensive guard,alternate,Elgton Jenkins,Green Bay,00-0035526
+2022,NFC,Center,starter,Jason Kelce,Philadelphia,00-0028129
+2022,NFC,Center,reserve,Frank Ragnow,Detroit,00-0034345
+2022,NFC,Center,alternate,Tyler Biadasz,Dallas,00-0036376
+2022,NFC,Defensive end,starter,Nick Bosa,San Francisco,00-0035717
+2022,NFC,Defensive end,starter,Brian Burns,Carolina,00-0035713
+2022,NFC,Defensive end,reserve,DeMarcus Lawrence,Dallas,00-0031411
+2022,NFC,Defensive end,alternate,Cameron Jordan,New Orleans,00-0027962
+2022,NFC,Defensive tackle,starter,Aaron Donald,LA Rams,00-0031388
+2022,NFC,Defensive tackle,starter,Jonathan Allen,Washington,00-0033523
+2022,NFC,Defensive tackle,reserve,Dexter Lawrence,NY Giants,00-0035683
+2022,NFC,Defensive tackle,alternate,Daron Payne,Washington,00-0034333
+2022,NFC,Outside linebacker,starter,Micah Parsons,Dallas,00-0036932
+2022,NFC,Outside linebacker,starter,Za'Darius Smith,Minnesota,00-0031576
+2022,NFC,Outside linebacker,reserve,Haason Reddick,Philadelphia,00-0033875
+2022,NFC,Outside linebacker,alternate,Danielle Hunter,Minnesota,00-0031565
+2022,NFC,Inside / middle linebacker,starter,Fred Warner,San Francisco,00-0034815
+2022,NFC,Inside / middle linebacker,reserve,Demario Davis,New Orleans,00-0029607
+2022,NFC,Cornerback,starter,Darius Slay,Philadelphia,00-0030062
+2022,NFC,Cornerback,starter,Trevon Diggs,Dallas,00-0036361
+2022,NFC,Cornerback,reserve,Tariq Woolen,Seattle,00-0037079
+2022,NFC,Cornerback,reserve,Jaire Alexander,Green Bay,00-0034728
+2022,NFC,Cornerback,alternate,Jalen Ramsey,LA Rams,00-0033055
+2022,NFC,Free safety,starter,Quandre Diggs,Seattle,00-0031608
+2022,NFC,Strong safety,starter,Budda Baker,Arizona,00-0033890
+2022,NFC,Strong safety,reserve,Talanoa Hufanga,San Francisco,00-0036564
+2023,AFC,Quarterback,starter,Tua Tagovailoa,Miami,00-0036212
+2023,AFC,Quarterback,reserve,Lamar Jackson,Baltimore,00-0034796
+2023,AFC,Quarterback,reserve,Patrick Mahomes,Kansas City,00-0033873
+2023,AFC,Quarterback,alternate,C. J. Stroud,Houston,00-0039163
+2023,AFC,Quarterback,alternate,Gardner Minshew,Indianapolis,00-0035289
+2023,AFC,Running back,starter,Raheem Mostert,Miami,00-0031687
+2023,AFC,Running back,reserve,James Cook,Buffalo,00-0037248
+2023,AFC,Running back,reserve,Derrick Henry,Tennessee,00-0032764
+2023,AFC,Fullback,starter,Alec Ingold,Miami,00-0035125
+2023,AFC,Wide receiver,starter,Tyreek Hill,Miami,00-0033040
+2023,AFC,Wide receiver,starter,Amari Cooper,Cleveland,00-0031544
+2023,AFC,Wide receiver,reserve,Keenan Allen,LA Chargers,00-0030279
+2023,AFC,Wide receiver,reserve,Ja'Marr Chase,Cincinnati,00-0036900
+2023,AFC,Wide receiver,alternate,Stefon Diggs,Buffalo,00-0031588
+2023,AFC,Tight end,starter,Travis Kelce,Kansas City,00-0030506
+2023,AFC,Tight end,reserve,David Njoku,Cleveland,00-0033885
+2023,AFC,Tight end,alternate,Evan Engram,Jacksonville,00-0033881
+2023,AFC,Offensive tackle,starter,Laremy Tunsil,Houston,00-0032380
+2023,AFC,Offensive tackle,starter,Dion Dawkins,Buffalo,00-0033904
+2023,AFC,Offensive tackle,reserve,Terron Armstead,Miami,00-0030067
+2023,AFC,Offensive guard,starter,Quenton Nelson,Indianapolis,00-0034342
+2023,AFC,Offensive guard,starter,Joel Bitonio,Cleveland,00-0031426
+2023,AFC,Offensive guard,reserve,Joe Thuney,Kansas City,00-0032391
+2023,AFC,Offensive guard,alternate,Wyatt Teller,Cleveland,00-0034399
+2023,AFC,Offensive guard,alternate,Kevin Zeitler,Baltimore,00-0029592
+2023,AFC,Center,starter,Creed Humphrey,Kansas City,00-0036623
+2023,AFC,Center,reserve,Tyler Linderbaum,Baltimore,00-0037825
+2023,AFC,Center,alternate,Ryan Kelly,Indianapolis,00-0032383
+2023,AFC,Defensive end,starter,Myles Garrett,Cleveland,00-0033868
+2023,AFC,Defensive end,starter,Maxx Crosby,Las Vegas,00-0034973
+2023,AFC,Defensive end,reserve,Trey Hendrickson,Cincinnati,00-0033935
+2023,AFC,Defensive end,alternate,Will Anderson Jr.,Houston,00-0039108
+2023,AFC,Defensive tackle,starter,Chris Jones,Kansas City,00-0032762
+2023,AFC,Defensive tackle,starter,Quinnen Williams,NY Jets,00-0035718
+2023,AFC,Defensive tackle,reserve,Justin Madubuike,Baltimore,00-0036130
+2023,AFC,Defensive tackle,alternate,DeForest Buckner,Indianapolis,00-0032378
+2023,AFC,Outside linebacker,starter,T. J. Watt,Pittsburgh,00-0033886
+2023,AFC,Outside linebacker,starter,Khalil Mack,LA Chargers,00-0031040
+2023,AFC,Outside linebacker,reserve,Josh Allen,Jacksonville,00-0035642
+2023,AFC,Outside linebacker,alternate,Jeremiah Owusu-Koramoah,Cleveland,00-0036915
+2023,AFC,Outside linebacker,alternate,Jermaine Johnson II,NY Jets,00-0037663
+2023,AFC,Inside / middle linebacker,starter,Roquan Smith,Baltimore,00-0034874
+2023,AFC,Inside / middle linebacker,reserve,Patrick Queen,Baltimore,00-0036323
+2023,AFC,Cornerback,starter,Patrick Surtain II,Denver,00-0036874
+2023,AFC,Cornerback,starter,Sauce Gardner,NY Jets,00-0037190
+2023,AFC,Cornerback,reserve,Jalen Ramsey,Miami,00-0033055
+2023,AFC,Cornerback,reserve,Denzel Ward,Cleveland,00-0034856
+2023,AFC,Free safety,starter,Justin Simmons,Denver,00-0032971
+2023,AFC,Free safety,reserve,Minkah Fitzpatrick,Pittsburgh,00-0034789
+2023,AFC,Strong safety,starter,Kyle Hamilton,Baltimore,00-0038038
+2023,NFC,Quarterback,starter,Brock Purdy,San Francisco,00-0037834
+2023,NFC,Quarterback,reserve,Dak Prescott,Dallas,00-0033077
+2023,NFC,Quarterback,reserve,Matthew Stafford,LA Rams,00-0026498
+2023,NFC,Quarterback,alternate,Jalen Hurts,Philadelphia,00-0036389
+2023,NFC,Quarterback,alternate,Baker Mayfield,Tampa Bay,00-0034855
+2023,NFC,Quarterback,alternate,Geno Smith,Seattle,00-0030565
+2023,NFC,Running back,starter,Christian McCaffrey,San Francisco,00-0033280
+2023,NFC,Running back,reserve,D'Andre Swift,Philadelphia,00-0036275
+2023,NFC,Running back,reserve,Kyren Williams,LA Rams,00-0037840
+2023,NFC,Running back,alternate,Jahmyr Gibbs,Detroit,00-0039139
+2023,NFC,Fullback,starter,Kyle Juszczyk,San Francisco,00-0029892
+2023,NFC,Fullback,alternate,C. J. Ham,Minnesota,00-0032918
+2023,NFC,Wide receiver,starter,CeeDee Lamb,Dallas,00-0036358
+2023,NFC,Wide receiver,starter,A. J. Brown,Philadelphia,00-0035676
+2023,NFC,Wide receiver,reserve,Mike Evans,Tampa Bay,00-0031408
+2023,NFC,Wide receiver,reserve,Puka Nacua,LA Rams,00-0039075
+2023,NFC,Wide receiver,alternate,Amon-Ra St. Brown,Detroit,00-0036963
+2023,NFC,Wide receiver,alternate,DK Metcalf,Seattle,00-0035640
+2023,NFC,Tight end,starter,George Kittle,San Francisco,00-0033288
+2023,NFC,Tight end,reserve,Sam LaPorta,Detroit,00-0039065
+2023,NFC,Tight end,alternate,Jake Ferguson,Dallas,00-0038041
+2023,NFC,Offensive tackle,starter,Trent Williams,San Francisco,00-0027857
+2023,NFC,Offensive tackle,starter,Lane Johnson,Philadelphia,00-0030561
+2023,NFC,Offensive tackle,reserve,Penei Sewell,Detroit,00-0036880
+2023,NFC,Offensive tackle,alternate,Tristan Wirfs,Tampa Bay,00-0036406
+2023,NFC,Offensive guard,starter,Zack Martin,Dallas,00-0031402
+2023,NFC,Offensive guard,starter,Chris Lindstrom,Atlanta,00-0035630
+2023,NFC,Offensive guard,reserve,Landon Dickerson,Philadelphia,00-0037002
+2023,NFC,Offensive guard,alternate,Tyler Smith,Dallas,00-0037243
+2023,NFC,Center,starter,Jason Kelce,Philadelphia,00-0028129
+2023,NFC,Center,reserve,Frank Ragnow,Detroit,00-0034345
+2023,NFC,Center,alternate,Erik McCoy,New Orleans,00-0035242
+2023,NFC,Defensive end,starter,Nick Bosa,San Francisco,00-0035717
+2023,NFC,Defensive end,starter,Montez Sweat,Chicago,00-0035647
+2023,NFC,Defensive end,reserve,Aidan Hutchinson,Detroit,00-0037236
+2023,NFC,Defensive end,alternate,DeMarcus Lawrence,Dallas,00-0031411
+2023,NFC,Defensive tackle,starter,Aaron Donald,LA Rams,00-0031388
+2023,NFC,Defensive tackle,starter,Dexter Lawrence,NY Giants,00-0035683
+2023,NFC,Defensive tackle,reserve,Javon Hargrave,San Francisco,00-0033109
+2023,NFC,Defensive tackle,alternate,Derrick Brown,Carolina,00-0036220
+2023,NFC,Defensive tackle,alternate,Kenny Clark,Green Bay,00-0033120
+2023,NFC,Outside linebacker,starter,Micah Parsons,Dallas,00-0036932
+2023,NFC,Outside linebacker,starter,Danielle Hunter,Minnesota,00-0031565
+2023,NFC,Outside linebacker,reserve,Haason Reddick,Philadelphia,00-0033875
+2023,NFC,Inside / middle linebacker,starter,Fred Warner,San Francisco,00-0034815
+2023,NFC,Inside / middle linebacker,reserve,Bobby Wagner,Seattle,00-0029255
+2023,NFC,Inside / middle linebacker,alternate,Demario Davis,New Orleans,00-0029607
+2023,NFC,Cornerback,starter,DaRon Bland,Dallas,00-0037275
+2023,NFC,Cornerback,starter,Charvarius Ward,San Francisco,00-0034573
+2023,NFC,Cornerback,reserve,Jaylon Johnson,Chicago,00-0036292
+2023,NFC,Cornerback,reserve,Devon Witherspoon,Seattle,00-0039169
+2023,NFC,Cornerback,alternate,Darius Slay,Philadelphia,00-0030062
+2023,NFC,Free safety,starter,Jessie Bates,Atlanta,00-0034675
+2023,NFC,Strong safety,starter,Budda Baker,Arizona,00-0033890
+2023,NFC,Strong safety,reserve,Julian Love,Seattle,00-0034974
+2024,AFC,Quarterback,starter,Josh Allen,Buffalo,00-0034857
+2024,AFC,Quarterback,reserve,Joe Burrow,Cincinnati,00-0036442
+2024,AFC,Quarterback,reserve,Lamar Jackson,Baltimore,00-0034796
+2024,AFC,Quarterback,alternate,Drake Maye,New England,00-0039851
+2024,AFC,Quarterback,alternate,Russell Wilson,Pittsburgh,00-0029263
+2024,AFC,Running back,starter,Derrick Henry,Baltimore,00-0032764
+2024,AFC,Running back,reserve,Joe Mixon,Houston,00-0033897
+2024,AFC,Running back,reserve,Jonathan Taylor,Indianapolis,00-0036223
+2024,AFC,Running back,alternate,James Cook,Buffalo,00-0037248
+2024,AFC,Fullback,starter,Patrick Ricard,Baltimore,00-0033376
+2024,AFC,Wide receiver,starter,Ja'Marr Chase,Cincinnati,00-0036900
+2024,AFC,Wide receiver,starter,Jerry Jeudy,Cleveland,00-0036407
+2024,AFC,Wide receiver,reserve,Nico Collins,Houston,00-0036554
+2024,AFC,Wide receiver,reserve,Zay Flowers,Baltimore,00-0039064
+2024,AFC,Wide receiver,alternate,Brian Thomas Jr.,Jacksonville,00-0039893
+2024,AFC,Tight end,starter,Brock Bowers,Las Vegas,00-0039338
+2024,AFC,Tight end,reserve,Travis Kelce,Kansas City,00-0030506
+2024,AFC,Tight end,alternate,Jonnu Smith,Miami,00-0033858
+2024,AFC,Offensive tackle,starter,Dion Dawkins,Buffalo,00-0033904
+2024,AFC,Offensive tackle,starter,Laremy Tunsil,Houston,00-0032380
+2024,AFC,Offensive tackle,reserve,Rashawn Slater,LA Chargers,00-0037009
+2024,AFC,Offensive tackle,alternate,Ronnie Stanley,Baltimore,00-0032965
+2024,AFC,Offensive guard,starter,Quenton Nelson,Indianapolis,00-0034342
+2024,AFC,Offensive guard,starter,Joe Thuney,Kansas City,00-0032391
+2024,AFC,Offensive guard,reserve,Trey Smith,Kansas City,00-0036660
+2024,AFC,Offensive guard,alternate,Joel Bitonio,Cleveland,00-0031426
+2024,AFC,Offensive guard,alternate,Isaac Seumalo,Pittsburgh,00-0032954
+2024,AFC,Center,starter,Creed Humphrey,Kansas City,00-0036623
+2024,AFC,Center,reserve,Tyler Linderbaum,Baltimore,00-0037825
+2024,AFC,Center,alternate,Connor McGovern,Buffalo,00-0035679
+2024,AFC,Defensive end,starter,Myles Garrett,Cleveland,00-0033868
+2024,AFC,Defensive end,starter,Trey Hendrickson,Cincinnati,00-0033935
+2024,AFC,Defensive end,reserve,Maxx Crosby,Las Vegas,00-0034973
+2024,AFC,Defensive end,alternate,Danielle Hunter,Houston,00-0031565
+2024,AFC,Defensive tackle,starter,Cameron Heyward,Pittsburgh,00-0027969
+2024,AFC,Defensive tackle,starter,Chris Jones,Kansas City,00-0032762
+2024,AFC,Defensive tackle,reserve,Nnamdi Madubuike,Baltimore,00-0036130
+2024,AFC,Defensive tackle,alternate,Quinnen Williams,NY Jets,00-0035718
+2024,AFC,Defensive tackle,alternate,Jeffery Simmons,Tennessee,00-0035643
+2024,AFC,Outside linebacker,starter,Nik Bonitto,Denver,00-0037249
+2024,AFC,Outside linebacker,starter,T. J. Watt,Pittsburgh,00-0033886
+2024,AFC,Outside linebacker,reserve,Khalil Mack,LA Chargers,00-0031040
+2024,AFC,Outside linebacker,alternate,Kyle Van Noy,Baltimore,00-0031360
+2024,AFC,Outside linebacker,alternate,Joey Bosa,LA Chargers,00-0033156
+2024,AFC,Inside / middle linebacker,starter,Roquan Smith,Baltimore,00-0034874
+2024,AFC,Inside / middle linebacker,reserve,Zaire Franklin,Indianapolis,00-0034431
+2024,AFC,Inside / middle linebacker,alternate,Patrick Queen,Pittsburgh,00-0036323
+2024,AFC,Cornerback,starter,Derek Stingley Jr.,Houston,00-0037237
+2024,AFC,Cornerback,starter,Patrick Surtain II,Denver,00-0036874
+2024,AFC,Cornerback,reserve,Marlon Humphrey,Baltimore,00-0033281
+2024,AFC,Cornerback,reserve,Denzel Ward,Cleveland,00-0034856
+2024,AFC,Free safety,starter,Minkah Fitzpatrick,Pittsburgh,00-0034789
+2024,AFC,Strong safety,starter,Kyle Hamilton,Baltimore,00-0038038
+2024,AFC,Strong safety,reserve,Derwin James,LA Chargers,00-0034790
+2024,NFC,Quarterback,starter,Jared Goff,Detroit,00-0033106
+2024,NFC,Quarterback,reserve,Sam Darnold,Minnesota,00-0034869
+2024,NFC,Quarterback,reserve,Jayden Daniels,Washington,00-0039910
+2024,NFC,Quarterback,alternate,Baker Mayfield,Tampa Bay,00-0034855
+2024,NFC,Running back,starter,Saquon Barkley,Philadelphia,00-0034844
+2024,NFC,Running back,reserve,Jahmyr Gibbs,Detroit,00-0039139
+2024,NFC,Running back,reserve,Josh Jacobs,Green Bay,00-0035700
+2024,NFC,Running back,alternate,Bijan Robinson,Atlanta,00-0038542
+2024,NFC,Fullback,starter,Kyle Juszczyk,San Francisco,00-0029892
+2024,NFC,Wide receiver,starter,Justin Jefferson,Minnesota,00-0036322
+2024,NFC,Wide receiver,starter,Amon-Ra St. Brown,Detroit,00-0036963
+2024,NFC,Wide receiver,reserve,CeeDee Lamb,Dallas,00-0036358
+2024,NFC,Wide receiver,reserve,Terry McLaurin,Washington,00-0035659
+2024,NFC,Wide receiver,alternate,Malik Nabers,NY Giants,00-0039337
+2024,NFC,Wide receiver,alternate,Mike Evans,Tampa Bay,00-0031408
+2024,NFC,Wide receiver,alternate,Jaxon Smith-Njigba,Seattle,00-0038543
+2024,NFC,Tight end,starter,George Kittle,San Francisco,00-0033288
+2024,NFC,Tight end,reserve,Trey McBride,Arizona,00-0037744
+2024,NFC,Offensive tackle,starter,Penei Sewell,Detroit,00-0036880
+2024,NFC,Offensive tackle,starter,Lane Johnson,Philadelphia,00-0030561
+2024,NFC,Offensive tackle,reserve,Tristan Wirfs,Tampa Bay,00-0036406
+2024,NFC,Offensive tackle,alternate,Taylor Decker,Detroit,00-0032381
+2024,NFC,Offensive tackle,alternate,Brian O'Neill,Minnesota,00-0034158
+2024,NFC,Offensive guard,starter,Landon Dickerson,Philadelphia,00-0037002
+2024,NFC,Offensive guard,starter,Tyler Smith,Dallas,00-0037243
+2024,NFC,Offensive guard,reserve,Chris Lindstrom,Atlanta,00-0035630
+2024,NFC,Offensive guard,alternate,Robert Hunt,Carolina,00-0036325
+2024,NFC,Center,starter,Frank Ragnow,Detroit,00-0034345
+2024,NFC,Center,reserve,Cam Jurgens,Philadelphia,00-0038112
+2024,NFC,Center,alternate,Erik McCoy,New Orleans,00-0035242
+2024,NFC,Defensive end,starter,Nick Bosa,San Francisco,00-0035717
+2024,NFC,Defensive end,starter,Micah Parsons,Dallas,00-0036932
+2024,NFC,Defensive end,reserve,Rashan Gary,Green Bay,00-0034967
+2024,NFC,Defensive tackle,starter,Dexter Lawrence,NY Giants,00-0035683
+2024,NFC,Defensive tackle,starter,Jalen Carter,Philadelphia,00-0038386
+2024,NFC,Defensive tackle,reserve,Vita Vea,Tampa Bay,00-0034773
+2024,NFC,Defensive tackle,alternate,Leonard Williams,Seattle,00-0031933
+2024,NFC,Outside linebacker,starter,Jonathan Greenard,Minnesota,00-0036224
+2024,NFC,Outside linebacker,starter,Andrew Van Ginkel,Minnesota,00-0035272
+2024,NFC,Outside linebacker,reserve,Jared Verse,LA Rams,00-0039852
+2024,NFC,Inside / middle linebacker,starter,Fred Warner,San Francisco,00-0034815
+2024,NFC,Inside / middle linebacker,reserve,Zack Baun,Philadelphia,00-0036418
+2024,NFC,Inside / middle linebacker,alternate,Bobby Wagner,Washington,00-0029255
+2024,NFC,Cornerback,starter,Jaylon Johnson,Chicago,00-0036292
+2024,NFC,Cornerback,starter,Byron Murphy Jr.,Minnesota,00-0035236
+2024,NFC,Cornerback,reserve,Jaycee Horn,Carolina,00-0036944
+2024,NFC,Cornerback,reserve,Devon Witherspoon,Seattle,00-0039169
+2024,NFC,Free safety,starter,Xavier McKinney,Green Bay,00-0036388
+2024,NFC,Strong safety,starter,Budda Baker,Arizona,00-0033890
+2024,NFC,Strong safety,reserve,Brian Branch,Detroit,00-0039141
+2025,AFC,Quarterback,starter,Josh Allen,Buffalo,00-0034857
+2025,AFC,Quarterback,reserve,Justin Herbert,LA Chargers,00-0036355
+2025,AFC,Quarterback,reserve,Drake Maye,New England,00-0039851
+2025,AFC,Quarterback,alternate,Joe Burrow,Cincinnati,00-0036442
+2025,AFC,Quarterback,alternate,Joe Flacco,Cincinnati,00-0026158
+2025,AFC,Quarterback,alternate,Shedeur Sanders,Cleveland,00-0040668
+2025,AFC,Running back,starter,Jonathan Taylor,Indianapolis,00-0036223
+2025,AFC,Running back,reserve,De'Von Achane,Miami,00-0039040
+2025,AFC,Running back,reserve,James Cook,Buffalo,00-0037248
+2025,AFC,Fullback,starter,Patrick Ricard,Baltimore,00-0033376
+2025,AFC,Wide receiver,starter,Ja'Marr Chase,Cincinnati,00-0036900
+2025,AFC,Wide receiver,starter,Nico Collins,Houston,00-0036554
+2025,AFC,Wide receiver,reserve,Zay Flowers,Baltimore,00-0039064
+2025,AFC,Wide receiver,reserve,Courtland Sutton,Denver,00-0034348
+2025,AFC,Wide receiver,alternate,Tee Higgins,Cincinnati,00-0036410
+2025,AFC,Tight end,starter,Brock Bowers,Las Vegas,00-0039338
+2025,AFC,Tight end,reserve,Travis Kelce,Kansas City,00-0030506
+2025,AFC,Tight end,alternate,Tyler Warren,Indianapolis,00-0040128
+2025,AFC,Tight end,alternate,Dalton Kincaid,Buffalo,00-0038933
+2025,AFC,Offensive tackle,starter,Garett Bolles,Denver,00-0033538
+2025,AFC,Offensive tackle,starter,Dion Dawkins,Buffalo,00-0033904
+2025,AFC,Offensive tackle,reserve,Joe Alt,LA Chargers,00-0039897
+2025,AFC,Offensive guard,starter,Quinn Meinerz,Denver,00-0037001
+2025,AFC,Offensive guard,starter,Quenton Nelson,Indianapolis,00-0034342
+2025,AFC,Offensive guard,reserve,Trey Smith,Kansas City,00-0036660
+2025,AFC,Center,starter,Creed Humphrey,Kansas City,00-0036623
+2025,AFC,Center,reserve,Tyler Linderbaum,Baltimore,00-0037825
+2025,AFC,Defensive end,starter,Will Anderson Jr.,Houston,00-0039108
+2025,AFC,Defensive end,starter,Myles Garrett,Cleveland,00-0033868
+2025,AFC,Defensive end,reserve,Maxx Crosby,Las Vegas,00-0034973
+2025,AFC,Defensive tackle,starter,Chris Jones,Kansas City,00-0032762
+2025,AFC,Defensive tackle,starter,Jeffery Simmons,Tennessee,00-0035643
+2025,AFC,Defensive tackle,reserve,Zach Allen,Denver,00-0035248
+2025,AFC,Outside linebacker,starter,Nik Bonitto,Denver,00-0037249
+2025,AFC,Outside linebacker,starter,T. J. Watt,Pittsburgh,00-0033886
+2025,AFC,Outside linebacker,reserve,Tuli Tuipulotu,LA Chargers,00-0039111
+2025,AFC,Outside linebacker,alternate,Devin Lloyd,Jacksonville,00-0037244
+2025,AFC,Inside / middle linebacker,starter,Roquan Smith,Baltimore,00-0034874
+2025,AFC,Inside / middle linebacker,reserve,Azeez Al-Shaair,Houston,00-0035166
+2025,AFC,Cornerback,starter,Derek Stingley Jr.,Houston,00-0037237
+2025,AFC,Cornerback,starter,Patrick Surtain II,Denver,00-0036874
+2025,AFC,Cornerback,reserve,Christian Gonzalez,New England,00-0039147
+2025,AFC,Cornerback,reserve,Denzel Ward,Cleveland,00-0034856
+2025,AFC,Cornerback,alternate,Kamari Lassiter,Houston,00-0039343
+2025,AFC,Free safety,starter,Jalen Ramsey,Pittsburgh,00-0033055
+2025,AFC,Free safety,alternate,Calen Bullock,Houston,00-0039838
+2025,AFC,Strong safety,starter,Kyle Hamilton,Baltimore,00-0038038
+2025,AFC,Strong safety,reserve,Derwin James,LA Chargers,00-0034790
+2025,NFC,Quarterback,starter,Matthew Stafford,LA Rams,00-0026498
+2025,NFC,Quarterback,reserve,Sam Darnold,Seattle,00-0034869
+2025,NFC,Quarterback,reserve,Dak Prescott,Dallas,00-0033077
+2025,NFC,Quarterback,alternate,Jared Goff,Detroit,00-0033106
+2025,NFC,Quarterback,alternate,Jalen Hurts,Philadelphia,00-0036389
+2025,NFC,Running back,starter,Jahmyr Gibbs,Detroit,00-0039139
+2025,NFC,Running back,reserve,Christian McCaffrey,San Francisco,00-0033280
+2025,NFC,Running back,reserve,Bijan Robinson,Atlanta,00-0038542
+2025,NFC,Fullback,starter,Kyle Juszczyk,San Francisco,00-0029892
+2025,NFC,Wide receiver,starter,Puka Nacua,LA Rams,00-0039075
+2025,NFC,Wide receiver,starter,Jaxon Smith-Njigba,Seattle,00-0038543
+2025,NFC,Wide receiver,reserve,George Pickens,Dallas,00-0037247
+2025,NFC,Wide receiver,reserve,Amon-Ra St. Brown,Detroit,00-0036963
+2025,NFC,Wide receiver,alternate,CeeDee Lamb,Dallas,00-0036358
+2025,NFC,Tight end,starter,Trey McBride,Arizona,00-0037744
+2025,NFC,Tight end,reserve,George Kittle,San Francisco,00-0033288
+2025,NFC,Tight end,alternate,Jake Ferguson,Dallas,00-0038041
+2025,NFC,Offensive tackle,starter,Penei Sewell,Detroit,00-0036880
+2025,NFC,Offensive tackle,starter,Tristan Wirfs,Tampa Bay,00-0036406
+2025,NFC,Offensive tackle,reserve,Trent Williams,San Francisco,00-0027857
+2025,NFC,Offensive guard,starter,Tyler Smith,Dallas,00-0037243
+2025,NFC,Offensive guard,starter,Joe Thuney,Chicago,00-0032391
+2025,NFC,Offensive guard,reserve,Chris Lindstrom,Atlanta,00-0035630
+2025,NFC,Center,starter,Drew Dalman,Chicago,00-0036957
+2025,NFC,Center,reserve,Cam Jurgens,Philadelphia,00-0038112
+2025,NFC,Defensive end,starter,Aidan Hutchinson,Detroit,00-0037236
+2025,NFC,Defensive end,starter,Micah Parsons,Green Bay,00-0036932
+2025,NFC,Defensive end,reserve,DeMarcus Lawrence,Seattle,00-0031411
+2025,NFC,Defensive tackle,starter,Jalen Carter,Philadelphia,00-0038386
+2025,NFC,Defensive tackle,starter,Leonard Williams,Seattle,00-0031933
+2025,NFC,Defensive tackle,reserve,Quinnen Williams,Dallas,00-0035718
+2025,NFC,Outside linebacker,starter,Brian Burns,NY Giants,00-0035713
+2025,NFC,Outside linebacker,starter,Jared Verse,LA Rams,00-0039852
+2025,NFC,Outside linebacker,reserve,Byron Young,LA Rams,00-0039137
+2025,NFC,Inside / middle linebacker,starter,Jack Campbell,Detroit,00-0039018
+2025,NFC,Inside / middle linebacker,reserve,Zack Baun,Philadelphia,00-0036418
+2025,NFC,Cornerback,starter,Jaycee Horn,Carolina,00-0036944
+2025,NFC,Cornerback,starter,Devon Witherspoon,Seattle,00-0039169
+2025,NFC,Cornerback,reserve,Cooper DeJean,Philadelphia,00-0039841
+2025,NFC,Cornerback,reserve,Quinyon Mitchell,Philadelphia,00-0039888
+2025,NFC,Cornerback,alternate,Nahshon Wright,Chicago,00-0036986
+2025,NFC,Cornerback,alternate,Keisean Nixon,Green Bay,00-0035133
+2025,NFC,Free safety,starter,Kevin Byard III,Chicago,00-0033132
+2025,NFC,Free safety,reserve,Antoine Winfield Jr.,Tampa Bay,00-0036411
+2025,NFC,Strong safety,starter,Budda Baker,Arizona,00-0033890

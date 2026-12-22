@@ -65,6 +65,7 @@ The developer (Jack) is building it to move into a backend/full-stack software e
 5. **Attribution:**
    - Credit nflverse (CC-BY 4.0), PFR snap counts via nflverse, and Open-Meteo (CC-BY 4.0).
    - **FTN data (participation 2023+, charting) is CC-BY-SA 4.0.** Since ADR-088 (Jack, 2026-12-21) it may feed models and the site, attributed "FTN Data via nflverse". Values derived from it (player values) are published under CC-BY-SA 4.0. Raw FTN tables are never republished.
+   - **NFL Big Data Bowl data (Kaggle) is non-commercial.** Since ADR-129 (Jack, 2026-12-22) it may feed models and site values while the site stays non-commercial, attributed "NFL Big Data Bowl (NGS tracking, PFF charting) via Kaggle". Raw files stay in `fixtures/bdb/local/` and are never committed; derived features are listed in `data_licenses.NONCOMMERCIAL_DERIVED`.
 6. **Predictions in `model_predictions` are immutable.** A new model version writes new rows. Forward-test rows must be created before kickoff.
 7. **The displayed MarketScope rating uses no market inputs.** Market-informed variants (blends, market priors) are research only. This keeps "ratings vs market" meaningful.
 8. **Factors earn their place.** A candidate enters the game model only if it improves 2023–24 validation beyond noise. The 2025 test season is evaluated exactly once.
