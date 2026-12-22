@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from marketscope_research.systems import engine as en
+from marketscope_research.factory import engine as en
 
 
 def make(edge: float, seed: int = 0, games: int = 400, conds: int = 24, copies: int = 1) -> en.Slate:

@@ -1,6 +1,6 @@
 """Run the system factory (Addendum AJ). Read-only on the database.
 
-    STUDY_DATABASE_URL=... .venv/bin/python -m marketscope_research.systems.run --out reports/system-factory.md
+    STUDY_DATABASE_URL=... .venv/bin/python -m marketscope_research.factory.run --out reports/system-factory.md
 
 Writes every system to fixtures/factory/local/<slate>.parquet (gitignored) and a summary beside the report.
 """
@@ -89,7 +89,7 @@ def pct(x: float) -> str:
 def report(results: dict, info: dict, now: str, commit: str) -> str:
     total = sum(i["systems"] for i in info.values())
     L = ["# System factory: first registered run (MS-109)", "",
-         f"_Generated {now} · commit `{commit[:7]}` · reproduce with `marketscope_research.systems.run`._", "",
+         f"_Generated {now} · commit `{commit[:7]}` · reproduce with `marketscope_research.factory.run`._", "",
          f"**{sum(i['generated'] for i in info.values()):,} rules generated; {total:,} are distinct and have enough games.** Rules: `research/PREREGISTRATION.md`, Addendum AJ. A system that validates is a candidate for "
          "paper trading, not a claim. **Analysis, not betting advice.**", "", "## The funnel", "",
          table(["Slate", "Games", "Generated", "Systems", "t of 2+: real, luck (95% of worlds below)", "Best t: real, luck (95%)", "Passed", "Expected by luck",

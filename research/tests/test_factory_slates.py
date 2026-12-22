@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from marketscope_research import sharp_market as sm
-from marketscope_research.systems import slates as sl
+from marketscope_research.factory import slates as sl
 
 KICK = pd.Timestamp("2026-10-11T17:00:00Z")
 
