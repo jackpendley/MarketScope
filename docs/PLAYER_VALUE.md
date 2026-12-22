@@ -1,5 +1,14 @@
 # Player value: how it works, what was wrong, and the MS-106 plan
 
+> **Result (ADR-127):** both rules passed and the site switched to MS-106.
+>
+> - **R1:** team reconstruction Δ MSE −0.0011, not significant.
+> - **R4:** All-Pro panel +0.019.
+> - **Fixed:** quarterback values are now on the points scale. Role, games and small samples behave as section 2 asks.
+> - **Not fixed:** individual linemen and blocking tight ends can't be separated with free data. Cross-validation gives individual linemen the heaviest penalty, and the line's value sits in the team unit.
+>
+> Full results: `apps/football/reports/ms106-player-value.md`.
+
 This is the plan for MS-106, player value 2.0. The frozen, pre-registered version is
 `apps/football/src/marketscope_football/ratings/design_ms106.py`. If the two ever differ, the design file wins.
 

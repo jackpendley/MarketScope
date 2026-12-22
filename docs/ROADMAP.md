@@ -553,7 +553,7 @@ Jack's request (2026-12-22): track Wong teasers as real two-leg bets, find the b
 
 Jack's request (2026-12-22): the `/players` rankings put a 2-game QB, backup running backs and a replaced starter near the top, show 365-day games, rank linemen like their teams, and miss blocking tight ends. Re-evaluate the model and its data with advanced stats and free providers, on offense and defense. Plan: `docs/PLAYER_VALUE.md`.
 
-- [ ] **MS-106 Player value 2.0** (pre-registered in `ratings/design_ms106.py`; diagnostics in `apps/football/reports/ms106-diagnostics.md`): pressure, passing and run components with position-specific penalties, penalties charged to the player, sample-size shrinkage of every box-score rate, role and market priors, season / forecast / current views, replacement from actual fill-ins. Rules: team reconstruction no worse than MS-067b out of sample (R1) and the All-Pro panel no worse (R4).
+- [x] **MS-106 Player value 2.0** (ADR-127; pre-registered in `ratings/design_ms106.py`; report `apps/football/reports/ms106-player-value.md`): pressure, passing and run components with position-specific penalties, penalties charged to the player, sample-size shrinkage, role and market priors, season / forecast / current views. Both rules pass: team reconstruction Δ MSE −0.0011 (not significant), All-Pro panel +0.019. QB values now on the points scale; individual linemen and blocking tight ends still can't be separated with free data.
 - [ ] **MS-107 Site:** season, current and quality views on `/players`, components on player pages, team pages and the injuries view (after MS-106's result).
 
 ## Out of scope until the core works
