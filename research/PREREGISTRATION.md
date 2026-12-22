@@ -2008,3 +2008,47 @@ beyond a paper record. If one passes, the live paper system uses that decision t
 in the code, report and ledger. The rules above are unchanged. Each test ran once and neither made a claim: AI-1
 +0.49% (−3.57% to +4.58%) on 58 bets and AI-2 −3.49% (−5.43% to −1.51%) on 59. Both are one or two bets short of the
 60 required, so both are formally inconclusive.
+
+## Addendum AJ (2026-12-22): MS-109 the system factory
+
+Committed before the engine was run. It registers how hundreds of thousands of systems are generated, compared with
+luck, validated and promoted. **A system that passes is a candidate for paper trading, not a claim.** A claim needs its
+own registration and new games.
+
+**What was seen.** An exploratory scan of 76,889 systems (`reports/mass-scan-exploration.md`) read all the seasons and
+2026 weeks used below, so the validation periods are not untouched. That scan valued four retail books' 2026 prices at
+Pinnacle's close through week 15, including prices better than Pinnacle's: +2.3% in weeks 1–9, +0.4% in weeks 10–15.
+Those games overlap the pending AC-1 confirmation. AC-1's rule was already frozen and does not change, but its result
+is no longer wholly unknown, and its report must say so. Only games after this addendum are new to everything here.
+
+**A system** is a market, a price source, a time before kickoff and one to three conditions, at most one from each
+group (side, role, key number, value, line movement, model and so on). It takes a side at most once per game. Its ID is
+a hash of that definition. Prices worse than −125, and prices worth more than 10% against Pinnacle at the same moment,
+are left out.
+
+| Slate               | Prices                                                                                                        | Judged by                        | Early period | Later period | Fewest games |
+| ------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------- | ------------ | ------------ | ------------ |
+| `prices`            | 2026, DraftKings, FanDuel, Caesars, Hard Rock or the best of them, at 168, 120, 72, 48, 24, 12, 6 and 1 hours | value at Pinnacle's no-vig close | weeks 1–9    | week 10 on   | 30, 20       |
+| `openers`           | AusSportsBetting openers at −110                                                                              | value at its close               | 2017–20      | 2021–24      | 60, 60       |
+| `closing` (control) | nflverse closes at −110                                                                                       | results                          | 2003–13      | 2014–24      | 100, 100     |
+
+Model conditions use the stored ratings-v1.2 snapshot usable at the decision time (a week's ratings count six hours
+after its last kickoff). For `openers`, whose posting times are unknown, they use ratings two weeks behind. No condition
+uses player values. The 2025 season is not read. Weather, player-prop and player-value systems come later, each under
+its own addendum. Prop weeks 10 on stay unread until AE, AG and AH are confirmed.
+
+**Steps, in order.**
+
+1. **Luck.** t is the mean over its standard error, by game. In each of 200 worlds every game's deviation from the
+   system's own mean is multiplied by a random ±1, the same sign for every system in that game. Every system's true
+   mean is then zero while their overlap is kept.
+2. **Pass early.** The lowest t at which the average number of systems passing in the luck worlds is at most 10% of the
+   real number (at least 1.5). If no such t exists, none pass.
+3. **Merge.** From the strongest down, drop a system that shares more than half of its bets (Jaccard) with one kept.
+4. **Validate.** On the later period, Benjamini–Hochberg at 10% over the merged systems, one-sided p from 2,000 luck
+   worlds.
+5. **Shrink.** Every displayed estimate is pulled toward its slate's trend (its value against Pinnacle at the decision,
+   or its side's average), by how noisy it is.
+6. **Promote** at most 10 at a time, by shrunk estimate, never from `closing`. Each gets its own registration first.
+
+If `closing` passes anything at step 4, the engine is suspect and nothing is promoted until that is explained.
