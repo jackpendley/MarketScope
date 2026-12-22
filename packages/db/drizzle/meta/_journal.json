@@ -246,6 +246,13 @@
       "when": 1797952025526,
       "tag": "0034_system_factory",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797963930678,
+      "tag": "0035_live_price_alerts",
+      "breakpoints": true
     }
   ]
 }

@@ -62,6 +62,9 @@ function unavailable(pathname: string) {
 }
 
 export const config = {
-  // Everything except static assets and the dependency-free liveness check.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/health/live).*)"],
+  // Everything except static assets, the dependency-free liveness check, and the files a phone fetches
+  // without cookies to add the site to its Home Screen (MS-117). None of them hold data.
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|api/health/live|manifest.webmanifest$|sw.js$|icon(?:-192|-512)?.png$|apple-icon.png$).*)",
+  ],
 };

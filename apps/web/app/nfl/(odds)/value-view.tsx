@@ -1,4 +1,4 @@
-import { listUserBooks, type GameRow } from "@marketscope/db";
+import { lastLiveCheck, listPriceAlerts, listUserBooks, type GameRow } from "@marketscope/db";
 import { decimalToAmerican, formatAge, formatAmericanOdds, formatPoint } from "@marketscope/shared";
 import { notFound } from "next/navigation";
 import { AppLink as Link } from "@/components/app-link";
@@ -14,6 +14,7 @@ import { hasSyntheticData, loadGamesWithQuotes } from "@/lib/server/games";
 import { currentOwnerId } from "@/lib/server/owner";
 import { formatKickoff } from "@/lib/time";
 import { findValue, MIN_VALUE, RECHECK_MINUTES, type ValueRow } from "@/lib/value-finder";
+import { LivePrices } from "./live-prices";
 
 const HOUR = 3_600_000;
 const OTHERS_SHOWN = 20;
@@ -41,12 +42,16 @@ export async function ValueView({ params }: { params: SearchParams }) {
     if (owner) {
       const mine = myBookIds(await listUserBooks(db, owner));
       const filters = parseOddsFilters(params, mine);
-      const games = await loadGamesWithQuotes(db, {
-        from: now.toISOString(),
-        to: new Date(now.getTime() + filters.days * 24 * HOUR).toISOString(),
-        limit: MAX_GAMES,
-      });
-      data = { filters, games };
+      const [games, live, lastCheck] = await Promise.all([
+        loadGamesWithQuotes(db, {
+          from: now.toISOString(),
+          to: new Date(now.getTime() + filters.days * 24 * HOUR).toISOString(),
+          limit: MAX_GAMES,
+        }),
+        listPriceAlerts(db, new Date(now.getTime() - 24 * HOUR).toISOString()),
+        lastLiveCheck(db),
+      ]);
+      data = { filters, games, live, lastCheck };
     }
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
@@ -54,7 +59,7 @@ export async function ValueView({ params }: { params: SearchParams }) {
     throw err;
   }
   if (!data) notFound();
-  const { filters, games } = data;
+  const { filters, games, live, lastCheck } = data;
 
   const matching = games.filter(({ game }) => matchesTeamSearch(game, filters.q));
   const rows: Row[] = matching
@@ -79,8 +84,8 @@ export async function ValueView({ params }: { params: SearchParams }) {
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Value Finder</h1>
         <p className="max-w-3xl text-sm text-muted">
-          Prices worth at least {100 * MIN_VALUE}% more than Pinnacle&apos;s fair price at the same
-          exact line, in the same snapshot. Only your account can see this page.
+          Prices worth at least {100 * MIN_VALUE}% more than Pinnacle&apos;s fair price. Only your
+          account can see this page.
         </p>
       </div>
 
@@ -91,16 +96,22 @@ export async function ValueView({ params }: { params: SearchParams }) {
       )}
 
       <Notice tone="warn" title="Evidence so far: unproven.">
-        This rule scored +3.3% per unit on 2026 history, but only 1 of the 6 prices we could check
-        was in our own snapshots, so the rest may be feed errors. A forward test on prices we
-        collect ourselves is running and will be scored after the Super Bowl. Until then, stakes are
-        capped at 0.5% of bankroll.{" "}
+        This rule scored +3.3% per unit on 2026 history, measured against Pinnacle&apos;s close, not
+        actual results. Our own snapshots showed the same line and price for 78% of the 54 we could
+        check. A stricter test on earlier seasons is registered. Until it passes, stakes are capped
+        at 0.5% of bankroll.{" "}
         <Link href="/research" className="underline">
           See the study
         </Link>
         .
       </Notice>
 
+      <LivePrices rows={live} lastCheck={lastCheck} now={now} />
+
+      <div>
+        <h2 className="font-medium">From the last snapshot</h2>
+        <p className="text-sm text-muted">Compared at the same exact line only.</p>
+      </div>
       <OddsFilters filters={filters} hasMine />
 
       {rows.length > 0 && oldest > RECHECK_MINUTES && (
@@ -118,9 +129,9 @@ export async function ValueView({ params }: { params: SearchParams }) {
       ) : (
         <>
           <section aria-labelledby="value-found" className="space-y-2">
-            <h2 id="value-found" className="font-medium">
+            <h3 id="value-found" className="font-medium">
               Better than fair <span className="text-muted">({flagged.length})</span>
-            </h2>
+            </h3>
             {flagged.length === 0 ? (
               <p className="text-sm text-muted">
                 No price is {100 * MIN_VALUE}% better than fair right now. That is the usual result.

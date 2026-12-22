@@ -6,6 +6,7 @@
   "scripts": {
     "collect:nfl": "node --env-file-if-exists=.env.local --import tsx src/scripts/collect-nfl.ts",
     "collect:props": "node --env-file-if-exists=.env.local --import tsx src/scripts/collect-props.ts",
+    "watch:prices": "node --env-file-if-exists=.env.local --import tsx src/scripts/watch-prices.ts",
     "signals:compute": "node --env-file-if-exists=.env.local --import tsx src/scripts/compute-signals.ts",
     "import:oddspapi": "node --env-file-if-exists=.env.local --import tsx src/scripts/import-oddspapi.ts",
     "import:line-moves": "node --max-old-space-size=6144 --env-file-if-exists=.env.local --import tsx src/scripts/import-line-moves.ts",
@@ -22,11 +23,13 @@
     "@marketscope/shared": "workspace:*",
     "@streamparser/json": "0.0.26",
     "drizzle-orm": "^0.45.4",
+    "web-push": "3.6.7",
     "zod": "^4.6.0"
   },
   "devDependencies": {
     "@types/node": "^22",
     "@types/pg": "^8.23.1",
+    "@types/web-push": "3.6.4",
     "eslint": "^9",
     "pg": "^8.23.1",
     "tsx": "^4.23.0",

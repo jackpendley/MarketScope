@@ -19,6 +19,15 @@ const envSchema = z.object({
   HTTP_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
   /** Scheduled runs share one job key per slot; 360 min = 4 slots per day. */
   COLLECT_SLOT_MINUTES: z.coerce.number().int().positive().default(360),
+  /** The live checker's own monthly cap (ADR-134). It never counts against the collector's budget. */
+  LIVE_CREDIT_CAP: z.coerce.number().int().nonnegative().default(400_000),
+  /** Below this the live checker stops. The free plan never has this many, so it can't be drained. */
+  LIVE_MIN_REMAINING: z.coerce.number().int().positive().default(5_000),
+  /** Phone alerts (Web Push). Without all three, prices are recorded and nothing is sent. */
+  VAPID_PUBLIC_KEY: optionalString,
+  VAPID_PRIVATE_KEY: optionalString,
+  /** Where a push service can reach the sender: the site's https address. */
+  VAPID_SUBJECT: optionalString,
 });
 
 export type CollectorConfig = z.infer<typeof envSchema>;

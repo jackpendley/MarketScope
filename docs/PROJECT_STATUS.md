@@ -21,7 +21,9 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 - **Why nothing beat luck** (`research/reports/limits-audit.md`): one season of prices, and only 9% of good prices stand at the factory's eight fixed times.
 - **MS-115:** the paid-history downloader is built and tested on synthetic responses. No credits spent on it.
 - **MS-116 registered** (Addendum AK): AK-1, the good-price rule, and AK-2, a model that picks among good prices. Not run.
-- **Next:** AK's code, tested on synthetic prices, and the live checker (MS-117). Then Jack buys the $119 month, ideally before week 17.
+  Its code (`run_good_prices.py`) is tested on synthetic prices.
+- **MS-117 built, switched off** (ADR-134): `live-prices.yml` checks nine books against Pinnacle every minute, stores only better prices (`price_alerts`), and alerts Jack's phone. `docs/DEPLOYMENT.md` has the steps to turn it on.
+- **Next:** Jack buys the $119 month, ideally before week 17. Meanwhile MS-118's code can be built and tested on the free 2026 prices.
 - **First steps after buying:** `fetch --pull pilot --step 60 --cap 10000`, check that a call costs 30 credits, `build`, compare with the free feed, then `main`, `props`, `extra`.
 - **Dates:** cancel the plan before it renews.
 

@@ -1,0 +1,1553 @@
+{
+  "tolerance": 1e-9,
+  "cases": [
+    {
+      "market": "spreads",
+      "source": -10.0,
+      "line": -13.0,
+      "p": 0.4358,
+      "first": true,
+      "decimal": 2.24,
+      "value": -0.1636111464
+    },
+    {
+      "market": "spreads",
+      "source": -10.0,
+      "line": -13.0,
+      "p": 0.4358,
+      "first": false,
+      "decimal": 2.24,
+      "value": 0.3977495453
+    },
+    {
+      "market": "spreads",
+      "source": -10.0,
+      "line": -11.0,
+      "p": 0.4935,
+      "first": true,
+      "decimal": 1.971,
+      "value": -0.0807973264
+    },
+    {
+      "market": "spreads",
+      "source": -10.0,
+      "line": -11.0,
+      "p": 0.4935,
+      "first": false,
+      "decimal": 1.971,
+      "value": 0.0522301622
+    },
+    {
+      "market": "spreads",
+      "source": -10.0,
+      "line": -10.5,
+      "p": 0.471,
+      "first": true,
+      "decimal": 2.391,
+      "value": 0.0788158274
+    },
+    {
+      "market": "spreads",
+      "source": -10.0,
+      "line": -10.5,
+      "p": 0.471,
+      "first": false,
+      "decimal": 2.391,
+      "value": 0.3121841726
+    },
+    {
+      "market": "spreads",
+      "source": -10.0,
+      "line": -10.0,
+      "p": 0.581,
+      "first": true,
+      "decimal": 1.777,
+      "value": 0.0311386398
+    },
+    {
+      "market": "spreads",
+      "source": -10.0,
+      "line": -10.0,
+      "p": 0.581,
+      "first": false,
+      "decimal": 1.777,
+      "value": -0.2452125882
+    },
+    {
+      "market": "spreads",
+      "source": -10.0,
+      "line": -9.5,
+      "p": 0.5306,
+      "first": true,
+      "decimal": 1.898,
+      "value": 0.0454672289
+    },
+    {
+      "market": "spreads",
+      "source": -10.0,
+      "line": -9.5,
+      "p": 0.5306,
+      "first": false,
+      "decimal": 1.898,
+      "value": -0.1474672289
+    },
+    {
+      "market": "spreads",
+      "source": -10.0,
+      "line": -8.0,
+      "p": 0.5934,
+      "first": true,
+      "decimal": 2.52,
+      "value": 0.5998975188
+    },
+    {
+      "market": "spreads",
+      "source": -10.0,
+      "line": -8.0,
+      "p": 0.5934,
+      "first": false,
+      "decimal": 2.52,
+      "value": -0.0933032176
+    },
+    {
+      "market": "spreads",
+      "source": -7.0,
+      "line": -10.0,
+      "p": 0.5272,
+      "first": true,
+      "decimal": 2.353,
+      "value": 0.0384576552
+    },
+    {
+      "market": "spreads",
+      "source": -7.0,
+      "line": -10.0,
+      "p": 0.5272,
+      "first": false,
+      "decimal": 2.353,
+      "value": 0.3008806719
+    },
+    {
+      "market": "spreads",
+      "source": -7.0,
+      "line": -8.0,
+      "p": 0.503,
+      "first": true,
+      "decimal": 2.426,
+      "value": 0.1164243213
+    },
+    {
+      "market": "spreads",
+      "source": -7.0,
+      "line": -8.0,
+      "p": 0.503,
+      "first": false,
+      "decimal": 2.426,
+      "value": 0.297343469
+    },
+    {
+      "market": "spreads",
+      "source": -7.0,
+      "line": -7.5,
+      "p": 0.4897,
+      "first": true,
+      "decimal": 1.939,
+      "value": -0.0977357388
+    },
+    {
+      "market": "spreads",
+      "source": -7.0,
+      "line": -7.5,
+      "p": 0.4897,
+      "first": false,
+      "decimal": 1.939,
+      "value": 0.0367357388
+    },
+    {
+      "market": "spreads",
+      "source": -7.0,
+      "line": -7.0,
+      "p": 0.4556,
+      "first": true,
+      "decimal": 1.826,
+      "value": -0.158946764
+    },
+    {
+      "market": "spreads",
+      "source": -7.0,
+      "line": -7.0,
+      "p": 0.4556,
+      "first": false,
+      "decimal": 1.826,
+      "value": -0.0056037978
+    },
+    {
+      "market": "spreads",
+      "source": -7.0,
+      "line": -6.5,
+      "p": 0.5052,
+      "first": true,
+      "decimal": 2.031,
+      "value": 0.0868523707
+    },
+    {
+      "market": "spreads",
+      "source": -7.0,
+      "line": -6.5,
+      "p": 0.5052,
+      "first": false,
+      "decimal": 2.031,
+      "value": -0.0558523707
+    },
+    {
+      "market": "spreads",
+      "source": -7.0,
+      "line": -5.0,
+      "p": 0.5326,
+      "first": true,
+      "decimal": 1.613,
+      "value": -0.0168888277
+    },
+    {
+      "market": "spreads",
+      "source": -7.0,
+      "line": -5.0,
+      "p": 0.5326,
+      "first": false,
+      "decimal": 1.613,
+      "value": -0.3618976892
+    },
+    {
+      "market": "spreads",
+      "source": -3.5,
+      "line": -6.5,
+      "p": 0.4895,
+      "first": true,
+      "decimal": 1.965,
+      "value": -0.2341085
+    },
+    {
+      "market": "spreads",
+      "source": -3.5,
+      "line": -6.5,
+      "p": 0.4895,
+      "first": false,
+      "decimal": 1.965,
+      "value": 0.1991085
+    },
+    {
+      "market": "spreads",
+      "source": -3.5,
+      "line": -4.5,
+      "p": 0.4391,
+      "first": true,
+      "decimal": 2.195,
+      "value": -0.1017328333
+    },
+    {
+      "market": "spreads",
+      "source": -3.5,
+      "line": -4.5,
+      "p": 0.4391,
+      "first": false,
+      "decimal": 2.195,
+      "value": 0.2967328333
+    },
+    {
+      "market": "spreads",
+      "source": -3.5,
+      "line": -4.0,
+      "p": 0.4871,
+      "first": true,
+      "decimal": 1.9,
+      "value": -0.1023679342
+    },
+    {
+      "market": "spreads",
+      "source": -3.5,
+      "line": -4.0,
+      "p": 0.4871,
+      "first": false,
+      "decimal": 1.9,
+      "value": 0.0053546009
+    },
+    {
+      "market": "spreads",
+      "source": -3.5,
+      "line": -3.5,
+      "p": 0.4419,
+      "first": true,
+      "decimal": 2.475,
+      "value": 0.0937025
+    },
+    {
+      "market": "spreads",
+      "source": -3.5,
+      "line": -3.5,
+      "p": 0.4419,
+      "first": false,
+      "decimal": 2.475,
+      "value": 0.3812975
+    },
+    {
+      "market": "spreads",
+      "source": -3.5,
+      "line": -3.0,
+      "p": 0.5595,
+      "first": true,
+      "decimal": 2.207,
+      "value": 0.308403075
+    },
+    {
+      "market": "spreads",
+      "source": -3.5,
+      "line": -3.0,
+      "p": 0.5595,
+      "first": false,
+      "decimal": 2.207,
+      "value": -0.120391875
+    },
+    {
+      "market": "spreads",
+      "source": -3.5,
+      "line": -1.5,
+      "p": 0.469,
+      "first": true,
+      "decimal": 2.547,
+      "value": 0.486599
+    },
+    {
+      "market": "spreads",
+      "source": -3.5,
+      "line": -1.5,
+      "p": 0.469,
+      "first": false,
+      "decimal": 2.547,
+      "value": 0.060401
+    },
+    {
+      "market": "spreads",
+      "source": -3.0,
+      "line": -6.0,
+      "p": 0.5127,
+      "first": true,
+      "decimal": 2.033,
+      "value": -0.2133102536
+    },
+    {
+      "market": "spreads",
+      "source": -3.0,
+      "line": -6.0,
+      "p": 0.5127,
+      "first": false,
+      "decimal": 2.033,
+      "value": 0.2448846536
+    },
+    {
+      "market": "spreads",
+      "source": -3.0,
+      "line": -4.0,
+      "p": 0.5801,
+      "first": true,
+      "decimal": 1.919,
+      "value": -0.0089011111
+    },
+    {
+      "market": "spreads",
+      "source": -3.0,
+      "line": -4.0,
+      "p": 0.5801,
+      "first": false,
+      "decimal": 1.919,
+      "value": -0.0696796889
+    },
+    {
+      "market": "spreads",
+      "source": -3.0,
+      "line": -3.5,
+      "p": 0.5392,
+      "first": true,
+      "decimal": 1.914,
+      "value": -0.0588014206
+    },
+    {
+      "market": "spreads",
+      "source": -3.0,
+      "line": -3.5,
+      "p": 0.5392,
+      "first": false,
+      "decimal": 1.914,
+      "value": -0.0271985794
+    },
+    {
+      "market": "spreads",
+      "source": -3.0,
+      "line": -3.0,
+      "p": 0.4523,
+      "first": true,
+      "decimal": 2.301,
+      "value": 0.037004873
+    },
+    {
+      "market": "spreads",
+      "source": -3.0,
+      "line": -3.0,
+      "p": 0.4523,
+      "first": false,
+      "decimal": 2.301,
+      "value": 0.2363833937
+    },
+    {
+      "market": "spreads",
+      "source": -3.0,
+      "line": -2.5,
+      "p": 0.4456,
+      "first": true,
+      "decimal": 2.093,
+      "value": 0.0253138748
+    },
+    {
+      "market": "spreads",
+      "source": -3.0,
+      "line": -2.5,
+      "p": 0.4456,
+      "first": false,
+      "decimal": 2.093,
+      "value": 0.0676861252
+    },
+    {
+      "market": "spreads",
+      "source": -3.0,
+      "line": -1.0,
+      "p": 0.516,
+      "first": true,
+      "decimal": 1.789,
+      "value": 0.0652828065
+    },
+    {
+      "market": "spreads",
+      "source": -3.0,
+      "line": -1.0,
+      "p": 0.516,
+      "first": false,
+      "decimal": 1.789,
+      "value": -0.2716689398
+    },
+    {
+      "market": "spreads",
+      "source": -1.0,
+      "line": -4.0,
+      "p": 0.5462,
+      "first": true,
+      "decimal": 2.148,
+      "value": -0.1272397473
+    },
+    {
+      "market": "spreads",
+      "source": -1.0,
+      "line": -4.0,
+      "p": 0.5462,
+      "first": false,
+      "decimal": 2.148,
+      "value": 0.2710804967
+    },
+    {
+      "market": "spreads",
+      "source": -1.0,
+      "line": -2.0,
+      "p": 0.5243,
+      "first": true,
+      "decimal": 1.972,
+      "value": -0.0159656307
+    },
+    {
+      "market": "spreads",
+      "source": -1.0,
+      "line": -2.0,
+      "p": 0.5243,
+      "first": false,
+      "decimal": 1.972,
+      "value": -0.0112256261
+    },
+    {
+      "market": "spreads",
+      "source": -1.0,
+      "line": -1.5,
+      "p": 0.484,
+      "first": true,
+      "decimal": 2.095,
+      "value": -0.0091196269
+    },
+    {
+      "market": "spreads",
+      "source": -1.0,
+      "line": -1.5,
+      "p": 0.484,
+      "first": false,
+      "decimal": 2.095,
+      "value": 0.1041196269
+    },
+    {
+      "market": "spreads",
+      "source": -1.0,
+      "line": -1.0,
+      "p": 0.494,
+      "first": true,
+      "decimal": 2.276,
+      "value": 0.1217231663
+    },
+    {
+      "market": "spreads",
+      "source": -1.0,
+      "line": -1.0,
+      "p": 0.494,
+      "first": false,
+      "decimal": 2.276,
+      "value": 0.1484595035
+    },
+    {
+      "market": "spreads",
+      "source": -1.0,
+      "line": -0.5,
+      "p": 0.5154,
+      "first": true,
+      "decimal": 2.016,
+      "value": 0.0593096363
+    },
+    {
+      "market": "spreads",
+      "source": -1.0,
+      "line": -0.5,
+      "p": 0.5154,
+      "first": false,
+      "decimal": 2.016,
+      "value": -0.0433096363
+    },
+    {
+      "market": "spreads",
+      "source": -1.0,
+      "line": 1.0,
+      "p": 0.4004,
+      "first": true,
+      "decimal": 2.394,
+      "value": 0.0214055071
+    },
+    {
+      "market": "spreads",
+      "source": -1.0,
+      "line": 1.0,
+      "p": 0.4004,
+      "first": false,
+      "decimal": 2.394,
+      "value": 0.3630597545
+    },
+    {
+      "market": "spreads",
+      "source": 0.0,
+      "line": -3.0,
+      "p": 0.5039,
+      "first": true,
+      "decimal": 1.927,
+      "value": -0.2016045088
+    },
+    {
+      "market": "spreads",
+      "source": 0.0,
+      "line": -3.0,
+      "p": 0.5039,
+      "first": false,
+      "decimal": 1.927,
+      "value": 0.1347590755
+    },
+    {
+      "market": "spreads",
+      "source": 0.0,
+      "line": -1.0,
+      "p": 0.5,
+      "first": true,
+      "decimal": 1.693,
+      "value": -0.1696905395
+    },
+    {
+      "market": "spreads",
+      "source": 0.0,
+      "line": -1.0,
+      "p": 0.5,
+      "first": false,
+      "decimal": 1.693,
+      "value": -0.1308387345
+    },
+    {
+      "market": "spreads",
+      "source": 0.0,
+      "line": -0.5,
+      "p": 0.5809,
+      "first": true,
+      "decimal": 2.59,
+      "value": 0.500205459
+    },
+    {
+      "market": "spreads",
+      "source": 0.0,
+      "line": -0.5,
+      "p": 0.5809,
+      "first": false,
+      "decimal": 2.59,
+      "value": 0.089794541
+    },
+    {
+      "market": "spreads",
+      "source": 0.0,
+      "line": 0.0,
+      "p": 0.4117,
+      "first": true,
+      "decimal": 1.958,
+      "value": -0.1932859624
+    },
+    {
+      "market": "spreads",
+      "source": 0.0,
+      "line": 0.0,
+      "p": 0.4117,
+      "first": false,
+      "decimal": 1.958,
+      "value": 0.1514171099
+    },
+    {
+      "market": "spreads",
+      "source": 0.0,
+      "line": 0.5,
+      "p": 0.546,
+      "first": true,
+      "decimal": 1.914,
+      "value": 0.0478240227
+    },
+    {
+      "market": "spreads",
+      "source": 0.0,
+      "line": 0.5,
+      "p": 0.546,
+      "first": false,
+      "decimal": 1.914,
+      "value": -0.1338240227
+    },
+    {
+      "market": "spreads",
+      "source": 0.0,
+      "line": 2.0,
+      "p": 0.5134,
+      "first": true,
+      "decimal": 2.017,
+      "value": 0.1068143518
+    },
+    {
+      "market": "spreads",
+      "source": 0.0,
+      "line": 2.0,
+      "p": 0.5134,
+      "first": false,
+      "decimal": 2.017,
+      "value": -0.0901328529
+    },
+    {
+      "market": "spreads",
+      "source": 2.5,
+      "line": -0.5,
+      "p": 0.5548,
+      "first": true,
+      "decimal": 2.558,
+      "value": 0.2833907341
+    },
+    {
+      "market": "spreads",
+      "source": 2.5,
+      "line": -0.5,
+      "p": 0.5548,
+      "first": false,
+      "decimal": 2.558,
+      "value": 0.2746092659
+    },
+    {
+      "market": "spreads",
+      "source": 2.5,
+      "line": 1.5,
+      "p": 0.5777,
+      "first": true,
+      "decimal": 2.221,
+      "value": 0.2189210365
+    },
+    {
+      "market": "spreads",
+      "source": 2.5,
+      "line": 1.5,
+      "p": 0.5777,
+      "first": false,
+      "decimal": 2.221,
+      "value": 0.0020789635
+    },
+    {
+      "market": "spreads",
+      "source": 2.5,
+      "line": 2.0,
+      "p": 0.4321,
+      "first": true,
+      "decimal": 2.547,
+      "value": 0.0621055486
+    },
+    {
+      "market": "spreads",
+      "source": 2.5,
+      "line": 2.0,
+      "p": 0.4321,
+      "first": false,
+      "decimal": 2.547,
+      "value": 0.4690950759
+    },
+    {
+      "market": "spreads",
+      "source": 2.5,
+      "line": 2.5,
+      "p": 0.4047,
+      "first": true,
+      "decimal": 1.898,
+      "value": -0.2318794
+    },
+    {
+      "market": "spreads",
+      "source": 2.5,
+      "line": 2.5,
+      "p": 0.4047,
+      "first": false,
+      "decimal": 1.898,
+      "value": 0.1298794
+    },
+    {
+      "market": "spreads",
+      "source": 2.5,
+      "line": 3.0,
+      "p": 0.4563,
+      "first": true,
+      "decimal": 2.272,
+      "value": 0.1326084195
+    },
+    {
+      "market": "spreads",
+      "source": 2.5,
+      "line": 3.0,
+      "p": 0.4563,
+      "first": false,
+      "decimal": 2.272,
+      "value": 0.1164594962
+    },
+    {
+      "market": "spreads",
+      "source": 2.5,
+      "line": 4.5,
+      "p": 0.4975,
+      "first": true,
+      "decimal": 1.693,
+      "value": 0.0325813173
+    },
+    {
+      "market": "spreads",
+      "source": 2.5,
+      "line": 4.5,
+      "p": 0.4975,
+      "first": false,
+      "decimal": 1.693,
+      "value": -0.3395813173
+    },
+    {
+      "market": "spreads",
+      "source": 3.0,
+      "line": 0.0,
+      "p": 0.4026,
+      "first": true,
+      "decimal": 2.204,
+      "value": -0.310092701
+    },
+    {
+      "market": "spreads",
+      "source": 3.0,
+      "line": 0.0,
+      "p": 0.4026,
+      "first": false,
+      "decimal": 2.204,
+      "value": 0.513875101
+    },
+    {
+      "market": "spreads",
+      "source": 3.0,
+      "line": 2.0,
+      "p": 0.4983,
+      "first": true,
+      "decimal": 2.201,
+      "value": -0.029028251
+    },
+    {
+      "market": "spreads",
+      "source": 3.0,
+      "line": 2.0,
+      "p": 0.4983,
+      "first": false,
+      "decimal": 2.201,
+      "value": 0.225418651
+    },
+    {
+      "market": "spreads",
+      "source": 3.0,
+      "line": 2.5,
+      "p": 0.5128,
+      "first": true,
+      "decimal": 2.49,
+      "value": 0.166620707
+    },
+    {
+      "market": "spreads",
+      "source": 3.0,
+      "line": 2.5,
+      "p": 0.5128,
+      "first": false,
+      "decimal": 2.49,
+      "value": 0.323379293
+    },
+    {
+      "market": "spreads",
+      "source": 3.0,
+      "line": 3.0,
+      "p": 0.5837,
+      "first": true,
+      "decimal": 1.788,
+      "value": 0.0396509263
+    },
+    {
+      "market": "spreads",
+      "source": 3.0,
+      "line": 3.0,
+      "p": 0.5837,
+      "first": false,
+      "decimal": 1.788,
+      "value": -0.2322034596
+    },
+    {
+      "market": "spreads",
+      "source": 3.0,
+      "line": 3.5,
+      "p": 0.5884,
+      "first": true,
+      "decimal": 2.388,
+      "value": 0.518423425
+    },
+    {
+      "market": "spreads",
+      "source": 3.0,
+      "line": 3.5,
+      "p": 0.5884,
+      "first": false,
+      "decimal": 2.388,
+      "value": -0.130423425
+    },
+    {
+      "market": "spreads",
+      "source": 3.0,
+      "line": 5.0,
+      "p": 0.5278,
+      "first": true,
+      "decimal": 2.26,
+      "value": 0.3915238531
+    },
+    {
+      "market": "spreads",
+      "source": 3.0,
+      "line": 5.0,
+      "p": 0.5278,
+      "first": false,
+      "decimal": 2.26,
+      "value": -0.1384571864
+    },
+    {
+      "market": "spreads",
+      "source": 6.0,
+      "line": 3.0,
+      "p": 0.5092,
+      "first": true,
+      "decimal": 2.517,
+      "value": -0.0340094433
+    },
+    {
+      "market": "spreads",
+      "source": 6.0,
+      "line": 3.0,
+      "p": 0.5092,
+      "first": false,
+      "decimal": 2.517,
+      "value": 0.5042148116
+    },
+    {
+      "market": "spreads",
+      "source": 6.0,
+      "line": 5.0,
+      "p": 0.4467,
+      "first": true,
+      "decimal": 2.199,
+      "value": -0.0798992841
+    },
+    {
+      "market": "spreads",
+      "source": 6.0,
+      "line": 5.0,
+      "p": 0.4467,
+      "first": false,
+      "decimal": 2.199,
+      "value": 0.2746758135
+    },
+    {
+      "market": "spreads",
+      "source": 6.0,
+      "line": 5.5,
+      "p": 0.5628,
+      "first": true,
+      "decimal": 1.735,
+      "value": -0.0546278635
+    },
+    {
+      "market": "spreads",
+      "source": 6.0,
+      "line": 5.5,
+      "p": 0.5628,
+      "first": false,
+      "decimal": 1.735,
+      "value": -0.2103721365
+    },
+    {
+      "market": "spreads",
+      "source": 6.0,
+      "line": 6.0,
+      "p": 0.5231,
+      "first": true,
+      "decimal": 2.003,
+      "value": 0.0460696433
+    },
+    {
+      "market": "spreads",
+      "source": 6.0,
+      "line": 6.0,
+      "p": 0.5231,
+      "first": false,
+      "decimal": 2.003,
+      "value": -0.0431763848
+    },
+    {
+      "market": "spreads",
+      "source": 6.0,
+      "line": 6.5,
+      "p": 0.5532,
+      "first": true,
+      "decimal": 1.668,
+      "value": -0.047799515
+    },
+    {
+      "market": "spreads",
+      "source": 6.0,
+      "line": 6.5,
+      "p": 0.5532,
+      "first": false,
+      "decimal": 1.668,
+      "value": -0.284200485
+    },
+    {
+      "market": "spreads",
+      "source": 6.0,
+      "line": 8.0,
+      "p": 0.5214,
+      "first": true,
+      "decimal": 2.457,
+      "value": 0.485367326
+    },
+    {
+      "market": "spreads",
+      "source": 6.0,
+      "line": 8.0,
+      "p": 0.5214,
+      "first": false,
+      "decimal": 2.457,
+      "value": -0.041489673
+    },
+    {
+      "market": "spreads",
+      "source": 9.5,
+      "line": 6.5,
+      "p": 0.5257,
+      "first": true,
+      "decimal": 1.921,
+      "value": -0.1869220232
+    },
+    {
+      "market": "spreads",
+      "source": 9.5,
+      "line": 6.5,
+      "p": 0.5257,
+      "first": false,
+      "decimal": 1.921,
+      "value": 0.1079220232
+    },
+    {
+      "market": "spreads",
+      "source": 9.5,
+      "line": 8.5,
+      "p": 0.5312,
+      "first": true,
+      "decimal": 1.938,
+      "value": 0.0031698062
+    },
+    {
+      "market": "spreads",
+      "source": 9.5,
+      "line": 8.5,
+      "p": 0.5312,
+      "first": false,
+      "decimal": 1.938,
+      "value": -0.0651698062
+    },
+    {
+      "market": "spreads",
+      "source": 9.5,
+      "line": 9.0,
+      "p": 0.5337,
+      "first": true,
+      "decimal": 1.728,
+      "value": -0.0887843735
+    },
+    {
+      "market": "spreads",
+      "source": 9.5,
+      "line": 9.0,
+      "p": 0.5337,
+      "first": false,
+      "decimal": 1.728,
+      "value": -0.1795249888
+    },
+    {
+      "market": "spreads",
+      "source": 9.5,
+      "line": 9.5,
+      "p": 0.456,
+      "first": true,
+      "decimal": 1.633,
+      "value": -0.255352
+    },
+    {
+      "market": "spreads",
+      "source": 9.5,
+      "line": 9.5,
+      "p": 0.456,
+      "first": false,
+      "decimal": 1.633,
+      "value": -0.111648
+    },
+    {
+      "market": "spreads",
+      "source": 9.5,
+      "line": 10.0,
+      "p": 0.4168,
+      "first": true,
+      "decimal": 2.155,
+      "value": -0.0558795974
+    },
+    {
+      "market": "spreads",
+      "source": 9.5,
+      "line": 10.0,
+      "p": 0.4168,
+      "first": false,
+      "decimal": 2.155,
+      "value": 0.2046753912
+    },
+    {
+      "market": "spreads",
+      "source": 9.5,
+      "line": 11.5,
+      "p": 0.4463,
+      "first": true,
+      "decimal": 2.116,
+      "value": 0.0606503115
+    },
+    {
+      "market": "spreads",
+      "source": 9.5,
+      "line": 11.5,
+      "p": 0.4463,
+      "first": false,
+      "decimal": 2.116,
+      "value": 0.0553496885
+    },
+    {
+      "market": "totals",
+      "source": 37.5,
+      "line": 35.0,
+      "p": 0.5319,
+      "first": true,
+      "decimal": 2.481,
+      "value": 0.5151199663
+    },
+    {
+      "market": "totals",
+      "source": 37.5,
+      "line": 35.0,
+      "p": 0.5319,
+      "first": false,
+      "decimal": 2.481,
+      "value": -0.04355772
+    },
+    {
+      "market": "totals",
+      "source": 37.5,
+      "line": 36.5,
+      "p": 0.471,
+      "first": true,
+      "decimal": 1.919,
+      "value": -0.0130549242
+    },
+    {
+      "market": "totals",
+      "source": 37.5,
+      "line": 36.5,
+      "p": 0.471,
+      "first": false,
+      "decimal": 1.919,
+      "value": -0.0679450758
+    },
+    {
+      "market": "totals",
+      "source": 37.5,
+      "line": 37.5,
+      "p": 0.4627,
+      "first": true,
+      "decimal": 1.718,
+      "value": -0.2050814
+    },
+    {
+      "market": "totals",
+      "source": 37.5,
+      "line": 37.5,
+      "p": 0.4627,
+      "first": false,
+      "decimal": 1.718,
+      "value": -0.0769186
+    },
+    {
+      "market": "totals",
+      "source": 37.5,
+      "line": 38.0,
+      "p": 0.5326,
+      "first": true,
+      "decimal": 2.42,
+      "value": 0.2596311442
+    },
+    {
+      "market": "totals",
+      "source": 37.5,
+      "line": 38.0,
+      "p": 0.5326,
+      "first": false,
+      "decimal": 2.42,
+      "value": 0.151843822
+    },
+    {
+      "market": "totals",
+      "source": 37.5,
+      "line": 40.5,
+      "p": 0.4946,
+      "first": true,
+      "decimal": 2.158,
+      "value": -0.1064028617
+    },
+    {
+      "market": "totals",
+      "source": 37.5,
+      "line": 40.5,
+      "p": 0.4946,
+      "first": false,
+      "decimal": 2.158,
+      "value": 0.2644028617
+    },
+    {
+      "market": "totals",
+      "source": 41.0,
+      "line": 38.5,
+      "p": 0.5917,
+      "first": true,
+      "decimal": 2.299,
+      "value": 0.5527948283
+    },
+    {
+      "market": "totals",
+      "source": 41.0,
+      "line": 38.5,
+      "p": 0.5917,
+      "first": false,
+      "decimal": 2.299,
+      "value": -0.2537948283
+    },
+    {
+      "market": "totals",
+      "source": 41.0,
+      "line": 40.0,
+      "p": 0.549,
+      "first": true,
+      "decimal": 2.489,
+      "value": 0.4539776567
+    },
+    {
+      "market": "totals",
+      "source": 41.0,
+      "line": 40.0,
+      "p": 0.549,
+      "first": false,
+      "decimal": 2.489,
+      "value": 0.0154716532
+    },
+    {
+      "market": "totals",
+      "source": 41.0,
+      "line": 41.0,
+      "p": 0.4432,
+      "first": true,
+      "decimal": 2.25,
+      "value": -0.0026813898
+    },
+    {
+      "market": "totals",
+      "source": 41.0,
+      "line": 41.0,
+      "p": 0.4432,
+      "first": false,
+      "decimal": 2.25,
+      "value": 0.2420911947
+    },
+    {
+      "market": "totals",
+      "source": 41.0,
+      "line": 41.5,
+      "p": 0.5435,
+      "first": true,
+      "decimal": 2.442,
+      "value": 0.2701574279
+    },
+    {
+      "market": "totals",
+      "source": 41.0,
+      "line": 41.5,
+      "p": 0.5435,
+      "first": false,
+      "decimal": 2.442,
+      "value": 0.1718425721
+    },
+    {
+      "market": "totals",
+      "source": 41.0,
+      "line": 44.0,
+      "p": 0.4688,
+      "first": true,
+      "decimal": 2.289,
+      "value": -0.1545319092
+    },
+    {
+      "market": "totals",
+      "source": 41.0,
+      "line": 44.0,
+      "p": 0.4688,
+      "first": false,
+      "decimal": 2.289,
+      "value": 0.4318398578
+    },
+    {
+      "market": "totals",
+      "source": 44.5,
+      "line": 42.0,
+      "p": 0.5209,
+      "first": true,
+      "decimal": 2.009,
+      "value": 0.2183493156
+    },
+    {
+      "market": "totals",
+      "source": 44.5,
+      "line": 42.0,
+      "p": 0.5209,
+      "first": false,
+      "decimal": 2.009,
+      "value": -0.2095249462
+    },
+    {
+      "market": "totals",
+      "source": 44.5,
+      "line": 43.5,
+      "p": 0.4203,
+      "first": true,
+      "decimal": 1.953,
+      "value": -0.1001417249
+    },
+    {
+      "market": "totals",
+      "source": 44.5,
+      "line": 43.5,
+      "p": 0.4203,
+      "first": false,
+      "decimal": 1.953,
+      "value": 0.0531417249
+    },
+    {
+      "market": "totals",
+      "source": 44.5,
+      "line": 44.5,
+      "p": 0.5927,
+      "first": true,
+      "decimal": 1.817,
+      "value": 0.0769359
+    },
+    {
+      "market": "totals",
+      "source": 44.5,
+      "line": 44.5,
+      "p": 0.5927,
+      "first": false,
+      "decimal": 1.817,
+      "value": -0.2599359
+    },
+    {
+      "market": "totals",
+      "source": 44.5,
+      "line": 45.0,
+      "p": 0.4227,
+      "first": true,
+      "decimal": 1.968,
+      "value": -0.1916693638
+    },
+    {
+      "market": "totals",
+      "source": 44.5,
+      "line": 45.0,
+      "p": 0.4227,
+      "first": false,
+      "decimal": 1.968,
+      "value": 0.1604613677
+    },
+    {
+      "market": "totals",
+      "source": 44.5,
+      "line": 47.5,
+      "p": 0.4202,
+      "first": true,
+      "decimal": 1.867,
+      "value": -0.3550006409
+    },
+    {
+      "market": "totals",
+      "source": 44.5,
+      "line": 47.5,
+      "p": 0.4202,
+      "first": false,
+      "decimal": 1.867,
+      "value": 0.2220006409
+    },
+    {
+      "market": "totals",
+      "source": 47.0,
+      "line": 44.5,
+      "p": 0.5829,
+      "first": true,
+      "decimal": 1.919,
+      "value": 0.2645969198
+    },
+    {
+      "market": "totals",
+      "source": 47.0,
+      "line": 44.5,
+      "p": 0.5829,
+      "first": false,
+      "decimal": 1.919,
+      "value": -0.3455969198
+    },
+    {
+      "market": "totals",
+      "source": 47.0,
+      "line": 46.0,
+      "p": 0.5172,
+      "first": true,
+      "decimal": 1.839,
+      "value": 0.007277346
+    },
+    {
+      "market": "totals",
+      "source": 47.0,
+      "line": 46.0,
+      "p": 0.5172,
+      "first": false,
+      "decimal": 1.839,
+      "value": -0.1640602331
+    },
+    {
+      "market": "totals",
+      "source": 47.0,
+      "line": 47.0,
+      "p": 0.5336,
+      "first": true,
+      "decimal": 1.728,
+      "value": -0.0753533243
+    },
+    {
+      "market": "totals",
+      "source": 47.0,
+      "line": 47.0,
+      "p": 0.5336,
+      "first": false,
+      "decimal": 1.728,
+      "value": -0.1876222286
+    },
+    {
+      "market": "totals",
+      "source": 47.0,
+      "line": 47.5,
+      "p": 0.558,
+      "first": true,
+      "decimal": 2.023,
+      "value": 0.0967088566
+    },
+    {
+      "market": "totals",
+      "source": 47.0,
+      "line": 47.5,
+      "p": 0.558,
+      "first": false,
+      "decimal": 2.023,
+      "value": -0.0737088566
+    },
+    {
+      "market": "totals",
+      "source": 47.0,
+      "line": 50.0,
+      "p": 0.4367,
+      "first": true,
+      "decimal": 2.358,
+      "value": -0.1588177136
+    },
+    {
+      "market": "totals",
+      "source": 47.0,
+      "line": 50.0,
+      "p": 0.4367,
+      "first": false,
+      "decimal": 2.358,
+      "value": 0.5070237671
+    },
+    {
+      "market": "totals",
+      "source": 51.5,
+      "line": 49.0,
+      "p": 0.5109,
+      "first": true,
+      "decimal": 2.038,
+      "value": 0.20985741
+    },
+    {
+      "market": "totals",
+      "source": 51.5,
+      "line": 49.0,
+      "p": 0.5109,
+      "first": false,
+      "decimal": 2.038,
+      "value": -0.1729953779
+    },
+    {
+      "market": "totals",
+      "source": 51.5,
+      "line": 50.5,
+      "p": 0.4481,
+      "first": true,
+      "decimal": 2.381,
+      "value": 0.1713335866
+    },
+    {
+      "market": "totals",
+      "source": 51.5,
+      "line": 50.5,
+      "p": 0.4481,
+      "first": false,
+      "decimal": 2.381,
+      "value": 0.2096664134
+    },
+    {
+      "market": "totals",
+      "source": 51.5,
+      "line": 51.5,
+      "p": 0.4731,
+      "first": true,
+      "decimal": 1.643,
+      "value": -0.2226967
+    },
+    {
+      "market": "totals",
+      "source": 51.5,
+      "line": 51.5,
+      "p": 0.4731,
+      "first": false,
+      "decimal": 1.643,
+      "value": -0.1343033
+    },
+    {
+      "market": "totals",
+      "source": 51.5,
+      "line": 52.0,
+      "p": 0.5931,
+      "first": true,
+      "decimal": 1.63,
+      "value": -0.0485859218
+    },
+    {
+      "market": "totals",
+      "source": 51.5,
+      "line": 52.0,
+      "p": 0.5931,
+      "first": false,
+      "decimal": 1.63,
+      "value": -0.3146868054
+    },
+    {
+      "market": "totals",
+      "source": 51.5,
+      "line": 54.5,
+      "p": 0.4241,
+      "first": true,
+      "decimal": 2.066,
+      "value": -0.2652254428
+    },
+    {
+      "market": "totals",
+      "source": 51.5,
+      "line": 54.5,
+      "p": 0.4241,
+      "first": false,
+      "decimal": 2.066,
+      "value": 0.3312254428
+    },
+    {
+      "market": "h2h",
+      "source": 0.0,
+      "line": 0.0,
+      "p": 0.4416,
+      "first": true,
+      "decimal": 1.935,
+      "value": -0.145504
+    },
+    {
+      "market": "h2h",
+      "source": 0.0,
+      "line": 0.0,
+      "p": 0.4416,
+      "first": false,
+      "decimal": 1.935,
+      "value": 0.080504
+    }
+  ]
+}

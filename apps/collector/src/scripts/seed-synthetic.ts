@@ -15,6 +15,7 @@ import { jsonLogger } from "../log";
 import { recomputeSignals } from "../signals-job";
 import { assertSyntheticTarget, generateSyntheticHistory } from "../synthetic";
 import { seedSyntheticFactory } from "../synthetic-factory";
+import { seedSyntheticLivePrices } from "../synthetic-live-prices";
 import { seedSyntheticLineMoves } from "../synthetic-line-moves";
 import { seedSyntheticPaper } from "../synthetic-paper";
 import { seedSyntheticPlayerValues } from "../synthetic-players";
@@ -38,7 +39,7 @@ await runMigrations(url);
 const { db, sql, close } = createDb(url, { max: 2 });
 try {
   if (values.reset) {
-    await sql`TRUNCATE odds_observations, ingestion_payloads, ingestion_runs, events RESTART IDENTITY CASCADE`;
+    await sql`TRUNCATE live_check_days, odds_observations, ingestion_payloads, ingestion_runs, events RESTART IDENTITY CASCADE`;
   }
   const snapshots = generateSyntheticHistory({
     now: new Date(),
@@ -80,6 +81,7 @@ try {
   jsonLogger.info("seed.paper", { positions: await seedSyntheticPaper(db) });
   jsonLogger.info("seed.player_values", { rows: await seedSyntheticPlayerValues(db, new Date()) });
   jsonLogger.info("seed.factory", { systems: await seedSyntheticFactory(db) });
+  jsonLogger.info("seed.live_prices", { prices: await seedSyntheticLivePrices(db, new Date()) });
 } finally {
   await close();
 }

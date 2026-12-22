@@ -1355,6 +1355,86 @@ export const userBets = pgTable(
   ],
 ).enableRLS();
 
+export const ALERT_END_REASONS = ["price", "value", "missing", "unwatched"] as const;
+export type AlertEndReason = (typeof ALERT_END_REASONS)[number];
+
+/**
+ * One spell of a price better than Pinnacle's, from the live checker (MS-117, ADR-134). Only such prices
+ * are stored, never every quote. The price stood at least from `first_seen_at` to `last_seen_at`.
+ */
+export const priceAlerts = pgTable(
+  "price_alerts",
+  {
+    id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    eventId: uuid()
+      .notNull()
+      .references(() => events.id),
+    /** A LIVE_BOOKS id (packages/shared). */
+    bookId: text().notNull(),
+    marketType: marketType().notNull(),
+    selection: selection().notNull(),
+    /** The line as this side sees it. Null for moneylines. */
+    point: numeric({ precision: 5, scale: 1, mode: "number" }),
+    americanPrice: integer().notNull(),
+    /** Pinnacle's main line from this side, and this side's fair chance (pushes aside), when first seen. */
+    pinnaclePoint: numeric({ precision: 5, scale: 1, mode: "number" }),
+    fairProbability: doublePrecision().notNull(),
+    /** Expected profit per unit at the fair chance, when first and last seen. */
+    firstValue: doublePrecision().notNull(),
+    lastValue: doublePrecision().notNull(),
+    /** Provider update times when first seen, to measure how late the feed is. */
+    bookUpdatedAt: tstz().notNull(),
+    pinnacleUpdatedAt: tstz().notNull(),
+    firstSeenAt: tstz().notNull(),
+    lastSeenAt: tstz().notNull(),
+    /** Checks that saw it. */
+    checks: integer().notNull().default(1),
+    endedAt: tstz(),
+    /** price: the book moved. value: no longer good, or kickoff is under an hour away. missing: a quote left the feed. unwatched: checks stopped. */
+    endReason: text({ enum: ALERT_END_REASONS }),
+    notifiedAt: tstz(),
+    /** What the owner saw in the book's own app. */
+    appCheck: text({ enum: ["there", "gone"] }),
+    appCheckedAt: tstz(),
+  },
+  (t) => [
+    uniqueIndex("price_alerts_open_uq")
+      .on(t.eventId, t.bookId, t.marketType, t.selection)
+      .where(sql`${t.endedAt} IS NULL`),
+    index("price_alerts_first_seen_idx").on(t.firstSeenAt.desc().nullsFirst()),
+    check("price_alerts_seen_order", sql`${t.lastSeenAt} >= ${t.firstSeenAt}`),
+    check("price_alerts_end", sql`(${t.endedAt} IS NULL) = (${t.endReason} IS NULL)`),
+    check("price_alerts_point", sql`(${t.marketType} = 'h2h') = (${t.point} IS NULL)`),
+  ],
+).enableRLS();
+
+/** The live checker's work and credits, one row per UTC day. Its cap is separate from the collector's (ADR-134). */
+export const liveCheckDays = pgTable("live_check_days", {
+  day: date({ mode: "string" }).primaryKey(),
+  checks: integer().notNull().default(0),
+  failures: integer().notNull().default(0),
+  creditsUsed: integer().notNull().default(0),
+  creditsRemaining: integer(),
+  /** Prices left out because they looked too good to be true. */
+  errorPrices: integer().notNull().default(0),
+  lastCheckAt: tstz(),
+}).enableRLS();
+
+/** A browser or phone the owner asked to be alerted on. Personal: the endpoint and keys can reach that device. */
+export const pushSubscriptions = pgTable(
+  "push_subscriptions",
+  {
+    endpoint: text().primaryKey(),
+    userId: text()
+      .notNull()
+      .references(() => authUsers.id, { onDelete: "cascade" }),
+    p256dh: text().notNull(),
+    auth: text().notNull(),
+    createdAt: tstz().notNull().defaultNow(),
+  },
+  (t) => [index("push_subscriptions_user_idx").on(t.userId)],
+).enableRLS();
+
 export const authSessions = pgTable(
   "auth_sessions",
   {
