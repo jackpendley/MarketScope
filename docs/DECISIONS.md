@@ -2906,7 +2906,7 @@ He asked for the same review of the defense. The diagnostics (exploratory, `apps
 
 MS-106 was pre-registered in `ratings/design_ms106.py` (f2a34e4), with the plan in `docs/PLAYER_VALUE.md` and an AP All-Pro panel 2016–25 kept for validation only.
 
-- **Code:** f9c644a.
+- **Code:** c30154c (the run cited its pre-rebase twin f9c644a; identical MS-106 code).
 - **Report:** `apps/football/reports/ms106-player-value.md`. It was rerun from a clean tree with fresh caches, and identical to the first run.
 
 **Method.**

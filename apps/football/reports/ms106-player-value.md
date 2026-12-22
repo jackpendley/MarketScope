@@ -1,6 +1,6 @@
 # MS-106 player value 2.0: results
 
-_Pre-registered in `ratings/design_ms106.py` (f2a34e4) before any value was computed; plan in `docs/PLAYER_VALUE.md`. Code f9c644a. Values are model estimates in EPA points; derived from FTN Data via nflverse (2023–25 lineups), CC-BY-SA 4.0._
+_Pre-registered in `ratings/design_ms106.py` (f2a34e4) before any value was computed; plan in `docs/PLAYER_VALUE.md`. Code c30154c (the run cited its pre-rebase twin f9c644a; identical MS-106 code). Values are model estimates in EPA points; derived from FTN Data via nflverse (2023–25 lineups), CC-BY-SA 4.0._
 
 ## Decision
 
