@@ -3018,3 +3018,22 @@ Their rules allow non-commercial and academic use. Jack was offered validation o
 - **Validation only:** cleaner licensing, but Jack preferred using the only charted blocker data in the model.
 - **Paid charting** (PFF, SIS): still closed.
 - **Hand-copying ESPN player win rates:** top 10s only. ESPN team tables stay a local, validation-only check.
+
+## ADR-133 — Paid price history, kept locally, with a hard credit cap (MS-115) (2026-12-22)
+
+**Context.** No system in the factory beat luck. The audit (`research/reports/limits-audit.md`) names two main causes: one season of price history, and prices looked at too rarely. Free feeds don't reach before 2026.
+
+**Decision.** Jack will buy one month of The Odds API's $119 plan (5M credits) once the tools are ready, then cancel it. `research/src/marketscope_research/lake/theoddsapi.py` downloads:
+
+- spreads, totals and moneylines every 15 minutes, 2020–25;
+- ten player props at six times per game, and team totals, alternates and first halves at three times, 2023–25.
+
+**Rules.**
+
+- **Money:** `fetch` needs an explicit `--cap` on everything ever spent. The most a call can cost is reserved before it is made. A call that costs more than expected stops the run. Jack approved up to 4.4M credits for that month; the scheduled collector's cap stays 400.
+- **Cost per call:** ten named books count as one region on live calls. The history docs don't say it, so the first paid call checks it. If it's false, the run stops after that call and the plan is rescaled.
+- **Storage:** raw responses and Parquet stay in `fixtures/the-odds-api/local/` (gitignored). Nothing goes to Postgres. The terms allow keeping the data and training models on it, but not republishing it.
+- **The 2025 season is sealed.** `load` refuses it until the one registered final test.
+- **Two providers are compared first.** A pilot buys one 2026 week that the free feed also covers.
+
+**Trade-offs.** A price that lasts under 15 minutes can be missed; the live checker (MS-117) measures those. Before 2022-09-18 the provider stored decimal odds only, so we request decimal odds for every season.

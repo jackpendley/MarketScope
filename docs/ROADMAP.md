@@ -594,6 +594,19 @@ Jack's request (2026-12-22): find edges with our models and data, not teasers, b
 - System conditions on absences or player value.
 - **The quarterback term in the model total.** `model_total` uses pace and points per drive only. Exploratory, walk-forward 2019–24 (1,675 games): adding both teams' quarterback terms changes the total's MAE by −0.071 (−0.150 to +0.009), and by −0.72 in the tenth of games with the weakest quarterback situations. Today's absence weights add nothing (+0.001). The close already prices most of it, so this makes the total more accurate and is not an edge by itself. It needs a pre-registered model version, best bundled with the new player values.
 
+## Phase 24 — Remove the limits (MS-115–122)
+
+Jack asked why nothing beats luck and how to fix it (2026-12-22). The audit is `research/reports/limits-audit.md`. Plan approved 2026-12-22; Jack buys one month of The Odds API at $119 when the tools are ready. The rest of Phase 23's open items move here.
+
+- [x] **MS-115 Price history** (ADR-133): a downloader with a hard credit cap, tested on synthetic responses. The download itself waits for the purchase.
+- [ ] **MS-116 Good prices** (Addendum AK, registered before any price is bought): the first moment a US book beats Pinnacle's fair price by 1%. Build on 2020–22, check on 2023–24; 2025 stays sealed.
+- [ ] **MS-117 Live checker and phone alerts:** a check every minute, owner only, migration 0036.
+- [ ] **MS-118 Factory version 2:** systems trigger at the first moment they are true; one combined model instead of the best of millions.
+- [ ] **MS-119 Early lines:** our ratings' disagreement, only at the best early price; the quarterback term in the total.
+- [ ] **MS-120 Props version 2:** expected snaps, tested on 2023–24 prices.
+- [ ] **MS-121 Slow books after injury news.** The player-value session measures how far an absence moves the line (MS-114); this measures how slowly each book reacts.
+- [ ] **MS-122 Final test on 2025, once,** then `/portfolio` shows the ideas, their status and what limits us.
+
 ## Out of scope until the core works
 
 Props, alternate lines, live betting, bet placement, other leagues, betting splits, CLV tracking, and alerts. (Sharp-book references are done: Pinnacle is a reference book since MS-022.) See spec §5 "Future releases".
