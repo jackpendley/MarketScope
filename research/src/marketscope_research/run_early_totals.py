@@ -23,13 +23,17 @@ from . import openers_totals as ot
 from . import provenance, run_openers_totals as rot
 from . import sharp_market as sm
 from .data import _frame, connect
-from .run_football_studies import table
 
 REPO = Path(__file__).resolve().parents[3]
 LAGGED = Path(os.environ.get("LAGGED_TOTALS", REPO / "fixtures/model/local/ms106_lagged_totals.parquet"))
 AUS = Path(os.environ.get("AUS_FILE", mh.AUS_FILE))
 SHUFFLES, MIN_BETS = 1000, 60
 NAMES = {"opener": "AI-1, the opener", "tuesday": "AI-2, Tuesday"}
+
+
+def table(head: list[str], rows: list[list]) -> str:
+    lines = ["| " + " | ".join(head) + " |", "| " + " | ".join("---" for _ in head) + " |"]
+    return "\n".join([*lines, *("| " + " | ".join(str(c) for c in r) + " |" for r in rows)])
 
 
 def model_totals(lagged: pd.DataFrame, fit_to: int) -> pd.DataFrame:
