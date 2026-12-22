@@ -1821,7 +1821,8 @@ often, that share may be large: if it exceeds 40%, the result is reported as inc
 **AE-2 (primary): unders at the best price.** One hour before kickoff, for each game, player and stat: a
 book's main line is the counted line whose two prices are closest to each other, and the test line is the main
 line most retail books share (ties: the one with the smaller price gap). Bet one unit on the under at the best
-counted price at that line, with at least three retail books there. Outcome: profit per unit from the real
+counted price at that line, with at least three retail books there. Main lines are chosen by rule 1 alone;
+the price bet must also pass rules 2 and 4, and rule 3 where a sharp book quotes the line. Outcome: profit per unit from the real
 result. The over at the same line is reported beside it.
 
 **Grading.** nflverse weekly player stats, matched on team and normalized name. A player with snaps but no
