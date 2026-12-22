@@ -1,6 +1,6 @@
 # System factory: first registered run (MS-109)
 
-_Generated 2026-12-22 14:53 UTC · commit `e0f398d` · reproduce with `marketscope_research.systems.run`._
+_Generated 2026-12-22 14:56 UTC · commit `7c15d8b` · reproduce with `marketscope_research.factory.run`._
 
 **3,651,898 rules generated; 36,390 are distinct and have enough games.** Rules: `research/PREREGISTRATION.md`, Addendum AJ. A system that validates is a candidate for paper trading, not a claim. **Analysis, not betting advice.**
 
