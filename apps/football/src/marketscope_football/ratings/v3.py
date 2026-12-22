@@ -57,6 +57,14 @@ def fit() -> None:
     v1 = json.loads(PARAMS_PATH.read_text())  # carried over: v1's feature set, factor names, margin-dist shape
     print("1. unit filters and special teams (maximum likelihood, 2016-22)", flush=True)
     base = fit_variant("model")
+    refined = 0
+    while not all(base["meta"][c]["converged"] for c in ("pass", "rush", "succ", "ppd", "st", "pace")) and refined < 3:
+        # ratings.fit --refine (v1's procedure): channels that stopped at the iteration limit are refitted,
+        # warm-started from where they stopped with a higher limit; converged channels are kept.
+        refined += 1
+        print(f"1b. refine {refined}: " + ", ".join(c for c in ("pass", "rush", "succ", "ppd")
+                                                    if not base["meta"][c]["converged"]), flush=True)
+        base = fit_variant("model", previous=base)
     games, obs, *_ = load_inputs("model")
     luck = {"expected_wins": fit_expected_wins(games, game_net_epa(games, obs)), "pythag": fit_pythag_exponent(games),
             "fit_seasons": [min(FIT_SEASONS), max(FIT_SEASONS)]}
@@ -86,7 +94,8 @@ def fit() -> None:
     recon = Xl[COLS].to_numpy(float) @ np.array([w[c] for c in COLS]) + Xl["home"].to_numpy(float) * layer.c
     hm = harness.set_index("game_id").loc[Xl.index, "margin"].to_numpy()
     reproduces = bool(np.allclose(recon, hm, atol=1e-6))
-    summary = {"reproduces": reproduces, "se": {c: float(s) for c, s in zip(COLS + ["home"], se)},
+    summary = {"reproduces": reproduces, "refine_rounds": refined,
+               "converged": {c: bool(base["meta"][c]["converged"]) for c in ("pass", "rush", "succ", "ppd", "st", "pace")}, "se": {c: float(s) for c, s in zip(COLS + ["home"], se)},
                "params_sha256": params_sha256(V3.params_path), "seconds": round(time.time() - t0)}
     (PREDS / "v3_fit.json").write_text(json.dumps(summary, indent=2))
     print(f"fitted in {time.time() - t0:.0f}s; harness reproduces the layer: {reproduces}", flush=True)
