@@ -564,8 +564,8 @@ Jack's request (2026-12-22): find edges with our models and data, not teasers, b
 - [ ] **MS-109 System factory** (`research/src/marketscope_research/factory/`, Addendum AJ): generate, compare with luck, merge, validate, shrink, promote.
   - [x] Engine, and the `prices`, `openers` and `closing` slates.
   - [ ] More books (the twelve Arizona books in the lake), moneylines, related markets, weather.
-  - [ ] Nightly run and stored results.
-- [ ] **MS-110 `/portfolio`:** the funnel, a searchable leaderboard, a page per system, this week's qualifying positions (owner), F1–F10 and teasers as benchmarks.
+  - [x] Nightly run and stored results (ADR-128).
+- [x] **MS-110 `/portfolio`:** the funnel, a searchable leaderboard and a page per system; F1–F10 and teasers moved to `/portfolio/benchmarks`. "This week" says nothing qualifies until a system is promoted; its paper-trial tables come with the first promotion.
 - [ ] **MS-111 Props:** confirm AE, AG and AH after the last game, then decide on the $59 month. A new projection version waits for player values.
 - [ ] **MS-112 Probes:** PrizePicks, Kalshi posted offers, first-half and team totals across books.
 
