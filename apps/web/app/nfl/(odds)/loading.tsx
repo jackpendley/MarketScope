@@ -1,5 +1,5 @@
 import { PageLoading } from "@/components/page-loading";
 
 export default function Loading() {
-  return <PageLoading title="NFL Odds Board" />;
+  return <PageLoading title="NFL odds" />;
 }
