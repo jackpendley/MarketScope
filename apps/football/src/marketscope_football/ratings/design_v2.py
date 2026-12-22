@@ -1,54 +1,54 @@
-"""Pre-registered design for ratings-v2 (MS-039): offensive between-season reversion keyed on QB
-continuity. Fixed on 2026-10-19 BEFORE any v2 parameter was fitted or any v2 prediction scored.
+"""Pre-registered design for ratings-v2. Fixed on 2026-12-22 BEFORE any v2 parameter was fitted or any v2 estimate
+computed or scored.
 
-Motivation and what was already known:
-- R7 (research/reports/r7-play-caller.md, 2016–24): observed offensive points per drive carries over
-  more when the main QB stays (+0.33 interaction, 0.04 to 0.60), not when the play-caller stays
-  (+0.02, -0.23 to +0.25).
-- ratings-v1 keys offensive and defensive reversion on play-caller continuity. In MS-030 that was
-  not supported: likelihood-ratio test p = 0.66 on 2016–22 (reports/kalman-ratings.md), and the
-  no-continuity ablation changed 2023–24 accuracy by about zero.
-- The v1 game layer already has a QB term (expected starter vs the team's QB baseline), so a
-  QB-keyed reversion might add nothing, or double-count. That is the empirical question.
-- ratings-v1's 2023–24 and 2025 results are known. 2025 was v1's one-time test, so it can't be an
-  untouched test for v2; it is reported, labeled as seen. v2's honest test is the live forward
-  test.
+Why (ADR-122): nflfastR 7.0.0 (2026-12-13) rebuilt expected points, win probability and expected dropback, and nflverse
+republished every season. ratings-v1, v1.1 and v1.2 were fitted on the pre-7.0 files (now pinned). Since about
+2026-12-17 their 2026 ratings run on 7.0 EPA, whose team spread is 17% narrower (2026 weeks 1-6), so live estimates
+mix data their parameters weren't fitted on. Jack (2026-12-22): new versions on the new EPA (option b), now, validated
+on history with retrospective 2026 as the check.
 
-Variants (the only change is which teams get rho_off_changed at a season boundary; defensive
-reversion and every mid-season play-caller bump stay as in v1):
-- "qb": offense changed = the team's expected starting QB for its first game of the season
-  (point in time: depth chart and injury report before kickoff, from the QB layer) differs from
-  its main QB of the previous regular season (most starts; ties go to the later starter).
-- "qb_or_caller": offense changed = the QB changed (as above) OR the offensive play-caller changed.
+Model: ratings-v1.2's design exactly (design_v1_2.py, design_v1_2_timing.py: unit channels, special teams, luck,
+the R6 starter rule and QB layer, inactives, memory-matched availability with receiver target shares, the QB-head coach
+pairing, news, timing). No feature, rule or setting changes. Only the data and the fitted values change.
 
-Clarification (2026-10-19, committed before any fit ran): "v1's log likelihood" in step 4 means
-the play-caller-keyed structure ("caller") refitted by the same code on the same data. v1's stored
-likelihoods predate the ADR-045 coaching corrections, so comparing against them would favor v2.
-Frozen v1 replayed on the current data is reported as well. The validation comparison (step 4)
-is against the frozen, deployed ratings-v1.
+Data: nflfastR 7.0 play-by-play for every season the pipeline reads (the current nflverse files, cached separately in
+.cache/pbp7 with their own derived caches; the pinned pre-7.0 files are never read by v2). A process runs one
+play-by-play build; a version runs only in the build it was fitted on.
 
-Procedure:
-1. Refit the four unit channels (pass, rush, succ, ppd) by maximum likelihood on LIKELIHOOD_SEASONS
-   (2016–22) for each variant, with v1's code, start values and iteration limits. Special teams and
-   pace don't use continuity; v1's values are reused.
-2. Choose the variant with the higher summed 2016–22 log likelihood over the four unit channels
-   (same parameter count as v1, so no penalty is needed).
-3. Refit the game layer by OLS on 2016–22 with v1's final feature set (unit features, QB term,
-   availability) on the v2 filters. v1's QB parameters, availability inputs, margin distribution
-   and luck model are reused unchanged (they are fitted on inputs continuity doesn't touch).
-4. Adoption rule: v2 is adopted only if BOTH
-   - its summed 2016–22 unit-channel log likelihood is at least v1's, AND
-   - on 2023–24, walk-forward and paired by game against v1, the point estimates of
-     Δ margin MAE <= 0 and Δ log loss <= 0 (the MS-032 factor-selection rule). CIs are reported.
-   Otherwise the result is published as a null and v1 stays the only version.
-5. If adopted: params go in ratings/params_v2.json (v1's params.json is never touched), and v2 joins
-   the live forward test as a second model version beside v1. The site keeps showing v1 until at
-   least 50 forward-test games compare the two (a later, separate decision).
+Fit: every fitted value re-estimated by the procedure that fitted it, on the same seasons:
+1. Unit filters and special teams: maximum likelihood (ratings.fit, the "model" variant), 2016-22.
+2. Luck models (ratings.luck), as ratings-v1.
+3. The QB layer and its game layer, as ratings-v1.1 (qb_fit with v1.1's starter rule), 2016-22.
+4. v1.2's game layer by OLS over its features, 2016-22 (v1_2.fit_params), margin-distribution scale and the season
+   simulation's game scale as v1.2.
+
+Decision (one comparison family, paired by game, walk-forward, judged on actual results):
+- Validation: 2023-25 against ratings-v1.2 and against ratings-v1.1 (the shown version), each in its own data world.
+- Retrospective check: 2026 to date, rebuilt from the current files, against v1.2 and v1.1 rebuilt the same way (their
+  2026 inputs are what production uses: 7.0 for 2026 on a pre-7.0 history).
+- v2 becomes the shown version, and runs live from the next run, if in BOTH periods and against BOTH references
+  Δ margin MAE <= MAX_D_MARGIN_MAE and Δ log loss <= MAX_D_LOG_LOSS (non-inferiority: the aim is to move to the new
+  data without losing accuracy, the same bar as gate 2). The harness must reproduce the fitted layer.
+- Otherwise v2 runs live as a candidate with v1.2's gate 2 (FORWARD_GAMES forward games), and the report says why.
+- Reported: every season 2016-26 (2016-22 labeled in-sample), the 2026 retrospective by week, the fitted values beside
+  v1.2's.
+- Forward confirmation: v2's live estimates are scored after FORWARD_GAMES games against v1.2 and v1.1; if v2 is then
+  worse than either beyond the same bounds, the shown version reverts to v1.1 and the report records it.
+
+What is known: v1.2's 2023-24 gate 1, its 2025 and 2026 results, and the 2026 weeks 1-6 EPA comparison (ADR-122). No
+v2 number. Since nothing in the design is chosen, the seen seasons cannot bias it; the non-inferiority bar is the guard.
+
+Earlier versions keep running live through the 2026 season unchanged; their reports label estimates after 2026-12-17 as
+built on mixed play-by-play. History is never rebuilt under an existing version name.
 """
 
 from __future__ import annotations
 
 VERSION = "ratings-v2"
-VARIANTS = ("qb", "qb_or_caller")
-REFERENCE = "caller"  # v1's structure, refitted on the same data for the likelihood comparison
-VALIDATION_SEASONS = (2023, 2024)
+PBP_BUILD = "7"
+FIT_SEASONS = tuple(range(2016, 2023))
+VALIDATION_SEASONS = (2023, 2024, 2025)
+RETROSPECTIVE_SEASON = 2026
+MAX_D_MARGIN_MAE = 0.10
+MAX_D_LOG_LOSS = 0.005
+FORWARD_GAMES = 40
