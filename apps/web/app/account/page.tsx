@@ -47,8 +47,8 @@ export default async function AccountPage(props: PageProps<"/account">) {
             My books
           </h2>
           <p className="max-w-2xl text-sm text-muted">
-            Books marked Registered make up the My books view on the Line Shop. Only you can see
-            this.
+            Books marked Registered make up the My books view on the Line Shop and the Portfolio.
+            Only you can see this.
           </p>
           <form action={saveMyBooks} className="space-y-3">
             <div className="grid max-w-3xl gap-x-8 gap-y-2 sm:grid-cols-2">

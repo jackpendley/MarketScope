@@ -1644,3 +1644,95 @@ These are a list, not tests.
 
 - `apps/football/reports/champion-lens.md` and a `/research` card (evidence level: descriptive).
 - The runner is read-only: `marketscope_football.ratings.champion_study`.
+
+## Addendum AC (2026-12-21): MS-094 crossed prices and Pinnacle leans at every Arizona book, 2026
+
+Committed before any MS-094 code was written. **The added books' prices are unread**: only row and game
+counts have been looked at (209 games; Desert Diamond missing from 63, BetMGM from 2). Known going in:
+
+- **MS-054 B** (four retail books): prices above the sharp consensus scored +3.8% with the engine but −2.4%
+  (−6.3% to +4.1%) against the sharp books' own prices. Dead markets listed as live made much of the
+  apparent value (MS-058). Its confirmation used weeks 7–14 of the same four books.
+- **S2 and S3** (MS-043): retail books lag Pinnacle's moves, and Pinnacle keeps moving the same way. Taking
+  the old number was still worth about −2% after the price (MS-046).
+- **MS-074:** the best price on each side still leaves a margin of 1.9% to 3.4%.
+- Pinnacle, Circa and Bookmaker prices for weeks 1–14 have been read by earlier studies. This is not a fresh
+  look at them; the added books and the later weeks are what is new.
+
+The questions come from OddsJam's "crossed +EV" method and from a tip account that sells "Pinnacle leans"
+(both described in the Phase 19 plan).
+
+**Data.** The research lake, core and `arizona` add-on, 2026. Discovery: weeks 1–9. Confirmation: week 10
+through the playoffs, run once after the last game. Our own collector's snapshots corroborate.
+
+**Books a bettor could use.** DraftKings, FanDuel, BetMGM, Caesars, Hard Rock, bet365, Fanatics, theScore,
+BetRivers, Bally Bet, Desert Diamond, Betfred. BetRivers, Bally Bet and Desert Diamond appear to share a
+supplier and count as one opinion. Kalshi and ProphetX are reported beside the primaries, after fees
+(Addendum K), and are not part of them: the lake keeps no order size for exchanges, so a good price there
+could be for a few dollars. Novig (blocked in Arizona) and Polymarket (ADR-102) are left out.
+
+**Fair price.** At a time t and an exact line: the mean Shin no-vig probability of Pinnacle, Circa and
+Bookmaker over those quoting both sides of that exact line at t. No engine conversion anywhere. On whole
+numbers the probability is of winning given no push, so every value is per unit decided:
+value = p × decimal odds − 1.
+
+**When a price counts.** All of these, at every book:
+
+1. It is the book's main line after the dead-market rule (`mainline.without_ghosts`; moneylines have one
+   market), and spreads and totals are within 3 points of Pinnacle's main line.
+2. The market has changed within 24 hours of the book's latest change in any main market of that game.
+3. American odds from −200 to +200.
+4. Its value at the decision time is at most 10%. Anything larger is treated as an error, counted, and left
+   out: books void obvious mistakes.
+5. The same line and price still stand 5 minutes later. That is the time given to place the bet.
+
+**AC-1 (primary): crossed prices.** At d = kickoff − 48, 24, 6 and 1 hours, for each game, market and side,
+take the price with the highest value among the books above. It is a position if that value is at least 1%.
+Each game, market and side counts once, at its earliest d. Outcome: value at the close, using the fair price
+at the same exact line just before kickoff. A position whose line no sharp book quotes at the close is
+counted and left out.
+
+**AC-2 (primary): Pinnacle lean.** A lean is a rise of at least 1.5 percentage points within 60 minutes in
+Pinnacle's no-vig probability of one side at one exact line (the main line when it ends), with a stake limit
+no lower than an hour before, from 48 hours to 10 minutes before kickoff. The first lean per game and market
+counts. Position: the best-valued price on that side, at any counted line, 5 minutes after the lean. No minimum
+value is required, because the claim is about following the lean. Rule 5 then allows a further 5 minutes.
+Outcome as in AC-1.
+
+**Claims.**
+
+- **Discovery** passes if the mean value's 95% interval lies above 0 (game bootstrap, 5,000 draws, seed 2026).
+  A discovery pass is not a claim that the rule works. It earns a live paper strategy at evidence level 2.
+- **Confirmation** is scored for both rules whatever discovery shows. A claim needs both the interval above 0
+  over all confirmation games and a positive mean over the games that kicked off after this addendum was
+  merged.
+- Both rules join the confirmation family (Holm).
+
+**Reported beside them, never claimed:** thresholds of 0%, 2% and 3%; by market, horizon and book; the
+added books alone; Kalshi and ProphetX included; positions our collector also saw; actual results; how long each price stood.
+
+**Power (standing rule).**
+
+- **Effect worth finding:** 1% per unit. Below that, limits and missed prices would eat it.
+- **Noise:** measured on the four already-studied books in 45 of the 135 games of weeks 1–9, printing spreads
+  and counts only. The change in value from decision to close has a standard deviation of 2.3% per position at
+  the 1% threshold and 3.1% to 3.9% over all prices.
+- **Needed:** `trades_needed(0.01, 0.023)` = 29 independent positions for AC-1, and `trades_needed(0.01, 0.04)`
+  = 87 for AC-2.
+- **Expected:** those four books alone gave 22 AC-1 positions in 15 of the 45 games, so about 65 in weeks 1–9
+  and more with twelve books. S3 found several Pinnacle moves per game, so AC-2 should pass 87. Both can
+  reach a claim. If either has fewer positions than it needs, it is reported as inconclusive.
+
+**Descriptive only, no claim possible:**
+
+- **AC-D1, the published soccer rule** (Kaunitz et al., 2017), unchanged: at 6 and 1 hours, bet the best
+  moneyline when its decimal odds exceed 1 / (1 / mean odds − 0.05), with at least four independent books.
+  Rule 4
+  doesn't apply to it, because it looks for exactly such outliers. In an even NFL game that needs a price about
+  10% above the average, so few or none are expected.
+- **AC-D2, Wong teasers by price.** No feed carries teaser prices. The leg win rate and its interval are
+  compared with the break-even at −110, −120, −125, −130 and −135.
+- **AC-D3, best-price hold and middles** with the added books: Addendum Z's tables again.
+
+**What this can't see.** Stake limits, refused bets and accounts being limited. Whether a book's own feed was
+slower than its app.

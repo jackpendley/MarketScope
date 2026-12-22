@@ -2660,6 +2660,25 @@ At that rate most kickoff windows would get no post-inactives estimate: Monday n
 - `/shop` states prices, not value: the best price can still be a bad bet. Value needs a fair price, which comes with MS-095.
 - The manual refresh button is deferred. The site would need the Odds API key as a new hosting secret, which needs Jack's approval. The credit cap stays at 400 until then.
 
+## ADR-109 — The portfolio at any book's price, and a log of real bets (MS-093) (2026-12-21)
+
+**Context.** All 244 live paper positions were at DraftKings, because the job prefers Caesars and the live feed doesn't have it. Jack wants to see what line shopping is worth, and to record his own bets.
+
+**Decision.**
+
+- **No new table for prices.** The plan had one row per book stored with each position. It isn't needed: a position records when its quote was observed, and every book in that snapshot is already in `odds_observations`. `listPaperPositionQuotes` reads them back. Caesars comes from `line_moves`: the line standing at that moment, or nothing while it was off the board. Positions stay immutable, nothing is stored twice, and no later price can leak in.
+- **`/portfolio` price selector:** as recorded, best of any book, best of My books (owner), or one book. "Best" compares only the recorded line, after exchange fees. One book uses its own line, regraded against the final score, and CLV moves with it. The recorded view is unchanged.
+- **The comparison table** gives each choice's units next to the recorded units over the same positions. Rows with different counts can't be ranked against each other.
+- **Wong teasers never change.** We have no teaser prices by book; MS-094 tests that.
+- **`user_bets`** (owner only, at `/portfolio/bets`): game, side, line, odds, book, stake, bonus bet and strategy. Every query takes the user's id. Results are worked out when the page loads, so nothing needs a grading job. Bonus winnings are kept apart from the return. CLV uses the nflverse close, in points.
+
+**Fixed on the way.** ADR-089's 12-hour rule also removed all 279 reconstructed positions from the summaries, so the Reconstructed view was empty. The rule now applies to live positions only, as it was written.
+
+**Consequences.**
+
+- The five new books have prices only for positions placed from 2026-12-22 UTC. Their earlier history is in the research lake, and stays unread until MS-094 is registered.
+- Snapshots behind paper positions must be kept: deleting old `odds_observations` would remove these comparisons.
+
 ## ADR-110 — The web app uses node-postgres; queries and requests have time limits (MS-097) (2026-12-21)
 
 **Context.** The site hung often. In one 55-minute window of production logs, 16 of 18 error records were requests killed after 300 seconds, on pages whose normal response takes 10–500 ms.

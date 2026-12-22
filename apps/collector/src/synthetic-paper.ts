@@ -2,8 +2,14 @@
 // and tested without real data. Built on the synthetic nfl_games from synthetic-ratings.ts: played
 // games are graded, upcoming ones stay open. Not real odds and not real results.
 
-import { bookmakers, nflGames, paperPositions, type Database } from "@marketscope/db";
-import { asc, eq } from "drizzle-orm";
+import {
+  bookmakers,
+  nflGames,
+  oddsObservations,
+  paperPositions,
+  type Database,
+} from "@marketscope/db";
+import { asc, eq, max } from "drizzle-orm";
 
 const STRATEGIES = ["wong-V0", "wong-V1", "F1", "F2", "F7", "F8", "F10"] as const;
 
@@ -14,13 +20,24 @@ export async function seedSyntheticPaper(db: Database): Promise<number> {
     .onConflictDoNothing();
   await db.delete(paperPositions).where(eq(paperPositions.mode, "synthetic"));
   const games = await db.select().from(nflGames).orderBy(asc(nflGames.kickoffUtc));
+  // Games linked to synthetic odds use a real synthetic snapshot, so other books' prices exist too.
+  const snapshots = new Map(
+    (
+      await db
+        .select({ eventId: oddsObservations.eventId, at: max(oddsObservations.observedAt) })
+        .from(oddsObservations)
+        .groupBy(oddsObservations.eventId)
+    ).map((s) => [s.eventId, s.at]),
+  );
   const rows: (typeof paperPositions.$inferInsert)[] = [];
   games.forEach((g, i) => {
     const played = g.homeScore !== null && g.awayScore !== null;
     const margin = played ? g.homeScore! - g.awayScore! : 0;
     const homeLine = g.nflverseCloseHomeSpread ?? -3;
     const kickoff = new Date(g.kickoffUtc);
-    const quoteAt = new Date(kickoff.getTime() - 5 * 3_600_000).toISOString();
+    const quoteAt =
+      (g.eventId && snapshots.get(g.eventId)) ||
+      new Date(kickoff.getTime() - 5 * 3_600_000).toISOString();
     STRATEGIES.forEach((strategy, s) => {
       if ((i + s) % 3 === 2) return; // not every strategy fires on every game
       const total = strategy === "F7" || strategy === "F8";
