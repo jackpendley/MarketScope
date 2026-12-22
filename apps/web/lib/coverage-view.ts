@@ -41,7 +41,7 @@ export const COVERAGE_COLUMNS: readonly CoverageColumn[] = [
     label: b.displayName.replace(/ \(reference\)$/, ""),
     reference: true,
     consensus: false,
-    live: false,
+    live: COLLECTED_BOOKMAKER_KEYS.includes(b.key),
     arizona: null,
   })),
 ];

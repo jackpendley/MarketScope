@@ -96,6 +96,28 @@ describe("eventSignalObservations", () => {
       [obsIds[1], "h2h"],
     ]);
   });
+
+  it("leaves out Pinnacle's live quotes but keeps its imported ones (ADR-120)", async () => {
+    const [run] = await db.select({ id: ingestionRuns.id }).from(ingestionRuns);
+    const quote = {
+      ingestionRunId: run!.id,
+      eventId,
+      bookmakerKey: "pinnacle",
+      marketType: "spreads" as const,
+      selection: "HOME" as const,
+      point: -3,
+      americanPrice: -105,
+      isLive: false,
+    };
+    await db.insert(oddsObservations).values([
+      { ...quote, observedAt: "2026-10-16T02:00:00Z", source: "oddspapi" },
+      { ...quote, observedAt: "2026-10-16T03:00:00Z", source: "the-odds-api" },
+    ]);
+    const rows = await eventSignalObservations(db, eventId);
+    expect(rows.filter((r) => r.bookmakerKey === "pinnacle").map((r) => r.observedAt)).toEqual([
+      "2026-10-16T02:00:00.000Z",
+    ]);
+  });
 });
 
 describe("replaceEventSignals", () => {

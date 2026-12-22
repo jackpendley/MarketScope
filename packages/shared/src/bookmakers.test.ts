@@ -5,6 +5,8 @@ import {
   COLLECTED_BOOKMAKER_KEYS,
   getBookmakerInfo,
   KNOWN_BOOKMAKERS,
+  MY_BOOK_OPTIONS,
+  REFERENCE_BOOKMAKERS,
   SHOPPING_BOOKS,
 } from "./bookmakers";
 
@@ -22,6 +24,14 @@ describe("book catalog", () => {
   it("requests at most ten feeds, so a run stays at 3 credits, and none that need a paid plan", () => {
     expect(COLLECTED_BOOKMAKER_KEYS.length).toBeLessThanOrEqual(10);
     expect(COLLECTED_BOOKMAKER_KEYS.filter((k) => getBookmakerInfo(k)!.paidPlanOnly)).toEqual([]);
+  });
+
+  it("collects Pinnacle as a reference only: no board, shopping or My books entry (ADR-120)", () => {
+    expect(COLLECTED_BOOKMAKER_KEYS).toContain("pinnacle");
+    expect(REFERENCE_BOOKMAKERS.map((b) => b.key)).toEqual(["pinnacle"]);
+    const bettable = [...BOARD_BOOKS, ...SHOPPING_BOOKS].flatMap((b) => b.feeds);
+    expect(bettable).not.toContain("pinnacle");
+    expect(MY_BOOK_OPTIONS.map((b) => b.id)).not.toContain("pinnacle");
   });
 
   it("lists each key once and knows every displayed feed and its Arizona status", () => {

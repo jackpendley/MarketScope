@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, inArray, lt, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lt, not, or, sql, type SQL } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import type { Database } from "../client";
 import { events, marketSignals, oddsObservations } from "../schema";
@@ -23,7 +23,10 @@ export interface SignalInputRow {
   isLive: boolean;
 }
 
-/** Every pregame observation of one game (all markets), with ids, for signal computation. */
+/**
+ * Every pregame observation of one game (all markets), with ids, for signal computation. Pinnacle's live
+ * quotes are left out: v1 signals were defined and studied without them (ADR-120). Its imported ones stay.
+ */
 export async function eventSignalObservations(
   db: Database,
   eventId: string,
@@ -42,7 +45,13 @@ export async function eventSignalObservations(
       isLive: o.isLive,
     })
     .from(o)
-    .where(and(eq(o.eventId, eventId), eq(o.isLive, false)))
+    .where(
+      and(
+        eq(o.eventId, eventId),
+        eq(o.isLive, false),
+        not(and(eq(o.bookmakerKey, "pinnacle"), eq(o.source, "the-odds-api"))!),
+      ),
+    )
     .orderBy(asc(o.observedAt), asc(o.id));
 }
 

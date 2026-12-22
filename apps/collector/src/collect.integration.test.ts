@@ -122,7 +122,7 @@ describe("collectNflOdds — happy path", () => {
     expect(new Date(rows[0]!.bookmaker_updated_at!).toISOString()).toBe("2026-10-15T17:52:10.000Z");
   });
 
-  it("stores the Hard Rock AZ and IN feeds as separate bookmakers", async () => {
+  it("stores only the requested feeds (Hard Rock AZ was retired, ADR-120)", async () => {
     await run("manual:a");
     const books = await sql<{ bookmaker_key: string }[]>`
       SELECT DISTINCT bookmaker_key FROM odds_observations ORDER BY bookmaker_key`;
@@ -131,7 +131,6 @@ describe("collectNflOdds — happy path", () => {
       "draftkings",
       "fanduel",
       "hardrockbet",
-      "hardrockbet_az",
     ]);
   });
 });

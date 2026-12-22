@@ -6,7 +6,11 @@ import { normalizeEventOdds } from "./normalize";
 import { parseOddsResponse, type ProviderEventOdds } from "./schema";
 
 const { events } = parseOddsResponse(SYNTHETIC_NFL_ODDS);
-const opts = { observedAt: SYNTHETIC_OBSERVED_AT, targetBookmakers: COLLECTED_BOOKMAKER_KEYS };
+// The fixture still holds the retired Hard Rock AZ feed; the normalizer must keep handling it.
+const opts = {
+  observedAt: SYNTHETIC_OBSERVED_AT,
+  targetBookmakers: [...COLLECTED_BOOKMAKER_KEYS, "hardrockbet_az"],
+};
 
 function fixtureEvent(id: string): ProviderEventOdds {
   const event = events.find((e) => e.id === id);
@@ -162,6 +166,7 @@ describe("normalizeEventOdds — synthetic-evt-002 (data-quality problems)", () 
       "espnbet",
       "hardrockbet_az",
       "kalshi",
+      "pinnacle",
       "prophetx",
     ]);
   });

@@ -8,7 +8,8 @@ import psycopg
 from .consensus import FEED_TO_BOOK
 
 # What every registered snapshot study was run on: the board feeds and Pinnacle. Books collected since
-# (ADR-107) must not change their inputs.
+# (ADR-107) must not change their inputs, and neither must Pinnacle's live quotes (ADR-120): the loaders
+# below take its imported ones only.
 STUDY_FEEDS = [*FEED_TO_BOOK, "pinnacle"]
 
 
@@ -35,7 +36,7 @@ def load_home_spreads(conn: psycopg.Connection, sources: list[str]) -> pd.DataFr
                bookmaker_updated_at
         FROM odds_observations
         WHERE market_type = 'spreads' AND selection = 'HOME' AND NOT is_live AND source = ANY(%s)
-          AND bookmaker_key = ANY(%s)
+          AND bookmaker_key = ANY(%s) AND NOT (bookmaker_key = 'pinnacle' AND source = 'the-odds-api')
         """,
         (sources, STUDY_FEEDS),
     )
@@ -52,7 +53,7 @@ def load_totals(conn: psycopg.Connection, sources: list[str]) -> pd.DataFrame:
         SELECT event_id::text, observed_at, bookmaker_key, point::float8 AS point, source
         FROM odds_observations
         WHERE market_type = 'totals' AND selection = 'OVER' AND NOT is_live AND source = ANY(%s)
-          AND bookmaker_key = ANY(%s)
+          AND bookmaker_key = ANY(%s) AND NOT (bookmaker_key = 'pinnacle' AND source = 'the-odds-api')
         """,
         (sources, STUDY_FEEDS),
     )

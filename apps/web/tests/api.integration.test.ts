@@ -135,7 +135,7 @@ describe("GET /api/games", () => {
       coverage: {
         latestObservedAt: NEW_SNAPSHOT,
         feedsInLatestSnapshot: ["draftkings", "betmgm", "hardrockbet"],
-        feedsMissing: ["fanduel", "hardrockbet_az", ...SHOPPING],
+        feedsMissing: ["fanduel", ...SHOPPING, "pinnacle"],
       },
     });
   });
