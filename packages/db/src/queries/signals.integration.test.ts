@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { events, ingestionRuns, oddsObservations } from "../schema";
+import { bookmakers, events, ingestionRuns, oddsObservations } from "../schema";
 import { openTestDb, resetDatabase } from "../testing";
 import {
   eventIdsKickingOff,
@@ -94,6 +94,32 @@ describe("eventSignalObservations", () => {
     expect(rows.map((r) => [r.id, r.market])).toEqual([
       [obsIds[0], "spreads"],
       [obsIds[1], "h2h"],
+    ]);
+  });
+
+  it("leaves out Pinnacle's live quotes but keeps its imported ones (ADR-120)", async () => {
+    const [run] = await db.select({ id: ingestionRuns.id }).from(ingestionRuns);
+    await db
+      .insert(bookmakers)
+      .values({ key: "pinnacle", displayName: "Pinnacle", regionHint: "eu", isPrimary: false })
+      .onConflictDoNothing();
+    const quote = {
+      ingestionRunId: run!.id,
+      eventId,
+      bookmakerKey: "pinnacle",
+      marketType: "spreads" as const,
+      selection: "HOME" as const,
+      point: -3,
+      americanPrice: -105,
+      isLive: false,
+    };
+    await db.insert(oddsObservations).values([
+      { ...quote, observedAt: "2026-10-16T02:00:00Z", source: "oddspapi" },
+      { ...quote, observedAt: "2026-10-16T03:00:00Z", source: "the-odds-api" },
+    ]);
+    const rows = await eventSignalObservations(db, eventId);
+    expect(rows.filter((r) => r.bookmakerKey === "pinnacle").map((r) => r.observedAt)).toEqual([
+      "2026-10-16T02:00:00.000Z",
     ]);
   });
 });

@@ -2603,6 +2603,18 @@ At that rate most kickoff windows would get no post-inactives estimate: Monday n
 - **Dropping exchange rows entirely:** the replay page would lose them, for about 35 MB more.
 - **Supabase Pro ($25 a month):** not needed yet; it stays the fallback.
 
+## ADR-120 — Pinnacle joins the live feed as a reference, in Hard Rock Arizona's empty slot (MS-094) (2026-12-21)
+
+**Context.** MS-094's crossed-price rule met its registered bar on the history feed (+3.3% per unit), but only 1 of 6 checkable prices also appears in our own snapshots. The next test needs prices we collect ourselves on both sides: the Arizona book and the sharp book. Our live feed had no sharp book. `hardrockbet_az` has never returned a quote, and ADR-107 named its slot the first to reuse.
+
+**Decision.**
+
+- **The live request swaps `hardrockbet_az` for `pinnacle`.** Still ten keys and 3 credits. A one-credit probe on 2026-12-21 found Pinnacle on 15 of 17 games and Hard Rock Arizona on none. Hard Rock's board column is unchanged: it has always shown the multi-state feed.
+- **Pinnacle is a reference, never a book to bet.** It stays out of the board, Line Shop, My books and the consensus.
+- **Existing definitions keep their inputs.** The v1 signals and the study loaders include Pinnacle's imported quotes, so its live quotes (source `the-odds-api`) are filtered out where they read the database.
+
+**Consequences.** From the first run after this merges, each snapshot holds a sharp no-vig price at the same moment as the Arizona prices. That is what MS-095's +EV finder needs. Six hours between snapshots is still too slow to act on without a refresh.
+
 ## ADR-107 — More books in the live feed; the consensus stays the original five (MS-091) (2026-12-21)
 
 **Context.** Caesars showed 0% live coverage: its feed key (`williamhill_us`) needs a paid Odds API plan, so it used a request slot and returned nothing. A request costs 3 credits for up to ten books, and we sent six. Jack wants every book he can use in Arizona for line shopping.

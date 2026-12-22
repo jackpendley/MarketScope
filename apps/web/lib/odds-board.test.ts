@@ -14,7 +14,8 @@ function board(id: string) {
   const raw = events.find((e) => e.id === id)!;
   const odds = normalizeEventOdds(raw, {
     observedAt: SYNTHETIC_OBSERVED_AT,
-    targetBookmakers: COLLECTED_BOOKMAKER_KEYS,
+    // The fixture still holds the retired Hard Rock AZ feed; the board and normalizer must keep handling it.
+    targetBookmakers: [...COLLECTED_BOOKMAKER_KEYS, "hardrockbet_az"],
   });
   return buildEventBoard(odds, BOARD_BOOKS);
 }

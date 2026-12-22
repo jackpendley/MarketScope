@@ -6,10 +6,12 @@
 // - Shopping books: other books collected for price comparison and coverage. They never enter the
 //   consensus or signals.
 //
-// Hard Rock: the Arizona feed returned no NFL games on 2026-10-16, while the
-// multi-state `hardrockbet` feed did. We collect both (6 keys still count as one
-// region-equivalent, so it costs nothing extra) and show AZ whenever it exists.
-// See ADR-012.
+// - Reference books: stored for comparison and research, never bettable here. Pinnacle is collected
+//   live since ADR-120, as the fair-price reference for our own snapshots.
+//
+// Hard Rock: the Arizona feed never returned an NFL quote (2026-10-16 to 2026-12-21), while the
+// multi-state `hardrockbet` feed did, so its request slot went to Pinnacle (ADR-120). The board would
+// still prefer the AZ feed if it had data (ADR-012).
 
 export interface BookmakerInfo {
   /** The Odds API bookmaker key. */
@@ -36,12 +38,6 @@ export const COLLECTED_BOOKMAKERS: readonly BookmakerInfo[] = [
   { key: "fanduel", displayName: "FanDuel", regionHint: "us", paidPlanOnly: false },
   { key: "betmgm", displayName: "BetMGM", regionHint: "us", paidPlanOnly: false },
   {
-    key: "hardrockbet_az",
-    displayName: "Hard Rock Bet (AZ)",
-    regionHint: "us2",
-    paidPlanOnly: false,
-  },
-  {
     key: "hardrockbet",
     displayName: "Hard Rock Bet (IN feed)",
     regionHint: "us2",
@@ -53,9 +49,21 @@ export const COLLECTED_BOOKMAKERS: readonly BookmakerInfo[] = [
   { key: "ballybet", displayName: "Bally Bet", regionHint: "us2", paidPlanOnly: false },
   { key: "kalshi", displayName: "Kalshi (exchange)", regionHint: "us_ex", paidPlanOnly: false },
   { key: "prophetx", displayName: "ProphetX (exchange)", regionHint: "us_ex", paidPlanOnly: false },
+  // Reference only (ADR-120).
+  { key: "pinnacle", displayName: "Pinnacle (reference)", regionHint: "eu", paidPlanOnly: false },
 ];
 
 export const COLLECTED_BOOKMAKER_KEYS: readonly string[] = COLLECTED_BOOKMAKERS.map((b) => b.key);
+
+/** Feeds we stopped requesting because they never returned a quote (ADR-120). */
+export const RETIRED_BOOKMAKERS: readonly BookmakerInfo[] = [
+  {
+    key: "hardrockbet_az",
+    displayName: "Hard Rock Bet (AZ)",
+    regionHint: "us2",
+    paidPlanOnly: false,
+  },
+];
 
 /**
  * Books the live feed can't give us on the free plan. Their history comes from OddsPapi. Caesars was
@@ -68,16 +76,11 @@ export const HISTORY_ONLY_BOOKMAKERS: readonly BookmakerInfo[] = [
 /**
  * Reference books: stored for research (e.g. a sharp market for comparison) but never part
  * of the five-book board, its consensus, or contemporaneous signals (spec 2.6, 4.1).
- * Currently sourced from OddsPapi historical imports only.
+ * From OddsPapi historical imports, and live since 2026-12-22 (ADR-120).
  */
-export const REFERENCE_BOOKMAKERS: readonly BookmakerInfo[] = [
-  {
-    key: "pinnacle",
-    displayName: "Pinnacle (reference)",
-    regionHint: "oddspapi",
-    paidPlanOnly: false,
-  },
-];
+export const REFERENCE_BOOKMAKERS: readonly BookmakerInfo[] = COLLECTED_BOOKMAKERS.filter(
+  (b) => b.key === "pinnacle",
+);
 
 /**
  * Books stored only as minute-level line moves (MS-042, `line_moves`), never as snapshots:
@@ -154,8 +157,8 @@ export const ARIZONA_STATUS: Readonly<Record<string, ArizonaStatus>> = {
 /** Every book with stored prices, each key once. */
 export const KNOWN_BOOKMAKERS: readonly BookmakerInfo[] = [
   ...COLLECTED_BOOKMAKERS,
+  ...RETIRED_BOOKMAKERS,
   ...HISTORY_ONLY_BOOKMAKERS,
-  ...REFERENCE_BOOKMAKERS,
   ...LINE_MOVE_ONLY_BOOKMAKERS,
 ];
 

@@ -1736,3 +1736,48 @@ added books alone; Kalshi and ProphetX included; positions our collector also sa
 
 **What this can't see.** Stake limits, refused bets and accounts being limited. Whether a book's own feed was
 slower than its app.
+
+## Addendum AD (2026-12-21): MS-094 crossed prices on our own snapshots, forward only
+
+Committed before any live Pinnacle quote was stored: this addendum merges together with the change that starts
+collecting them (ADR-120). AC-1 met its rule on the history feed at +3.28% (+2.39% to +4.22%), but only 1 of 6
+checkable prices also appears in our own snapshots. If the rest are feed errors, the value isn't real. This test
+uses prices we collected ourselves at the decision, for both the book and the fair price.
+
+**Data.** Our collector's snapshots from the first one that includes Pinnacle, about four a day. The close comes
+from the research lake, as in Addendum AC.
+
+**Books.** DraftKings, FanDuel, BetMGM, Hard Rock, theScore, BetRivers, Bally Bet: every sportsbook in our live
+feed. Kalshi and ProphetX are reported beside them, after fees.
+
+**AD-1 (primary).** At each snapshot from 7 days to 10 minutes before kickoff, for each game, market and side,
+take the price with the highest value against Pinnacle's Shin no-vig probability **at the same exact line in the
+same snapshot**. It is a position if all of these hold:
+
+1. The value is at least 1% and at most 10%. Larger ones are counted as errors and left out.
+2. American odds are from −200 to +200.
+3. The book's quote was updated within 24 hours of the snapshot, and Pinnacle's within 60 minutes.
+
+Each game, market and side counts once, at its first qualifying snapshot. Whole-number lines are valued per unit
+decided. No engine conversion.
+
+**Outcome.** Value at the close: the mean Shin no-vig probability of Pinnacle, Circa and Bookmaker at the same
+exact line just before kickoff. A line none of them quotes at the close is counted and left out.
+
+**Claim.** The mean value's 95% interval lies above 0 (game bootstrap, 5,000 draws, seed 2026) with at least 29
+positions. It is scored once, after the last game of the 2026 season. AC-1's confirmation stays as registered.
+Both join the confirmation family (Holm).
+
+**Power (standing rule).** The effect worth finding is 1% per unit. AC-1's positions moved by 3.9% per position
+from decision to close, more than the 2.3% assumed there. At 3.9%, a 1% effect needs about 120 positions, and the
+29 above can detect about 2%. AC-1 found 48 positions at these seven books in 136 games, some of them likely
+errors. About 61 games remain, so expect roughly 20, or more because there are more snapshots than AC-1's four
+times. **This season alone will probably be too short.** If it has fewer than 29 positions, it is reported as
+inconclusive and the same rule continues through the 2027 season, scored once more at its end.
+
+**Reported beside it, never claimed:** thresholds of 0%, 2% and 3%; by book, market and days to kickoff; the
+exchanges; whether the price still stood in the next snapshot; actual results; the same positions looked up in
+the history feed, which measures how often that feed is wrong.
+
+**What this can't see.** Prices between snapshots, stake limits, refused bets, and whether the price in the app
+matched the feed.

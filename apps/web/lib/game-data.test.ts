@@ -36,7 +36,7 @@ describe("computeCoverage", () => {
     expect(computeCoverage(rows)).toEqual({
       latestObservedAt: NEW,
       feedsInLatestSnapshot: ["draftkings"],
-      feedsMissing: ["fanduel", "betmgm", "hardrockbet_az", "hardrockbet", ...SHOPPING],
+      feedsMissing: ["fanduel", "betmgm", "hardrockbet", ...SHOPPING, "pinnacle"],
     });
   });
 
