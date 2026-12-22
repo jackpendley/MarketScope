@@ -1,13 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
-import { listPaperPositions, paperSeasons, type PaperPositionRow } from "@marketscope/db";
-import { formatPoint } from "@marketscope/shared";
+import {
+  listPaperPositionQuotes,
+  listPaperPositions,
+  listUserBooks,
+  paperSeasons,
+  type PaperPositionQuote,
+  type PaperPositionRow,
+} from "@marketscope/db";
+import { formatAmericanOdds, formatPoint, getBookmakerInfo } from "@marketscope/shared";
 import { DataUnavailable, Notice } from "@/components/data-states";
 import { PortfolioCharts } from "@/components/portfolio-charts";
+import { PriceComparisonTable } from "@/components/price-comparison";
 import { RiskFan } from "@/components/risk-fan";
+import { myBookIds } from "@/lib/my-books";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
+import { currentOwnerId } from "@/lib/server/owner";
 import {
   equityByDay,
   evaluable,
@@ -20,6 +30,13 @@ import {
   TEASER_PRICE,
   type ModeKey,
 } from "@/lib/portfolio-view";
+import {
+  comparePrices,
+  indexQuotes,
+  parsePriceChoice,
+  priceLabel,
+  reprice,
+} from "@/lib/portfolio-prices";
 import {
   KELLY_CAP,
   KELLY_FRACTION,
@@ -36,7 +53,6 @@ export const metadata: Metadata = { title: "Paper Portfolio" };
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const RECENT = 60;
-const BOOKS: Record<string, string> = { williamhill_us: "Caesars", draftkings: "DraftKings" };
 
 function describe(p: PaperPositionRow): string {
   if (p.market === "total") return `${p.side === "under" ? "Under" : "Over"} ${p.line}`;
@@ -54,18 +70,33 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
   const strategyParam = first(sp.strategy);
   const strategy = STRATEGIES.some((s) => s.id === strategyParam) ? strategyParam! : null;
 
-  let rows: PaperPositionRow[];
+  let recorded: PaperPositionRow[];
+  let quotes: PaperPositionQuote[];
+  let mine: Set<string> | null;
   let season: number;
   try {
     const db = getDb();
     const seasons = await paperSeasons(db);
     season = Number(first(sp.season)) || seasons[0] || new Date().getUTCFullYear();
-    rows = await listPaperPositions(db, { season, modes: MODES[mode].modes });
+    // One at a time on purpose: the pooled connection runs one query at once anyway.
+    recorded = await listPaperPositions(db, { season, modes: MODES[mode].modes });
+    quotes = await listPaperPositionQuotes(db, { season, modes: MODES[mode].modes });
+    const owner = await currentOwnerId();
+    mine = owner ? new Set(myBookIds(await listUserBooks(db, owner))) : null;
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
       return <DataUnavailable />;
     throw err;
   }
+
+  const price = parsePriceChoice(first(sp.price), mine !== null);
+  const byPosition = indexQuotes(quotes);
+  const { rows, unpriced } = reprice(recorded, byPosition, price, mine ?? undefined);
+  const comparison = comparePrices(
+    recorded.filter((r) => evaluable(r) && (!strategy || r.strategy === strategy)),
+    byPosition,
+    mine,
+  );
 
   // Positions placed long after the quote they used don't count in the forward test (ADR-089 amendment).
   const late = rows.filter((r) => !evaluable(r));
@@ -94,9 +125,10 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
     }));
   const href = (over: Record<string, string | null>) => {
     const p = new URLSearchParams();
-    const next = { mode, strategy, ...over };
+    const next = { mode, strategy, price, ...over };
     if (next.mode && next.mode !== "all") p.set("mode", next.mode);
     if (next.strategy) p.set("strategy", next.strategy);
+    if (next.price && next.price !== "recorded") p.set("price", next.price);
     const q = p.toString();
     return q ? `/portfolio?${q}` : "/portfolio";
   };
@@ -117,6 +149,14 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
           legs are paired in kickoff order each week at {TEASER_PRICE}. No money is wagered; this is
           analysis, not betting advice. {season} season.
         </p>
+        {mine && (
+          <p className="text-sm">
+            <Link href="/portfolio/bets" className="text-accent underline">
+              My real bets
+            </Link>{" "}
+            <span className="text-muted">(only you can see this)</span>
+          </p>
+        )}
       </div>
 
       {synthetic && (
@@ -153,9 +193,48 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
         ))}
       </nav>
 
+      {comparison.length > 0 && (
+        <form method="get" className="flex flex-wrap items-center gap-2 text-sm">
+          {mode !== "all" && <input type="hidden" name="mode" value={mode} />}
+          {strategy && <input type="hidden" name="strategy" value={strategy} />}
+          <label htmlFor="price" className="text-muted">
+            Show results at
+          </label>
+          <select
+            key={price}
+            id="price"
+            name="price"
+            defaultValue={price}
+            className="rounded border border-line bg-canvas px-2 py-1 text-fg"
+          >
+            {[...new Set(["recorded", ...comparison.map((c) => c.choice), price])].map((c) => (
+              <option key={c} value={c}>
+                {priceLabel(c)}
+              </option>
+            ))}
+          </select>
+          <button type="submit" className="rounded border border-line px-3 py-1 hover:text-accent">
+            Apply
+          </button>
+        </form>
+      )}
+      {price !== "recorded" && (
+        <Notice title={`Showing: ${priceLabel(price)}.`}>
+          Everything below uses this price instead of the recorded one.{" "}
+          {unpriced > 0 &&
+            `${unpriced} position${unpriced === 1 ? " had" : "s had"} no such price and ${unpriced === 1 ? "is" : "are"} left out. `}
+          The recorded positions themselves never change.{" "}
+          <Link href={href({ price: null })} className="text-accent underline">
+            Back to recorded
+          </Link>
+        </Notice>
+      )}
+
       {rows.length === 0 ? (
-        <Notice title="No paper positions yet.">
-          Positions appear once the paper job runs after the next odds collection.
+        <Notice title={recorded.length ? "No positions at this price." : "No paper positions yet."}>
+          {recorded.length
+            ? "No book in this choice offered these positions."
+            : "Positions appear once the paper job runs after the next odds collection."}
         </Notice>
       ) : (
         <>
@@ -251,6 +330,10 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
             </p>
           </section>
 
+          {comparison.length > 0 && (
+            <PriceComparisonTable rows={comparison} hrefFor={(c) => href({ price: c })} />
+          )}
+
           <RiskSection risks={risks} />
 
           <section aria-labelledby="positions" className="space-y-2">
@@ -334,10 +417,11 @@ function PositionTable({ title, rows }: { title: string; rows: PaperPositionRow[
                     {describe(p)}
                   </td>
                   <td className="px-3 py-1.5 text-right tabular-nums">
-                    {p.price === null ? `${TEASER_PRICE}*` : p.price}
+                    {p.price === null ? `${TEASER_PRICE}*` : formatAmericanOdds(p.price)}
                   </td>
                   <td className="whitespace-nowrap px-3 py-1.5 text-xs text-muted">
-                    {BOOKS[p.bookmakerKey] ?? p.bookmakerKey} ({formatTimestamp(p.quoteObservedAt)})
+                    {getBookmakerInfo(p.bookmakerKey)?.displayName ?? p.bookmakerKey} (
+                    {formatTimestamp(p.quoteObservedAt)})
                   </td>
                   <td className="px-3 py-1.5">
                     {p.result ?? <span className="text-muted">open</span>}

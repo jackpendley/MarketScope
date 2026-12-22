@@ -1,8 +1,8 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { createDb } from "../client";
-import { bookmakers, nflGames, nflTeams, paperPositions } from "../schema";
+import { bookmakers, events, lineMoves, nflGames, nflTeams, paperPositions } from "../schema";
 import { resetDatabase, TEST_DATABASE_URL } from "../testing";
-import { listPaperPositions, paperSeasons } from "./paper";
+import { listPaperPositionQuotes, listPaperPositions, paperSeasons } from "./paper";
 
 const { db, sql, close } = createDb(TEST_DATABASE_URL, { max: 2 });
 afterAll(() => close());
@@ -114,5 +114,80 @@ describe("paper positions", () => {
     await db
       .insert(paperPositions)
       .values(position({ market: "teaser_leg", price: null, teasedLine: 8.5 }));
+  });
+
+  it("finds what every book offered at the moment of the quote, from the position's side", async () => {
+    const AT = "2026-10-25T12:07:00.000Z";
+    await db
+      .insert(bookmakers)
+      .values({ key: "fanduel", displayName: "FanDuel" })
+      .onConflictDoNothing();
+    const [event] = await db
+      .insert(events)
+      .values({
+        providerEventId: "e1",
+        season: 2026,
+        sportKey: "americanfootball_nfl",
+        homeTeam: "Buffalo Bills",
+        awayTeam: "Kansas City Chiefs",
+        commenceTimeUtc: KICKOFF,
+      })
+      .returning({ id: events.id });
+    await sql`UPDATE nfl_games SET event_id = ${event!.id}`;
+    const [run] = await sql<{ id: string }[]>`
+      INSERT INTO ingestion_runs (job_key, provider, request_type, status)
+      VALUES ('t', 'test', 'live', 'completed') RETURNING id`;
+    const observe = (at: string, selection: string, market: string, point: number, price: number) =>
+      sql`INSERT INTO odds_observations (ingestion_run_id, event_id, bookmaker_key, market_type, selection, point,
+            american_price, observed_at, is_live)
+          VALUES (${run!.id}, ${event!.id}, 'fanduel', ${market}, ${selection}, ${point}, ${price}, ${at}, false)`;
+    await observe(AT, "HOME", "spreads", 2.5, -105);
+    await observe(AT, "AWAY", "spreads", -2.5, -115);
+    await observe(AT, "UNDER", "totals", 44.5, -108);
+    await observe("2026-10-25T16:07:00.000Z", "HOME", "spreads", 9.5, -110); // later: never used
+    const move = (changedAt: string, point: number | null, price1: number | null) => ({
+      eventId: event!.id,
+      bookmakerKey: "williamhill_us",
+      marketType: "spreads" as const,
+      changedAt,
+      point,
+      price1,
+      price2: price1 && -112,
+      source: "test",
+    });
+    await db.insert(lineMoves).values([
+      move("2026-10-25T10:00:00Z", 3, -108),
+      move("2026-10-25T13:00:00Z", 7, -110), // after the quote: never used
+    ]);
+    await db.insert(paperPositions).values([
+      position({ bookmakerKey: "fanduel" }),
+      position({ bookmakerKey: "fanduel", strategy: "F2", side: "KC", line: -2.5 }),
+      position({
+        bookmakerKey: "fanduel",
+        strategy: "F7",
+        market: "total",
+        side: "under",
+        line: 44.5,
+      }),
+      position({ strategy: "wong-V0", market: "teaser_leg", price: null, teasedLine: 8.5 }),
+    ]);
+    const args = { season: 2026, modes: ["live"] };
+    const read = async () =>
+      (await listPaperPositionQuotes(db, args)).map((q) => [
+        q.positionId,
+        q.bookmakerKey,
+        q.line,
+        q.price,
+      ]);
+    expect(await read()).toEqual([
+      [1, "fanduel", 2.5, -105],
+      [1, "williamhill_us", 3, -108],
+      [2, "fanduel", -2.5, -115],
+      [2, "williamhill_us", -3, -112],
+      [3, "fanduel", 44.5, -108],
+    ]);
+    // Off the board at that moment: no price, rather than the last one.
+    await db.insert(lineMoves).values(move("2026-10-25T11:00:00Z", null, null));
+    expect((await read()).filter((q) => q[1] === "williamhill_us")).toEqual([]);
   });
 });

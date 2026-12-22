@@ -25,6 +25,8 @@ const STATIC_PAGES = [
   "/research",
   "/systems",
   "/portfolio",
+  "/portfolio?price=best",
+  "/portfolio/bets",
   "/methods",
   "/ml-lab",
 ];
