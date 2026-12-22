@@ -1,8 +1,9 @@
-import type { PaperPositionRow } from "@marketscope/db";
+import type { PaperPositionRow, PaperTeaserRow } from "@marketscope/db";
 import { describe, expect, it } from "vitest";
 import {
   equityByDay,
-  pairTeasers,
+  settleTeasers,
+  straightBook,
   straightUnits,
   evaluable,
   STRATEGIES,
@@ -38,17 +39,30 @@ const row = (over: Partial<PaperPositionRow>): PaperPositionRow => ({
   clv: null,
   ...over,
 });
-const leg = (kickoff: string, side: string, result: PaperPositionRow["result"], week = 8) =>
-  row({
-    strategy: "wong-V0",
-    market: "teaser_leg",
-    price: null,
+const ticket = (
+  legs: [string, PaperPositionRow["result"]][],
+  over: Partial<PaperTeaserRow> = {},
+): PaperTeaserRow => ({
+  id: ++id,
+  strategy: "wong-V0",
+  mode: "live",
+  season: 2026,
+  week: 8,
+  bookmakerKey: "draftkings",
+  quoteObservedAt: "2026-10-25T12:07:00.000Z",
+  placedAt: "2026-10-25T12:20:00.000Z",
+  legs: legs.map(([kickoffUtc, result], i) => ({
+    gameId: `t${id}-${i}`,
+    kickoffUtc,
+    homeTeam: "BUF",
+    awayTeam: "KC",
+    side: "BUF",
+    line: 2.5,
     teasedLine: 8.5,
-    kickoffUtc: kickoff,
-    side,
     result,
-    week,
-  });
+  })) as PaperTeaserRow["legs"],
+  ...over,
+});
 
 describe("portfolio view", () => {
   it("prices straight positions at their recorded price", () => {
@@ -63,40 +77,65 @@ describe("portfolio view", () => {
     expect(straightUnits({ result: "loss", price: -110, stake: 2 })).toBe(-2);
   });
 
-  it("pairs teaser legs by week and kickoff, like the backtest", () => {
-    const t = pairTeasers([
-      leg("2026-10-25T20:25:00Z", "SF", "win"),
-      leg("2026-10-25T17:00:00Z", "BUF", "win"),
-      leg("2026-10-25T17:00:00Z", "ATL", "push"),
-      leg("2026-10-25T17:00:00Z", "NYJ", "win", 9), // a different week: no partner
+  it("settles a teaser as one bet: at its first lost game, otherwise at the second game", () => {
+    const early = "2026-10-25T17:00:00Z";
+    const late = "2026-10-25T20:25:00Z";
+    const s = settleTeasers(
+      [
+        ticket([
+          [early, "win"],
+          [late, "win"],
+        ]),
+        ticket([
+          [early, "loss"],
+          [late, null],
+        ]),
+        ticket([
+          [early, "win"],
+          [late, null],
+        ]),
+      ],
+      -125,
+    );
+    expect(s.map((x) => [x.at, x.units])).toEqual([
+      [early, -1],
+      [late, 0.8],
     ]);
-    expect(t).toHaveLength(1);
-    expect(t[0]!.legs.map((l) => l.side)).toEqual(["ATL", "BUF"]); // same kickoff: by team
-    expect(t[0]!.units).toBe(-1); // a push loses the teaser
   });
 
-  it("leaves a teaser open until both legs are graded, and pays -125 on two wins", () => {
-    expect(
-      pairTeasers([
-        leg("2026-10-25T17:00:00Z", "A", "win"),
-        leg("2026-10-25T18:00:00Z", "B", null),
-      ])[0]!.units,
-    ).toBeNull();
-    expect(
-      pairTeasers([
-        leg("2026-10-25T17:00:00Z", "A", "win"),
-        leg("2026-10-25T18:00:00Z", "B", "win"),
-      ])[0]!.units,
-    ).toBe(0.8);
+  it("summarizes teasers by ticket, with the legs and any without a partner beside them", () => {
+    const t = ticket([
+      ["2026-10-25T17:00:00Z", "win"],
+      ["2026-10-25T20:25:00Z", "win"],
+    ]);
+    const leg = (gameId: string, result: PaperPositionRow["result"]) =>
+      row({
+        strategy: "wong-V0",
+        market: "teaser_leg",
+        price: null,
+        teasedLine: 8.5,
+        gameId,
+        result,
+      });
+    const [s] = summarize({
+      rows: [leg(t.legs[0].gameId, "win"), leg(t.legs[1].gameId, "win"), leg("alone", "loss")],
+      teasers: [t],
+      teaserPrice: -120,
+    });
+    expect([s!.positions, s!.wins, s!.losses, s!.settled]).toEqual([1, 1, 0, 1]);
+    expect(s!.units).toBeCloseTo(100 / 120);
+    expect(s!.legs).toEqual({ won: 2, decided: 3, unpaired: 1 });
   });
 
   it("summarizes record, units, return and CLV per strategy, in catalog order", () => {
-    const s = summarize([
-      row({ strategy: "F2", result: "win", clv: 0.5 }),
-      row({ strategy: "F1", result: "loss", clv: -0.5 }),
-      row({ strategy: "F1", result: "win", clv: 1.5 }),
-      row({ strategy: "F1" }),
-    ]);
+    const s = summarize(
+      straightBook([
+        row({ strategy: "F2", result: "win", clv: 0.5 }),
+        row({ strategy: "F1", result: "loss", clv: -0.5 }),
+        row({ strategy: "F1", result: "win", clv: 1.5 }),
+        row({ strategy: "F1" }),
+      ]),
+    );
     expect(s.map((x) => x.info.id)).toEqual(["F1", "F2"]);
     const f1 = s[0]!;
     expect([f1.positions, f1.open, f1.wins, f1.losses, f1.settled]).toEqual([3, 1, 1, 1, 2]);
@@ -106,11 +145,13 @@ describe("portfolio view", () => {
   });
 
   it("builds a cumulative curve by day, starting each strategy at its first settlement", () => {
-    const { points, strategies } = equityByDay([
-      row({ strategy: "F1", result: "win", kickoffUtc: "2026-10-18T17:00:00Z" }),
-      row({ strategy: "F2", result: "loss", kickoffUtc: "2026-10-25T17:00:00Z" }),
-      row({ strategy: "F1", result: "loss", kickoffUtc: "2026-10-25T20:00:00Z" }),
-    ]);
+    const { points, strategies } = equityByDay(
+      straightBook([
+        row({ strategy: "F1", result: "win", kickoffUtc: "2026-10-18T17:00:00Z" }),
+        row({ strategy: "F2", result: "loss", kickoffUtc: "2026-10-25T17:00:00Z" }),
+        row({ strategy: "F1", result: "loss", kickoffUtc: "2026-10-25T20:00:00Z" }),
+      ]),
+    );
     expect(strategies).toEqual(["F1", "F2"]);
     expect(points).toEqual([
       { day: "2026-10-18", F1: 0.91, F2: null },

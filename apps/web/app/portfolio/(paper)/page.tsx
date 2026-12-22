@@ -1,19 +1,25 @@
 import type { Metadata } from "next";
 import { AppLink as Link } from "@/components/app-link";
 import { connection } from "next/server";
+import { Suspense } from "react";
 import {
   listPaperPositionQuotes,
   listPaperPositions,
+  listPaperTeasers,
   listUserBooks,
   paperSeasons,
   type PaperPositionQuote,
   type PaperPositionRow,
+  type PaperTeaserRow,
 } from "@marketscope/db";
 import { formatAmericanOdds, getBookmakerInfo } from "@marketscope/shared";
 import { DataUnavailable, Notice } from "@/components/data-states";
 import { PortfolioCharts } from "@/components/portfolio-charts";
 import { PriceComparisonTable } from "@/components/price-comparison";
 import { RiskFan } from "@/components/risk-fan";
+import { SystemGuideBody } from "@/components/system-guide";
+import { TeaserSection } from "@/components/teaser-section";
+import { WeekBoard } from "@/components/week-board";
 import { myBookIds } from "@/lib/my-books";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
@@ -22,13 +28,14 @@ import {
   equityByDay,
   evaluable,
   isModeKey,
+  isTeaser,
   MODES,
   signed,
   STRATEGIES,
   strategyInfo,
   summarize,
-  TEASER_PRICE,
   type ModeKey,
+  type PaperBook,
 } from "@/lib/portfolio-view";
 import {
   comparePrices,
@@ -47,6 +54,8 @@ import {
   strategyRisks,
   type StrategyRisk,
 } from "@/lib/portfolio-risk";
+import { systemGuide } from "@/lib/systems-guide";
+import { DEFAULT_TEASER_PRICE, parseTeaserPrice } from "@/lib/teasers";
 import { formatTimestamp } from "@/lib/time";
 import { positionText } from "@/lib/game-brief";
 
@@ -65,6 +74,7 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
 
   let recorded: PaperPositionRow[];
   let quotes: PaperPositionQuote[];
+  let teasers: PaperTeaserRow[];
   let mine: Set<string> | null;
   let season: number;
   try {
@@ -72,9 +82,10 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
     const seasons = await paperSeasons(db);
     season = Number(first(sp.season)) || seasons[0] || new Date().getUTCFullYear();
     const query = { season, modes: MODES[mode].modes };
-    [recorded, quotes, mine] = await Promise.all([
+    [recorded, quotes, teasers, mine] = await Promise.all([
       listPaperPositions(db, query),
       listPaperPositionQuotes(db, query),
+      listPaperTeasers(db, query),
       currentOwnerId().then(async (owner) =>
         owner ? new Set(myBookIds(await listUserBooks(db, owner))) : null,
       ),
@@ -96,19 +107,22 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
 
   // Positions placed long after the quote they used don't count in the forward test (ADR-089 amendment).
   const late = rows.filter((r) => !evaluable(r));
-  const counted = rows.filter(evaluable);
-  const summaries = summarize(counted);
-  const { points, strategies } = equityByDay(counted);
-  const risks = strategyRisks(
-    counted,
-    STRATEGIES.map((s) => s.id),
-  );
+  const teaserPrice = parseTeaserPrice(first(sp.teaser));
+  const book: PaperBook = { rows: rows.filter(evaluable), teasers, teaserPrice };
+  const summaries = summarize(book);
+  const { points, strategies } = equityByDay(book);
+  const risks = strategyRisks(book);
+  const guide = strategy ? systemGuide(strategy) : undefined;
   const labels = Object.fromEntries(STRATEGIES.map((s) => [s.id, s.label]));
   const synthetic = rows.some((r) => r.mode === "synthetic");
   const reconstructed = rows.some((r) => r.mode === "reconstructed");
-  const open = rows.filter((r) => r.result === null && (!strategy || r.strategy === strategy));
-  const graded = rows
-    .filter((r) => r.result !== null && (!strategy || r.strategy === strategy))
+  // Teaser legs are listed as tickets, never as bets of their own.
+  const shown = rows.filter(
+    (r) => r.market !== "teaser_leg" && (!strategy || r.strategy === strategy),
+  );
+  const open = shown.filter((r) => r.result === null);
+  const graded = shown
+    .filter((r) => r.result !== null)
     .slice(-RECENT)
     .reverse();
   const clv = summaries
@@ -121,10 +135,11 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
     }));
   const href = (over: Record<string, string | null>) => {
     const p = new URLSearchParams();
-    const next = { mode, strategy, price, ...over };
+    const next = { mode, strategy, price, teaser: String(teaserPrice), ...over };
     if (next.mode && next.mode !== "all") p.set("mode", next.mode);
     if (next.strategy) p.set("strategy", next.strategy);
     if (next.price && next.price !== "recorded") p.set("price", next.price);
+    if (next.teaser && next.teaser !== String(DEFAULT_TEASER_PRICE)) p.set("teaser", next.teaser);
     const q = p.toString();
     return q ? `/portfolio?${q}` : "/portfolio";
   };
@@ -141,9 +156,9 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
           </Link>{" "}
           page, whatever its backtest verdict. Before each kickoff the paper job records the
           position at Caesars&apos; posted line and price (DraftKings if Caesars has none), and
-          grades it after the game against the result and Pinnacle&apos;s closing line. Wong teaser
-          legs are paired in kickoff order each week at {TEASER_PRICE}. No money is wagered; this is
-          analysis, not betting advice. {season} season.
+          grades it after the game against the result and Pinnacle&apos;s closing line. Wong teasers
+          are two-leg tickets, settled as one bet. No money is wagered; this is analysis, not
+          betting advice. {season} season.
         </p>
         {mine && (
           <p className="text-sm">
@@ -154,6 +169,12 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
           </p>
         )}
       </div>
+
+      {mine && (
+        <Suspense fallback={<p className="text-sm text-muted">Loading this week&apos;s picks…</p>}>
+          <WeekBoard season={season} />
+        </Suspense>
+      )}
 
       {synthetic && (
         <Notice tone="warn" title="Synthetic positions: not real odds or results.">
@@ -193,6 +214,9 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
         <form method="get" className="flex flex-wrap items-center gap-2 text-sm">
           {mode !== "all" && <input type="hidden" name="mode" value={mode} />}
           {strategy && <input type="hidden" name="strategy" value={strategy} />}
+          {teaserPrice !== DEFAULT_TEASER_PRICE && (
+            <input type="hidden" name="teaser" value={teaserPrice} />
+          )}
           <label htmlFor="price" className="text-muted">
             Show results at
           </label>
@@ -234,6 +258,17 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
         </Notice>
       ) : (
         <>
+          {guide && (
+            <section
+              aria-labelledby="about-strategy"
+              className="space-y-2 rounded-lg border border-line bg-surface px-4 py-3"
+            >
+              <h2 id="about-strategy" className="text-sm font-medium">
+                {strategyInfo(guide.id).label}
+              </h2>
+              <SystemGuideBody guide={guide} />
+            </section>
+          )}
           <PortfolioCharts
             points={points}
             strategies={strategies}
@@ -253,6 +288,13 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
             <h2 id="by-strategy" className="text-sm font-medium uppercase tracking-wide text-muted">
               By strategy
             </h2>
+            <p className="text-sm text-muted">
+              Choose a system to see what it picks, why it might work and its record, or read{" "}
+              <Link href="/systems#guide" className="text-accent underline">
+                all the descriptions
+              </Link>
+              .
+            </p>
             <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
               <table className="w-full min-w-[760px] text-sm">
                 <caption className="sr-only">Paper results by strategy</caption>
@@ -299,12 +341,15 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
                       </td>
                       <td className="px-3 py-2 tabular-nums">
                         {s.wins}–{s.losses}–{s.pushes}
+                        {s.legs && s.legs.decided > 0 && (
+                          <span className="block text-xs text-muted">
+                            legs {s.legs.won} of {s.legs.decided}
+                          </span>
+                        )}
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums">
                         {s.settled}
-                        {s.info.group === "Wong teasers" && (
-                          <span className="text-xs text-muted"> teasers</span>
-                        )}
+                        {s.legs && <span className="text-xs text-muted"> tickets</span>}
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums">{signed(s.units, 1)}</td>
                       <td className="px-3 py-2 text-right tabular-nums">
@@ -319,10 +364,12 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
               </table>
             </div>
             <p className="text-xs text-subtle">
-              Won–lost–pushed counts positions (teaser legs for Wong). Return is units per unit
-              staked. CLV compares the line taken with Pinnacle&apos;s last line before kickoff, in
-              points (the nflverse close where Pinnacle has none). One season is far too short to
-              judge a system by its units; CLV settles faster.
+              A Wong ticket is one bet: it wins only if both legs win, and a push returns the stake.
+              Its legs are counted underneath, including any that found no partner that week. Return
+              is units per unit staked, with tickets at −{-teaserPrice}. CLV compares the line taken
+              with Pinnacle&apos;s last line before kickoff, in points (the nflverse close where
+              Pinnacle has none). One season is far too short to judge a system by its units; CLV
+              settles faster.
             </p>
           </section>
 
@@ -330,7 +377,15 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
             <PriceComparisonTable rows={comparison} hrefFor={(c) => href({ price: c })} />
           )}
 
-          <RiskSection risks={risks} />
+          {(!strategy || isTeaser(strategy)) && (
+            <TeaserSection
+              tickets={teasers.filter((t) => t.strategy === (strategy ?? "wong-V0"))}
+              price={teaserPrice}
+              hrefFor={(p) => `${href({ teaser: String(p) })}#teasers`}
+            />
+          )}
+
+          <RiskSection risks={risks} teaserPrice={teaserPrice} />
 
           <section aria-labelledby="positions" className="space-y-2">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -343,12 +398,19 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
                 </Link>
               )}
             </div>
-            <PositionTable title={`Open (${open.length})`} rows={open} />
-            <PositionTable title={`Latest graded (${graded.length})`} rows={graded} />
-            <p className="text-xs text-subtle">
-              * Teaser legs carry no price of their own: two legs make one teaser at {TEASER_PRICE}.
-              Live positions use Caesars where our odds feed has it and DraftKings otherwise.
-            </p>
+            {strategy && isTeaser(strategy) ? (
+              <p className="text-sm text-muted">
+                These are the tickets listed under Teasers above.
+              </p>
+            ) : (
+              <>
+                <PositionTable title={`Open (${open.length})`} rows={open} />
+                <PositionTable title={`Latest graded (${graded.length})`} rows={graded} />
+                <p className="text-xs text-subtle">
+                  Live positions use Caesars where our odds feed has it and DraftKings otherwise.
+                </p>
+              </>
+            )}
           </section>
         </>
       )}
@@ -413,7 +475,7 @@ function PositionTable({ title, rows }: { title: string; rows: PaperPositionRow[
                     {positionText(p)}
                   </td>
                   <td className="px-3 py-1.5 text-right tabular-nums">
-                    {p.price === null ? `${TEASER_PRICE}*` : formatAmericanOdds(p.price)}
+                    {p.price === null ? "–" : formatAmericanOdds(p.price)}
                   </td>
                   <td className="whitespace-nowrap px-3 py-1.5 text-xs text-muted">
                     {getBookmakerInfo(p.bookmakerKey)?.displayName ?? p.bookmakerKey} (
@@ -437,7 +499,7 @@ function PositionTable({ title, rows }: { title: string; rows: PaperPositionRow[
 
 const pct = (x: number | null, digits = 1) => (x === null ? "–" : `${(100 * x).toFixed(digits)}%`);
 
-function RiskSection({ risks }: { risks: StrategyRisk[] }) {
+function RiskSection({ risks, teaserPrice }: { risks: StrategyRisk[]; teaserPrice: number }) {
   const fans = risks
     .filter((r) => r.risk !== null)
     .map((r) => ({
@@ -549,7 +611,7 @@ function RiskSection({ risks }: { risks: StrategyRisk[] }) {
       </div>
       <p className="text-xs text-subtle">
         Hit rate counts decided results (pushes left out); break-even comes from the prices taken
-        (teasers at {TEASER_PRICE}). The defensible rate is the Wilson 95% lower bound. Ranges need
+        (teasers at −{-teaserPrice}). The defensible rate is the Wilson 95% lower bound. Ranges need
         at least 4 weeks and 20 settled results. Weeks are resampled whole, because positions in one
         week share news, weather and market moves. ¼-Kelly is {KELLY_FRACTION} of the full Kelly
         fraction.

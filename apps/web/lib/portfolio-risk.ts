@@ -9,8 +9,13 @@
 //    of final units and drawdowns if the same weeks had come in another order and mix.
 
 import { betaMean, kelly, wilsonLower } from "@marketscope/shared";
-import { settlements, type Settlement, type StrategyInfo, strategyInfo } from "./portfolio-view";
-import type { PaperPositionRow } from "@marketscope/db";
+import {
+  settlementsByStrategy,
+  strategyInfo,
+  type PaperBook,
+  type Settlement,
+  type StrategyInfo,
+} from "./portfolio-view";
 
 /** Professional practice in both notes: a quarter of Kelly, capped per position. */
 export const KELLY_FRACTION = 0.25;
@@ -219,19 +224,10 @@ export interface StrategyRisk {
 }
 
 /** Sizing and risk for every strategy with settled results, in the page's strategy order. */
-export function strategyRisks(
-  rows: readonly PaperPositionRow[],
-  order: readonly string[],
-  resamples = RESAMPLES,
-): StrategyRisk[] {
-  const byStrategy = new Map<string, PaperPositionRow[]>();
-  for (const r of rows) byStrategy.set(r.strategy, [...(byStrategy.get(r.strategy) ?? []), r]);
-  const rank = new Map(order.map((id, i) => [id, i]));
-  return [...byStrategy.entries()]
-    .sort(([a], [b]) => (rank.get(a) ?? 99) - (rank.get(b) ?? 99) || a.localeCompare(b))
-    .map(([id, list]) => {
+export function strategyRisks(book: PaperBook, resamples = RESAMPLES): StrategyRisk[] {
+  return settlementsByStrategy(book)
+    .map(([id, settled]) => {
       const info = strategyInfo(id);
-      const settled = settlements(id, list);
       return {
         info,
         sizing: sizing(settled, info.evidence),

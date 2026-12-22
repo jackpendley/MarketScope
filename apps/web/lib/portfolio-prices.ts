@@ -6,7 +6,7 @@
 
 import type { PaperPositionQuote, PaperPositionRow } from "@marketscope/db";
 import { decimalAfterFees } from "@marketscope/shared";
-import { settlements } from "./portfolio-view";
+import { settleStraight } from "./portfolio-view";
 import { SHOP_BOOKS } from "./shop";
 
 /** "recorded", "best" (any book), "mine" (the owner's books), or one book's id. */
@@ -147,7 +147,7 @@ export function comparePrices(
 ): PriceComparison[] {
   const straight = rows.filter((r) => r.market !== "teaser_leg");
   const total = (list: readonly PaperPositionRow[]) => {
-    const s = settlements("", list);
+    const s = settleStraight(list);
     return {
       settled: s.length,
       units: s.reduce((n, x) => n + x.units, 0),

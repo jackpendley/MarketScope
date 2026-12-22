@@ -1,5 +1,6 @@
 import { openSection } from "./nav";
 import { expect, test, type Page } from "@playwright/test";
+import { MEMBER_STORAGE_STATE } from "./e2e-user";
 
 const gameTables = (page: Page) => page.locator("section[aria-labelledby^='evt-']");
 
@@ -298,6 +299,10 @@ test.describe("systems", () => {
     await expect(page.getByRole("table", { name: /Leg win rate/ })).toContainText("V0");
     await expect(page.locator("figure .recharts-line").first()).toBeVisible();
     await expect(page.getByRole("table", { name: "System catalog results" })).toContainText("F10");
+    // MS-103: every strategy is described, F10 with what it learned.
+    const f10 = page.locator("#guide-F10");
+    await expect(f10).toContainText("logistic regression");
+    await expect(f10.getByRole("listitem")).toHaveCount(5);
   });
 });
 
@@ -319,8 +324,22 @@ test.describe("paper portfolio", () => {
     await expect(
       page.getByText(/No strategy has enough settled weeks to resample yet/),
     ).toBeVisible();
+    // MS-104: the owner sees what the systems pick this week.
+    await expect(page.getByRole("heading", { name: "This week", level: 2 })).toBeVisible();
+    // MS-102: a teaser is one ticket with two legs, at a price the reader picks.
+    const tickets = page.getByRole("table", { name: /Teaser tickets/ });
+    await expect(tickets.getByRole("cell", { name: /→/ }).first()).toBeVisible();
+    await page
+      .getByRole("navigation", { name: "Teaser price" })
+      .getByRole("link", { name: "−135" })
+      .click();
+    await expect(page).toHaveURL(/teaser=-135/);
+    await expect(page.getByRole("table", { name: /teaser prices by book/ })).toContainText(
+      "DraftKings",
+    );
     await table.getByRole("link", { name: /F1 Home underdogs/ }).click();
     await expect(page).toHaveURL(/strategy=F1/);
+    await expect(page.getByRole("heading", { name: "F1 Home underdogs", level: 2 })).toBeVisible();
     await expect(page.getByRole("heading", { name: /Positions: F1 Home underdogs/ })).toBeVisible();
     await page
       .getByRole("navigation", { name: "Position source" })
@@ -328,6 +347,15 @@ test.describe("paper portfolio", () => {
       .click();
     await expect(page).toHaveURL(/mode=live/);
     await expect(page.getByText("No paper positions yet.")).toBeVisible();
+  });
+});
+
+test.describe("paper portfolio as a member", () => {
+  test.use({ storageState: MEMBER_STORAGE_STATE });
+  test("never shows this week's picks (ADR-108)", async ({ page }) => {
+    await page.goto("/portfolio");
+    await expect(page.getByRole("table", { name: "Paper results by strategy" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "This week" })).toHaveCount(0);
   });
 });
 

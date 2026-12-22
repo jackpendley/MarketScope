@@ -1,0 +1,79 @@
+{
+  "generated": "2026-12-22",
+  "seasons": [2016, 2025],
+  "games": 2761,
+  "threshold": 0.55,
+  "shareAboveThreshold": 0.141,
+  "effects": [
+    {
+      "feature": "away_short",
+      "label": "Away team on a short week",
+      "points": -3.6
+    },
+    {
+      "feature": "total",
+      "label": "Point total",
+      "points": -2.78
+    },
+    {
+      "feature": "away_rest",
+      "label": "Away days of rest",
+      "points": -2.38
+    },
+    {
+      "feature": "home_short",
+      "label": "Home team on a short week",
+      "points": 2.15
+    },
+    {
+      "feature": "away_bye",
+      "label": "Away team off a bye",
+      "points": 1.86
+    },
+    {
+      "feature": "away_body_clock",
+      "label": "Kickoff on the away team's body clock",
+      "points": 1.71
+    },
+    {
+      "feature": "division",
+      "label": "Division game",
+      "points": -0.89
+    },
+    {
+      "feature": "neutral",
+      "label": "Neutral site",
+      "points": 0.76
+    },
+    {
+      "feature": "away_alt_change",
+      "label": "Away team's altitude change",
+      "points": -0.75
+    },
+    {
+      "feature": "away_travel_km",
+      "label": "Away team's travel distance",
+      "points": -0.7
+    },
+    {
+      "feature": "home_line",
+      "label": "Home point spread",
+      "points": 0.7
+    },
+    {
+      "feature": "home_rest",
+      "label": "Home days of rest",
+      "points": -0.7
+    },
+    {
+      "feature": "away_tz_shift",
+      "label": "Away team's time-zone change",
+      "points": 0.45
+    },
+    {
+      "feature": "home_bye",
+      "label": "Home team off a bye",
+      "points": 0.3
+    }
+  ]
+}

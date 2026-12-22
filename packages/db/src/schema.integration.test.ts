@@ -177,8 +177,10 @@ describe("Data API lock-down (ADR-018)", () => {
       "nfl_weather_forecasts",
       "odds_observations",
       "paper_positions",
+      "paper_teasers",
       "rating_snapshots",
       "season_projections",
+      "system_picks",
       "user_bets",
       "user_books",
     ]);

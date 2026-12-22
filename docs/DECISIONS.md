@@ -2619,6 +2619,33 @@ At that rate most kickoff windows would get no post-inactives estimate: Monday n
 
 **Consequences.** With snapshots about six hours apart, most visits will show leads to check and no stakes. A manual refresh fixes that, but needs the Odds API key as a hosting secret, which Jack must approve.
 
+## ADR-124 — Teasers are tracked as placeable two-leg tickets, and the reader picks the price (MS-102) (2026-12-22)
+
+**Context.** Wong teasers were stored as single legs and paired after the fact, in kickoff order within each week, at an assumed −125. Some pairs could never have been bet: the partner's line was read hours or days after the first game had started. The page also listed each leg as if it were a bet at −125. A teaser is one bet on two legs.
+
+**Decision.**
+
+- **`paper_teasers` holds one row per ticket.** Both legs come from the same book's prices in the same snapshot, before the earlier game starts. Placement cannot change after it is written, as in ADR-056.
+- **Pairing:** at each snapshot, legs whose games start before the next scheduled snapshot pair in kickoff order. A leg left over pairs with the week's next qualifying leg. With no partner there is no bet.
+- **The price is the reader's choice** (−110 to −140, default −125), because no odds feed carries teaser prices. The page lists each Arizona book's published price with its source and date.
+- **A push returns the stake,** as DraftKings, FanDuel and Hard Rock publish. The 2016–25 backtest counted a push as a loss, which is stricter; its results are unchanged.
+- **Single legs stay in `paper_positions`** for the leg win rate and closing-line value, and are no longer shown as bets.
+
+**Consequences.** Finished weeks were rebuilt once by the same rule and are labeled reconstructed. At −125 the main system stands at 12–11, −1.4 units. The price matters more than the variant: a 75.7% leg rate returns about +4% at −120 and loses about 1% at −135, the price in DraftKings' own published rules.
+
+## ADR-125 — This week's picks: owner-only, ordered by price, never by how many systems agree (MS-104) (2026-12-22)
+
+**Context.** Jack wants the systems, models and multi-book prices to point at value in the coming games. No system has a proven profit, and many share the same facts, so several agreeing is not independent evidence.
+
+**Decision.**
+
+- **`system_picks` holds what each rule selects now.** It is a preview, rewritten on every collection. The immutable record is still the position placed before kickoff.
+- **The board is ordered by value:** the best price at My books against Pinnacle's no-vig price at the same line and moment, using the value finder's code. It names the systems on each side but shows no score or stake for agreement.
+- **Owner only** (ADR-108), checked on the server where the data is read.
+- **Every system has a plain description** (`lib/systems-guide.ts`): what it picks, why it might work and what the tests found, with numbers taken from the generated reports.
+
+**Consequences.** Most weeks the board will say that no pick beats the fair price. That is the expected answer on main lines.
+
 ## ADR-123 — Check the history feed's prop prices with free live snapshots before paying (MS-096) (2026-12-21)
 
 **Context.** Crossed prop prices met their registered rule on OddsPapi's history (Addendum AE), but most crossed main-line prices in that feed could not be confirmed. The $59 plan would only make sense if the prop prices are real. The free plan of The Odds API serves receptions props for one game at 1 credit.

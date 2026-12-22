@@ -1,7 +1,22 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { bookmakers, events, lineMoves, nflGames, nflTeams, paperPositions } from "../schema";
+import {
+  bookmakers,
+  events,
+  lineMoves,
+  nflGames,
+  nflTeams,
+  paperPositions,
+  paperTeasers,
+  systemPicks,
+} from "../schema";
 import { openTestDb, resetDatabase } from "../testing";
-import { listPaperPositionQuotes, listPaperPositions, paperSeasons } from "./paper";
+import {
+  listPaperPositionQuotes,
+  listPaperPositions,
+  listPaperTeasers,
+  listSystemPicks,
+  paperSeasons,
+} from "./paper";
 
 const { db, sql, close } = openTestDb();
 afterAll(() => close());
@@ -192,5 +207,66 @@ describe("paper positions", () => {
     // Off the board at that moment: no price, rather than the last one.
     await db.insert(lineMoves).values(move("2026-10-25T11:00:00Z", null, null));
     expect((await read()).filter((q) => q[1] === "williamhill_us")).toEqual([]);
+  });
+
+  const ticket = (over: Partial<typeof paperTeasers.$inferInsert> = {}) => ({
+    strategy: "wong-V0",
+    mode: "live",
+    season: 2026,
+    week: 8,
+    bookmakerKey: "williamhill_us",
+    quoteObservedAt: "2026-10-25T12:07:00Z",
+    placedAt: "2026-10-25T12:20:00Z",
+    game1: "2026_08_KC_BUF",
+    kickoff1: KICKOFF,
+    side1: "BUF",
+    line1: 2.5,
+    teased1: 8.5,
+    game2: "2026_08_NYJ_NE",
+    kickoff2: "2026-10-25T20:25:00Z",
+    side2: "NYJ",
+    line2: -8,
+    teased2: -2,
+    ...over,
+  });
+  const secondGame = () => sql`
+    INSERT INTO nfl_games (game_id, season, game_type, week, kickoff_utc, home_team, away_team, neutral_site, division_game)
+    VALUES ('2026_08_NYJ_NE', 2026, 'REG', 8, '2026-10-25T20:25:00Z', 'KC', 'BUF', false, false)`;
+
+  it("lists a teaser as one ticket with both legs, and lets it be graded but not changed", async () => {
+    await secondGame();
+    await db.insert(paperTeasers).values(ticket());
+    const [t, ...rest] = await listPaperTeasers(db, { season: 2026, modes: ["live"] });
+    expect(rest).toEqual([]);
+    expect(
+      t!.legs.map((l) => [l.gameId, l.homeTeam, l.side, l.line, l.teasedLine, l.result]),
+    ).toEqual([
+      ["2026_08_KC_BUF", "BUF", "BUF", 2.5, 8.5, null],
+      ["2026_08_NYJ_NE", "KC", "NYJ", -8, -2, null],
+    ]);
+    expect(await listPaperTeasers(db, { season: 2026, modes: ["reconstructed"] })).toEqual([]);
+    await sql`UPDATE paper_teasers SET result1 = 'win', result2 = 'loss', graded_at = now()`;
+    await expect(sql`UPDATE paper_teasers SET line1 = 1.5`).rejects.toThrow(/immutable/);
+    await expect(sql`DELETE FROM paper_teasers`).rejects.toThrow(/cannot be deleted/);
+    // A leg is never used twice by one strategy.
+    await expect(db.insert(paperTeasers).values(ticket())).rejects.toThrow();
+  });
+
+  it("lists the systems' picks for games still to come", async () => {
+    await db.insert(systemPicks).values({
+      strategy: "F10",
+      gameId: "2026_08_KC_BUF",
+      market: "spread",
+      side: "BUF",
+      line: 2.5,
+      bookmakerKey: "williamhill_us",
+      quoteObservedAt: "2026-10-25T12:07:00Z",
+      estimate: 0.57,
+    });
+    const picks = await listSystemPicks(db, "2026-10-25T13:00:00Z");
+    expect(picks.map((p) => [p.strategy, p.homeTeam, p.awayTeam, p.eventId, p.estimate])).toEqual([
+      ["F10", "BUF", "KC", null, 0.57],
+    ]);
+    expect(await listSystemPicks(db, KICKOFF)).toEqual([]);
   });
 });

@@ -7,6 +7,8 @@ import {
   nflGames,
   oddsObservations,
   paperPositions,
+  paperTeasers,
+  systemPicks,
   type Database,
 } from "@marketscope/db";
 import { asc, eq, max } from "drizzle-orm";
@@ -71,5 +73,66 @@ export async function seedSyntheticPaper(db: Database): Promise<number> {
     });
   });
   if (rows.length) await db.insert(paperPositions).values(rows);
+  await seedTickets(db, rows);
+  await seedPicks(db, rows);
   return rows.length;
+}
+
+type Row = typeof paperPositions.$inferInsert;
+
+/** Two-leg tickets from each week's synthetic legs, in kickoff order (MS-102). */
+async function seedTickets(db: Database, rows: readonly Row[]) {
+  await db.delete(paperTeasers).where(eq(paperTeasers.mode, "synthetic"));
+  const weeks = new Map<string, Row[]>();
+  for (const r of rows) {
+    if (r.market !== "teaser_leg") continue;
+    const key = `${r.strategy}|${r.season}|${r.week}`;
+    weeks.set(key, [...(weeks.get(key) ?? []), r]);
+  }
+  const tickets: (typeof paperTeasers.$inferInsert)[] = [];
+  for (const legs of weeks.values())
+    for (let i = 0; i + 1 < legs.length; i += 2) {
+      const [a, b] = [legs[i]!, legs[i + 1]!];
+      const placed = new Date(Date.parse(a.kickoffUtc) - 5 * 3_600_000).toISOString();
+      tickets.push({
+        strategy: a.strategy,
+        mode: "synthetic",
+        season: a.season,
+        week: a.week,
+        bookmakerKey: a.bookmakerKey,
+        quoteObservedAt: placed,
+        placedAt: placed,
+        game1: a.gameId,
+        kickoff1: a.kickoffUtc,
+        side1: a.side,
+        line1: a.line,
+        teased1: a.teasedLine!,
+        result1: a.result,
+        game2: b.gameId,
+        kickoff2: b.kickoffUtc,
+        side2: b.side,
+        line2: b.line,
+        teased2: b.teasedLine!,
+        result2: b.result,
+      });
+    }
+  if (tickets.length) await db.insert(paperTeasers).values(tickets);
+}
+
+/** What the systems "pick" in the synthetic games still to come (MS-104). */
+async function seedPicks(db: Database, rows: readonly Row[]) {
+  await db.delete(systemPicks);
+  const picks = rows
+    .filter((r) => r.result === null && Date.parse(r.kickoffUtc) > Date.now())
+    .map(({ strategy, gameId, market, side, line, teasedLine, bookmakerKey, quoteObservedAt }) => ({
+      strategy,
+      gameId,
+      market,
+      side,
+      line,
+      teasedLine,
+      bookmakerKey,
+      quoteObservedAt,
+    }));
+  if (picks.length) await db.insert(systemPicks).values(picks);
 }

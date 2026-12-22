@@ -1,6 +1,6 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-21, after consolidating the parallel sessions (Phases 16–18 closed out, Phase 19 started). **ADR numbering is sequential again:** take the next free number when a PR merges (latest: ADR-121, with 113–119 free; ADR-104 was never used, a leftover of the old split)._
+_Rewrite this file at the end of every session. Last updated: 2026-12-21, after consolidating the parallel sessions (Phases 16–18 closed out, Phase 19 started). **ADR numbering is sequential again:** take the next free number when a PR merges (latest: ADR-125, with 113–119 free; ADR-104 was never used, a leftover of the old split)._
 
 ## Sessions and ownership (2026-12-21)
 
@@ -15,6 +15,13 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 | Phase 18: champion lens (MS-076–078)                                | done and closed                       | 2026 added to MS-077 after the Super Bowl                                                                          |
 
 ## Current milestone
+
+**Phase 21: a portfolio you can follow (MS-102–105), 2026-12-22.** Our ADRs are 124 and 125.
+
+- **MS-102:** teasers are two-leg tickets (`paper_teasers`) that could really have been placed, settled at a price the reader picks. At −125 the main system is 12–11, −1.4 units. DraftKings' own rules say −135, where the average leg only breaks even; Jack still has to check the price in each app.
+- **MS-103:** every system is described on `/systems#guide` and when chosen on `/portfolio` (`lib/systems-guide.ts`, `run_f10_model.py`).
+- **MS-104:** the owner's "This week" board values every system's pick against live Pinnacle.
+- **MS-105 (Addendum AG, registered in #180):** the props model. Next task: build it and run discovery on weeks 1–9 only.
 
 **Phase 20: stability, speed, five tabs (MS-097–101), done 2026-12-21.**
 

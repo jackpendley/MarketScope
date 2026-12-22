@@ -193,6 +193,25 @@ Unique `(strategy, game_id, mode)`. Placement columns are immutable and live row
 
 Written only by `apps/football` (Python). The schema is still owned by Drizzle. Source: [nflverse](https://github.com/nflverse) (CC-BY 4.0).
 
+### `paper_teasers`: two-leg teaser tickets (MS-102, ADR-124)
+
+One row per hypothetical ticket. Both legs come from one book's lines in one snapshot, before the earlier game starts. A trigger allows changes only to `result1`, `result2` and `graded_at`, and refuses to delete live rows.
+
+| Column                                                                         | Meaning                                                                   |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `strategy`, `mode`                                                             | as in `paper_positions`                                                   |
+| `season`, `week`                                                               | the NFL week both games belong to                                         |
+| `bookmaker_key`, `quote_observed_at`                                           | the book, and the snapshot both lines come from                           |
+| `placed_at`                                                                    | when the job wrote the ticket; before `kickoff1` for live rows            |
+| `game1`, `kickoff1`, `side1`, `line1`, `teased1`, `result1` (and the `…2` set) | each leg: team, posted line, line after six points, and win, loss or push |
+| `graded_at`                                                                    | when the last result was written                                          |
+
+No price is stored: no feed carries teaser prices, so the page applies the one the reader picks.
+
+### `system_picks`: what each system selects now (MS-104, ADR-125)
+
+A preview of the games still to come, rewritten after every collection. Not a record: `paper_positions` and `paper_teasers` are. `estimate` is F10's chance of covering, or a Wong 2.0 leg's modeled chance; other systems leave it empty.
+
 ### `nfl_teams`
 
 `abbr` (PK, nflverse abbreviation). `franchise` is the current franchise: relocated or alias abbreviations map to it (`OAK`→`LV`, `SD`→`LAC`, `STL`→`LA`, `LAR`→`LA`), so ratings follow the franchise. Also `full_name`, `nickname`, `conference` and `division`. `odds_api_name` is the exact `events.home_team`/`away_team` string; it is set only for current franchises.
