@@ -224,7 +224,7 @@ export default async function ModelPage(props: PageProps<"/model">) {
             >
               {v}
               {v === "ratings-v1" && " (pre-registered forward test)"}
-              {v === "ratings-v1.2" && " (candidate)"}
+              {(v === "ratings-v1.2" || v === "ratings-v3") && " (candidate)"}
             </Link>
           ))}
         </nav>
@@ -247,6 +247,17 @@ export default async function ModelPage(props: PageProps<"/model">) {
           share, and adds a new quarterback–head coach pairing. It replaces ratings-v1.1 on the site
           only if it is no worse over its first 40 live games (ADR-085). Its live estimates start on
           2026-12-21.
+        </p>
+      )}
+
+      {version === "ratings-v3" && (
+        <p className="max-w-3xl text-sm text-muted">
+          ratings-v3 is ratings-v1.2&apos;s design re-fitted on nflfastR 7.0 play-by-play, whose
+          expected points model was rebuilt in December 2026 (ADR-122, ADR-126). It is a candidate,
+          not the shown model: on 2026 so far it trailed ratings-v1.1 by slightly more than its
+          pre-registered bound. It replaces the shown model only if it is no worse over its first 40
+          live games. Earlier versions&apos; 2026 estimates after December 17 mix the two
+          play-by-play builds.
         </p>
       )}
 

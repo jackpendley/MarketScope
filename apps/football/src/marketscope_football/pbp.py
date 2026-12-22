@@ -174,13 +174,18 @@ def restore(from_dir: Path | None = None) -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["upload", "restore", "verify"])
+    ap.add_argument("command", choices=["upload", "restore", "verify", "refresh-current"])
     ap.add_argument("--from-dir", type=Path)
     a = ap.parse_args()
     if a.command == "upload":
         upload()
     elif a.command == "restore":
         restore(a.from_dir)
+    elif a.command == "refresh-current":  # the 7.0 build's current season (ratings-v3 live estimates)
+        from .postgame import season_of
+
+        season = season_of(datetime.now(timezone.utc))
+        print(f"{PBP_BUILD} build: {season} play-by-play, {load_season(season, refresh=True).height} plays")
     else:
         bad = []
         for season, pin in pins().items():

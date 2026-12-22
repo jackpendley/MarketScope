@@ -1092,6 +1092,13 @@
       "candidates": 2,
       "kept": 1,
       "what": "K2 down-weighting backup-QB games in the last two regular-season weeks passes the rule (not significant); K1 chose no down-weighting in every season, identical to v1.1"
+    },
+    {
+      "milestone": "ratings-v3",
+      "adr": "ADR-126",
+      "candidates": 1,
+      "kept": 1,
+      "what": "v1.2's design on nflfastR 7.0 play-by-play: non-inferior on 2023–25 against v1.2 and v1.1 and on retrospective 2026 against v1.2, but +0.101 MAE against v1.1 in 2026 (bound +0.10); live as a candidate, not shown"
     }
   ]
 }

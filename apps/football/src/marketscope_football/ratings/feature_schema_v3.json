@@ -1,0 +1,98 @@
+{
+  "model_version": "ratings-v3",
+  "params_sha256": "4ba7380d2550b8593fd4ba88b6a98c0a7db5cc2c75dceab6ff7493d28a305df5",
+  "target": "home margin of victory (points), full game including overtime",
+  "outputs": {
+    "expected_margin": "sum of weight x feature, plus home_field when the site is not neutral",
+    "p_home": "P(home wins) from the fitted margin distribution (key numbers), a tie counted as half",
+    "expected_total": "total_a + total_b x expected drives x expected points per drive (both offenses)"
+  },
+  "home_field": {
+    "weight": 0.5443606546461468,
+    "unit": "points",
+    "applies": "not a neutral site"
+  },
+  "features": [
+    {
+      "name": "pass",
+      "weight": 0.20027326825565628,
+      "description": "Expected net pass EPA per game: home minus away (offense vs opposing defense) EPA per dropback times league dropbacks per team-game",
+      "unit": "points",
+      "available": "filtered state after every completed game before the prediction (point in time)"
+    },
+    {
+      "name": "rush",
+      "weight": 0.36204732573887566,
+      "description": "Expected net rush EPA per game, built the same way from rushing plays",
+      "unit": "points",
+      "available": "filtered state after every completed game before the prediction (point in time)"
+    },
+    {
+      "name": "succ",
+      "weight": 44.03274506842511,
+      "description": "Expected success-rate difference (home offense vs away defense minus the reverse)",
+      "unit": "share",
+      "available": "filtered state after every completed game before the prediction (point in time)"
+    },
+    {
+      "name": "ppd",
+      "weight": 0.4847878182081969,
+      "description": "Expected net points from drives: points-per-drive difference times league drives per team-game",
+      "unit": "points",
+      "available": "filtered state after every completed game before the prediction (point in time)"
+    },
+    {
+      "name": "st",
+      "weight": 1.0725653312395178,
+      "description": "Expected net special-teams EPA per game",
+      "unit": "points",
+      "available": "filtered state after every completed game before the prediction (point in time)"
+    },
+    {
+      "name": "qb",
+      "weight": 0.8688220452561135,
+      "description": "Expected starting quarterback's rating relative to the team's baseline quarterback, net of the opponent's",
+      "unit": "points",
+      "available": "latest depth charts, injury reports and snaps published before the prediction"
+    },
+    {
+      "name": "avail_mem_ol",
+      "weight": -0.5012711923599817,
+      "description": "Offensive-line absences the ratings haven't learned yet, net: each lineman's role times his probability of missing minus the share of the rating learned without him (half-life 2 games); negative when a starter returns",
+      "unit": "starters",
+      "available": "latest depth charts, injury reports and snaps published before the prediction"
+    },
+    {
+      "name": "avail_mem_skill",
+      "weight": -2.523568572028136,
+      "description": "The same for receivers and tight ends, with the role measured by target share",
+      "unit": "targets",
+      "available": "latest depth charts, injury reports and snaps published before the prediction"
+    },
+    {
+      "name": "avail_mem_front7",
+      "weight": -1.0679559637556513,
+      "description": "The same for the front seven",
+      "unit": "starters",
+      "available": "latest depth charts, injury reports and snaps published before the prediction"
+    },
+    {
+      "name": "avail_mem_db",
+      "weight": -0.7075034816258731,
+      "description": "The same for defensive backs",
+      "unit": "starters",
+      "available": "latest depth charts, injury reports and snaps published before the prediction"
+    },
+    {
+      "name": "qb_hc_new_diff",
+      "weight": -1.6056776000036557,
+      "description": "Expected starter with fewer than 8 regular-season starts under the team's head coach, net (home minus away indicator)",
+      "unit": "indicator",
+      "available": "latest depth charts, injury reports and snaps published before the prediction"
+    }
+  ],
+  "rules": [
+    "A game's result never feeds its own features (ADR-028).",
+    "The displayed rating uses no market inputs."
+  ]
+}

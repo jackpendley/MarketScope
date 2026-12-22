@@ -55,7 +55,7 @@ V1_4 = ModelSpec("ratings-v1.4", PARAMS_PATH.with_name("params_v1_4.json"), PARA
                  "R6", True, inactives=True, depth_lead_minutes=75, memory=True, news=True, player_value=True)
 V3 = ModelSpec("ratings-v3", PARAMS_PATH.with_name("params_v3.json"), PARAMS_PATH.with_name("simulation_v3.json"),
                "R6", True, inactives=True, depth_lead_minutes=75, memory=True, news=True, pbp_build="7")
-FROZEN_PARAMS_V3_SHA256: str | None = None  # pinned once fitted (reports/ratings-v3.md)
+FROZEN_PARAMS_V3_SHA256 = "4ba7380d2550b8593fd4ba88b6a98c0a7db5cc2c75dceab6ff7493d28a305df5"  # fitted 2026-12-22; candidate after the retrospective check (reports/ratings-v3.md)
 FROZEN_PARAMS_V1_4_SHA256: str | None = None  # pinned once fitted (reports/ratings-v1.4.md)
 FROZEN_PARAMS_V1_3_SHA256: str | None = None  # pinned once fitted (reports/ratings-v1.3.md)
 FROZEN_PARAMS_V1_2_SHA256 = "dd7707d7e94bea3625bdff5813a0c9a6a6c22d7436e6e0bae8976bc3f96d142b"  # fitted, gate 1 passed 2026-12-21 (reports/ratings-v1.2.md)
