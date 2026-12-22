@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, inArray, lt, not, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lt, ne, not, or, sql, type SQL } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import type { Database } from "../client";
 import { events, marketSignals, oddsObservations } from "../schema";
@@ -49,7 +49,7 @@ export async function eventSignalObservations(
       and(
         eq(o.eventId, eventId),
         eq(o.isLive, false),
-        not(and(eq(o.bookmakerKey, "pinnacle"), eq(o.source, "the-odds-api"))!),
+        not(and(eq(o.bookmakerKey, "pinnacle"), ne(o.source, "oddspapi"))!),
       ),
     )
     .orderBy(asc(o.observedAt), asc(o.id));

@@ -1,11 +1,11 @@
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { createDb } from "@marketscope/db";
-import { E2E_USER } from "./e2e-user";
+import { E2E_MEMBER, E2E_USER } from "./e2e-user";
 
 /**
  * Seed the e2e database with deterministic synthetic history through the real collector, then
- * create the e2e account through the real account CLI. The seed script refuses database names
+ * create the e2e accounts through the real account CLI. The seed script refuses database names
  * without "e2e"/"demo".
  */
 export default async function globalSetup() {
@@ -17,31 +17,22 @@ export default async function globalSetup() {
     stdio: "inherit",
   });
   const { sql, close } = createDb(url, { max: 1 });
-  await sql`DELETE FROM auth_users WHERE email = ${E2E_USER.email}`;
+  await sql`DELETE FROM auth_users WHERE email IN (${E2E_USER.email}, ${E2E_MEMBER.email})`;
   await sql`DELETE FROM auth_rate_limits`;
   await close();
-  execFileSync(
-    "pnpm",
-    [
-      "--filter",
-      "@marketscope/web",
-      "-s",
-      "users",
-      "create",
-      "--username",
-      E2E_USER.username,
-      "--email",
-      E2E_USER.email,
-      "--password-stdin",
-      "--yes",
-    ],
-    {
-      cwd: root,
-      env: { ...process.env, DATABASE_URL: url },
-      input: E2E_USER.password,
-      stdio: ["pipe", "inherit", "inherit"],
-    },
-  );
+  for (const user of [E2E_USER, E2E_MEMBER]) {
+    execFileSync(
+      "pnpm",
+      // prettier-ignore
+      ["--filter", "@marketscope/web", "-s", "users", "create", "--username", user.username, "--email", user.email, "--password-stdin", "--yes"],
+      {
+        cwd: root,
+        env: { ...process.env, DATABASE_URL: url },
+        input: user.password,
+        stdio: ["pipe", "inherit", "inherit"],
+      },
+    );
+  }
   // The e2e account is the owner, so the personal pages are covered (ADR-108).
   execFileSync(
     "pnpm",

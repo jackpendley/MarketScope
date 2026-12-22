@@ -27,6 +27,7 @@ const STATIC_PAGES = [
   "/portfolio",
   "/portfolio?price=best",
   "/portfolio/bets",
+  "/nfl?view=value&days=14",
   "/methods",
   "/ml-lab",
 ];

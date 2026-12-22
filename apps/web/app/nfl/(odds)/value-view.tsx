@@ -1,0 +1,238 @@
+import { listUserBooks, type GameRow } from "@marketscope/db";
+import { decimalToAmerican, formatAge, formatAmericanOdds, formatPoint } from "@marketscope/shared";
+import { notFound } from "next/navigation";
+import { AppLink as Link } from "@/components/app-link";
+import { DataUnavailable, Notice } from "@/components/data-states";
+import { OddsFilters } from "@/components/odds-filters";
+import { toNormalizedQuote } from "@/lib/game-data";
+import { myBookIds } from "@/lib/my-books";
+import { matchesTeamSearch, parseOddsFilters, type SearchParams } from "@/lib/odds-filters";
+import { MAX_GAMES } from "@/lib/params";
+import { isConnectionError } from "@/lib/server/api";
+import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
+import { hasSyntheticData, loadGamesWithQuotes } from "@/lib/server/games";
+import { currentOwnerId } from "@/lib/server/owner";
+import { formatKickoff } from "@/lib/time";
+import { findValue, MIN_VALUE, RECHECK_MINUTES, type ValueRow } from "@/lib/value-finder";
+
+const HOUR = 3_600_000;
+const OTHERS_SHOWN = 20;
+const pct = (x: number, digits = 1) =>
+  `${x < 0 ? "−" : x > 0 ? "+" : ""}${Math.abs(100 * x).toFixed(digits)}%`;
+
+interface Row extends ValueRow {
+  game: GameRow;
+  ageMinutes: number;
+}
+
+function side(r: Row): string {
+  const team = (r.selection === "HOME" ? r.game.homeTeam : r.game.awayTeam).split(" ").at(-1);
+  if (r.market === "totals") return `${r.selection === "OVER" ? "Over" : "Under"} ${r.point}`;
+  return r.market === "h2h" ? `${team} to win` : `${team} ${formatPoint(r.point!, "spreads")}`;
+}
+
+/** Prices better than Pinnacle's fair price, for the owner's own use (MS-095, ADR-108, ADR-121). */
+export async function ValueView({ params }: { params: SearchParams }) {
+  const now = new Date();
+  let data;
+  try {
+    const db = getDb();
+    const owner = await currentOwnerId();
+    if (owner) {
+      const mine = myBookIds(await listUserBooks(db, owner));
+      const filters = parseOddsFilters(params, mine);
+      const games = await loadGamesWithQuotes(db, {
+        from: now.toISOString(),
+        to: new Date(now.getTime() + filters.days * 24 * HOUR).toISOString(),
+        limit: MAX_GAMES,
+      });
+      data = { filters, games };
+    }
+  } catch (err) {
+    if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
+      return <DataUnavailable />;
+    throw err;
+  }
+  if (!data) notFound();
+  const { filters, games } = data;
+
+  const matching = games.filter(({ game }) => matchesTeamSearch(game, filters.q));
+  const rows: Row[] = matching
+    .flatMap(({ game, quotes }) => {
+      const normalized = quotes.map((x) => toNormalizedQuote(game, x));
+      const newest = quotes.reduce((max, x) => (x.observedAt > max ? x.observedAt : max), "");
+      const ageMinutes = (now.getTime() - Date.parse(newest)) / 60_000;
+      return findValue(normalized, filters.books, { kickoff: game.commenceTime, now }).map((r) => ({
+        ...r,
+        game,
+        ageMinutes,
+      }));
+    })
+    .filter((r) => !filters.market || r.market === filters.market)
+    .sort((a, b) => b.value - a.value);
+  const flagged = rows.filter((r) => r.status === "value");
+  const others = rows.filter((r) => r.status !== "value");
+  const oldest = Math.max(0, ...rows.map((r) => r.ageMinutes));
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-xl font-semibold tracking-tight">Value Finder</h1>
+        <p className="max-w-3xl text-sm text-muted">
+          Prices worth at least {100 * MIN_VALUE}% more than Pinnacle&apos;s fair price at the same
+          exact line, in the same snapshot. Only your account can see this page.
+        </p>
+      </div>
+
+      {hasSyntheticData(games) && (
+        <Notice tone="warn" title="Synthetic data: not real odds.">
+          This database contains generated demo history for development and testing.
+        </Notice>
+      )}
+
+      <Notice tone="warn" title="Evidence so far: unproven.">
+        This rule scored +3.3% per unit on 2026 history, but only 1 of the 6 prices we could check
+        was in our own snapshots, so the rest may be feed errors. A forward test on prices we
+        collect ourselves is running and will be scored after the Super Bowl. Until then, stakes are
+        capped at 0.5% of bankroll.{" "}
+        <Link href="/research" className="underline">
+          See the study
+        </Link>
+        .
+      </Notice>
+
+      <OddsFilters filters={filters} hasMine />
+
+      {rows.length > 0 && oldest > RECHECK_MINUTES && (
+        <Notice tone="warn" title={`These prices are up to ${formatAge(oldest)} old.`}>
+          Prices over {RECHECK_MINUTES} minutes old show no stake. Check that the book still has the
+          same line and price, and that Pinnacle hasn&apos;t moved, before relying on one.
+        </Notice>
+      )}
+
+      {rows.length === 0 ? (
+        <Notice title="Nothing to compare.">
+          No upcoming game matching these filters has a Pinnacle price at the same line as one of
+          these books in its newest snapshot.
+        </Notice>
+      ) : (
+        <>
+          <section aria-labelledby="value-found" className="space-y-2">
+            <h2 id="value-found" className="font-medium">
+              Better than fair <span className="text-muted">({flagged.length})</span>
+            </h2>
+            {flagged.length === 0 ? (
+              <p className="text-sm text-muted">
+                No price is {100 * MIN_VALUE}% better than fair right now. That is the usual result.
+              </p>
+            ) : (
+              <ValueTable caption="Prices better than fair" rows={flagged} stakes />
+            )}
+          </section>
+          {others.length > 0 && (
+            <details className="space-y-2">
+              <summary className="cursor-pointer text-sm text-accent">
+                Closest of the rest ({Math.min(others.length, OTHERS_SHOWN)} of {others.length})
+              </summary>
+              <ValueTable caption="Other prices, best first" rows={others.slice(0, OTHERS_SHOWN)} />
+            </details>
+          )}
+        </>
+      )}
+
+      <p className="max-w-4xl text-xs text-subtle">
+        Fair price: Pinnacle&apos;s two prices with the margin removed (Shin&apos;s method), an
+        estimate and not a certainty. On whole-number lines, values are per bet decided. Suggested
+        stake: a quarter of the Kelly stake at half the measured value. Two prices on one game are
+        mostly the same bet, so don&apos;t add their stakes together. Kalshi and ProphetX are valued
+        after fees; they are not part of the forward test, and our data doesn&apos;t show how much
+        money is available at their prices. Pinnacle isn&apos;t available in Arizona and is used
+        only as a reference.
+      </p>
+    </div>
+  );
+}
+
+function ValueTable({
+  caption,
+  rows,
+  stakes = false,
+}: {
+  caption: string;
+  rows: Row[];
+  stakes?: boolean;
+}) {
+  return (
+    <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
+      <table className="w-full min-w-[720px] text-sm">
+        <caption className="sr-only">{caption}</caption>
+        <thead>
+          <tr className="text-left text-xs text-muted">
+            <th scope="col" className="px-4 py-2 font-medium">
+              Side
+            </th>
+            <th scope="col" className="px-3 py-2 font-medium">
+              Best price
+            </th>
+            <th scope="col" className="px-3 py-2 text-right font-medium">
+              Fair price
+            </th>
+            <th scope="col" className="px-3 py-2 text-right font-medium">
+              Value
+            </th>
+            <th scope="col" className="px-4 py-2 text-right font-medium">
+              {stakes ? "Stake" : "Note"}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr
+              key={`${r.game.id}|${r.market}|${r.selection}|${r.point}`}
+              className="border-t border-line/60 align-top"
+            >
+              <th scope="row" className="px-4 py-2 text-left font-normal">
+                <span className="font-medium">{side(r)}</span>
+                <Link
+                  href={`/nfl/games/${r.game.id}`}
+                  className="block text-xs text-muted hover:text-accent"
+                >
+                  {r.game.awayTeam} @ {r.game.homeTeam}, {formatKickoff(r.game.commenceTime)}
+                </Link>
+              </th>
+              <td className="px-3 py-2">
+                <span className="tabular-nums">{formatAmericanOdds(r.offer.americanPrice)}</span>{" "}
+                {r.offer.bookName}
+                <span className="block text-xs text-muted">
+                  {r.ageMinutes < 1 ? "Just collected" : `${formatAge(r.ageMinutes)} old`}
+                  {r.exchange &&
+                    `, ${formatAmericanOdds(Math.round(decimalToAmerican(r.offer.netDecimal)))} after fees`}
+                </span>
+              </td>
+              <td className="px-3 py-2 text-right tabular-nums">
+                {formatAmericanOdds(Math.round(decimalToAmerican(1 / r.fairProbability)))}
+                <span className="block text-xs text-muted">
+                  {(100 * r.fairProbability).toFixed(1)}%
+                </span>
+              </td>
+              <td
+                className={`px-3 py-2 text-right tabular-nums ${r.status === "value" ? "font-semibold text-best" : ""}`}
+              >
+                {pct(r.value)}
+              </td>
+              <td className="px-4 py-2 text-right">
+                {!stakes ? (
+                  <span className="text-xs text-muted">{r.reason ?? "—"}</span>
+                ) : r.stake === null ? (
+                  <span className="text-xs text-warn">Recheck price</span>
+                ) : (
+                  <span className="tabular-nums">{(100 * r.stake).toFixed(2)}% of bankroll</span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

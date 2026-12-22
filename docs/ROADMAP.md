@@ -521,6 +521,7 @@ Jack's decisions:
   - Following Pinnacle's moves failed (−0.3%).
   - Registered next (Addendum AD, ADR-120): the crossed-price rule on prices we collect ourselves, with Pinnacle now in the live feed at no extra cost. Scored after the Super Bowl, with the confirmation of the first two.
 - [ ] **MS-095 +EV finder and game brief** (owner only), with a bonus and boost calculator.
+  - Done: the value finder at `/nfl?view=value` (ADR-121).
 - [ ] **Paid-data gate:** buy only for a confirmed strategy that needs fresher quotes, live Caesars and Fanatics if OddsPapi declines polling, or props.
 - [ ] **MS-096 Core props** (after the gate).
 

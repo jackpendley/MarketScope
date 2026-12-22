@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { AppLink as Link } from "@/components/app-link";
 import { SignOutButton } from "@/components/sign-out-button";
 import { PrimaryNav, SectionTabs } from "@/components/site-nav";
 import { FOOTER_LINKS } from "@/lib/navigation";
+import { currentOwnerId } from "@/lib/server/owner";
 import { currentSession } from "@/lib/server/session";
 import "./globals.css";
 
@@ -16,6 +18,12 @@ export const metadata: Metadata = {
   title: { default: "MarketScope", template: "%s · MarketScope" },
   description: "NFL sportsbook market intelligence: compare, replay, investigate, test.",
 };
+
+async function OwnerSectionTabs() {
+  // If the database is down the page says so itself; the bar just stays as it was.
+  const owner = await currentOwnerId().catch(() => null);
+  return <SectionTabs owner={owner !== null} />;
+}
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // The proxy already requires a session for every page except /login; here it only decides
@@ -48,7 +56,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             </div>
           </header>
         )}
-        {user && <SectionTabs />}
+        {user && (
+          // The owner lookup must not hold up the page: the bar shows first, then gains its extra tab.
+          <Suspense fallback={<SectionTabs />}>
+            <OwnerSectionTabs />
+          </Suspense>
+        )}
         <main id="main" tabIndex={-1} className="mx-auto max-w-7xl px-4 py-6 outline-none">
           {children}
         </main>

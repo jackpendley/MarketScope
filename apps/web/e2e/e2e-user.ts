@@ -10,4 +10,10 @@ export const E2E_USER = {
   email: "e2e@example.com",
   password: process.env.E2E_USER_PASSWORD,
 };
+/** An invited reader without the owner role: must never see personal pages (ADR-108). */
+export const E2E_MEMBER = {
+  username: "e2e_member",
+  email: "e2e-member@example.com",
+  password: process.env.E2E_USER_PASSWORD,
+};
 export const STORAGE_STATE = "e2e/.auth/user.json";
