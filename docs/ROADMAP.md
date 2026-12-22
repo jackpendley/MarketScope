@@ -519,7 +519,7 @@ Jack's decisions:
 - [ ] **MS-094 Strategy tests, pre-registered** (Addendum AC). Discovery on weeks 1–9 is done (`research/reports/arizona-value-discovery.md`):
   - Crossed prices met the rule at +3.3% per unit, but our own snapshots confirm only 1 of 6 checkable prices. The edge may be feed errors.
   - Following Pinnacle's moves failed (−0.3%).
-  - Next: the crossed-price rule live, on prices we collect ourselves. Confirmation runs after the Super Bowl.
+  - Registered next (Addendum AD, ADR-120): the crossed-price rule on prices we collect ourselves, with Pinnacle now in the live feed at no extra cost. Scored after the Super Bowl, with the confirmation of the first two.
 - [ ] **MS-095 +EV finder and game brief** (owner only), with a bonus and boost calculator.
 - [ ] **Paid-data gate:** buy only for a confirmed strategy that needs fresher quotes, live Caesars and Fanatics if OddsPapi declines polling, or props.
 - [ ] **MS-096 Core props** (after the gate).

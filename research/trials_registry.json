@@ -893,6 +893,18 @@
       "claim": false,
       "confirmation": "pending",
       "note": "Discovery −0.30% (−0.89% to +0.31%), 267 positions."
+    },
+    {
+      "id": "AD-1",
+      "addendum": "AD",
+      "milestone": "MS-094",
+      "name": "Value at the close of prices at least 1% above Pinnacle's no-vig price, on our own snapshots",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Registered 2026-12-21, forward only. Scored after the last game of the season."
     }
   ],
   "best_of": [
