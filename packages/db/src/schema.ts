@@ -36,7 +36,7 @@ const tstz = () => timestamp({ withTimezone: true, mode: "string" });
 
 export const marketType = pgEnum("market_type", ["h2h", "spreads", "totals"]);
 export const selection = pgEnum("selection", ["HOME", "AWAY", "OVER", "UNDER"]);
-export const requestType = pgEnum("request_type", ["live", "historical"]);
+export const requestType = pgEnum("request_type", ["live", "historical", "props"]);
 export const ingestionStatus = pgEnum("ingestion_status", [
   "started",
   "completed",

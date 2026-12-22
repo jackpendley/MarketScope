@@ -369,7 +369,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 ## Data (production, Supabase)
 
 - **Size:** 452 MB of Supabase's 500 MB on 2026-12-21 before MS-090's exchange thinning (rehearsed: 371 → 252 MB for `line_moves`); see `/data` for the current figure. Earlier: 186 MB (2026-10-22: `line_moves` 69 MB, `odds_observations` 57 MB); earlier breakdown: 181 MB: `line_moves` 69 MB (books 23 MB, exchanges about 46 MB), the other odds tables ≈ 75 MB, football tables ≈ 20 MB, auth and the rest small.
-- **Migrations:** 0000–0028 (0028 player values; 0025 ESPN fantasy status; 0026 `model_predictions.estimate_kind`; 0027 `paper_positions.stake`; 0020 adds the `partial` ingestion status; 0021 adds prediction provenance; 0022 adds play-by-play starters to `nfl_games`; 0023 adds `nfl_game_availability`; 0024 adds its value and return-rate columns and the news tables).
+- **Migrations:** 0000–0031 (0031 the `props` run type; 0030 `user_bets`; 0029 owner role and `user_books`; 0028 player values; 0025 ESPN fantasy status; 0026 `model_predictions.estimate_kind`; 0027 `paper_positions.stake`; 0020 adds the `partial` ingestion status; 0021 adds prediction provenance; 0022 adds play-by-play starters to `nfl_games`; 0023 adds `nfl_game_availability`; 0024 adds its value and return-rate columns and the news tables).
 - **Ratings archive:** `rating_snapshots` holds 2003–2026 for ratings-v1, v1.1 and v1.2 (16,864 rows per version on 2026-12-21); `nfl_games` holds 2003+ (2003–15 for the archive and studies; football context, weather and injuries stay 2016+).
 - **Research lake (local):** core dataset `lake-d8c16c6a2c57a5d7` (211 files) plus the Polymarket add-on `polymarket-0233646d9adc1971` (209 games, moneylines; `addons/polymarket/`, not in snapshots; rebuild with `lake addon-build --venue polymarket`), backed up to the private `lake-snapshots` bucket and restore-verified on 2026-12-20; `lake verify` checks every file hash. The confirmation records cite `lake-587e825f59f93bd9`. Discovery cards cite `lake-2d40bfbafd04b8f2` (93 fixtures).
 
@@ -416,7 +416,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 **Ongoing:**
 
 1. **Forward evaluation:** ratings-v1.2's gate 2 at 40 forward games; the model-edge paper strategies (positions placed within 12 h only; sized only if confirmed); each news feed's lead over nflverse and its starter accuracy (MS-062).
-2. **Phase 19:** confirm the first collection with Pinnacle stored its quotes at 3 credits and made no signals from them; then MS-096's price check: snapshots of receptions props from the live feed (1 credit a game), compared with OddsPapi's history once the games finish. **The $59 gate is not met:** no strategy is confirmed, and props can be studied free.
+2. **Phase 19:** confirm the first collection with Pinnacle stored its quotes at 3 credits and made no signals from them; confirm the first `props:receptions:*` runs around the Christmas Eve game; then, once 30 games with a snapshot are final (about 2027-01-05), write and run Addendum AF's comparison (match rates only). **The $59 gate is not met:** no strategy is confirmed, and props can be studied free.
 3. **Model cards** as forward-test games accumulate.
 
 **Pre-registration default:** rolling origin 2019–26 (evaluation protocol), season-block intervals, Holm within families, confirmation on weeks 7–18 (standing rule), a power statement in every addendum (ADR-092), and every new test added to `research/trials_registry.json`.

@@ -47,3 +47,10 @@ jobs:
       # Idempotent; runs even when the slot was already collected so definitions stay current.
       - name: Compute signals
         run: pnpm --filter @marketscope/collector signals:compute
+
+      # One receptions snapshot per game, within 9 hours of kickoff (Addendum AF; 1 credit a game). It
+      # leaves enough credits for the rest of the month's scheduled runs, and never fails the odds job.
+      - name: Collect prop snapshots
+        if: always()
+        continue-on-error: true
+        run: pnpm --filter @marketscope/collector collect:props
