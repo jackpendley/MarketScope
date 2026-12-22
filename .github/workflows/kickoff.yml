@@ -58,10 +58,17 @@ jobs:
           path: |
             apps/football/.cache/pbp
             apps/football/.cache/ratings
-            apps/football/.cache/pbp7
-            apps/football/.cache/ratings7
           key: football-v3-${{ github.run_id }}
           restore-keys: football-v3-
+      - name: Restore the nflfastR 7.0 caches (ratings-v3, ADR-126) (read only)
+        if: steps.next.outputs.next != '' && steps.next.outputs.next <= 720
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            apps/football/.cache/pbp7
+            apps/football/.cache/ratings7
+          key: football7-v1-${{ github.run_id }}
+          restore-keys: football7-v1-
       - name: Watch
         if: steps.next.outputs.next != '' && steps.next.outputs.next <= 720
         run: |
