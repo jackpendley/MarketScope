@@ -83,6 +83,15 @@ def _extend(sets: np.ndarray, groups: np.ndarray) -> np.ndarray:
     return np.column_stack([sets[r], c])
 
 
+def generated(cell: Cell) -> int:
+    """How many one- to three-condition rules the cell's conditions make, before any are left out."""
+    e = [1, 0, 0, 0]
+    for n in np.bincount(cell.groups):
+        for k in (3, 2, 1):
+            e[k] += e[k - 1] * int(n)
+    return sum(e[1:])
+
+
 class Luck:
     """How often systems with no edge reach each t, over all worlds."""
 

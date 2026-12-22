@@ -64,6 +64,16 @@ def test_systems_use_one_condition_per_group_and_enough_games():
     assert (s["c2"] < 0).sum() == 24
 
 
+def test_generated_counts_every_rule():
+    from itertools import combinations
+
+    groups = np.array([0, 0, 0, 1, 1, 2, 3, 3])
+    cell = make(0.0, conds=8).cells[0]
+    cell.groups = groups
+    rules = [c for w in (1, 2, 3) for c in combinations(range(8), w) if len(set(groups[list(c)])) == w]
+    assert en.generated(cell) == len(rules)
+
+
 def test_a_system_matches_a_direct_calculation():
     slate = make(0.1)
     s, _, _ = run(slate)

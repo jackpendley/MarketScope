@@ -68,7 +68,8 @@ def evaluate(slate: en.Slate) -> tuple[pd.DataFrame, dict]:
     worlds = luck.passing()
     at = lambda x: int(round((x - en.LEAST_T) / 0.05))  # noqa: E731
     tops = s.nlargest(max(1, len(s) // 100), "t_early")
-    info = {"games": int(len(slate.early)), "games_early": int(slate.early.sum()), "systems": int(len(s)), "threshold": c,
+    info = {"games": int(len(slate.early)), "games_early": int(slate.early.sum()), "generated": sum(en.generated(c) for c in slate.cells),
+            "systems": int(len(s)), "threshold": c,
             "passed": int(s["passed"].sum()), "luck_passed": None if c is None else float(worlds[:, at(c)].mean()),
             "above_2": int((t >= 2).sum()), "luck_above_2": float(worlds[:, at(2.0)].mean()),
             "luck_above_2_high": float(np.quantile(worlds[:, at(2.0)], 0.95)),
@@ -89,13 +90,14 @@ def report(results: dict, info: dict, now: str, commit: str) -> str:
     total = sum(i["systems"] for i in info.values())
     L = ["# System factory: first registered run (MS-109)", "",
          f"_Generated {now} · commit `{commit[:7]}` · reproduce with `marketscope_research.systems.run`._", "",
-         f"**{total:,} systems.** Rules: `research/PREREGISTRATION.md`, Addendum AJ. A system that validates is a candidate for "
+         f"**{sum(i['generated'] for i in info.values()):,} rules generated; {total:,} are distinct and have enough games.** Rules: `research/PREREGISTRATION.md`, Addendum AJ. A system that validates is a candidate for "
          "paper trading, not a claim. **Analysis, not betting advice.**", "", "## The funnel", "",
-         table(["Slate", "Games", "Systems", "t of 2+: real, luck (95% of worlds below)", "Best t: real, luck (95%)", "Passed", "Expected by luck",
+         table(["Slate", "Games", "Generated", "Systems", "t of 2+: real, luck (95% of worlds below)", "Best t: real, luck (95%)", "Passed", "Expected by luck",
                 "After merging", "Validated"],
-               [[k, i["games"], f"{i['systems']:,}", f"{i['above_2']:,}, {i['luck_above_2']:,.0f} ({i['luck_above_2_high']:,.0f})",
+               [[k, i["games"], f"{i['generated']:,}", f"{i['systems']:,}", f"{i['above_2']:,}, {i['luck_above_2']:,.0f} ({i['luck_above_2_high']:,.0f})",
                  f"{i['best_t']:.1f}, {i['luck_best_t_high']:.1f}", f"{i['passed']:,}",
                  "–" if i["luck_passed"] is None else f"{i['luck_passed']:,.0f}", i["kept"], i["validated"]] for k, i in info.items()]), "",
+         "Merging and validation only happen to systems that pass. `closing` is the control group.", "",
          "## Did the best early systems keep working?", "",
          table(["Slate", "Average system", "Top 1%, early", "The same systems, later", "Spread of true edges"],
                [[k, pct(i["average"]), pct(i["top_early"]), pct(i["top_later"]), pct(i["true_spread"])] for k, i in info.items()]), "",
