@@ -42,6 +42,10 @@ OTHER_VALUES = (0.03, 0.10)
 NEEDED = 160
 MAX_UNSCORED = 0.40
 CLIP = (0.02, 0.98)
+# Addendum AH: the model shrunk toward the market. The weights are fitted on weeks 1-9 and frozen for week 10 on.
+BLEND_VALUE = 0.02
+BLEND_TRIED = (0.0, 0.02, 0.04)
+BLEND_FILE = Path(__file__).with_name("props_blend_ms105.json")
 
 
 def frozen_path() -> Path:
@@ -162,9 +166,8 @@ def study_fixture(job: tuple[str, pd.Timestamp]) -> list[dict]:
             row["close"], row["close_source"] = close or (None, None)
             row["retail"] = p.retail_fair(key, line, t, "")[0]
             row["sharp"], row["sharp_close"] = p.fair(key, line, t), p.fair(key, line, kickoff - props.EPS)
-            if h == 24:
-                for side, (price, book) in best(p, key, line, t, m[0]).items():
-                    row[side], row[f"{side}_book"] = price, book
+            for side, (price, book) in best(p, key, line, t, m[0]).items():
+                row[side], row[f"{side}_book"] = price, book
             out.append(row)
     return out
 
@@ -221,6 +224,16 @@ def num(b: evl.Boot | None) -> str:
 def slope(d: pd.DataFrame, y: str = "move", x: str = "gap") -> evl.Boot | None:
     d = d.dropna(subset=[x, y])
     return evl.ols_ci(d, y, [x])[0] if len(d) > 30 and d["event_id"].nunique() > 5 else None
+
+
+def weights(d: pd.DataFrame) -> tuple[float, float]:
+    a, b = offset_fit(d["diff"].to_numpy(), logit(d["market"].to_numpy()), d["won"].to_numpy(float))
+    return float(a), float(b)
+
+
+def blended(d: pd.DataFrame, a: float, b: float) -> pd.DataFrame:
+    """The market's log odds plus the model's disagreement at weight b."""
+    return d.assign(blend=1 / (1 + np.exp(-(logit(d["market"].to_numpy()) + a + b * d["diff"].to_numpy()))))
 
 
 def project(conn, models: dict, weeks: pd.DataFrame) -> pd.DataFrame:
@@ -305,14 +318,24 @@ def discovery(args) -> None:
     # from retail prices and the move from sharp prices, and that noise is no longer shared.
     split = day.dropna(subset=["retail", "sharp", "sharp_close"]).assign(
         gap=lambda x: x["model"] - x["retail"], move=lambda x: x["sharp_close"] - x["sharp"])
-    # An average of model and market, its weight fitted on earlier weeks only.
-    blend = []
-    for w in sorted(hour["week"].unique()):
-        past, now = hour[hour["week"] < w], hour[hour["week"] == w]
-        if len(past) >= 300:
-            a, b = offset_fit(past["diff"].to_numpy(), logit(past["market"].to_numpy()), past["won"].to_numpy(float))
-            blend.append(now.assign(blend=1 / (1 + np.exp(-(logit(now["market"].to_numpy()) + a + b * now["diff"].to_numpy())))))
-    blend = pd.concat(blend) if blend else hour.iloc[:0].assign(blend=[])
+    # An average of model and market. In discovery each week's weight comes from earlier weeks only; confirmation
+    # uses the weights frozen on all of weeks 1-9 (Addendum AH).
+    if args.phase == "discovery":
+        blend = []
+        for w in sorted(hour["week"].unique()):
+            past, now = hour[hour["week"] < w], hour[hour["week"] == w]
+            if len(past) >= 300:
+                blend.append(blended(now, *weights(past)))
+        blend = pd.concat(blend)
+        a, b = weights(hour)
+        BLEND_FILE.write_text(json.dumps({"a": round(a, 6), "b": round(b, 6), "props": len(hour), "weeks": "1-9"}, indent=1) + "\n")
+        frozen = {"a": a, "b": b}
+    else:
+        frozen = json.loads(BLEND_FILE.read_text())
+        blend = blended(hour, frozen["a"], frozen["b"])
+    mixed = {t: value_bets(blend.assign(model=blend["blend"]), t) for t in BLEND_TRIED}
+    chosen = mixed[BLEND_VALUE].dropna(subset=["real"])
+    profit = boot(chosen.assign(value=chosen["real"]))
 
     def loss(x: pd.DataFrame, c: str) -> str:
         return f"{pm.log_loss(np.clip(x[c].to_numpy(float), *CLIP), x['won'].to_numpy(bool)):.4f}" if len(x) else "–"
@@ -367,6 +390,18 @@ def discovery(args) -> None:
         f"- **What the model thought they were worth:** {100 * bets['claimed'].mean():.1f}% on average, against "
         f"{100 * bets['value_d'].mean():.1f}% at the market's own probability at that moment.",
         f"- **Left out of the test:** {unscored:.0%} of bets, with no market price at that line at the close.", "",
+        "## AH-1: betting the blend instead" if args.phase == "confirmation" else
+        "## Betting the blend instead (exploratory, added after registration)", "",
+        f"The model's disagreement counts for only about {100 * frozen['b']:.0f}% of its size (b above), which is why betting "
+        "it at face value loses. These bets use the blended probability at 1 hour, at the best counted price"
+        + (", each week with a weight fitted on earlier weeks. Three thresholds were tried, so read the best one with care. "
+           "Addendum AH registers 2% for week 10 onward." if args.phase == "discovery" else
+           f", with the weights frozen on weeks 1–9. Registered in Addendum AH: "
+           f"{'**claim**' if profit and profit.low > 0 else 'no claim'}."), "",
+        table([[f"{t:.0%}" + (" (registered in Addendum AH)" if t == BLEND_VALUE else ""), len(x),
+                f"{100 * (x['side'] == 'under').mean():.0f}%", f"{100 * x['claimed'].mean():+.1f}%", real(x)]
+               for t, x in mixed.items()],
+              ["Minimum value", "Bets", "Unders", "Value the blend expected", "Profit per unit (95%)"]), "",
         "## What this can't see", "",
         "Whether these prices could really be bet (Addendum AF decides that), prop limits, news after the final injury "
         "report, and players on injured reserve, who don't appear on that report. Props on players who didn't play are void "
@@ -374,15 +409,17 @@ def discovery(args) -> None:
         "_Player stats and injuries: nflverse (CC-BY 4.0); snap counts: PFR via nflverse._", ""]
     Path(args.out).write_text("\n".join(parts))
     record = {}
-    for k, b in (("AG-1", one), ("AG-2", two), ("AG-3", three)):
-        if b is None:
+    if args.phase == "confirmation" and profit:
+        verdicts["AH-1"], holm["AH-1"] = ("**claim**" if profit.low > 0 else "no claim"), profit.low > 0
+    for k, b in (("AG-1", one), ("AG-2", two), ("AG-3", three), ("AH-1", profit)):
+        if b is None or k not in verdicts:
             continue
         results.record_result(k if args.phase == "discovery" else f"{k}-confirmation", b.value, b.low, b.high, positions=b.n,
                               games=b.clusters, weeks=None, dataset=f"props-{did[:16]}", report=args.out)
         record[k] = {"value": b.value, "low": b.low, "high": b.high, "p": b.p, "n": b.n, "games": b.clusters,
-                     "holm": holm[k], "verdict": verdicts[k].replace("*", "")}
+                     "holm": bool(holm[k]), "verdict": verdicts[k].replace("*", "")}
         if args.phase == "confirmation":
-            evl.record_family(f"MS-105 {k}", study="MS-105", primary=k, addendum="AG", p=b.p, value=b.value, low=b.low,
+            evl.record_family(f"MS-105 {k}", study="MS-105", primary=k, addendum=k[:2], p=b.p, value=b.value, low=b.low,
                               high=b.high, claimed=verdicts[k] == "**claim**", report=args.out, games=b.clusters, weeks=None)
     rec = provenance.run_record("MS-105 player projections against props",
                                 [{"kind": "prop histories", "dataset_id": f"props-{did[:16]}", "fixtures": len(man)},

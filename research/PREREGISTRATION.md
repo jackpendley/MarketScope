@@ -1937,3 +1937,29 @@ teammate; an average of model and market weighted by AG-2's b, fitted on earlier
 
 **What this can't see.** Whether the history feed's prices could really be bet (Addendum AF decides that), prop
 limits, late news after the final injury report, and depth-chart changes that never appear on it.
+
+## Addendum AH (2026-12-22): MS-105 betting the blend of model and market, from week 10
+
+Committed after Addendum AG's discovery on weeks 1–9 and before any prop price from week 10 onward was
+downloaded.
+
+**What was seen.** The projection adds to the market's price (AG-2: b = +0.24), but betting its own probability
+loses, because it overstates how much it knows. An exploratory table then used the blend: the market's log odds
+plus b times the model's disagreement, each week with weights from earlier weeks. At a minimum value of 2%, about
+560 bets in weeks 3–9 returned about +7% (interval from about −1% to +16%). Three thresholds were tried, and
+nearly all bets were unders.
+
+**AH-1, the one test.** One hour before kickoff, at AE-2's test line, bet each side worth at least 2% at the
+blended probability and the best counted retail price. The projections are AG's frozen models; the blend's two
+weights are frozen from all of weeks 1–9 (`props_blend_ms105.json`). Outcome: actual profit per unit. Claimed
+if its 95% game-bootstrap interval lies above 0. It runs once with AG's confirmation, after the last game, and joins
+the confirmation family.
+
+**Why actual results, not value at the close.** The claim is that the market's own price is wrong, so that
+price can't be the judge.
+
+**Power.** Week 10 through the playoffs should give about as many bets as discovery, so only an edge near 8% or
+more could be confirmed this season. "No claim" would not mean there is no edge. The same frozen rule can continue in
+2027.
+
+**What this can't see.** As in AG: whether the prices could really be bet, and at what stake.
