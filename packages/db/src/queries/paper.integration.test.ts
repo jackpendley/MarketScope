@@ -63,6 +63,10 @@ describe("paper positions", () => {
       ["F1", "BUF", "KC", 2.5],
     ]);
     expect(await paperSeasons(db)).toEqual([2026]);
+    const one = (gameId: string) =>
+      listPaperPositions(db, { season: 2026, modes: ["live"], gameId });
+    expect(await one("2026_08_KC_BUF")).toHaveLength(1);
+    expect(await one("2026_08_NYJ_NE")).toEqual([]);
   });
 
   it("allows grading but never a change to the placement", async () => {

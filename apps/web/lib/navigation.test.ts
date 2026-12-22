@@ -10,6 +10,7 @@ describe("locate", () => {
   it("finds every page's tab and section", () => {
     expect(at("/nfl")).toEqual(["Odds", "Board"]);
     expect(at("/nfl", "price")).toEqual(["Odds", "Best price"]);
+    expect(at("/nfl", "value")).toEqual(["Odds", "Value finder"]);
     expect(at("/nfl", "nonsense")).toEqual(["Odds", "Board"]);
     expect(at("/nfl/games/abc")).toEqual(["Odds", "Board"]);
     expect(at("/nfl/games/abc/history")).toEqual(["Odds", "Replay"]);
@@ -30,7 +31,7 @@ describe("locate", () => {
 });
 
 describe("sectionHref", () => {
-  const [board, price, replay] = NAV_TABS[0]!.sections;
+  const [board, price, , replay] = NAV_TABS[0]!.sections;
   it("keeps the shared odds filters between Board and Best price, but not the books", () => {
     const from = "q=Bills&market=spreads&days=3&books=fanduel&set=custom";
     expect(sectionHref(price!, board, from)).toBe("/nfl?view=price&q=Bills&market=spreads&days=3");

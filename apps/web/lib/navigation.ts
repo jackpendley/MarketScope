@@ -8,6 +8,8 @@ export interface NavSection {
   also?: RegExp;
   /** Search params to carry along from the section being left. */
   keep?: readonly string[];
+  /** Listed only for the owner. The page still checks for itself: a hidden link isn't access control. */
+  ownerOnly?: boolean;
 }
 
 export interface NavTab {
@@ -28,6 +30,7 @@ export const NAV_TABS: readonly NavTab[] = [
     sections: [
       { label: "Board", href: "/nfl", also: /^\/nfl\/games\/[^/]+$/, keep: ODDS_FILTERS },
       { label: "Best price", href: "/nfl?view=price", keep: ODDS_FILTERS },
+      { label: "Value finder", href: "/nfl?view=value", keep: ODDS_FILTERS, ownerOnly: true },
       { label: "Replay", href: "/replay", also: /^\/nfl\/games\/[^/]+\/history$/ },
     ],
   },
@@ -69,7 +72,7 @@ function matches(item: { href: string; also?: RegExp }, pathname: string, view: 
 
 /** Which tab and section a page belongs to. `view` is the odds page's `view` search param. */
 export function locate(pathname: string, view: string | null) {
-  const wanted = pathname === "/nfl" && view === "price" ? view : null;
+  const wanted = pathname === "/nfl" && (view === "price" || view === "value") ? view : null;
   for (const tab of NAV_TABS) {
     const section = tab.sections.findIndex((s) => matches(s, pathname, wanted));
     if (section >= 0) {

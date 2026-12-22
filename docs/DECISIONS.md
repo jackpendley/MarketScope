@@ -2603,6 +2603,22 @@ At that rate most kickoff windows would get no post-inactives estimate: Monday n
 - **Dropping exchange rows entirely:** the replay page would lose them, for about 35 MB more.
 - **Supabase Pro ($25 a month):** not needed yet; it stays the fallback.
 
+## ADR-121 — The value finder: owner-only, and it shows exactly the rule being tested (MS-095) (2026-12-21)
+
+**Context.** Jack wants one place that says which available prices are better than fair. ADR-108 allows that on his own account. MS-094's rule is unproven: it scored well on the history feed, but few of those prices could be confirmed.
+
+**Decision.**
+
+- **A third odds view, `/nfl?view=value`.** It checks `currentOwnerId()` itself. Members get no link and a "not found" page; a browser test signs in as a member to prove it.
+- **The rules are Addendum AD's.** Fair price: Pinnacle's Shin no-vig price at the same exact line in the same snapshot. A price is flagged at 1% to 10% value, −200 to +200, with both books recently updated. Over 10% is shown as a probable error. The page and the forward test therefore can't drift apart. The page also shows exchanges, after fees and labeled as outside the test, and it follows the book filter.
+- **Stakes** are a quarter of Kelly at half the measured value, capped at 0.5% of bankroll until the rule is confirmed. The best of many prices is partly luck, so the full measured value isn't trusted.
+- **Old prices show no stake.** Past 30 minutes the page says to recheck.
+- **The evidence comes first:** the warning that the rule is unproven sits above the results.
+- **The bonus calculator (`/portfolio/bonuses`)** is arithmetic, not a forecast: it hedges a bonus bet, a refunded first bet or a profit boost at another of Jack's books, at the same exact line, so the profit is the same whoever wins. Books without live prices (bet365, Fanatics, Caesars) take typed prices.
+- **The game brief** on `/nfl/games/[id]` gathers what the site already knows about one game: value at My books, line movement since we first saw it, the model estimate, absences, the forecast, system positions and logged bets. It adds no new claims, and it streams in separately so other accounts don't wait for it.
+
+**Consequences.** With snapshots about six hours apart, most visits will show leads to check and no stakes. A manual refresh fixes that, but needs the Odds API key as a hosting secret, which Jack must approve.
+
 ## ADR-120 — Pinnacle joins the live feed as a reference, in Hard Rock Arizona's empty slot (MS-094) (2026-12-21)
 
 **Context.** MS-094's crossed-price rule met its registered bar on the history feed (+3.3% per unit), but only 1 of 6 checkable prices also appears in our own snapshots. The next test needs prices we collect ourselves on both sides: the Arizona book and the sharp book. Our live feed had no sharp book. `hardrockbet_az` has never returned a quote, and ADR-107 named its slot the first to reuse.

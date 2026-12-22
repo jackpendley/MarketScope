@@ -9,14 +9,14 @@ import {
 } from "@/lib/odds-filters";
 
 /**
- * The filters of both odds views. A plain GET form: filters live in the URL (shareable, back-button
+ * The filters of every odds view. A plain GET form: filters live in the URL (shareable, back-button
  * friendly) and the page re-renders on the server. No client-side JavaScript required.
  */
 export function OddsFilters({ filters, hasMine }: { filters: Filters; hasMine: boolean }) {
   const field = "rounded border border-line bg-canvas px-2 py-1 text-fg";
   // Presets keep the other filters. Submitting the form uses exactly the books checked.
   const presets: [BookSet, string][] = [
-    ["all", filters.view === "price" ? "All Arizona books" : "All board books"],
+    ["all", filters.view === "board" ? "All board books" : "All Arizona books"],
     ...(hasMine ? ([["mine", "My books"]] as [BookSet, string][]) : []),
   ];
   return (
@@ -25,7 +25,7 @@ export function OddsFilters({ filters, hasMine }: { filters: Filters; hasMine: b
       action="/nfl"
       className="flex flex-wrap items-end gap-x-5 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm"
     >
-      {filters.view === "price" && <input type="hidden" name="view" value="price" />}
+      {filters.view !== "board" && <input type="hidden" name="view" value={filters.view} />}
       <label className="flex flex-col gap-1">
         <span className="text-xs text-muted">Team</span>
         <input

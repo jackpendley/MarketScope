@@ -9,7 +9,7 @@ import {
   type PaperPositionQuote,
   type PaperPositionRow,
 } from "@marketscope/db";
-import { formatAmericanOdds, formatPoint, getBookmakerInfo } from "@marketscope/shared";
+import { formatAmericanOdds, getBookmakerInfo } from "@marketscope/shared";
 import { DataUnavailable, Notice } from "@/components/data-states";
 import { PortfolioCharts } from "@/components/portfolio-charts";
 import { PriceComparisonTable } from "@/components/price-comparison";
@@ -48,19 +48,12 @@ import {
   type StrategyRisk,
 } from "@/lib/portfolio-risk";
 import { formatTimestamp } from "@/lib/time";
+import { positionText } from "@/lib/game-brief";
 
 export const metadata: Metadata = { title: "Paper Portfolio" };
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const RECENT = 60;
-
-function describe(p: PaperPositionRow): string {
-  if (p.market === "total") return `${p.side === "under" ? "Under" : "Over"} ${p.line}`;
-  const line = formatPoint(p.line, "spreads");
-  return p.market === "teaser_leg"
-    ? `${p.side} ${line} → ${formatPoint(p.teasedLine, "spreads")} (teaser leg)`
-    : `${p.side} ${line}`;
-}
 
 export default async function PortfolioPage(props: PageProps<"/portfolio">) {
   await connection();
@@ -417,7 +410,7 @@ function PositionTable({ title, rows }: { title: string; rows: PaperPositionRow[
                   </td>
                   <td className="px-3 py-1.5 text-muted">{p.strategy}</td>
                   <td className="whitespace-nowrap px-3 py-1.5 font-mono tabular-nums">
-                    {describe(p)}
+                    {positionText(p)}
                   </td>
                   <td className="px-3 py-1.5 text-right tabular-nums">
                     {p.price === null ? `${TEASER_PRICE}*` : formatAmericanOdds(p.price)}

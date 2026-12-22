@@ -57,6 +57,34 @@ function moneylines(homePoint: number): [number, number] {
   return homePoint <= 0 ? [fav, safeDog] : [safeDog, fav];
 }
 
+/**
+ * A reference book copied from DraftKings' lines with a smaller margin. In the first game its home
+ * spread is 15 cents dearer, so the demo always has a price better than fair (MS-095). It draws no random
+ * numbers, so the other books' history doesn't depend on it.
+ */
+function syntheticPinnacle(event: Event, books: readonly Book[], eventIndex: number): Book[] {
+  const source = books.find((b) => b.key === "draftkings");
+  if (!source) return [];
+  const markets = source.markets.map((m): Market => {
+    if (m.key === "h2h") return m;
+    const [first, second] = m.outcomes as [Outcome, Outcome];
+    const crossed = eventIndex === 0 && m.key === "spreads" && first.name === event.home_team;
+    return {
+      ...m,
+      outcomes: crossed
+        ? [
+            { ...first, price: first.price - 15 },
+            { ...second, price: Math.max(100, -first.price + 5) },
+          ]
+        : [
+            { ...first, price: -104 },
+            { ...second, price: -104 },
+          ],
+    };
+  });
+  return [{ key: "pinnacle", title: "Pinnacle", markets }];
+}
+
 export function generateSyntheticHistory(options: SyntheticHistoryOptions): SyntheticSnapshot[] {
   const { now, snapshots = 20, intervalHours = 6, outage = [7, 8], seed = 2026 } = options;
   const random = rng(seed);
@@ -98,9 +126,8 @@ export function generateSyntheticHistory(options: SyntheticHistoryOptions): Synt
     const marketMove = random() < 0.25 ? (random() < 0.5 ? -0.5 : 0.5) : 0;
     if (outage.includes(i)) continue;
 
-    const payload = events.map((e) => ({
-      ...e,
-      bookmakers: e.bookmakers
+    const payload = events.map((e, eventIndex) => {
+      const books = e.bookmakers
         // BetMGM drops out of two snapshots (a book-level gap, not an outage).
         .filter((b) => !(b.key === "betmgm" && (i === 12 || i === 13)))
         .map((b) => {
@@ -150,8 +177,9 @@ export function generateSyntheticHistory(options: SyntheticHistoryOptions): Synt
               };
             }),
           };
-        }),
-    }));
+        });
+      return { ...e, bookmakers: [...books, ...syntheticPinnacle(e, books, eventIndex)] };
+    });
     out.push({ receivedAt: at.toISOString(), payload });
   }
   return out;

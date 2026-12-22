@@ -33,27 +33,29 @@ export function PrimaryNav() {
 }
 
 /** The current tab's sections, on every page inside it. Nothing for single-page tabs. */
-export function SectionTabs() {
+export function SectionTabs({ owner = false }: { owner?: boolean }) {
   const { here, params } = useHere();
   if (!here || here.tab.sections.length === 0) return null;
   const { tab, section, current } = here;
   return (
     <nav aria-label={`${tab.label} sections`} className="mx-auto max-w-7xl px-4 pt-3 text-sm">
       <div className="flex flex-wrap gap-x-5 border-b border-line">
-        {tab.sections.map((s, i) => (
-          <AppLink
-            key={s.label}
-            href={sectionHref(s, tab.sections[section], params)}
-            aria-current={i === section ? current : undefined}
-            className={`-mb-px border-b-2 py-2 ${
-              i === section
-                ? "border-accent font-medium text-fg"
-                : "border-transparent text-muted hover:text-fg"
-            }`}
-          >
-            {s.label}
-          </AppLink>
-        ))}
+        {tab.sections.map((s, i) =>
+          s.ownerOnly && !owner ? null : (
+            <AppLink
+              key={s.label}
+              href={sectionHref(s, tab.sections[section], params)}
+              aria-current={i === section ? current : undefined}
+              className={`-mb-px border-b-2 py-2 ${
+                i === section
+                  ? "border-accent font-medium text-fg"
+                  : "border-transparent text-muted hover:text-fg"
+              }`}
+            >
+              {s.label}
+            </AppLink>
+          ),
+        )}
       </div>
     </nav>
   );

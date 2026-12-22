@@ -1,10 +1,10 @@
-// Parses the odds page's search params (/nfl, both views) into validated filters. Pure; unknown
+// Parses the odds page's search params (/nfl, every view) into validated filters. Pure; unknown
 // values fall back to defaults instead of erroring (it's a UI filter, not an API).
 import { BOARD_BOOKS, isMarket, type Market } from "@marketscope/shared";
 import type { EventBoard } from "@/lib/odds-board";
 import { SHOP_BOOKS } from "@/lib/shop";
 
-export type OddsView = "board" | "price";
+export type OddsView = "board" | "price" | "value";
 export type BookSet = "all" | "mine" | "custom";
 
 export interface OddsFilters {
@@ -19,13 +19,15 @@ export interface OddsFilters {
 export const DAY_OPTIONS = [1, 3, 7, 14] as const;
 
 /** The books each view can show. The board and its consensus stay the original five (ADR-107). */
-export const VIEW_BOOKS = { board: BOARD_BOOKS, price: SHOP_BOOKS } as const;
+export const VIEW_BOOKS = { board: BOARD_BOOKS, price: SHOP_BOOKS, value: SHOP_BOOKS } as const;
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
-export const oddsView = (sp: SearchParams): OddsView =>
-  first(sp.view) === "price" ? "price" : "board";
+export const oddsView = (sp: SearchParams): OddsView => {
+  const view = first(sp.view);
+  return view === "price" || view === "value" ? view : "board";
+};
 
 /** `mine` is null for anyone but the owner, who alone has a My books filter (ADR-108). */
 export function parseOddsFilters(sp: SearchParams, mine: readonly string[] | null): OddsFilters {
@@ -58,7 +60,7 @@ export function oddsHref(
   set: BookSet = "all",
 ): string {
   const params = new URLSearchParams();
-  if (view === "price") params.set("view", view);
+  if (view !== "board") params.set("view", view);
   if (set !== "all") params.set("set", set);
   if (q) params.set("q", q);
   if (market) params.set("market", market);

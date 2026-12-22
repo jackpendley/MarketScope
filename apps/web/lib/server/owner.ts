@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { isOwner, type Database } from "@marketscope/db";
 import type { Auth } from "@/lib/auth-config";
 import { getDb } from "./db";
@@ -22,6 +23,7 @@ async function ownerOf(db: Database, session: { user: { id: string } } | null) {
   return (await isOwner(db, session.user.id)) ? session.user.id : null;
 }
 
-export async function currentOwnerId(): Promise<string | null> {
-  return ownerOf(getDb(), await currentSession());
-}
+/** Looked up once per page render, however many components ask. */
+export const currentOwnerId = cache(async (): Promise<string | null> =>
+  ownerOf(getDb(), await currentSession()),
+);

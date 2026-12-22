@@ -16,7 +16,12 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 ## Current milestone
 
-**Phase 19 (ROADMAP), started 2026-12-21:** MS-090 is merged (ADR-106: exchange line moves kept every 15 minutes, the full history archived and verified first, so MS-051 stays reproducible with `run_exchanges --exchange-moves FILE`; database size on `/data`). Production was at 452 MB of the 500 MB free plan before the thinning: avoid large new tables or backfills without checking `/data`.
+**Phase 19 (ROADMAP), started 2026-12-21; MS-090 to MS-095 built.** Our ADRs are 106–109, 120 and 121.
+
+- **MS-090–093 (ADR-106 to 109):** storage thinned from 452 to 284 MB (check `/data` before adding large tables), ten books in the live feed, the owner role and My books, the portfolio at any book's price, and a log of real bets.
+- **MS-094 discovery (#169, Addendum AC):** crossed prices met their registered rule (+3.28%, 86 positions), but only 1 of the 6 we could check against our own snapshots showed the same line and price, so the card says inconclusive. Pinnacle leans failed (−0.30%). The soccer rule never bet.
+- **Live Pinnacle (#171, ADR-120, Addendum AD):** a reference only, never in consensus or v1 signals. It lets AD-1 test the crossed-price rule forward on prices we saw ourselves.
+- **MS-095 (#172, ADR-121):** the value finder (`/nfl?view=value`), the bonus calculator (`/portfolio/bonuses`) and the brief on each game page. All three are owner-only and check `currentOwnerId()` themselves.
 
 **Phase 18: the champion lens (MS-076–078), done 2026-12-21.**
 
@@ -360,6 +365,8 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 ## Waiting on Jack (parked until he decides)
 
+- **Odds API key as a Vercel secret** for the manual refresh button. Without it most value-finder visits show leads but no stakes. The credit cap stays at 400 until then (475 is approved).
+- **OddsPapi permission email** (drafted; Jack sends it) for near-live Caesars, bet365 and Fanatics.
 - **Paid opener history** (ADR-089, ADR-095): The Odds API, $59–119 for one month, only for Pinnacle openers at a fixed lead time; MS-068 is already confirmed on free 2022–24 openers.
 - **External scheduler** for hourly news and odds runs that GitHub drops (needs a token secret).
 - **Best-price hold on game pages** (MS-074), after its second run.
@@ -391,12 +398,13 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 - **After Christmas (2026-12-25/26):** check every game got one `post_inactives` estimate per live version between its inactives and kickoff, and that ratings refreshed after each window.
 - **After week 18 (about 2027-01-11):** the ROADMAP's Phase 17 checklist: refresh the lake (`lake build`, `lake addon-build --venue polymarket`, `lake verify`); MS-074's second run (update ADR-100); MS-073's Y5 venues with Polymarket (exploratory); MS-056's confirmation; MS-035's gates (R3 wind, live R2).
+- **After the last 2026 game:** AC-1 and AC-2 confirmation, and AD-1's scoring at the sharp close (its scoring code isn't written; the snapshots are stored). AD-1 expects about 20 positions and needs 29, so it probably carries into 2027.
 - **After Super Bowl LXI (mid-February 2027):** add 2026 to MS-077: rerun `ratings.champion_study` with 2026 in `SEASONS`, labeled as an extension of Addendum AB.
 
 **Ongoing:**
 
 1. **Forward evaluation:** ratings-v1.2's gate 2 at 40 forward games; the model-edge paper strategies (positions placed within 12 h only; sized only if confirmed); each news feed's lead over nflverse and its starter accuracy (MS-062).
-2. **Phase 19:** MS-091 onward, as in the ROADMAP.
+2. **Phase 19:** confirm the first collection with Pinnacle stored its quotes at 3 credits and made no signals from them; then the $59 gate and MS-096 (core props).
 3. **Model cards** as forward-test games accumulate.
 
 **Pre-registration default:** rolling origin 2019–26 (evaluation protocol), season-block intervals, Holm within families, confirmation on weeks 7–18 (standing rule), a power statement in every addendum (ADR-092), and every new test added to `research/trials_registry.json`.
