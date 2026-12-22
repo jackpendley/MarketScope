@@ -204,6 +204,68 @@ def test_rating_snapshots_replace_one_model_version(conn):
     assert rows == [(2010, "LA"), (2010, "SF"), (2026, "SF")]
 
 
+def _versions(conn, table):
+    """Each stored row's physical identity: it changes if and only if the row was rewritten."""
+    return dict(conn.execute(f"SELECT season, min(ctid::text || '/' || xmin::text) FROM {table} GROUP BY season").fetchall())
+
+
+def _rating_frame(seasons):
+    from marketscope_football.store import RATING_COLUMNS
+    import pandas as pd
+
+    row = {c: (1 if c.endswith("_rank") or c in ("games", "wins", "losses", "ties", "points_for", "points_against",
+                                                 "return_td_diff", "remaining_games") else 0.25) for c in RATING_COLUMNS}
+    row.update(model_version="kalman-v0", week=5, sos=None)
+    return pd.DataFrame([{**row, "season": s, "team": t} for s in seasons for t in ("LA", "SF")])
+
+
+def test_rating_snapshots_write_only_the_seasons_that_changed(conn):
+    """MS-101: decided by content, season by season."""
+    from marketscope_football.store import replace_rating_snapshots
+
+    upsert_teams(conn, TEAMS)
+    frame = _rating_frame([2024, 2025, 2026])
+    assert replace_rating_snapshots(conn, frame, "kalman-v0") == 6
+    conn.commit()
+    before = _versions(conn, "rating_snapshots")
+
+    # The same content, in another row order and with another CPU's rounding: nothing is written.
+    noisy = frame.iloc[::-1].assign(adj_em=0.25 + 5e-14)
+    assert replace_rating_snapshots(conn, noisy, "kalman-v0") == 0
+    conn.commit()
+    assert _versions(conn, "rating_snapshots") == before
+
+    # One changed value rewrites its season only.
+    changed = frame.copy()
+    changed.loc[changed["season"].eq(2025) & changed["team"].eq("SF"), "adj_em"] = 0.2501
+    assert replace_rating_snapshots(conn, changed, "kalman-v0") == 2
+    conn.commit()
+    after = _versions(conn, "rating_snapshots")
+    assert {s for s in after if after[s] != before[s]} == {2025}
+    assert conn.execute("SELECT adj_em FROM rating_snapshots WHERE season = 2025 AND team = 'SF'").fetchone() == (0.2501,)
+
+    # A value that appears or disappears is a change, and so is a new week.
+    filled = changed.copy()
+    filled.loc[filled["season"].eq(2024), "sos"] = 0.0
+    assert replace_rating_snapshots(conn, filled, "kalman-v0") == 2
+    import pandas as pd
+    week6 = pd.concat([filled, filled[filled["season"].eq(2026)].assign(week=6)])
+    assert replace_rating_snapshots(conn, week6, "kalman-v0") == 4
+
+
+def test_rating_snapshots_add_and_drop_whole_seasons_within_the_range(conn):
+    from marketscope_football.store import replace_rating_snapshots
+
+    upsert_teams(conn, TEAMS)
+    replace_rating_snapshots(conn, _rating_frame([2010]), "kalman-v0")  # the archive: outside the daily range
+    replace_rating_snapshots(conn, _rating_frame([2024, 2025]), "kalman-v0")
+    seasons = lambda: [r[0] for r in conn.execute("SELECT DISTINCT season FROM rating_snapshots ORDER BY 1")]  # noqa: E731
+    assert replace_rating_snapshots(conn, _rating_frame([2024, 2025, 2026]), "kalman-v0") == 2
+    assert seasons() == [2010, 2024, 2025, 2026]
+    assert replace_rating_snapshots(conn, _rating_frame([2024, 2026]), "kalman-v0") == 0  # 2025 no longer built
+    assert seasons() == [2010, 2024, 2026]
+
+
 def test_predictions_are_append_only_and_must_precede_kickoff(conn):
     from marketscope_football.store import insert_predictions
 
@@ -286,6 +348,26 @@ def test_season_projections_replace_only_the_seasons_in_the_frame(conn):
     rows = conn.execute("SELECT season, sb_p FROM season_projections ORDER BY season").fetchall()
     assert rows == [(2007, 0.08), (2016, 0.5), (2026, 0.08)]
     conn.rollback()
+
+
+def test_season_projections_write_only_the_seasons_that_changed(conn):
+    from marketscope_football.store import replace_season_projections
+    import pandas as pd
+
+    upsert_teams(conn, TEAMS)
+    row = {"week": 6, "sims": 2000, "games_played": 90, "strength": 2.5, "mean_wins": 10.4, "win_dist": [0.0, 0.25, 0.75],
+           "playoff_p": 0.8, "division_p": 0.5, "seed1_p": 0.2, "conf_p": 0.15, "sb_p": 0.08, "team": "LA"}
+    old, new = {**row, "season": 2025}, {**row, "season": 2026}
+    assert replace_season_projections(conn, pd.DataFrame([old, new]), "ratings-v1.1") == 2
+    conn.commit()
+    before = _versions(conn, "season_projections")
+    assert replace_season_projections(conn, pd.DataFrame([old, new]), "ratings-v1.1") == 0
+    # The win distribution counts too, though it is stored as JSON.
+    assert replace_season_projections(conn, pd.DataFrame([old, {**new, "win_dist": [0.0, 0.3, 0.7]}]), "ratings-v1.1") == 1
+    conn.commit()
+    after = _versions(conn, "season_projections")
+    assert {s for s in after if after[s] != before[s]} == {2026}
+    assert conn.execute("SELECT win_dist FROM season_projections WHERE season = 2026").fetchone() == ([0.0, 0.3, 0.7],)
 
 
 def test_play_by_play_starters_fill_both_sides_by_franchise_and_only_change_what_differs(conn):

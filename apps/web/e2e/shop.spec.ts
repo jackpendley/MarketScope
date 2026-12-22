@@ -12,7 +12,8 @@ test("Board and Best price are one page: switching keeps the team, market and da
   await expect(page.getByRole("table", { name: /Best prices for/ })).toHaveCount(1);
   // The books differ between the views, so they start from every book again.
   await expect(page.getByRole("checkbox", { name: "Kalshi" })).toBeChecked();
-  await page.getByLabel("Team").fill("");
+  // By role, not label: just after a click React still holds a hidden copy of the streamed page.
+  await page.getByRole("searchbox", { name: "Team" }).fill("");
   await page.getByRole("button", { name: "Apply" }).click();
   await expect(page).toHaveURL(/view=price/);
   await views.getByRole("link", { name: "Board" }).click();
