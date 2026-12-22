@@ -2854,7 +2854,7 @@ So since about 2026-12-17 every live estimate combines 2026 ratings on the new E
 
 **Context.** nflfastR 7.0 changed EPA for every season (ADR-122). Jack chose new versions on the new data (option b), fitted now, judged on history with retrospective 2026 as the check. The design is pre-registered in `ratings/design_v3.py` (3539d89): v1.2's design exactly, every value re-fitted by its own procedure on 2016–22. It's named v3 because ratings-v2 is MS-039's unadopted model (ADR-050).
 
-- **Code:** d93e87b, with refinement added in 50eb022 before any score.
+- **Code:** af0f2cf, with refinement added in d176cd5 before any score (main's commits; the run itself cited their pre-rebase twins d93e87b and 50eb022, with identical code).
 - **Report:** `apps/football/reports/ratings-v3.md`, with two validation records.
 
 **How it was run.**
