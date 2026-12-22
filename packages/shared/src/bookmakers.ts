@@ -128,6 +128,23 @@ export const SHOPPING_FEED_KEYS: ReadonlySet<string> = new Set(
   SHOPPING_BOOKS.flatMap((b) => b.feeds),
 );
 
+/**
+ * The live checker's ten feeds (MS-117, ADR-134): sportsbooks reported in Arizona, and Pinnacle. Ten named
+ * books cost one region, so a check costs three credits. Caesars and Fanatics need a paid plan.
+ */
+export const LIVE_BOOKS: readonly { id: string; displayName: string; feed: string }[] = [
+  { id: "draftkings", displayName: "DraftKings", feed: "draftkings" },
+  { id: "fanduel", displayName: "FanDuel", feed: "fanduel" },
+  { id: "betmgm", displayName: "BetMGM", feed: "betmgm" },
+  { id: "caesars", displayName: "Caesars", feed: "williamhill_us" },
+  { id: "hardrock", displayName: "Hard Rock Bet", feed: "hardrockbet" },
+  { id: "thescore", displayName: "theScore Bet", feed: "espnbet" },
+  { id: "betrivers", displayName: "BetRivers", feed: "betrivers" },
+  { id: "ballybet", displayName: "Bally Bet", feed: "ballybet" },
+  { id: "fanatics", displayName: "Fanatics", feed: "fanatics" },
+];
+export const LIVE_FEED_KEYS: readonly string[] = [...LIVE_BOOKS.map((b) => b.feed), "pinnacle"];
+
 /** Every book a user can mark as theirs. The last group has no live prices on our plan yet. */
 export const MY_BOOK_OPTIONS: readonly { id: string; displayName: string; live: boolean }[] = [
   ...[...BOARD_BOOKS, ...SHOPPING_BOOKS].map((b) => ({
@@ -139,6 +156,12 @@ export const MY_BOOK_OPTIONS: readonly { id: string; displayName: string; live: 
   { id: "fanatics", displayName: "Fanatics", live: false },
   { id: "polymarket_us", displayName: "Polymarket US", live: false },
 ];
+
+/** Books to shop at: the registered ones, or the five board books until any have been marked. */
+export function myBookIds(marked: Readonly<Record<string, string>>): string[] {
+  if (Object.keys(marked).length === 0) return BOARD_BOOKS.map((b) => b.id);
+  return MY_BOOK_OPTIONS.map((b) => b.id).filter((id) => marked[id] === "registered");
+}
 
 /** By board or shopping book id. */
 export const ARIZONA_STATUS: Readonly<Record<string, ArizonaStatus>> = {

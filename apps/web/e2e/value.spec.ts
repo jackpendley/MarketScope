@@ -26,6 +26,43 @@ test("the owner finds prices better than fair, filtered like the other odds view
   await expect(page.getByText("Nothing to compare.")).toBeVisible();
 });
 
+test("the owner sees live prices and says whether the app still had one", async ({ page }) => {
+  await page.goto("/nfl?view=value");
+  const live = page.getByRole("region", { name: "Live prices" });
+  await expect(live.getByText(/live checker|Checked every minute/)).toBeVisible();
+  const price = live.getByRole("row").filter({ hasText: "+102 DraftKings" }).first();
+  await expect(price).toContainText("+2.1%");
+  await price.getByRole("button", { name: "Gone" }).click();
+  await expect(price.getByRole("button", { name: "Gone" })).toHaveAttribute("aria-pressed", "true");
+  await live.getByText(/Earlier in the last day/).click();
+  await expect(live.getByText("Lasted 7m: the book moved")).toBeVisible();
+
+  await page.goto("/account");
+  await expect(page.getByRole("heading", { name: "Price alerts" })).toBeVisible();
+});
+
+test("a phone can fetch the Home Screen files without signing in", async ({
+  playwright,
+  baseURL,
+}) => {
+  const anonymous = await playwright.request.newContext({
+    baseURL,
+    storageState: { cookies: [], origins: [] },
+  });
+  for (const [path, type] of [
+    ["/manifest.webmanifest", /manifest/],
+    ["/sw.js", /javascript/],
+    ["/icon-192.png", /png/],
+  ] as const) {
+    const res = await anonymous.get(path, { maxRedirects: 0 });
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toMatch(type);
+  }
+  // Near misses still need an account.
+  expect((await anonymous.get("/sw.js/nfl", { maxRedirects: 0 })).status()).toBe(307);
+  await anonymous.dispose();
+});
+
 test("the owner's brief on a game page gathers value, movement, model and weather", async ({
   page,
 }) => {
@@ -52,6 +89,7 @@ test.describe("a member who isn't the owner", () => {
     await page.goto("/nfl?view=value");
     await expect(page.getByText(/could not be found/)).toBeVisible();
     await expect(page.getByText("Better than fair")).toHaveCount(0);
+    await expect(page.getByText("Live prices")).toHaveCount(0);
     await expect(page.getByText("of bankroll")).toHaveCount(0);
 
     await page.goto("/nfl");
@@ -63,6 +101,10 @@ test.describe("a member who isn't the owner", () => {
       .click();
     await expect(page.getByRole("heading", { name: "Feed coverage" })).toBeVisible();
     await expect(page.getByText("Your brief")).toHaveCount(0);
+
+    await page.goto("/account");
+    await expect(page.getByRole("heading", { name: "Change password" })).toBeVisible();
+    await expect(page.getByText("Price alerts")).toHaveCount(0);
 
     for (const path of ["/portfolio/bonuses", "/portfolio/bets"]) {
       await page.goto(path);

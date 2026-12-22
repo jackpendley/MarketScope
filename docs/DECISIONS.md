@@ -3037,3 +3037,24 @@ Their rules allow non-commercial and academic use. Jack was offered validation o
 - **Two providers are compared first.** A pilot buys one 2026 week that the free feed also covers.
 
 **Trade-offs.** A price that lasts under 15 minutes can be missed; the live checker (MS-117) measures those. Before 2022-09-18 the provider stored decimal odds only, so we request decimal odds for every season.
+
+## ADR-134 — A live checker for the owner, with phone alerts (MS-117) (2026-12-22)
+
+**Context.** Half of the prices better than Pinnacle's are gone within 5 minutes, and our 6-hourly snapshots see 18% of them. Acting on one, or learning how long they last, needs a check about once a minute.
+
+**Decision.** `live-prices.yml` runs `watch:prices`: ten books in one call a minute, 3 credits each, about 130,000 a month. It applies Addendum AK's rule, so what alerts is what the study tests.
+
+- **One rule, two languages.** The TypeScript version must reproduce cases written by the study's Python (`good-price-cases.json`). The line-conversion table comes from the same script; regenerate it each summer.
+- **Only better prices are stored.** Every quote would add over a million rows a day to a 500 MB database.
+- **Alerts wait 5 minutes.** About three in four prices that last 5 minutes also last an hour. One push per game, market and side a day, at the owner's books, none from 11 pm to 7 am in Arizona.
+- **Web Push, not email or SMS.** It is free, needs no account, and the message is encrypted to the phone. iPhones require the site on the Home Screen first. `web-push` is the one new dependency: writing our own encryption would be a mistake.
+
+**Limits on money and access.**
+
+- **Off by default:** it runs only when the repository variable `LIVE_CHECKER` is `on`.
+- **Credits:** a free call reads the balance first. It won't start below 5,000 credits, so it can't drain the free plan. It stops at 400,000 a month, and if a check costs more than 3. The collector's 400 cap is separate and unchanged.
+- **Owner only:** the page, the actions and the alerts each check the role in the database. No stake is shown.
+- **Four files are public:** the manifest, the icons and the service worker, which a phone fetches without cookies. They hold no data.
+- **Actions logs are public**, so they carry counts only.
+
+**Trade-offs.** GitHub Actions isn't built for constant loops: a hand-over can lose a minute or two, and a dead run waits up to 30 minutes for the schedule. After a gap of 5 minutes a price's spell is closed as `unwatched`, not assumed to have lasted.

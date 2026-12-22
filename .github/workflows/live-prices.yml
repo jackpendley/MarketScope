@@ -1,0 +1,57 @@
+name: Live prices
+
+# The live checker (MS-117, ADR-134): every book's prices once a minute, and phone alerts for the owner.
+# - It is off unless the repository variable LIVE_CHECKER is `on`. A check costs 3 credits, so it needs a
+#   paid plan; it also refuses to start with under 5,000 credits left, and stops at 400,000 a month.
+# - One run loops for 5 hours 20 minutes, then starts a fresh one (as kickoff.yml does). The half-hourly
+#   schedule only matters if a run dies.
+# - Logs are public: the checker writes counts there, never prices, keys or device addresses.
+on:
+  schedule:
+    - cron: "13,43 * * * *"
+  workflow_dispatch:
+    inputs:
+      test_push:
+        description: "Only send a test notification to the owner's devices (no credits)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: write # to hand over to the next run
+
+concurrency:
+  group: live-prices${{ inputs.test_push && '-test' || '' }}
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    if: vars.LIVE_CHECKER == 'on' || inputs.test_push
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+      VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+      VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
+      VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter @marketscope/collector...
+      - name: Send a test notification
+        if: inputs.test_push
+        run: pnpm --filter @marketscope/collector watch:prices --test-push
+      - name: Watch
+        id: watch
+        if: ${{ !inputs.test_push }}
+        run: pnpm --filter @marketscope/collector watch:prices --minutes 320
+      - name: Hand over to a fresh run
+        if: steps.watch.outputs.handover == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run live-prices.yml --ref main

@@ -7,6 +7,7 @@
 | Collector            | GitHub Actions `collect-odds.yml`                                                                                                                                  | 4×/day (00/06/12/18:07 UTC) plus manual dispatch                                            |
 | Line moves           | GitHub Actions `line-moves.yml` (needs repo secrets `DATABASE_URL` and `ODDSPAPI_API_KEY`; skips with a warning without the key)                                   | Daily 11:00 UTC plus manual dispatch                                                        |
 | Paper portfolio      | GitHub Actions `paper-portfolio.yml` (repo secret `DATABASE_URL`)                                                                                                  | After each `collect-odds` run (place) and daily 11:30 UTC (grade); manual dispatch          |
+| Live prices          | GitHub Actions `live-prices.yml`, off unless repository variable `LIVE_CHECKER` is `on` (see Live checker below)                                                   | Every minute while on; hands over every 5 h 20 min                                          |
 | System factory       | GitHub Actions `system-factory.yml`, 11:45 UTC (repo secret `DATABASE_URL`)                                                                                        |
 
 ## Web app environment (Vercel → Project → Settings → Environment Variables)
@@ -61,3 +62,14 @@ scripts/db-restore-check.sh backups/<file>.dump    # restores into a scratch loc
 - **Measured 2026-10-22:** 186 MB database → 11.2 MB dump in 22 s; restore and check of 27 tables (626,813 rows) in 3–5 s.
 - **Not included:** the `storage` schema (bucket metadata, ADR-073) and Supabase's own `auth` schema, which we don't use. The research lake has its own snapshots (`lake push`, ADR-073).
 - **The file contains password hashes and session tokens.** Keep it in `backups/` (gitignored) and never upload it anywhere public. A durable off-machine copy needs its own approval.
+
+## Live checker and phone alerts (MS-117, ADR-134)
+
+Needs a paid Odds API plan. To turn it on:
+
+1. **Keys:** `pnpm --filter @marketscope/collector exec web-push generate-vapid-keys` prints a pair. Don't paste the private one anywhere but the secret.
+2. **GitHub:** secret `VAPID_PRIVATE_KEY`; variables `VAPID_PUBLIC_KEY` and `VAPID_SUBJECT` (the site's https address).
+3. **Vercel:** environment variable `VAPID_PUBLIC_KEY` (production), then redeploy.
+4. **Phone:** on an iPhone, open the site in Safari, tap Share, Add to Home Screen, and open it from there. Then Account, Price alerts, Turn on.
+5. **Test, no credits:** run the Live prices workflow with `test_push` ticked.
+6. **Start:** set variable `LIVE_CHECKER` to `on` and run the workflow. Set it to anything else to stop; also cancel the run in progress.

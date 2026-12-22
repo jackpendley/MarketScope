@@ -1,7 +1,9 @@
 // The owner's books. Pure: parsing and defaults, no I/O.
 
 import { USER_BOOK_STATUSES, type UserBookStatus } from "@marketscope/db";
-import { BOARD_BOOKS, MY_BOOK_OPTIONS } from "@marketscope/shared";
+import { MY_BOOK_OPTIONS, myBookIds } from "@marketscope/shared";
+
+export { myBookIds };
 
 export const STATUS_LABELS: Readonly<Record<UserBookStatus | "available", string>> = {
   registered: "Registered",
@@ -9,12 +11,6 @@ export const STATUS_LABELS: Readonly<Record<UserBookStatus | "available", string
   limited: "Limited",
   not_interested: "Not interested",
 };
-
-/** Books to shop at: the registered ones, or the five board books until any have been marked. */
-export function myBookIds(marked: Readonly<Record<string, UserBookStatus>>): string[] {
-  if (Object.keys(marked).length === 0) return BOARD_BOOKS.map((b) => b.id);
-  return MY_BOOK_OPTIONS.map((b) => b.id).filter((id) => marked[id] === "registered");
-}
 
 /** What the form should show: saved statuses, or the same default as myBookIds. */
 export function formStatuses(

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { listUserBooks } from "@marketscope/db";
 import { MY_BOOK_OPTIONS } from "@marketscope/shared";
 import { ChangePasswordForm } from "@/components/change-password-form";
+import { PhoneAlerts } from "@/components/phone-alerts";
 import { SignOutButton } from "@/components/sign-out-button";
 import { SESSION_DAYS } from "@/lib/auth-config";
 import { formStatuses, STATUS_LABELS } from "@/lib/my-books";
@@ -86,6 +87,22 @@ export default async function AccountPage(props: PageProps<"/account">) {
               </span>
             )}
           </form>
+        </section>
+      )}
+      {owner && (
+        <section aria-labelledby="alerts" className="space-y-3">
+          <h2 id="alerts" className="text-sm font-medium uppercase tracking-wide text-muted">
+            Price alerts
+          </h2>
+          <p className="max-w-2xl text-sm text-muted">
+            A notification when one of your books has had a better price than Pinnacle for 5
+            minutes. None from 11 pm to 7 am Arizona time.
+          </p>
+          {process.env.VAPID_PUBLIC_KEY ? (
+            <PhoneAlerts publicKey={process.env.VAPID_PUBLIC_KEY} />
+          ) : (
+            <p className="text-sm">Not set up on this server yet.</p>
+          )}
         </section>
       )}
       <section aria-labelledby="password" className="space-y-3">

@@ -218,6 +218,18 @@ Written nightly by `system-factory.yml`. `factory_runs` keeps one row per run an
 - `estimate` is `mean` shrunk toward similar systems.
 - `stage`: `scored`, `passed` (beats luck early) or `validated` (also holds up later). All hypothetical.
 
+### `price_alerts`, `live_check_days`, `push_subscriptions`: the live checker (MS-117, ADR-134)
+
+`price_alerts` has one row for each spell of a price better than Pinnacle's; other quotes from the live checker are not stored.
+
+- `first_seen_at`, `last_seen_at`: the price stood at least this long. It went at some moment between `last_seen_at` and `ended_at`.
+- `end_reason`: `price` (the book moved), `value` (no longer 1% better, or under an hour to kickoff), `missing` (a quote left the feed) or `unwatched` (checks stopped for over 5 minutes).
+- `first_value`, `last_value`: expected profit per unit at Pinnacle's fair price, converted to the book's line.
+- `book_updated_at`, `pinnacle_updated_at`: provider times when first seen.
+- `notified_at`; `app_check`: whether the owner still found the price in the book's app.
+
+`live_check_days` counts checks, failures and credits per UTC day. `push_subscriptions` holds the owner's devices; its endpoint and keys can reach that device, so they are never logged.
+
 ### `system_picks`: what each system selects now (MS-104, ADR-125)
 
 A preview of the games still to come, rewritten after every collection. Not a record: `paper_positions` and `paper_teasers` are. `estimate` is F10's chance of covering, or a Wong 2.0 leg's modeled chance; other systems leave it empty.
