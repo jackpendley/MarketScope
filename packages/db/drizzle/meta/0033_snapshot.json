@@ -1,5 +1,5 @@
 {
-  "id": "545fac3d-e23a-4c03-9410-355ef629c1c3",
+  "id": "d45eff16-afa4-4053-a5c6-a761102bec0b",
   "prevId": "7f041a29-b1da-4ed1-8301-5fc02c03851c",
   "version": "7",
   "dialect": "postgresql",
@@ -564,252 +564,6 @@
       },
       "policies": {},
       "checkConstraints": {},
-      "isRLSEnabled": true
-    },
-    "public.factory_runs": {
-      "name": "factory_runs",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "bigint",
-          "primaryKey": true,
-          "notNull": true,
-          "identity": {
-            "type": "always",
-            "name": "factory_runs_id_seq",
-            "schema": "public",
-            "increment": "1",
-            "startWith": "1",
-            "minValue": "1",
-            "maxValue": "9223372036854775807",
-            "cache": "1",
-            "cycle": false
-          }
-        },
-        "slate": {
-          "name": "slate",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "ran_at": {
-          "name": "ran_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "git_commit": {
-          "name": "git_commit",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "through": {
-          "name": "through",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "info": {
-          "name": "info",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "factory_runs_slate_idx": {
-          "name": "factory_runs_slate_idx",
-          "columns": [
-            {
-              "expression": "slate",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "ran_at",
-              "isExpression": false,
-              "asc": false,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "factory_runs_slate": {
-          "name": "factory_runs_slate",
-          "value": "\"factory_runs\".\"slate\" IN ('prices', 'openers', 'closing')"
-        }
-      },
-      "isRLSEnabled": true
-    },
-    "public.factory_systems": {
-      "name": "factory_systems",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "run_id": {
-          "name": "run_id",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "family": {
-          "name": "family",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "market": {
-          "name": "market",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "source": {
-          "name": "source",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "hours": {
-          "name": "hours",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "conditions": {
-          "name": "conditions",
-          "type": "text[]",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "games_early": {
-          "name": "games_early",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "early": {
-          "name": "early",
-          "type": "double precision",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "games_later": {
-          "name": "games_later",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "later": {
-          "name": "later",
-          "type": "double precision",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "bets": {
-          "name": "bets",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "mean": {
-          "name": "mean",
-          "type": "double precision",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "se": {
-          "name": "se",
-          "type": "double precision",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "estimate": {
-          "name": "estimate",
-          "type": "double precision",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "stage": {
-          "name": "stage",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "factory_systems_run_idx": {
-          "name": "factory_systems_run_idx",
-          "columns": [
-            {
-              "expression": "run_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "estimate",
-              "isExpression": false,
-              "asc": false,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "factory_systems_run_id_factory_runs_id_fk": {
-          "name": "factory_systems_run_id_factory_runs_id_fk",
-          "tableFrom": "factory_systems",
-          "tableTo": "factory_runs",
-          "columnsFrom": [
-            "run_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "factory_systems_stage": {
-          "name": "factory_systems_stage",
-          "value": "\"factory_systems\".\"stage\" IN ('scored', 'passed', 'validated')"
-        },
-        "factory_systems_family": {
-          "name": "factory_systems_family",
-          "value": "\"factory_systems\".\"family\" IN ('model', 'movement', 'price', 'situation')"
-        },
-        "factory_systems_market": {
-          "name": "factory_systems_market",
-          "value": "\"factory_systems\".\"market\" IN ('spreads', 'totals')"
-        }
-      },
       "isRLSEnabled": true
     },
     "public.ingestion_payloads": {
@@ -3548,6 +3302,31 @@
           "primaryKey": false,
           "notNull": false
         },
+        "quality_per_play": {
+          "name": "quality_per_play",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "expected_plays": {
+          "name": "expected_plays",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "components": {
+          "name": "components",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "model": {
+          "name": "model",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'MS-067b'"
+        },
         "as_of": {
           "name": "as_of",
           "type": "timestamp with time zone",
@@ -3633,7 +3412,7 @@
       "checkConstraints": {
         "nfl_player_values_kind": {
           "name": "nfl_player_values_kind",
-          "value": "\"nfl_player_values\".\"kind\" IN ('season', 'forecast')"
+          "value": "\"nfl_player_values\".\"kind\" IN ('season', 'forecast', 'current')"
         },
         "nfl_player_values_group": {
           "name": "nfl_player_values_group",

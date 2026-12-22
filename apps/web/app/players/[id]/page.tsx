@@ -4,7 +4,16 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { playerValueHistory, type PlayerValueRow } from "@marketscope/db";
 import { DataUnavailable } from "@/components/data-states";
-import { ATTRIBUTION, groupLabel, KINDS, ppg, war } from "@/lib/players-view";
+import {
+  ATTRIBUTION,
+  groupLabel,
+  KINDS,
+  per100,
+  points,
+  ppg,
+  topComponents,
+  war,
+} from "@/lib/players-view";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
 import { formatTimestamp } from "@/lib/time";
@@ -24,7 +33,7 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
   }
   if (rows.length === 0) notFound();
   const latest = rows[0]!;
-  const forecast = rows.find((r) => r.kind === "forecast");
+  const current = rows.find((r) => r.kind === "current");
   const seasons = rows.filter((r) => r.kind === "season");
 
   return (
@@ -46,36 +55,40 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
         <h1 className="text-2xl font-semibold tracking-tight">{latest.playerName}</h1>
       </header>
 
-      <section aria-labelledby="forecast" className="space-y-2">
-        <h2 id="forecast" className="text-sm font-medium uppercase tracking-wide text-muted">
-          {KINDS[0]!.label} (model estimate)
+      <section aria-labelledby="current" className="space-y-2">
+        <h2 id="current" className="text-sm font-medium uppercase tracking-wide text-muted">
+          {KINDS[1]!.label} (model estimate)
         </h2>
-        {forecast ? (
+        {current ? (
           <div className="space-y-1">
             <p>
               <span className="text-2xl font-semibold tabular-nums">
-                {ppg(forecast.pointsPerGame)}
+                {ppg(current.pointsPerGame)}
               </span>{" "}
               <span className="text-sm text-muted">
-                points per game above replacement, {forecast.season}
-                {forecast.rankInGroup !== null &&
-                  `; ${forecast.rankInGroup} among ${groupLabel(forecast.positionGroup).toLowerCase()}`}
+                points per game above replacement, {current.season}
+                {current.rankInGroup !== null &&
+                  `; ${current.rankInGroup} among ${groupLabel(current.positionGroup).toLowerCase()}`}
               </span>
             </p>
             <p className="text-xs text-subtle">
-              {forecast.plays} snaps over {forecast.games} games in the past year · as of{" "}
-              {formatTimestamp(forecast.asOf)}
+              Quality {per100(current.qualityPerPlay)} points per 100 plays above replacement ×{" "}
+              {current.expectedPlays === null ? "–" : Math.round(current.expectedPlays)} expected
+              plays · {current.games} games and {current.plays} plays this season
+              {current.rankInGroup === null &&
+                " · not ranked: no snaps in his team's last three games"}{" "}
+              · as of {formatTimestamp(current.asOf)}
             </p>
           </div>
         ) : (
-          <p className="text-sm text-muted">No snaps in the past year.</p>
+          <p className="text-sm text-muted">No snaps this season.</p>
         )}
-        <p className="max-w-3xl text-sm text-muted">{KINDS[0]!.description}</p>
+        <p className="max-w-3xl text-sm text-muted">{KINDS[1]!.description}</p>
       </section>
 
       <section aria-labelledby="seasons" className="space-y-2">
         <h2 id="seasons" className="text-sm font-medium uppercase tracking-wide text-muted">
-          {KINDS[1]!.label} by season
+          {KINDS[0]!.label} by season
         </h2>
         {seasons.length === 0 ? (
           <p className="text-sm text-muted">No season with at least 100 plays on the field.</p>
@@ -103,6 +116,9 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
                   <th scope="col" className="px-3 py-2 text-right">
                     Rank in position
                   </th>
+                  <th scope="col" className="px-3 py-2">
+                    Largest parts (season points)
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -114,13 +130,18 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
                     <td className="px-3 py-2 text-right tabular-nums">{ppg(r.pointsPerGame)}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{war(r.war)}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{r.rankInGroup ?? "–"}</td>
+                    <td className="px-3 py-2 text-muted">
+                      {topComponents(r.components)
+                        .map((c) => `${c.label} ${points(c.points)}`)
+                        .join(" · ") || "–"}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         )}
-        <p className="max-w-3xl text-sm text-muted">{KINDS[1]!.description}</p>
+        <p className="max-w-3xl text-sm text-muted">{KINDS[0]!.description}</p>
       </section>
       <p className="max-w-3xl text-xs text-subtle">{ATTRIBUTION}</p>
     </div>

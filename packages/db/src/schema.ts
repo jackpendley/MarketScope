@@ -1413,13 +1413,14 @@ export const authRateLimits = pgTable("auth_rate_limits", {
   lastRequest: bigint({ mode: "number" }).notNull(),
 }).enableRLS();
 
-/** Player value (MS-067b, ADR-093): points per game above replacement for every player, two kinds.
- *  - season: what he did, a one-season lineup plus-minus (relative within a position; QB values are compressed
- *    about 2.8x, ADR-093), 2016-25.
- *  - forecast: what to expect, the frozen three-season window blended with box-score rates over the previous 365
- *    days (player_values_v1_4.json), recomputed daily for the current season.
- *  Derived from FTN Data via nflverse (2023-25 lineups), so published under CC-BY-SA 4.0 (ADR-088). Model
- *  estimates, written by apps/football (`ingest player-values`). */
+/** Player value (MS-106, ADR-127; MS-067b, ADR-093, before it): points per game above replacement for every
+ *  player, two kinds.
+ *  - season: what he did. 2016-25 from one-season lineup values (season_values_ms106.json); the current season to
+ *    date from the box-score model (no lineups until after the season), recomputed daily. Ranked by WAR.
+ *  - current: what he is worth next game: forecast quality per play above replacement x expected plays (recent
+ *    games). Ranked among players who played in one of their team's last three games.
+ *  'forecast' rows (MS-067b) are no longer written. Derived from FTN Data via nflverse (2023-25 lineups), so
+ *  published under CC-BY-SA 4.0 (ADR-088). Model estimates, written by apps/football (`ingest player-values`). */
 export const nflPlayerValues = pgTable(
   "nfl_player_values",
   {
@@ -1439,13 +1440,22 @@ export const nflPlayerValues = pgTable(
     war: doublePrecision(),
     /** Rank within his position group that season and kind, among players with enough plays (else NULL). */
     rankInGroup: integer(),
+    /** Points per play above replacement (season: that season's value; current: forecast quality). */
+    qualityPerPlay: doublePrecision(),
+    /** Expected plays next game (current only). */
+    expectedPlays: doublePrecision(),
+    /** Season points by component (season only): PR:off pass protection, PR:def pass rush, PE:off passing and
+     *  routes, PE:tgt receiving, PE:def coverage, RU:off run game, RU:car rushing, RU:def run defense, PEN. */
+    components: jsonb().$type<Record<string, number>>(),
+    /** Which study produced the row (MS-106; MS-067b before ADR-127). */
+    model: text().notNull().default("MS-067b"),
     asOf: tstz().notNull(),
   },
   (t) => [
     primaryKey({ columns: [t.gsisId, t.season, t.kind] }),
     index("nfl_player_values_board_idx").on(t.season, t.kind, t.positionGroup, t.rankInGroup),
     index("nfl_player_values_team_idx").on(t.team, t.season, t.kind),
-    check("nfl_player_values_kind", sql`${t.kind} IN ('season', 'forecast')`),
+    check("nfl_player_values_kind", sql`${t.kind} IN ('season', 'forecast', 'current')`),
     check(
       "nfl_player_values_group",
       sql`${t.positionGroup} IN ('QB', 'RB', 'WR', 'TE', 'OL', 'DL', 'LB', 'DB')`,

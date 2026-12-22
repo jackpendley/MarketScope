@@ -528,43 +528,50 @@ def ingest_model_runs(dry_run: bool, job_key: str | None) -> None:
 
 
 def ingest_player_values(dry_run: bool, job_key: str | None) -> None:
-    """nfl_player_values (MS-067b, ADR-093): every season value from the committed file, and the current season's
-    forecast values as of now (frozen window values + the last 365 days' box scores). Season rows are replaced from
-    the file; the current season's forecast rows are replaced each run."""
+    """nfl_player_values (MS-106, ADR-127): season values 2016-25 from the committed file; the current season's
+    season value to date and current value as of now, from the frozen inputs (player_values_ms106.json) and this
+    season's box scores. Every row is replaced each run (MS-067b's forecast rows included)."""
+    from psycopg.types.json import Jsonb
+
     from .eval.run_benchmarks import prepare
-    from .postgame import season_of
     from .ratings.player_value import player_positions
-    from .ratings.player_value_site import SEASON_FILE, forecast_rows, season_rows
+    from .ratings.player_values_ms106 import FROZEN_FILE, SEASON_FILE, live_rows, load, season_file_rows
     from .ratings.qb import player_names
 
     now = datetime.now(timezone.utc)
-    season = season_of(now)
     names = player_names()
     games, _, _ = prepare()
-    srows = season_rows(names)
-    frows = forecast_rows(now, season, games, player_positions(), names, refresh={season})
-    print(f"player values: {len(srows)} season rows (2016-25), {len(frows)} forecast rows ({season})")
+    season = load()["season"]
+    srows = season_file_rows(names)
+    live_season, current = live_rows(now, games, player_positions(), names, refresh={season})
+    print(f"player values: {len(srows)} season rows (2016-25), {len(live_season)} season-to-date and "
+          f"{len(current)} current rows ({season})")
     if dry_run:
         return
     cols = ["gsis_id", "season", "kind", "player_name", "position_group", "team", "plays", "games", "points_per_game",
-            "war", "rank_in_group", "as_of"]
+            "war", "rank_in_group", "quality_per_play", "expected_plays", "components", "model", "as_of"]
+
+    def num(x):
+        return None if x is None or pd.isna(x) else float(x)
 
     def tuples(df: pd.DataFrame, kind: str):
         for r in df.itertuples(index=False):
+            comps = r.components if isinstance(r.components, dict) and r.components else None
             yield (r.player, int(r.season), kind, r.name, r.group, r.team if isinstance(r.team, str) else None,
-                   int(r.plays), int(r.games), float(r.ppg), None if r.war is None or pd.isna(r.war) else float(r.war),
-                   None if pd.isna(r.rank) else int(r.rank), now)
+                   int(r.plays), int(r.games), float(r.ppg), num(r.war), None if pd.isna(r.rank) else int(r.rank),
+                   num(r.quality), num(getattr(r, "expected_plays", None)),
+                   None if comps is None else Jsonb(comps), "MS-106", now)
 
     def write(conn):
         with conn.cursor() as cur:
-            cur.execute("DELETE FROM nfl_player_values WHERE kind = 'season'")
-            cur.execute("DELETE FROM nfl_player_values WHERE kind = 'forecast' AND season = %s", (season,))
+            cur.execute("DELETE FROM nfl_player_values")
             sql = f"INSERT INTO nfl_player_values ({', '.join(cols)}) VALUES ({', '.join(['%s'] * len(cols))})"
-            cur.executemany(sql, list(tuples(srows, "season")) + list(tuples(frows, "forecast")))
-        return len(srows) + len(frows), f"{len(frows)} forecast rows"
+            cur.executemany(sql, list(tuples(srows, "season")) + list(tuples(live_season, "season"))
+                            + list(tuples(current, "current")))
+        return len(srows) + len(live_season) + len(current), f"{len(current)} current rows"
 
-    digest = hashlib.sha256(SEASON_FILE.read_bytes()).hexdigest()[:12]
-    run_job(job_key or f"player-values:{now:%Y-%m-%d}", "player-values", f"season file sha:{digest}", write)
+    digest = hashlib.sha256(SEASON_FILE.read_bytes() + FROZEN_FILE.read_bytes()).hexdigest()[:12]
+    run_job(job_key or f"player-values:{now:%Y-%m-%d}:ms106", "player-values", f"files sha:{digest}", write)
 
 
 def main() -> None:

@@ -554,7 +554,7 @@ Jack's request (2026-12-22): track Wong teasers as real two-leg bets, find the b
 Jack's request (2026-12-22): the `/players` rankings put a 2-game QB, backup running backs and a replaced starter near the top, show 365-day games, rank linemen like their teams, and miss blocking tight ends. Re-evaluate the model and its data with advanced stats and free providers, on offense and defense. Plan: `docs/PLAYER_VALUE.md`.
 
 - [x] **MS-106 Player value 2.0** (ADR-127; pre-registered in `ratings/design_ms106.py`; report `apps/football/reports/ms106-player-value.md`): pressure, passing and run components with position-specific penalties, penalties charged to the player, sample-size shrinkage, role and market priors, season / forecast / current views. Both rules pass: team reconstruction Δ MSE −0.0011 (not significant), All-Pro panel +0.019. QB values now on the points scale; individual linemen and blocking tight ends still can't be separated with free data.
-- [ ] **MS-107 Site:** season, current and quality views on `/players`, components on player pages, team pages and the injuries view (after MS-106's result).
+- [x] **MS-107 Site** (ADR-127): `/players` opens on season value ranked by WAR (2026 to date from box scores), with a current view (quality × expected plays, players active in their team's last three games); components on player pages; team pages use current values; migration 0033.
 
 ## Phase 23 — The system factory (MS-108–112)
 
@@ -569,7 +569,7 @@ Jack's request (2026-12-22): find edges with our models and data, not teasers, b
 - [ ] **MS-111 Props:** confirm AE, AG and AH after the last game, then decide on the $59 month. A new projection version waits for player values.
 - [ ] **MS-112 Probes:** PrizePicks, Kalshi posted offers, first-half and team totals across books.
 
-**Waiting for player value 2.0 (MS-106, MS-107), Jack's decision 2026-12-22.** Until it is finished, nothing here uses player values. Then update everything that reads them, and only then build:
+**Unblocked by player value 2.0 (MS-106, MS-107 merged 2026-12-22).** Jack's order: first update everything that reads player values, and only then build:
 
 - Player-prop systems with a new projection version, and any system condition on absences or player value.
 - **The quarterback term in the model total.** `model_total` uses pace and points per drive only. Exploratory, walk-forward 2019–24 (1,675 games): adding both teams' quarterback terms changes the total's MAE by −0.071 (−0.150 to +0.009), and by −0.72 in the tenth of games with the weakest quarterback situations. Today's absence weights add nothing (+0.001). The close already prices most of it, so this makes the total more accurate and is not an edge by itself. It needs a pre-registered model version, best bundled with the new player values.

@@ -25,6 +25,9 @@ const row = (over: Partial<typeof nflPlayerValues.$inferInsert>) => ({
   pointsPerGame: 2.5,
   war: 1.2,
   rankInGroup: 1,
+  qualityPerPlay: 0.08,
+  components: { "PE:off": 40.5, PEN: -1.2 },
+  model: "MS-106",
   asOf: "2026-12-21T12:00:00Z",
   ...over,
 });
@@ -41,10 +44,17 @@ describe("player values", () => {
         team: "GB",
       }),
       row({ gsisId: "00-3", playerName: "Backup", plays: 40, rankInGroup: null }),
-      row({ kind: "forecast", season: 2026, pointsPerGame: 1.8, war: null }),
+      row({
+        kind: "current",
+        season: 2026,
+        pointsPerGame: 1.8,
+        war: null,
+        expectedPlays: 61.5,
+        components: null,
+      }),
       row({
         gsisId: "00-4",
-        kind: "forecast",
+        kind: "current",
         season: 2026,
         positionGroup: "WR",
         playerName: "Synthetic WR",
@@ -55,12 +65,14 @@ describe("player values", () => {
     const board = await playerValueBoard(db, { season: 2025, kind: "season", group: "QB" });
     expect(board.map((r) => r.playerName)).toEqual(["Synthetic QB", "Synthetic QB 2"]); // unranked backup left out
     expect(board[0]).toMatchObject({ pointsPerGame: 2.5, war: 1.2, plays: 900, rankInGroup: 1 });
+    expect(board[0]!.components).toEqual({ "PE:off": 40.5, PEN: -1.2 });
     const hist = await playerValueHistory(db, "00-1");
     expect(hist.map((r) => [r.season, r.kind])).toEqual([
-      [2026, "forecast"],
+      [2026, "current"],
       [2025, "season"],
     ]);
-    const team = await teamPlayerValues(db, { team: "MIA", season: 2026, kind: "forecast" });
+    expect(hist[0]).toMatchObject({ expectedPlays: 61.5, components: null });
+    const team = await teamPlayerValues(db, { team: "MIA", season: 2026, kind: "current" });
     expect(team.map((r) => r.positionGroup)).toEqual(["QB", "WR"]);
     expect(await playerValueSeasons(db, "season")).toEqual([2025]);
   });

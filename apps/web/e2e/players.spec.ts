@@ -6,7 +6,7 @@ import { SYNTHETIC_SEASON } from "./synthetic-season";
 // position on each synthetic team; BUF's first player leads every board.
 
 test.describe("player value", () => {
-  test("ranks a position's forecast values and links to the player", async ({ page }) => {
+  test("ranks a position's season values and links to the player", async ({ page }) => {
     await openSection(page, "Ratings", "Players");
     await expect(page.getByRole("heading", { name: "Player value", level: 1 })).toBeVisible();
     const table = page.getByRole("table");
@@ -18,7 +18,8 @@ test.describe("player value", () => {
       page.getByText(`points per game above replacement, ${SYNTHETIC_SEASON}`),
     ).toBeVisible();
     const seasons = page.getByRole("table", { name: "Season value by season" });
-    await expect(seasons.getByRole("row")).toHaveCount(3); // header + two seasons
+    await expect(seasons.getByRole("row")).toHaveCount(4); // header + this season to date + two seasons
+    await expect(seasons).toContainText("Passing and routes");
   });
 
   test("season values show WAR and every position has a board", async ({ page }) => {
@@ -28,6 +29,16 @@ test.describe("player value", () => {
       "Synthetic BUF OL 1",
     );
     await expect(page.getByRole("link", { name: "Defensive backs" })).toBeVisible();
+  });
+
+  test("current values show expected plays", async ({ page }) => {
+    await page.goto("/players?kind=current&group=WR");
+    await expect(
+      page.getByRole("columnheader", { name: "Expected plays next game" }),
+    ).toBeVisible();
+    await expect(page.getByRole("table").getByRole("row").nth(1)).toContainText(
+      "Synthetic BUF WR 1",
+    );
   });
 
   test("team pages list their players by value", async ({ page }) => {
