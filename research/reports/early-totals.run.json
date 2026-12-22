@@ -1,0 +1,45 @@
+{
+  "corrections": [],
+  "generated_at": "2026-12-22T14:18:07+00:00",
+  "git_commit": "568c0810fbf6954b765082c05afc35b0b0c797af",
+  "git_dirty": false,
+  "inputs": [
+    {
+      "rows": 419870,
+      "sha256": "2e3f777b671c37f93f5507d894db5ec2b25e9b190c112b7fc6bf84863dc47a75",
+      "table": "line_moves (totals)"
+    },
+    {
+      "file": "ms108_lagged_totals.parquet",
+      "sha256": "edb40801dc19035216988d9a08ec71ab2c87969c5422102e7954fef2cc3866b2"
+    }
+  ],
+  "opener": {
+    "bets": 58,
+    "high": 0.04577570816385245,
+    "low": -0.03568535718923045,
+    "null_mean": -0.010207286619346886,
+    "p": 0.8112,
+    "value": 0.004936587915652411
+  },
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "python": "3.11.6",
+  "study": "ms108-early-totals",
+  "tuesday": {
+    "bets": 59,
+    "high": -0.015079510980705663,
+    "low": -0.05434880855575621,
+    "null_mean": -0.027406725885957123,
+    "p": 0.0004,
+    "value": -0.03492227148522428
+  },
+  "variants_tested": 2
+}
