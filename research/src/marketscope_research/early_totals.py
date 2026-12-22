@@ -1,4 +1,4 @@
-"""MS-106: early totals on 2026 with exact quote and rating times (research/PREREGISTRATION.md Addendum AI,
+"""MS-108: early totals on 2026 with exact quote and rating times (research/PREREGISTRATION.md Addendum AI,
 committed before this code). Pure functions; the runner is run_early_totals.py.
 """
 

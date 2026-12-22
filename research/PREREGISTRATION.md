@@ -2003,3 +2003,8 @@ expected. With fewer than 60 bets the test is inconclusive.
 
 **How it will be read.** If both fail, early totals aren't bettable at these books this season and get no live system
 beyond a paper record. If one passes, the live paper system uses that decision time.
+
+**After the run (2026-12-22).** Numbering only: another branch took MS-106 for player values, so this study is MS-108
+in the code, report and ledger. The rules above are unchanged. Each test ran once and neither made a claim: AI-1
++0.49% (−3.57% to +4.58%) on 58 bets and AI-2 −3.49% (−5.43% to −1.51%) on 59. Both are one or two bets short of the
+60 required, so both are formally inconclusive.

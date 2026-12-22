@@ -1,4 +1,4 @@
-"""MS-106 (Addendum AI): decision times, offers and the move model."""
+"""MS-108 (Addendum AI): decision times, offers and the move model."""
 
 import numpy as np
 import pandas as pd

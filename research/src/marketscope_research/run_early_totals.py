@@ -1,8 +1,8 @@
-"""MS-106 early totals on 2026 (research/PREREGISTRATION.md Addendum AI). Read-only.
+"""MS-108 early totals on 2026 (research/PREREGISTRATION.md Addendum AI). Read-only.
 
     STUDY_DATABASE_URL=... .venv/bin/python -m marketscope_research.run_early_totals --out reports/early-totals.md
 
-Needs fixtures/model/local/ms106_lagged_totals.parquet (apps/football, ratings.export_lagged_totals) and
+Needs fixtures/model/local/ms108_lagged_totals.parquet (apps/football, ratings.export_lagged_totals) and
 AusSportsBetting's spreadsheet. Analysis of historical prices, not betting advice.
 """
 
@@ -25,7 +25,7 @@ from . import sharp_market as sm
 from .data import _frame, connect
 
 REPO = Path(__file__).resolve().parents[3]
-LAGGED = Path(os.environ.get("LAGGED_TOTALS", REPO / "fixtures/model/local/ms106_lagged_totals.parquet"))
+LAGGED = Path(os.environ.get("LAGGED_TOTALS", REPO / "fixtures/model/local/ms108_lagged_totals.parquet"))
 AUS = Path(os.environ.get("AUS_FILE", mh.AUS_FILE))
 SHUFFLES, MIN_BETS = 1000, 60
 NAMES = {"opener": "AI-1, the opener", "tuesday": "AI-2, Tuesday"}
@@ -115,7 +115,7 @@ def main() -> None:
                     "p": found[w][3], "null_mean": float(null.mean())}
     commit, _ = provenance.git_state(REPO)
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    L = ["# Early totals on 2026, with exact times (MS-106)", "",
+    L = ["# Early totals on 2026, with exact times (MS-108)", "",
          f"_Generated {now} · commit `{commit[:7]}` · reproduce with `marketscope_research.run_early_totals`._", "",
          "Pre-registered in `research/PREREGISTRATION.md`, Addendum AI, before any 2026 result for this rule was "
          "computed. Values are per unit at the real price, against Pinnacle's no-vig closing total. Intervals: 5,000 "
@@ -127,7 +127,7 @@ def main() -> None:
          "Weeks after 15.", ""]
     args.out.write_text("\n".join(L))
     provenance.write_run_record(args.out, provenance.run_record(
-        "ms106-early-totals", inputs=[{"table": "line_moves (totals)", "sha256": provenance.frame_sha256(moves), "rows": len(moves)},
+        "ms108-early-totals", inputs=[{"table": "line_moves (totals)", "sha256": provenance.frame_sha256(moves), "rows": len(moves)},
                                       {"file": LAGGED.name, "sha256": provenance.file_sha256(LAGGED)}],
         extra=extra, variants_tested=2))
     print("\n".join(L))

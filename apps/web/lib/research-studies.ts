@@ -914,6 +914,44 @@ export const MARKET_STUDIES: Study[] = [
     exploratory: ["Actual results were +3.5% per unit (−2.1% to +9.2%), too wide to say anything."],
     report: `${REPO}/research/reports/props-model-discovery.md`,
   },
+  {
+    id: "AI-1",
+    title: "Do our ratings beat the first totals the sportsbooks post?",
+    question:
+      "When DraftKings or FanDuel first posts a total and our ratings predict it will move by at least half a point, is that side worth anything at the close?",
+    window: "2026 weeks 1–15, 224 games",
+    status: "inconclusive",
+    primary: {
+      label: "Mean value at the close (% per unit)",
+      estimate: "+0.49",
+      interval: "−3.57 to +4.58",
+    },
+    finding:
+      "Not shown. Older data suggested about +4%, but it had no posting times. With exact times, books post about 12 days out, before the previous week's games. The study fell two positions short of its minimum of 60, so it is inconclusive.",
+    exploratory: [
+      "57 of the 58 positions were unders. With the ratings shuffled among games, the same rule averaged −1.0%, well inside the uncertainty.",
+    ],
+    sample: { n: 58, unit: "positions" },
+    report: `${REPO}/research/reports/early-totals.md`,
+  },
+  {
+    id: "AI-2",
+    title: "Do our ratings beat Tuesday's totals?",
+    question:
+      "Is the same position worth anything on Tuesday, once the ratings include the previous week's games?",
+    window: "2026 weeks 1–15, 224 games",
+    status: "inconclusive",
+    primary: {
+      label: "Mean value at the close (% per unit)",
+      estimate: "−3.49",
+      interval: "−5.43 to −1.51",
+    },
+    finding:
+      "It looks like no. By Tuesday the positions were worth about what the sportsbook's margin alone would cost. The study is one position short of its minimum of 60, but the whole interval is below zero.",
+    exploratory: ["They gained 0.2 points of line on average, far less than the margin costs."],
+    sample: { n: 59, unit: "positions" },
+    report: `${REPO}/research/reports/early-totals.md`,
+  },
 ];
 
 const FOOTBALL_REPORTS = `${REPO}/apps/football/reports`;

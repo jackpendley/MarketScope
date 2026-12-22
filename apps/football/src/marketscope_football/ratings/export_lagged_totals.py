@@ -1,5 +1,5 @@
 """Model totals from ratings one, two and three completed weeks behind each game (research/PREREGISTRATION.md
-Addendum AI), written to fixtures/model/local/ms106_lagged_totals.parquet (gitignored).
+Addendum AI), written to fixtures/model/local/ms108_lagged_totals.parquet (gitignored).
 
 DraftKings, FanDuel and Caesars post a game's total before the previous week is played, so a test of early totals
 needs the ratings as they stood then. raw1 uses every week before the game's, raw2 all but the last of those, raw3
@@ -23,7 +23,7 @@ from marketscope_football.eval.walkforward import slots
 from marketscope_football.ratings.live import build_model
 from marketscope_football.ratings.version import V1_2
 
-OUT = Path(__file__).resolve().parents[5] / "fixtures" / "model" / "local" / "ms106_lagged_totals.parquet"
+OUT = Path(__file__).resolve().parents[5] / "fixtures" / "model" / "local" / "ms108_lagged_totals.parquet"
 FIRST_SEASON, LAGS = 2016, (1, 2, 3)
 
 
