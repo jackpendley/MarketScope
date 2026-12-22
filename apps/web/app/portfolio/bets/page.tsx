@@ -1,0 +1,341 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { listGamesBetween, listUserBets, listUserBooks } from "@marketscope/db";
+import { formatAmericanOdds, formatPoint, MY_BOOK_OPTIONS } from "@marketscope/shared";
+import { DataUnavailable } from "@/components/data-states";
+import {
+  BET_ERRORS,
+  BET_TYPES,
+  gradeBet,
+  groupTotals,
+  isBetError,
+  totals,
+  type BetTotals,
+  type GradedBet,
+} from "@/lib/bets-view";
+import { myBookIds } from "@/lib/my-books";
+import { signed, STRATEGIES, strategyInfo } from "@/lib/portfolio-view";
+import { isConnectionError } from "@/lib/server/api";
+import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
+import { currentOwnerId } from "@/lib/server/owner";
+import { formatKickoff } from "@/lib/time";
+import { addBet, removeBet } from "./actions";
+import { bettingWindow } from "./window";
+
+export const metadata: Metadata = { title: "My Bets" };
+
+const FIELD = "mt-1 block w-full rounded border border-line bg-canvas px-2 py-1 text-fg";
+const HEADING = "text-sm font-medium uppercase tracking-wide text-muted";
+const bookName = (id: string) => MY_BOOK_OPTIONS.find((b) => b.id === id)?.displayName ?? id;
+const dollars = (x: number) => `${x < 0 ? "−" : ""}$${Math.abs(x).toFixed(2)}`;
+const gain = (x: number) => (x > 0 ? `+${dollars(x)}` : dollars(x));
+
+function describe(b: GradedBet): string {
+  if (b.market === "total") return `${b.side === "over" ? "Over" : "Under"} ${b.line}`;
+  const team = b.side === "home" ? b.homeTeam : b.awayTeam;
+  return b.market === "moneyline" ? `${team} to win` : `${team} ${formatPoint(b.line, "spreads")}`;
+}
+
+export default async function BetsPage(props: PageProps<"/portfolio/bets">) {
+  await connection();
+  const sp = await props.searchParams;
+  let owner: string | null;
+  let bets: GradedBet[] = [];
+  let games: Awaited<ReturnType<typeof listGamesBetween>> = [];
+  let mine: Set<string> = new Set();
+  const now = new Date();
+  try {
+    owner = await currentOwnerId();
+    if (owner) {
+      const db = getDb();
+      const { from, to } = bettingWindow(now);
+      const [logged, inWindow, marked] = await Promise.all([
+        listUserBets(db, owner),
+        listGamesBetween(db, from, to),
+        listUserBooks(db, owner),
+      ]);
+      bets = logged.map(gradeBet);
+      games = inWindow;
+      mine = new Set(myBookIds(marked));
+    }
+  } catch (err) {
+    if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
+      return <DataUnavailable />;
+    throw err;
+  }
+  if (!owner) notFound();
+
+  const upcoming = games.filter((g) => Date.parse(g.kickoffUtc) > now.getTime());
+  const started = games.filter((g) => Date.parse(g.kickoffUtc) <= now.getTime()).reverse();
+  const books = [...MY_BOOK_OPTIONS].sort(
+    (a, b) => Number(mine.has(b.id)) - Number(mine.has(a.id)),
+  );
+  const error = isBetError(sp.error) ? sp.error : null;
+  const overall = totals("All bets", bets);
+
+  return (
+    <div className="space-y-6">
+      <div className="space-y-2">
+        <p className="text-sm">
+          <Link href="/portfolio" className="text-accent underline">
+            ← Paper Portfolio
+          </Link>
+        </p>
+        <h1 className="text-xl font-semibold tracking-tight">My Bets</h1>
+        <p className="max-w-3xl text-sm text-muted">
+          A record of bets you placed yourself. Only you can see it, and nothing here places a bet.
+          Results come from the final score. Closing-line value (CLV) compares your line with the
+          nflverse closing line, and shows good bets long before the profit does.
+        </p>
+      </div>
+
+      <section aria-labelledby="add" className="space-y-3">
+        <h2 id="add" className={HEADING}>
+          Add a bet
+        </h2>
+        <form action={addBet} className="max-w-3xl space-y-3 text-sm">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <label className="sm:col-span-2">
+              Game
+              <select name="game" required defaultValue="" className={FIELD}>
+                <option value="" disabled>
+                  Choose a game
+                </option>
+                {[
+                  { label: "Upcoming", list: upcoming },
+                  { label: "Started or finished", list: started },
+                ].map(
+                  ({ label, list }) =>
+                    list.length > 0 && (
+                      <optgroup key={label} label={label}>
+                        {list.map((g) => (
+                          <option key={g.gameId} value={g.gameId}>
+                            {g.awayTeam} @ {g.homeTeam}, {formatKickoff(g.kickoffUtc)}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ),
+                )}
+              </select>
+            </label>
+            <label>
+              Bet
+              <select name="type" required defaultValue="spread:away" className={FIELD}>
+                {BET_TYPES.map((t) => (
+                  <option key={t.value} value={t.value}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Line (not for moneylines)
+              <input name="line" placeholder="-3.5 or 44.5" autoComplete="off" className={FIELD} />
+            </label>
+            <label>
+              Odds
+              <input
+                name="price"
+                required
+                placeholder="-110"
+                autoComplete="off"
+                className={FIELD}
+              />
+            </label>
+            <label>
+              Stake ($)
+              <input
+                name="stake"
+                required
+                inputMode="decimal"
+                placeholder="25"
+                autoComplete="off"
+                className={FIELD}
+              />
+            </label>
+            <label>
+              Book
+              <select name="book" required defaultValue={books[0]?.id} className={FIELD}>
+                {books.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.displayName}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="sm:col-span-2">
+              Strategy followed (optional)
+              <select name="strategy" defaultValue="" className={FIELD}>
+                <option value="">None</option>
+                {STRATEGIES.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" name="bonus" /> Bonus bet (a win pays the profit only, a loss
+            costs nothing)
+          </label>
+          <button
+            type="submit"
+            className="rounded bg-accent px-3 py-1 font-medium text-canvas hover:bg-accent/90"
+          >
+            Save bet
+          </button>
+          {error && (
+            <span role="alert" className="ml-3 text-warn">
+              Not saved. {BET_ERRORS[error]}
+            </span>
+          )}
+          {!error && sp.saved === "1" && (
+            <span role="status" className="ml-3 text-best">
+              ✓ Saved
+            </span>
+          )}
+        </form>
+      </section>
+
+      {bets.length > 0 && (
+        <>
+          <TotalsTable
+            title="Totals"
+            rows={[
+              overall,
+              ...groupTotals(bets, (b) => b.bookId).map((t) => ({ ...t, key: bookName(t.key) })),
+            ]}
+          />
+          <TotalsTable
+            title="By strategy"
+            rows={groupTotals(bets, (b) => b.strategy ?? "").map((t) => ({
+              ...t,
+              key: t.key ? strategyInfo(t.key).label : "No strategy",
+            }))}
+          />
+          <BetTable bets={bets} />
+        </>
+      )}
+      {bets.length === 0 && <p className="text-sm text-muted">No bets logged yet.</p>}
+    </div>
+  );
+}
+
+function TotalsTable({ title, rows }: { title: string; rows: readonly BetTotals[] }) {
+  return (
+    <section className="space-y-2">
+      <h2 className={HEADING}>{title}</h2>
+      <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
+        <table className="w-full min-w-[680px] text-sm">
+          <caption className="sr-only">{title}</caption>
+          <thead>
+            <tr className="text-left text-xs text-muted">
+              <th scope="col" className="px-4 py-2 font-medium">
+                {title === "Totals" ? "Book" : "Strategy"}
+              </th>
+              {["Bets", "Won–lost–pushed", "Staked", "Profit", "Return", "From bonuses", "CLV"].map(
+                (h) => (
+                  <th key={h} scope="col" className="px-3 py-2 text-right font-medium">
+                    {h}
+                  </th>
+                ),
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((t) => (
+              <tr key={t.key} className="border-t border-line/60 text-right tabular-nums">
+                <th scope="row" className="px-4 py-2 text-left font-normal">
+                  {t.key}
+                </th>
+                <td className="px-3 py-2">
+                  {t.bets}
+                  {t.open > 0 && <span className="text-xs text-muted"> ({t.open} open)</span>}
+                </td>
+                <td className="px-3 py-2">
+                  {t.wins}–{t.losses}–{t.pushes}
+                </td>
+                <td className="px-3 py-2">{dollars(t.staked)}</td>
+                <td className="px-3 py-2">{gain(t.cashProfit)}</td>
+                <td className="px-3 py-2">{t.roi === null ? "–" : `${signed(100 * t.roi, 1)}%`}</td>
+                <td className="px-3 py-2">{gain(t.bonusProfit)}</td>
+                <td className="px-3 py-2">{t.meanClv === null ? "–" : signed(t.meanClv)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {title === "Totals" && (
+        <p className="text-xs text-subtle">
+          Staked, profit and return count settled cash bets. Bonus bets are kept apart so they
+          don&apos;t look like skill. CLV is the average in points.
+        </p>
+      )}
+    </section>
+  );
+}
+
+function BetTable({ bets }: { bets: readonly GradedBet[] }) {
+  return (
+    <section className="space-y-2">
+      <h2 className={HEADING}>Bets</h2>
+      <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
+        <table className="w-full min-w-[820px] text-sm">
+          <caption className="sr-only">Every logged bet, latest game first</caption>
+          <thead>
+            <tr className="text-left text-xs text-muted">
+              {["Kickoff", "Game", "Bet", "Odds", "Book", "Stake", "Result", "Profit", "CLV"].map(
+                (h) => (
+                  <th key={h} scope="col" className="px-3 py-2 font-medium">
+                    {h}
+                  </th>
+                ),
+              )}
+              <th scope="col" className="px-3 py-2">
+                <span className="sr-only">Remove</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {bets.map((b) => (
+              <tr key={b.id} className="border-t border-line/60 tabular-nums">
+                <td className="whitespace-nowrap px-3 py-2 text-xs text-muted">
+                  {formatKickoff(b.kickoffUtc)}
+                </td>
+                <td className="whitespace-nowrap px-3 py-2">
+                  {b.awayTeam} <span className="text-muted">@</span> {b.homeTeam}
+                </td>
+                <td className="whitespace-nowrap px-3 py-2">{describe(b)}</td>
+                <td className="px-3 py-2">{formatAmericanOdds(b.price)}</td>
+                <td className="whitespace-nowrap px-3 py-2">{bookName(b.bookId)}</td>
+                <td className="whitespace-nowrap px-3 py-2">
+                  {dollars(b.stake)}
+                  {b.bonusBet && <span className="text-xs text-muted"> bonus</span>}
+                </td>
+                <td className="px-3 py-2">
+                  {b.result ?? <span className="text-muted">open</span>}
+                </td>
+                <td className="px-3 py-2">{b.profit === null ? "–" : gain(b.profit)}</td>
+                <td className="px-3 py-2">{b.clv === null ? "–" : signed(b.clv)}</td>
+                <td className="px-3 py-2">
+                  <details>
+                    <summary className="cursor-pointer text-xs text-muted">Remove</summary>
+                    <form action={removeBet}>
+                      <input type="hidden" name="id" value={b.id} />
+                      <button type="submit" className="text-xs text-accent underline">
+                        Remove for good
+                      </button>
+                    </form>
+                  </details>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}

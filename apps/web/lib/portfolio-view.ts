@@ -76,13 +76,15 @@ export function profit(price: number): number {
   return price < 0 ? 100 / -price : price / 100;
 }
 
-/** Units for one graded straight position, scaled by its stake (null while open). */
+/** Units for one graded straight position, scaled by its stake (null while open). A repriced position
+ *  (portfolio-prices.ts) carries its decimal odds after exchange fees. */
 export function straightUnits(
-  p: Pick<PaperPositionRow, "result" | "price"> & { stake?: number },
+  p: Pick<PaperPositionRow, "result" | "price"> & { stake?: number; netDecimal?: number },
 ): number | null {
   if (p.result === null || p.price === null) return null;
   const stake = p.stake ?? 1;
-  return stake * (p.result === "win" ? profit(p.price) : p.result === "push" ? 0 : -1);
+  const win = p.netDecimal === undefined ? profit(p.price) : p.netDecimal - 1;
+  return stake * (p.result === "win" ? win : p.result === "push" ? 0 : -1);
 }
 
 export interface Teaser {
@@ -245,8 +247,14 @@ export const signed = (x: number, digits = 2) =>
 /** ADR-089 amendment: a forward test counts only positions placed within this long of the quote they use. */
 export const MAX_PLACEMENT_LAG_MS = 12 * 3_600_000;
 
-/** Whether a position counts in the forward evaluation: placed promptly after the quote it used. The first
- *  opener positions (2026-12-21) used quotes seen days earlier, before the strategy existed. */
-export function evaluable(r: Pick<PaperPositionRow, "placedAt" | "quoteObservedAt">): boolean {
-  return Date.parse(r.placedAt) - Date.parse(r.quoteObservedAt) <= MAX_PLACEMENT_LAG_MS;
+/** Whether a live position counts in the forward evaluation: placed promptly after the quote it used. The
+ *  first opener positions (2026-12-21) used quotes seen days earlier, before the strategy existed.
+ *  Reconstructed positions are filled in after the game by design, and labeled so: the limit isn't for them. */
+export function evaluable(
+  r: Pick<PaperPositionRow, "mode" | "placedAt" | "quoteObservedAt">,
+): boolean {
+  return (
+    r.mode !== "live" ||
+    Date.parse(r.placedAt) - Date.parse(r.quoteObservedAt) <= MAX_PLACEMENT_LAG_MS
+  );
 }

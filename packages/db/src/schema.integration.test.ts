@@ -179,6 +179,7 @@ describe("Data API lock-down (ADR-018)", () => {
       "paper_positions",
       "rating_snapshots",
       "season_projections",
+      "user_bets",
       "user_books",
     ]);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);

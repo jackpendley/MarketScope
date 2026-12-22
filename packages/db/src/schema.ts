@@ -1154,6 +1154,52 @@ export const userBooks = pgTable(
   ],
 ).enableRLS();
 
+/**
+ * The owner's real bets, typed in by hand (ADR-109). Personal: read and written only through queries that
+ * take the user's id. Nothing is graded here; results are worked out from the game's final score.
+ */
+export const userBets = pgTable(
+  "user_bets",
+  {
+    id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    userId: text()
+      .notNull()
+      .references(() => authUsers.id, { onDelete: "cascade" }),
+    gameId: text()
+      .notNull()
+      .references(() => nflGames.gameId),
+    market: text({ enum: ["spread", "total", "moneyline"] }).notNull(),
+    side: text({ enum: ["home", "away", "over", "under"] }).notNull(),
+    /** The side's own spread, or the total. Null for moneylines. */
+    line: numeric({ precision: 5, scale: 1, mode: "number" }),
+    /** American odds as taken, including any boost. */
+    price: integer().notNull(),
+    /** A MY_BOOK_OPTIONS id (packages/shared). */
+    bookId: text().notNull(),
+    /** Dollars. */
+    stake: numeric({ precision: 10, scale: 2, mode: "number" }).notNull(),
+    /** Staked with a bonus bet: a win pays the profit only, a loss costs nothing. */
+    bonusBet: boolean().notNull().default(false),
+    /** A paper strategy id this bet followed, if any. */
+    strategy: text(),
+    createdAt: tstz().notNull().defaultNow(),
+  },
+  (t) => [
+    index("user_bets_user_idx").on(t.userId, t.gameId),
+    index("user_bets_game_idx").on(t.gameId),
+    check("user_bets_valid_price", sql`${t.price} <= -100 OR ${t.price} >= 100`),
+    check("user_bets_positive_stake", sql`${t.stake} > 0`),
+    check(
+      "user_bets_shape",
+      sql`CASE ${t.market}
+        WHEN 'spread' THEN ${t.side} IN ('home', 'away') AND ${t.line} IS NOT NULL
+        WHEN 'total' THEN ${t.side} IN ('over', 'under') AND ${t.line} IS NOT NULL
+        WHEN 'moneyline' THEN ${t.side} IN ('home', 'away') AND ${t.line} IS NULL
+        ELSE false END`,
+    ),
+  ],
+).enableRLS();
+
 export const authSessions = pgTable(
   "auth_sessions",
   {
