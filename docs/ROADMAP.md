@@ -561,7 +561,7 @@ Jack's request (2026-12-22): the `/players` rankings put a 2-game QB, backup run
 Jack's request (2026-12-22): find edges with our models and data, not teasers, by testing hundreds of thousands of systems instead of 10–17, and check leads before relying on them. Approved 2026-12-22, without the $59 purchase of prop history.
 
 - [x] **MS-108 Early totals on 2026** (#187, Addendum AI): with exact posting times, +0.49% at the first line (58 positions) and −3.49% on Tuesday (59); both one or two short of the 60 required, so inconclusive. The older lead rested on openers without times.
-- [ ] **MS-109 System factory** (`research/src/marketscope_research/systems/`, Addendum AJ): generate, compare with luck, merge, validate, shrink, promote.
+- [ ] **MS-109 System factory** (`research/src/marketscope_research/factory/`, Addendum AJ): generate, compare with luck, merge, validate, shrink, promote.
   - [x] Engine, and the `prices`, `openers` and `closing` slates.
   - [ ] More books (the twelve Arizona books in the lake), moneylines, related markets, weather.
   - [ ] Nightly run and stored results.

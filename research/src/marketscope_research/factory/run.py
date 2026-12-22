@@ -2,7 +2,7 @@
 
     STUDY_DATABASE_URL=... .venv/bin/python -m marketscope_research.systems.run --out reports/system-factory.md
 
-Writes every system to fixtures/systems/local/<slate>.parquet (gitignored) and a summary beside the report.
+Writes every system to fixtures/factory/local/<slate>.parquet (gitignored) and a summary beside the report.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ from . import engine as en
 from . import slates
 
 REPO = Path(__file__).resolve().parents[4]
-LOCAL = REPO / "fixtures/systems/local"
+LOCAL = REPO / "fixtures/factory/local"
 SLATES = ("prices", "openers", "closing")
 MOST_PROMOTED = 10
 
