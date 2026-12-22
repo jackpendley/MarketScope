@@ -16,7 +16,15 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 ## Current milestone
 
-**Phase 23: the system factory (MS-108–112), 2026-12-22, in progress; `/portfolio` is live.** Addenda AI and AJ, ADR-128, worktree `MarketScope-ev`.
+**Phase 24: remove the limits (MS-115–122), started 2026-12-22.** Worktree `MarketScope-ev`; numbers from ADR-133, Addendum AK and migration 0036 (the player-value session has MS-113/114, ADR-129 to 132 and migration 0035).
+
+- **Why nothing beat luck** (`research/reports/limits-audit.md`): one season of prices, and only 9% of good prices stand at the factory's eight fixed times.
+- **MS-115:** the paid-history downloader is built and tested on synthetic responses. No credits spent on it.
+- **Next:** register Addendum AK (MS-116), then the live checker (MS-117). Then Jack buys the $119 month, ideally before week 17.
+- **First steps after buying:** `fetch --pull pilot --step 60 --cap 10000`, check that a call costs 30 credits, `build`, compare with the free feed, then `main`, `props`, `extra`.
+- **Dates:** cancel the plan before it renews.
+
+**Phase 23: the system factory (MS-108–112), 2026-12-22; `/portfolio` is live, and its open items moved to Phase 24.** Addenda AI and AJ, ADR-128, worktree `MarketScope-ev`.
 
 - **MS-108 (#187):** early totals on 2026 are inconclusive (+0.49% at the first line, −3.49% on Tuesday).
 - **MS-109 (#189):** `research/src/marketscope_research/factory/` makes every one- to three-condition system and tests it against luck. 3,651,898 rules, 36,390 distinct systems with enough games, none passed; the control group fails as it should, and a planted 5% edge is found.
