@@ -1,0 +1,57 @@
+{
+  "AL-1": {
+    "clusters": 565,
+    "high": 0.036913616146881566,
+    "holm": false,
+    "low": -0.02748536801647717,
+    "n": 4876,
+    "p": 0.7852,
+    "value": 0.004015583865851824,
+    "verdict": "inconclusive"
+  },
+  "AL-2": {
+    "clusters": 567,
+    "high": 0.12231255152808138,
+    "holm": false,
+    "low": -0.07338393613115428,
+    "n": 13426,
+    "p": 0.6652,
+    "value": 0.021820112583630955,
+    "verdict": "fails"
+  },
+  "AL-3": {
+    "clusters": 566,
+    "high": 0.041046397763859314,
+    "holm": false,
+    "low": 0.001687359774710868,
+    "n": 7519,
+    "p": 0.032,
+    "value": 0.02135922054547486,
+    "verdict": "fails"
+  },
+  "corrections": [],
+  "generated_at": "2026-12-23T03:34:59+00:00",
+  "git_commit": "25e42a1145ba56555642c50bd3c92290a79a5b73",
+  "git_dirty": false,
+  "inputs": [
+    {
+      "rows": 2476,
+      "table": "nfl_games"
+    },
+    {
+      "rows": 1154146,
+      "table": "the-odds-api props"
+    }
+  ],
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "python": "3.11.6",
+  "study": "ms120-props-v2"
+}

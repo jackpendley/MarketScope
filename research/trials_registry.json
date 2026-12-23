@@ -1041,10 +1041,10 @@
       "name": "Profit from betting the blend of player model and prop market, 2023–24",
       "kind": "primary",
       "phase": "discovery",
-      "run": false,
+      "run": true,
       "claim": false,
       "confirmation": "none",
-      "note": "Registered 2026-12-22, before any 2023–25 prop price was compared with a projection or a result."
+      "note": "+0.4% (−2.7% to +3.7%), 4,876 positions: inconclusive."
     },
     {
       "id": "AL-2",
@@ -1053,10 +1053,10 @@
       "name": "The player model adds to the prop market's price, 2023–24",
       "kind": "primary",
       "phase": "discovery",
-      "run": false,
+      "run": true,
       "claim": false,
       "confirmation": "none",
-      "note": "Registered 2026-12-22, before any 2023–25 prop price was compared with a projection or a result."
+      "note": "Weight +0.022 (−0.073 to +0.122), 13,426 props: fails. The +0.24 of 2026 weeks 1–9 did not repeat."
     },
     {
       "id": "AL-3",
@@ -1065,10 +1065,10 @@
       "name": "Profit from prop prices at least 2% better than Pinnacle's, 2023–24",
       "kind": "primary",
       "phase": "discovery",
-      "run": false,
+      "run": true,
       "claim": false,
       "confirmation": "none",
-      "note": "Registered 2026-12-22, before any 2023–25 prop price was compared with a projection or a result."
+      "note": "+2.1% (+0.2% to +4.1%), 7,519 positions, p 0.032. Fails: it needed p under 0.017 beside the other two tests (Holm)."
     }
   ],
   "best_of": [

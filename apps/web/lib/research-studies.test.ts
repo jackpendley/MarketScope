@@ -55,6 +55,9 @@ describe("research studies", () => {
       "AI-2",
       "AK-1",
       "AK-2",
+      "AL-1",
+      "AL-2",
+      "AL-3",
     ]);
   });
 

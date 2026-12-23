@@ -991,6 +991,58 @@ export const MARKET_STUDIES: Study[] = [
     sample: { n: 1304, unit: "positions" },
     report: `${REPO}/research/reports/good-prices-check.md`,
   },
+  {
+    id: "AL-1",
+    title: "Player props: blending our model with the market",
+    question:
+      "When our player projections, given a small weight beside the market's price, say a prop is worth at least 2%, is it profitable?",
+    window: "2023–24, 570 games",
+    status: "inconclusive",
+    primary: { label: "Profit (% per unit)", estimate: "+0.4", interval: "−2.7 to +3.7" },
+    finding:
+      "Probably not. The weight was fixed in advance from 2026, where the same idea had returned +7.2% on 558 positions. On nearly nine times as many it came out near zero, though a gain of up to 3.7% can't be ruled out.",
+    exploratory: [
+      "Nine in ten of these positions were unders. The overs lost 9.4% per unit (−19.0% to +0.4%).",
+    ],
+    sample: { n: 4876, unit: "positions" },
+    report: `${REPO}/research/reports/props-v2.md`,
+  },
+  {
+    id: "AL-2",
+    title: "Does the player model know something the market doesn't, on more seasons?",
+    question:
+      "Given the prop market's price 1.5 hours before kickoff, does our model's disagreement help predict the result?",
+    window: "2023–24, 570 games",
+    status: "no claim",
+    primary: {
+      label: "Weight the model earns beside the market (0 = none, 1 = all)",
+      estimate: "+0.022",
+      interval: "−0.073 to +0.122",
+    },
+    finding:
+      "No. The model earned a weight of about a quarter on 2026 weeks 1–9, but almost nothing here. Expected snaps made the projections more accurate on all four stats, and the market already knew as much.",
+    exploratory: [],
+    sample: { n: 13426, unit: "props" },
+    report: `${REPO}/research/reports/props-v2.md`,
+  },
+  {
+    id: "AL-3",
+    title: "Player-prop prices better than Pinnacle's",
+    question:
+      "When a US sportsbook's prop price is at least 2% better than Pinnacle's fair price on the same line, is it profitable?",
+    window: "2023–24, 570 games",
+    status: "no claim",
+    primary: { label: "Profit (% per unit)", estimate: "+2.1", interval: "+0.2 to +4.1" },
+    finding:
+      "Close, but not proven. The interval is above zero, but three tests were run together, and this one isn't strong enough to rule out luck across all three. It is the best lead so far and needs a test on seasons it hasn't seen.",
+    exploratory: [
+      "Both seasons were positive: +2.5% (+0.1% to +4.9%) in 2023 and +1.5% (−1.9% to +4.9%) in 2024.",
+      "Limiting it to quotes updated within 5 minutes gave the same result: +2.0% (0.0% to +4.0%).",
+      "Prices first seen 24 or 48 hours before kickoff were worth nothing extra by Pinnacle's last price; later ones were.",
+    ],
+    sample: { n: 7519, unit: "positions" },
+    report: `${REPO}/research/reports/props-v2.md`,
+  },
 ];
 
 const FOOTBALL_REPORTS = `${REPO}/apps/football/reports`;

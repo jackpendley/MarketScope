@@ -263,12 +263,12 @@ test.describe("research", () => {
   test("lists the pre-registered studies with their status", async ({ page }) => {
     await openSection(page, "Research");
     await expect(page.getByRole("heading", { name: "Research", level: 1 })).toBeVisible();
-    await expect(page.locator("article[aria-labelledby^='study-']")).toHaveCount(46);
+    await expect(page.locator("article[aria-labelledby^='study-']")).toHaveCount(49);
     // MS-073 (Addendum Y): a slope card judged against 1, not 0.
     await expect(
       page.getByRole("article", { name: /Y1 Favorite–longshot bias at the close/ }),
     ).toContainText("0.947 to 1.118");
-    await expect(page.getByText(/^46 pre-registered studies/)).toBeVisible();
+    await expect(page.getByText(/^49 pre-registered studies/)).toBeVisible();
     // MS-077 (Addendum AB): the champion lens, descriptive.
     await expect(
       page.getByRole("article", { name: /MS-077 Do the ratings find the champion/ }),

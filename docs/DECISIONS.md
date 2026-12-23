@@ -3252,3 +3252,29 @@ So Jack's intuition holds in the data: absences move results, and an untimed mar
 - **One lead, not a finding:** prices at least 3% better were worth +1.67% (+0.71 to +2.66) on 2020–22 and +1.23% (+0.04 to +2.41) on 2023–24, about 5 a week. It was one of four cutoffs listed beforehand as never claimed. It may be registered for MS-122's final test; one season holds only about 100 of them, so that test will be weak.
 
 **What was learned.** On 2020–22 the exact-line values disagreed with the converted ones for spreads and totals. Before 2023 there is no alternate line, so an exact price exists only when Pinnacle's own line closed on the bet's number, which selects the bets that moved the wrong way. That is why the check used 2023–24.
+
+## ADR-137 — Player props on 2023–24: the model adds nothing, and prices better than Pinnacle's narrowly miss (MS-120) (2026-12-22)
+
+**Context.** Two 2026 leads came from the free feed: a blend of our player model and the market (+7.2%, 558 bets), and prop prices better than the sharp books' (+2.87% at the close, −4.7% in actual results). Addendum AL tested both on paid 2023–24 prices, once, on actual profit.
+
+**Result** (`research/reports/props-v2.md`).
+
+| Test                                   | Result (95%)              | Sample       | Verdict                       |
+| -------------------------------------- | ------------------------- | ------------ | ----------------------------- |
+| AL-1, betting the blend                | +0.4% (−2.7 to +3.7)      | 4,876 bets   | inconclusive                  |
+| AL-2, the model's weight beside market | +0.022 (−0.073 to +0.122) | 13,426 props | fails                         |
+| AL-3, 2% better than Pinnacle's price  | +2.1% (+0.2 to +4.1)      | 7,519 bets   | fails (p 0.032, needed 0.017) |
+
+**What it means.**
+
+- **The player model isn't an edge.** The weight of +0.24 on 2026 did not repeat. The late free feed may have made the market look slower than it was. AG and AH still run once after the last game, unchanged.
+- **Expected snaps do improve the projections** (deviance −1.0% to −9.5%), and the market already had that information.
+- **AL-3 is the best lead so far, and not a claim.** It missed only because three tests share the error rate.
+
+**Checked afterward on the same data (exploratory).** AL-3 returns +2.0% (0.0 to +4.0) when both quotes were updated within 5 minutes, and +2.1% (−0.7 to +4.9) within 1 minute, so late quotes don't explain it. Between 12 and 1.5 hours before kickoff it returned +3.0% (−0.1 to +6.1). Only 39% of the prices were still there at the next look, hours later.
+
+**Decision.**
+
+- **AL-3 gets one independent retest,** as a single test with its rule unchanged: 2% at Pinnacle's price, first time seen, actual profit. The data would be seasons it hasn't seen (sealed 2025, and 2026 from the paid history). It is registered in MS-122, after MS-119 and MS-121, so that 2025 is opened once for everything.
+- **How this fits ADR-136.** A rule whose value was negative gets no retry. This one was positive and missed a correction for multiple tests. The retest stands alone: 2023–24 isn't pooled into it.
+- **No stakes and no alerts** come from any of these.

@@ -603,7 +603,7 @@ Jack asked why nothing beats luck and how to fix it (2026-12-22). The audit is `
 - [ ] **MS-117 Live checker and phone alerts** (ADR-134, migration 0035): built and tested on synthetic prices, and switched off. It stays off since MS-116 failed (ADR-136).
 - [ ] **MS-118 Factory version 2:** systems trigger at the first moment they are true; one combined model instead of the best of millions.
 - [ ] **MS-119 Early lines:** our ratings' disagreement, only at the best early price; the quarterback term in the total.
-- [ ] **MS-120 Props version 2:** expected snaps, tested on 2023–24 prices.
+- [x] **MS-120 Props version 2** (Addendum AL, ADR-137): expected snaps improve the projections, but the model adds nothing to the market. Prices 2% better than Pinnacle's returned +2.1% (+0.2 to +4.1), a near miss that goes to MS-122.
 - [ ] **MS-121 Slow books after injury news.** The player-value session measures how far an absence moves the line (MS-114); this measures how slowly each book reacts.
 - [ ] **MS-122 Final test on 2025, once,** then `/portfolio` shows the ideas, their status and what limits us.
 
