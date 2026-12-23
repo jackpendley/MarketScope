@@ -86,13 +86,14 @@ def main() -> None:
     print(f"gate 1: 2023-24 Δ MAE {g_val['d_margin_mae']:+.3f}, Δ LL {g_val['d_log_loss']:+.4f}; 2026 Δ MAE "
           f"{g_retro['d_margin_mae']:+.3f}, Δ LL {g_retro['d_log_loss']:+.4f}: {'pass' if passed else 'FAIL'}", flush=True)
 
-    # Reported: the term in every game 2023-26 (walk-forward features) and the big-absence subset.
-    later = recorded_matrix(games, sigma, params, [*VALIDATION_SEASONS, SEEN_SEASON, RETROSPECTIVE_SEASON], V4)
+    # Reported: the term in every gated game (walk-forward features; the recorder refuses the held-out 2025) and the
+    # big-absence subset of 2023-24 and 2026.
+    later = recorded_matrix(games, sigma, params, [*VALIDATION_SEASONS, RETROSPECTIVE_SEASON], V4)
     term = pd.concat([X[AVAIL_V4], later[AVAIL_V4]])
     term = term[~term.index.duplicated(keep="last")]
     every = compare(games, sigma, pair, [s for s in range(min(FIT_SEASONS), RETROSPECTIVE_SEASON + 1)
                                          if s != SEEN_SEASON]).pipe(lambda p: pd.concat([p, seen]))
-    big = big_subset(every[every["season"] >= min(VALIDATION_SEASONS)], term)
+    big = big_subset(every[every["season"].isin([*VALIDATION_SEASONS, RETROSPECTIVE_SEASON])], term)
 
     ran = datetime.now(timezone.utc).isoformat(timespec="seconds")
     sha = params_sha256(V4.params_path)
@@ -129,7 +130,7 @@ def main() -> None:
          "## 2023–24 (gate 1)", "", *lines(val, REF, "Walk-forward, paired by game"),
          f"## {RETROSPECTIVE_SEASON} to date (gate 1, retrospective)", "", *lines(retro, REF, f"{RETROSPECTIVE_SEASON} to date"),
          f"## {SEEN_SEASON} (seen, labeled)", "", *lines(seen, REF, str(SEEN_SEASON)),
-         f"## Big absences (|AVAIL_V4| ≥ {BIG_ABSENCE:g} points), 2023–26 (reported)", "",
+         f"## Big absences (|AVAIL_V4| ≥ {BIG_ABSENCE:g} points), 2023–24 and {RETROSPECTIVE_SEASON} (reported)", "",
          *(lines(big, REF, f"{big['game_id'].nunique()} games") if len(big) else ["_none_", ""]),
          "## Every season", "", "| Season | Games | Δ margin MAE vs v3 | Δ log loss |", "|---|---|---|---|", *by_season, ""]
     Path(args.report).write_text("\n".join(L))
