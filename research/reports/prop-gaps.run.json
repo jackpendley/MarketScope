@@ -1,0 +1,37 @@
+{
+  "books": ["draftkings", "fanduel", "betmgm", "williamhill_us", "hardrockbet"],
+  "corrections": [],
+  "generated_at": "2026-12-23T05:10:10+00:00",
+  "git_commit": "458ede930c52cf40d65eeae379fadb04d1f24e00",
+  "git_dirty": false,
+  "inputs": [
+    {
+      "rows": 2476,
+      "table": "nfl_games"
+    },
+    {
+      "rows": 5256833,
+      "table": "the-odds-api props and hourly"
+    }
+  ],
+  "least": 0.02,
+  "looks": [48.0, 24.0, 12.0, 6.0, 1.5, 0.25],
+  "most": 0.1,
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "python": "3.11.6",
+  "rule": "plain",
+  "shift": {},
+  "short_list": {
+    "least": 0.0554,
+    "per_game": 2
+  },
+  "study": "ms128-prop-gaps"
+}

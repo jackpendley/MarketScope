@@ -1,0 +1,12 @@
+{
+  "rule": "plain",
+  "looks": [48.0, 24.0, 12.0, 6.0, 1.5, 0.25],
+  "books": ["draftkings", "fanduel", "betmgm", "williamhill_us", "hardrockbet"],
+  "least": 0.02,
+  "most": 0.1,
+  "shift": {},
+  "short_list": {
+    "least": 0.0554,
+    "per_game": 2
+  }
+}

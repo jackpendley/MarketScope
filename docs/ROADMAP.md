@@ -620,12 +620,12 @@ Jack will add the site to his Home Screen and test it (2026-12-22). Phones get t
 
 Approved by Jack 2026-12-22. Worktree `MarketScope-ev`. Compare prices first and predict second: our models choose which price gaps are real.
 
-- [ ] **MS-126 Data:** 2026 main lines, props and smaller markets, and hourly props for 2023–26, while the paid month lasts (cancel before 2027-01-22). 2026 is sealed like 2025.
+- [ ] **MS-126 Data:** 2026 main lines, props and smaller markets, and hourly props for 2023, 2024 and part of 2026 (stopped: they don't help, ADR-141), while the paid month lasts (cancel before 2027-01-22). 2026 is sealed like 2025.
 - [x] **MS-127 Smaller markets** (Addendum AO, ADR-140): inconclusive, −0.2% (−5.7 to +5.5) on 2,410 bets. Only touchdowns go to the final test.
-- [ ] **MS-128 Which prop gaps are real** (Addendum AP): a model, or a correction to Pinnacle's price, that beats the plain rule when trained on one season and tested on the other. Ends with one frozen rule.
+- [x] **MS-128 Which prop gaps are real** (Addendum AP, ADR-141): no model and no extra looks beat the plain rule, so it is frozen: +3.9% (+1.6 to +6.1) on 2023–24, worth +0.6% at Pinnacle's last price.
 - [ ] **MS-129 One combined model for game lines,** trained on 2020–22 and checked on 2023–24 at the real best price.
-- [ ] **MS-130 Kalshi, research only:** does posting our own price profit after fees? Free public trade history; Jack decides what follows.
-- [ ] **MS-131 Live reality check:** how long prop gaps last, whether they are in the app, and the largest bet allowed. Records and paper bets only.
+- [ ] **MS-130 Kalshi, research only** (waits: the API's developer agreement and the fee schedule couldn't be read): does posting our own price profit after fees? Free public trade history; Jack decides what follows.
+- [ ] **MS-131 Reality check:** how long prop gaps last, from 5-minute paid history (no recorder needed), and a short live list Jack checks in the apps: still there, and the largest bet allowed.
 - [ ] **MS-132 Final test, after the last regular-season game:** the frozen props rule alone on 2025 and 2026; the rest in order, only if it passes.
 - [ ] **MS-133 A page to act on** if it passes; a boost finder either way.
 
