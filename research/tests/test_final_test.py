@@ -1,0 +1,98 @@
+"""MS-135: the final test's rules and measures. All games, players and prices here are synthetic."""
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from marketscope_research import prop_gaps as pg
+from marketscope_research import run_final_test as ft
+
+
+def quote(game, h, book, p, margin=0.04, line=4.5, key="player one"):
+    over, under = 1 / (p + margin / 2), 1 / (1 - p + margin / 2)
+    return {"game_id": game, "h": h, "key": key, "stat": "receptions", "book": book, "line": line, "over": over, "under": under, "p": p}
+
+
+def test_team_tags_are_removed_but_names_are_not():
+    d = ft.untagged(pd.DataFrame({"player": ["Synthetic Player (BAL)", "Sam (Aces) Player", "Synthetic Player", None]}))
+    assert d["player"].tolist()[:3] == ["Synthetic Player", "Sam Player", "Synthetic Player"] and pd.isna(d["player"].iloc[3])
+
+
+def test_a_price_over_the_limit_gives_way_to_the_next_best():
+    q = pd.DataFrame([quote("g", 12.0, "pinnacle", 0.5), {**quote("g", 12.0, "betmgm", 0.5), "over": 2.40}, {**quote("g", 12.0, "fanduel", 0.5), "over": 2.10}])
+    assert ft.prop_bets(q)[["book", "price"]].values.tolist() == [["fanduel", 2.10]]
+
+
+def test_only_the_registered_looks_and_books_are_bet():
+    early = pd.DataFrame([quote("g", 24.0, "pinnacle", 0.5), {**quote("g", 24.0, "fanduel", 0.5), "over": 2.10}])
+    other = pd.DataFrame([quote("g", 12.0, "pinnacle", 0.5), {**quote("g", 12.0, "betrivers", 0.5), "over": 2.10}])
+    assert ft.prop_bets(early).empty and ft.prop_bets(other).empty
+
+
+def test_a_name_on_no_roster_is_not_a_void():
+    b = pd.DataFrame({"game_id": ["2025_01_A_B"] * 2, "key": ["player one", "playr one"]})
+    assert ft.unmatched(b, "key", {("2025", "player one")}).tolist() == [False, True]
+
+
+def world(gift: float, games: int = 400, seed: int = 4):
+    """Pinnacle is right; FanDuel pays `gift` more than fair on every over at 6 hours."""
+    rng, q, actual = np.random.default_rng(seed), [], []
+    for i in range(games):
+        g = f"{2023 + i % 2}_{1 + i % 18:02d}_{i}"
+        for k in range(6):
+            p, key = rng.uniform(0.42, 0.58), f"player {k}"
+            q += [quote(g, h, "pinnacle", p, key=key) for h in (6.0, 0.25)] + [{**quote(g, 6.0, "fanduel", p, key=key), "over": (1 + gift) / p}]
+            actual.append({"game_id": g, "key": key, "stat": "receptions", "actual": 5.0 if rng.random() < p else 4.0})
+    return pd.DataFrame(q), pd.DataFrame(actual)
+
+
+def test_props_pass_with_a_real_edge_and_not_without():
+    q, actual = world(0.04)
+    b = ft.settle_props(ft.prop_bets(q), q, actual, {})
+    value, real = ft.mean(b, "value", ft.LEVEL), ft.mean(b, "real", ft.LEVEL)
+    assert value.value == pytest.approx(0.04, abs=0.002) and value.low > ft.WORTH
+    assert ft.passes(value, real, ft.WORTH) == (real.value > 0)
+    assert ft.prop_bets(world(0.0)[0]).empty
+
+
+def touchdowns(right: float, games: int = 500, seed: int = 5):
+    """Pinnacle says 10% for eight players a game; the truth is `right` times that. The bets pay 10% more than Pinnacle's fair price."""
+    rng = np.random.default_rng(seed)
+    rows = [(f"g{i:03d}", f"p{k}", 0.10) for i in range(games) for k in range(8)]
+    pin = pd.DataFrame(rows, columns=["game_id", "who", "pin"])
+    first = np.zeros((games, 8))
+    hit = rng.random(games) < 0.8 * right
+    first[np.arange(games)[hit], rng.integers(0, 8, hit.sum())] = 1
+    actual = pin[["game_id", "who"]].assign(first=first.ravel())
+    b = pin[pin["who"].isin(["p0", "p1"])].drop(columns="pin").merge(actual, on=["game_id", "who"]).assign(price=11.0)
+    return b.assign(real=np.where(b["first"] == 1, 10.0, -1.0)), pin, actual
+
+
+def test_first_touchdown_value_corrects_pinnacles_own_error():
+    b, pin, actual = touchdowns(1.0)
+    v, c = ft.checked_value(b, pin, actual)
+    assert c == pytest.approx(1.0, abs=0.06) and v.value == pytest.approx(1.1 * c - 1) and v.low < v.value < v.high
+    b, pin, actual = touchdowns(0.85)  # Pinnacle's "fair" price is too high, so the 10% isn't there
+    v, c = ft.checked_value(b, pin, actual)
+    assert c < 0.95 and v.low < 0 and not ft.passes(v, ft.mean(b.assign(real=1.0), "real"), 0.0)
+
+
+def test_passing_needs_both_value_and_profit():
+    good, bad = ft.mean(world_profit(0.05), "real"), ft.mean(world_profit(-0.05), "real")
+    assert ft.passes(good, good, 0.0) and not ft.passes(good, bad, 0.0) and not ft.passes(None, good, 0.0)
+
+
+def world_profit(x):
+    return pd.DataFrame({"game_id": [f"g{i}" for i in range(50)], "real": x})
+
+
+def test_old_player_files_stop_the_run():
+    files = {"player stats": pd.DataFrame({"game_id": ["a"]})}
+    ft.complete({"a"}, files)
+    with pytest.raises(SystemExit, match="lack 1 final games"):
+        ft.complete({"a", "b"}, files)
+
+
+def test_the_rule_matches_what_is_registered():
+    assert ft.LOOKS == (12.0, 6.0, 1.5, 0.25) and set(ft.LOOKS) <= set(pg.SIX)
+    assert (ft.LEAST, ft.WORTH, ft.LEVEL, ft.FIRST_SHARE) == (0.02, 0.005, 0.975, 0.39)

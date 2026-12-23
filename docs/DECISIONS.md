@@ -3392,3 +3392,25 @@ a six-game probe the best price looked like +9%, −19% or −41% depending only
 now lists first touchdowns too, 11 credits a game. Nothing is claimed, and nothing goes on the betting pages before the sealed seasons are tested.
 
 **What it can't show.** Limits on these bets are usually low. Profit alone can't settle it: 1,400 bets leave about ±19% of uncertainty.
+
+## ADR-144 — The final test judges price, not only profit, and first touchdowns get their own (MS-135) (2026-12-23)
+
+**Context.** An independent review reproduced the props result exactly (6,168 bets) and found the planned test too weak: judged on profit alone it would pass about 3 times in 10 at a true 2% edge. Jack approved a new design
+before any 2025 price, or any 2026 paid prop or touchdown price, was compared with a result.
+
+**Decision** (Addendum AR; `run_final_test`):
+
+- **Two tests at 2.5% each.** Player props pass if their value at Pinnacle's last price is clearly above +0.5% and profit is above zero. First touchdowns pass if their value at Pinnacle's own first-touchdown price, checked against
+  results, is clearly above zero and profit is above zero.
+- **Props are bet from 12 hours on.** The 48- and 24-hour looks were worth nothing at Pinnacle's last price. This replaces the looks in ADR-141; `prop_rule.json` stays as the record of what MS-128 chose, and the live list is run inside 12 hours.
+- **A price over the 10% limit gives way to the next best,** as the live list already did. MS-128's code dropped the bet (9 bets of 6,177).
+- **Names on no roster count as unmatched, not void,** and more than 1% of them stops the test. Team tags such as "(BAL)" are removed.
+- The run refuses to start before the last regular-season game, with old player files, or twice.
+
+**Rehearsal on 2023–24** (`research/reports/final-test-rehearsal.md`): props +1.0% (+0.7 to +1.3) at the last price, profit +4.9%, 5,062 bets; first touchdowns +15.4% (+6.6 to +24.0), profit +13.8%, 1,423 bets.
+Both rules were chosen on these seasons, so this only shows that the code works.
+
+**Correction to ADR-143.** The check of first touchdowns against Pinnacle's own price depends on how its margin is split. With the split fitted on 2023–24 the bets made before the last look are worth +11.4%; with an even split, +1.1%. An even
+split fits results worse (1.12 first touchdowns per expected one, 1.05 to 1.20), and AR-2 includes this uncertainty instead of assuming a split.
+
+**Backup.** `scripts/history-backup.sh` packs the paid history into one verified archive per pull and season, outside the project's disk folder. Rerun it after each purchase.

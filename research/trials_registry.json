@@ -1137,6 +1137,30 @@
       "claim": false,
       "confirmation": "none",
       "note": "−0.2% (−5.7% to +5.5%), 2,410 bets: inconclusive. Only touchdowns pass the filter for MS-132."
+    },
+    {
+      "id": "AR-1",
+      "addendum": "AR",
+      "milestone": "MS-132",
+      "name": "Player props better than Pinnacle's price, final test",
+      "kind": "primary",
+      "phase": "single",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Runs once, after the last 2026 regular-season game."
+    },
+    {
+      "id": "AR-2",
+      "addendum": "AR",
+      "milestone": "MS-132",
+      "name": "First touchdowns better than the fair price, final test",
+      "kind": "primary",
+      "phase": "single",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Runs once, after the last 2026 regular-season game."
     }
   ],
   "best_of": [

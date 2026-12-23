@@ -2383,3 +2383,42 @@ each season scored, and its profit is positive.
 
 **Beside them, never claimed:** least values of 2% and 10%; each book; price bands; the average cost of betting every listed player at the best
 price; anytime bets at AO-1's rule with the fitted _w_. Intervals: game bootstrap, 5,000 draws, seed 2026.
+
+## Addendum AR (2026-12-23): MS-135 the final test, replacing MS-132's design in ADR-139 and ADR-141
+
+Committed before any 2025 price, or any 2026 prop or touchdown price from the paid history, was compared with a result or a later price. Jack approved the change on 2026-12-23.
+**It runs once, after the last 2026 regular-season game.** Seasons: 2025, playoffs included, and 2026 through week 18.
+
+**Why it changes.** A review rebuilt the props result with separate code and got the same 6,168 bets. It also found that a test on profit alone would pass
+about 3 times in 10 at a true 2% edge. Pinnacle's last price measures the same bets with about a tenth of the noise.
+
+**What was seen first, all on 2023–24.** By the look a bet is made at, value at Pinnacle's last price: 48 hours −0.1%, 24 hours −0.1%, 12 hours +0.9%, 6 hours +1.3%, 1.5 hours
++1.5%. The rule below: 5,056 bets, +4.9% (+2.4 to +7.4) profit, +1.0% (+0.8 to +1.3) at the last price. So the looks were chosen after seeing 2023–24, and only 2025–26 can confirm them.
+
+**Two tests, each at 2.5% (97.5% intervals), so that together they keep the usual 5%.** Intervals resample games, 5,000 draws, seed 2026.
+
+**AR-1, player props.** The best price on DraftKings, FanDuel, BetMGM, Caesars and Hard Rock that is 2% to 10% better than Pinnacle's no-vig price for the same player, stat and exact line, at the
+first of four looks (12, 6, 1.5 and 0.25 hours) that has one. Once per game, player, stat and side. Eight stats, −200 to +200, quotes updated within 20 minutes, both sides posted. A price
+over 10% is skipped and the next best is used, as the live list does; the 2023–24 study dropped those bets. **Passes if both hold:**
+
+1. Mean value at Pinnacle's last price (0.25 hours) has a lower limit above **+0.5%**, over bets made at the three earlier looks. If the bet's exact line is gone, Pinnacle's evenest line is
+   moved to it with the 2023–24 distribution of result ÷ line.
+2. Mean actual profit over all bets is above zero.
+
+**AR-2, first touchdowns.** The rule in `touchdown_rule.json`, unchanged. The judge is Pinnacle's own first-touchdown price at the last look, which doesn't choose the bets. It has a weakness: on 2023–24 those
+bets are worth +11.4% if 39% of its margin sits on "yes", the share fitted there, and +1.1% if half does. So the price is checked against results in the same games: value = mean(chance × price) × (first touchdowns ÷
+expected first touchdowns, over every player Pinnacle lists) − 1, with both parts resampled together. The share stays at 0.39. **Passes if both hold:**
+
+1. That value has a lower limit above zero, over bets on players Pinnacle lists at the last look.
+2. Mean actual profit over all the rule's bets is above zero.
+
+**After AR-1 passes, in this order, each at 5% and only if the one before it passed:** the short list (a gap of 5.54% or better, at most two a game, value above +0.5%); anytime touchdowns (Addendum AO's rule, value above zero);
+the combined game-line model, if it was registered by then; slow books after injury news (AN-1).
+
+**Names.** Text in parentheses, such as a team tag, is removed. Before any result is joined, the names on the rule's bets are compared with 2025–26 rosters, names only, and aliases may be added. A name with no snap or
+stat line all season is **unmatched**, not void. If more than 1% of a test's bets are unmatched, it stops until the names are fixed.
+
+**Said in the report, whatever happens:** 2025, 2026 weeks 1–9 and 2026 from week 10 separately, because the free feed already scored a similar idea on 2026 weeks 1–9 (+2.9% at the close, −4.7% actual); playoffs;
+the original six looks, for comparison; the second-best price; voids and unmatched names; bets by book. A miss is "not proven". A pass shows that the prices were good, not that they can be bet in size.
+
+**If data is missing:** a season's looks that can't be bought before the paid plan ends are left out and counted. The test isn't delayed or repeated.
