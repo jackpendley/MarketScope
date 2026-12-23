@@ -3320,3 +3320,13 @@ returned +2.1% (+0.2 to +4.1) and missed a three-test bar (ADR-137). Exploring t
   mean more bets, and a true 2% edge needs roughly 15,000 of them.
 - **A six-game probe (840 credits) decided the new prop types.** Pinnacle prices kicking points, interceptions and longest completion. It
   doesn't price tackles, sacks, combined yards or alternate player lines, so those aren't bought: the rule has no fair price there.
+
+## ADR-140 — Smaller markets are inconclusive; only touchdowns go on (MS-127) (2026-12-22)
+
+**Context.** Addendum AO tested the props rule on five groups of markets bought but never studied.
+
+**Result.** AO-1: −0.2% (−5.7 to +5.5) over 2,410 bets, **inconclusive**. All five groups were worth more than they cost at Pinnacle's last price (+0.6% to
++2.1%), but actual profit was positive only for touchdowns: +3.1% (−4.9 to +11.3) over 1,438 bets.
+
+**Decision.** Touchdowns go to the final test, after the main props rule and its short list. Team totals, first halves, alternate lines and longest
+receptions stop here. A check on settlement found no error: final scores match the plays in all 570 games, and results track Pinnacle's prices.

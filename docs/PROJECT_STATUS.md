@@ -20,7 +20,8 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 - **Lead:** prop prices 2% better than Pinnacle's, on Jack's five books: +4.0% (+1.8 to +6.2) on 2023–24, exploratory. The final test is MS-132, on sealed 2025 and 2026.
 - **Paid data:** cap 7.0M credits in total; `lake.theoddsapi plan` lists what isn't bought yet. Credits reset 2027-01-01 (check the balance first). **Cancel before 2027-01-22.**
-- **Next:** MS-127 (Addendum AO), then MS-128.
+- **MS-127 is done** (ADR-140): inconclusive; only touchdowns go to the final test.
+- **Next:** MS-128 (Addendum AP registered; run `run_prop_gaps`).
 
 **Phase 25: MarketScope on a phone (MS-123–125, ADR-135), started 2026-12-22.** Built in a cloud session on `claude/adoring-goldberg-abdsku`; it touches only `apps/web` and docs.
 

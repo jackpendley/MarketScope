@@ -2314,3 +2314,40 @@ last look.
 **Statistics.** Game bootstrap, 5,000 draws, seed 2026. 2025 and 2026 are sealed.
 
 **What this can't see.** Stake limits, which are low in these markets; refused bets; and a price that was gone minutes later.
+
+## Addendum AP (2026-12-22): MS-128 how the one props rule for the final test is chosen, 2023–2024
+
+Committed before any hourly price was compared with a result or a later price. This is development on opened seasons. **It makes no
+claim.** It ends with one frozen rule, which MS-132 tests once on sealed 2025 and 2026.
+
+**What was seen.** On 2023–24 at six looks: the plain rule on Jack's five books, +4.0% (+1.8 to +6.2) over 6,177 bets; every best-priced over,
+−6.7%, and under, −1.4%; Pinnacle's rushing-yards overs too high by about 3 points in both seasons; agreement among US books adds nothing.
+
+**The plain rule.** AL-3's rule on DraftKings, FanDuel, BetMGM, Caesars and Hard Rock: the first look at which a price is 2% to 10% better than
+Pinnacle's no-vig price for the same player, stat and exact line, once per game, player, stat and side. Eight stats, −200 to +200, quotes
+updated within 20 minutes, two-sided at Pinnacle and at the book.
+
+**Step 1: which looks.** Six (48, 24, 12, 6, 1.5 and 0.25 hours) or those plus every hour from 23 to 1. The hourly version is used if the
+bets it adds (player, stat and side the six looks never bet) have a positive mean value at Pinnacle's last price in 2023 and in 2024.
+If Pinnacle's last line differs, its price is moved to the bet's line with the other season's distribution of result ÷ line.
+
+**Step 2: the plain rule or a model.** Each candidate is fitted on one season and scored on the other, both ways.
+
+- **C1, corrected price:** Pinnacle's chance of the over is shifted by one amount per stat, fitted on results with a ridge penalty.
+  A stat is shifted only if both halves of the training season (odd and even weeks) agree on the direction.
+- **C2, ridge model of results:** C1 plus the inputs below.
+- **C3, boosted trees:** predicts the move from Pinnacle's price now to its last price, added to C1.
+- **Inputs, all known at the look:** size of the gap, book, stat, side, hours left, Pinnacle's chance, how long the book's price has
+  stood, Pinnacle's last move in this prop and in the same team's other props, the distance to the next-best price and to the other US books' average, moves in the
+  game spread and total, the player's expected snaps, his team's missing targets and carries (from 24 hours out, once the final
+  report is known), and our projection.
+- Each candidate bets the first look at which its score passes a cutoff. The cutoff gives the plain rule's number of bets on the training season.
+
+**The choice.** A candidate replaces the plain rule only if its held-out profit per bet is higher in both seasons and in at least 90% of paired
+game resamples. If several qualify, the lowest-numbered one is used. Otherwise the plain rule goes forward.
+
+**Step 3: a short list.** The same rule with a higher cutoff that averages 15 bets a week on 2023–24, and at most two per game. It is the
+second test in MS-132's order.
+
+**Reported beside them, never claimed:** what closes the gaps (the book or Pinnacle moving), the bias by stat and season, and each candidate at
+each season. Intervals: game bootstrap, 5,000 draws, seed 2026.
