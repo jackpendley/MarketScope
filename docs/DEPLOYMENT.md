@@ -68,7 +68,7 @@ scripts/db-restore-check.sh backups/<file>.dump    # restores into a scratch loc
 Needs a paid Odds API plan. To turn it on:
 
 1. **Keys:** `pnpm --filter @marketscope/collector exec web-push generate-vapid-keys` prints a pair. Don't paste the private one anywhere but the secret.
-2. **GitHub:** secret `VAPID_PRIVATE_KEY`; variables `VAPID_PUBLIC_KEY` and `VAPID_SUBJECT` (the site's https address).
+2. **GitHub:** secrets `ODDS_API_KEY_PAID` (the paid plan's key; `ODDS_API_KEY` stays the free one) and `VAPID_PRIVATE_KEY`; variables `VAPID_PUBLIC_KEY` and `VAPID_SUBJECT` (the site's https address).
 3. **Vercel:** environment variable `VAPID_PUBLIC_KEY` (production), then redeploy.
 4. **Phone:** on an iPhone, open the site in Safari, tap Share, Add to Home Screen, and open it from there. Then Account, Price alerts, Turn on.
 5. **Test, no credits:** run the Live prices workflow with `test_push` ticked.

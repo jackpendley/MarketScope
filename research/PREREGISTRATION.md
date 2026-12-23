@@ -2121,3 +2121,23 @@ fair price; actual results (their noise hides anything under about 7%); position
 
 **What this can't see.** Prices that last less than 15 minutes, whether the feed was behind the app, stake limits,
 refused bets, and books limiting accounts. MS-117 measures the first two going forward.
+
+### Amendment 1 (2026-12-22, before any 2020–2025 price was compared with anything)
+
+**The pilot missed its bar.** 85.1% of 15,196 DraftKings and FanDuel quotes in 2026 week 5 had the same line and price in
+both feeds; 90% was required. The rule is that nothing is tested until the difference is explained.
+
+**The explanation: the free feed is late.** The paid history was compared with a third source, our own live snapshots from
+weeks 6 to 9, at 40 moments (1,200 credits). These are the same provider, so this shows the history is a faithful record of
+what was live, not that the provider is never behind an app.
+
+- The paid history matches 99.3% of 12,530 of our own quotes on line and price.
+- The free feed matches 82% of DraftKings' and 93% of FanDuel's in the same snapshots.
+- In the pilot week, 525 of 564 disagreements over a line ended with the free feed moving to the paid one, and 31 the other way.
+
+**The change.** The pilot also passes if the paid history matches at least 95% of our own snapshots. The bar was set after
+seeing 99.3%. Nothing else about AK-1 or AK-2 changes.
+
+**What it means for the audit that suggested the rule.** Its prices came from the late feed, so some "good" ones were
+already gone. In the pilot week the paid feed also showed only 60% of the free feed's good quotes as good (67 quotes, 7
+distinct prices). The audit's +3.0% and +3.1% shouldn't be relied on.

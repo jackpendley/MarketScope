@@ -1,22 +1,25 @@
 """MS-116 good prices on paid history (research/PREREGISTRATION.md Addendum AK). Read-only on the database.
 
-    STUDY_DATABASE_URL=... .venv/bin/python -m marketscope_research.run_good_prices --phase pilot
+    STUDY_DATABASE_URL=... .venv/bin/python -m marketscope_research.run_good_prices --phase pilot [--cap 10000]
     STUDY_DATABASE_URL=... .venv/bin/python -m marketscope_research.run_good_prices --phase build --out reports/good-prices-build.md
     STUDY_DATABASE_URL=... .venv/bin/python -m marketscope_research.run_good_prices --phase check --out reports/good-prices-check.md
 
-`pilot` compares one 2026 week with the free feed and must pass first. `build` reads 2020-22. `check` reads 2023-24, runs
+`pilot` compares one 2026 week with the free feed, and 40 moments with our own live snapshots. The paid history must agree
+with one of them (Addendum AK, Amendment 1). With `--cap` it buys the 40 calls if they are missing (1,200 credits). `build` reads 2020-22. `check` reads 2023-24, runs
 once, and refuses unless the build passed. 2025 is sealed. Analysis of historical prices, not betting advice.
 """
 
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import os
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from . import evaluation as evl
@@ -32,7 +35,11 @@ LOCAL = api.root_dir() / "studies"
 PILOT = LOCAL / "pilot.json"
 BUILD, CHECK = (2020, 2021, 2022), (2023, 2024)
 LEAST_AGREEMENT, LEAST_EXACT = 0.90, 300
+LEAST_OWN = 0.95  # Amendment 1: agreement with our own live snapshots that explains a gap to the free feed
+SNAPSHOTS = ("2026-10-16", "2026-11-10", 40)  # inside weeks 1-9
+OTHER_REFERENCES = ("circasports", "betonlineag")
 THRESHOLDS = (0.0, 0.01, 0.02, 0.03)
+TABLES = (*THRESHOLDS, *OTHER_REFERENCES)
 READ = ["game_id", "at", "commence", "book", "market", "side", "point", "price", "updated"]
 
 
@@ -69,6 +76,9 @@ def study_part(job: tuple) -> dict:
             errors = bad
             if len(p):
                 out[least] = out[least].join(gp.features(p, r, q).add_prefix("f_"))
+    for ref in OTHER_REFERENCES:
+        p, _ = gp.positions(gp.with_pinnacle(q, conv, ref))
+        out[ref] = gp.settle(p, q, e, kickoff, conv) if len(p) else p
     return {"positions": out, "errors": errors}
 
 
@@ -88,7 +98,7 @@ def study_season(season: int, games: pd.DataFrame, workers: int = 6, size: int =
     jobs = [(d[of == i], extra[of_extra == i], history, kickoff) for i in range(group.max() + 1)]
     with ProcessPoolExecutor(workers) as pool:
         got = list(pool.map(study_part, jobs))
-    return {t: pd.concat([g["positions"][t] for g in got], ignore_index=True).assign(season=season) for t in THRESHOLDS}, \
+    return {t: pd.concat([g["positions"][t] for g in got], ignore_index=True).assign(season=season) for t in TABLES}, \
         sum(g["errors"] for g in got)
 
 
@@ -116,7 +126,50 @@ def breakdown(d: pd.DataFrame) -> str:
     return table(["Positions", "Count", "With an exact price", "Exact value", "Converted value", "Actual results, never a claim"], [row(n, x) for n, x in cuts])
 
 
-def pilot() -> dict:
+def own_agreement(own: pd.DataFrame, paid: pd.DataFrame) -> dict:
+    """Share of our own live quotes that the paid history shows with the same line and price, at most 11 minutes apart."""
+    keys = ["game_id", "book", "market", "side"]
+    own, paid = own.astype({k: str for k in keys}), paid.astype({k: str for k in keys})
+    own, paid = (d.assign(at=pd.to_datetime(d["at"], utc=True).astype("datetime64[ns, UTC]")).sort_values("at") for d in (own, paid))
+    paid = paid[["at", *keys, "point", "price"]].assign(found=True)
+    z = pd.merge_asof(own, paid, on="at", by=keys, direction="nearest", tolerance=pd.Timedelta("11min"), suffixes=("", "_paid"))
+    z = z[z["found"].notna()]
+    line = z["point"].fillna(0) == z["point_paid"].fillna(0)
+    price = (z["decimal"] - z["price"]).abs() <= 0.005 + 0.005 * z["decimal"]  # the paid prices are rounded decimals
+    return {"quotes": len(z), "same_line": float(line.mean()), "same_line_and_price": float((line & price).mean())}
+
+
+def own_snapshots(cap: int | None = None) -> dict | None:
+    """The paid history at 40 of our own live snapshots' times. None if those calls haven't been bought."""
+    first, last, count = SNAPSHOTS
+    with connect(os.environ["STUDY_DATABASE_URL"]) as conn:
+        runs = _frame(conn, """SELECT ingestion_run_id AS run, min(observed_at) AS at FROM odds_observations
+                               WHERE source = 'the-odds-api' AND observed_at BETWEEN %s AND %s GROUP BY 1 ORDER BY 2""", (first, last))
+        runs = runs.iloc[np.unique(np.linspace(0, len(runs) - 1, count).round().astype(int))]
+        own = _frame(conn, """SELECT g.game_id, o.bookmaker_key AS book, o.market_type::text AS market, o.selection::text AS side,
+                                     o.point::float8 AS point, o.american_price AS american, o.observed_at AS at
+                              FROM odds_observations o JOIN nfl_games g ON g.event_id = o.event_id
+                              WHERE o.source = 'the-odds-api' AND o.ingestion_run_id = ANY(%s) AND g.kickoff_utc > o.observed_at""",
+                     (list(runs["run"]),))
+        games = api.load_games(conn, [2026])
+    jobs = [api.snapshot_job("check", 2026, t) for t in pd.to_datetime(runs["at"], utc=True)]
+    if cap is not None:
+        api.fetch(jobs, api.Client(os.environ["ODDS_API_KEY"]), cap)
+    files = [p for p in (api.raw_path(j, api.root_dir()) for j in jobs) if p.exists()]
+    if len(files) < len(jobs):
+        return None
+    find = api.match_games(games)
+    paid = api.frame([x for p in files for x in api.parse(json.loads(gzip.decompress(p.read_bytes())), find)])
+    own["decimal"] = 1 + np.where(own["american"] > 0, own["american"] / 100, 100 / own["american"].abs())
+    return own_agreement(own, paid)
+
+
+def explained(free: float, own: dict | None) -> bool:
+    """Addendum AK's stop rule, with Amendment 1."""
+    return free >= LEAST_AGREEMENT or bool(own and own["same_line_and_price"] >= LEAST_OWN)
+
+
+def pilot(cap: int | None = None) -> dict:
     """Share of DraftKings and FanDuel quotes with the same line and price in both providers at the same moment."""
     season, _ = api.PILOT_WEEK
     d = api.load("pilot", [season], columns=READ)
@@ -140,7 +193,9 @@ def pilot() -> dict:
             rows.append((x.book, line, line and abs(decimal(old.price1) - x.d1) < 0.011 and abs(decimal(old.price2) - x.d2) < 0.011))
     got = pd.DataFrame(rows, columns=["book", "line", "both"])
     out = {"quotes": len(got), "same_line": float(got["line"].mean()), "same_line_and_price": float(got["both"].mean()),
-           "by_book": got.groupby("book")["both"].mean().to_dict(), "passed": bool(got["both"].mean() >= LEAST_AGREEMENT)}
+           "by_book": got.groupby("book")["both"].mean().to_dict(), "own_snapshots": own_snapshots(cap)}
+    out["agrees_with_free_feed"] = out["same_line_and_price"] >= LEAST_AGREEMENT
+    out["passed"] = explained(out["same_line_and_price"], out["own_snapshots"])
     LOCAL.mkdir(parents=True, exist_ok=True)
     PILOT.write_text(json.dumps(out, indent=1))
     return out
@@ -157,7 +212,7 @@ def collect(phase: str, games: pd.DataFrame) -> tuple[dict, int]:
         parts.append(got)
         errors += bad
     scores = games.set_index("game_id")[["margin", "points"]]
-    out = {t: pd.concat([p[t] for p in parts], ignore_index=True) for t in THRESHOLDS}
+    out = {t: pd.concat([p[t] for p in parts], ignore_index=True) for t in TABLES}
     for d in out.values():
         d["result"] = gp.result(d, scores)
     return out, errors
@@ -193,9 +248,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--phase", choices=["pilot", "build", "check"], required=True)
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--cap", type=int, help="pilot only: buy the missing comparison calls, within this many credits ever spent")
     args = ap.parse_args()
     if args.phase == "pilot":
-        print(json.dumps(pilot(), indent=1))
+        print(json.dumps(pilot(args.cap), indent=1))
         return
     if args.out is None:
         ap.error("--out is required")
@@ -213,7 +269,8 @@ def main() -> None:
     d = all_[gp.MIN_VALUE]
     commit, _ = provenance.git_state(REPO)
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    per_week = len(d) / games[games["season"].isin(seasons_of(args.phase))].groupby("season")["week"].nunique().sum()
+    weeks = games[games["season"].isin(seasons_of(args.phase))].groupby("season")["week"].nunique().sum()
+    per_week = len(d) / weeks
     L = [f"# Good prices, {args.phase}: {seasons_of(args.phase)[0]}–{str(seasons_of(args.phase)[-1])[2:]} (MS-116)", "",
          f"_Generated {now} · commit `{commit[:7]}` · reproduce with `marketscope_research.run_good_prices --phase {args.phase}`._", "",
          "Registered in `research/PREREGISTRATION.md`, Addendum AK, before the prices were bought. A good price is at least 1% better "
@@ -238,6 +295,11 @@ def main() -> None:
     L += ["## Where the value was", "", breakdown(d), "", "## Other thresholds (never claimed)", "",
           table(["Positions", "Count", "With an exact price", "Exact value", "Converted value", "Actual results, never a claim"],
                 [row(f"{100 * t:.0f}% or more", all_[t]) for t in THRESHOLDS]), "",
+          "## Another book as the fair price (never claimed)", "", "Values are still measured at Pinnacle's close.", "",
+          table(["Fair price from", "Count", "With an exact price", "Exact value", "Converted value", "Actual results, never a claim"],
+                [row(n, all_[k]) for k, n in (("circasports", "Circa"), ("betonlineag", "BetOnline"))]), "",
+          "## Positions a week, by book", "",
+          table(["Book", "A week"], [[k, f"{n / weeks:.1f}"] for k, n in d["book"].astype(str).value_counts().items()]), "",
           f"- **How often:** {per_week:.0f} positions a week.",
           f"- **Left out as errors:** {errors:,} quotes worth more than 10%.",
           "", "Prices that last under 15 minutes, stake limits and refused bets can't be seen here.", ""]

@@ -44,8 +44,8 @@ from . import store
 BASE = "https://api.the-odds-api.com/v4/historical/sports/americanfootball_nfl"
 DEFAULT_DIR = store.REPO / "fixtures/the-odds-api/local/history"
 SEALED_SEASON = 2025
-CALLS_PER_SECOND = 8  # the documented limit is 30
-WORKERS = 6
+CALLS_PER_SECOND = 20  # the documented limit is 30
+WORKERS = 16
 PER_MARKET = 10  # credits per market per region; up to ten named books count as one region
 
 # At most ten each, so a call costs one region. Pinnacle, Circa, BetOnline and LowVig are the reference books.
@@ -112,14 +112,15 @@ def main_times(kickoffs: pd.Series, step: int = STEP_MINUTES) -> list[pd.Timesta
     return sorted(set(near) | set(k - pd.Timedelta(minutes=1)))
 
 
+def snapshot_job(pull: str, season: int, t: pd.Timestamp) -> Job:
+    """Every listed game's main lines as they stood at `t`."""
+    return Job(pull, season, stamp(t), "/odds", (
+        ("bookmakers", ",".join(books_for(season))), ("markets", ",".join(MAIN)), ("oddsFormat", "decimal"),
+        ("date", iso(t)), ("commenceTimeFrom", iso(t)), ("commenceTimeTo", iso(t + AHEAD))), PER_MARKET * len(MAIN))
+
+
 def main_jobs(games: pd.DataFrame, pull: str = "main", step: int = STEP_MINUTES) -> list[Job]:
-    out = []
-    for season, g in games.groupby("season"):
-        for t in main_times(g["kickoff"], step):
-            out.append(Job(pull, int(season), stamp(t), "/odds", (
-                ("bookmakers", ",".join(books_for(season))), ("markets", ",".join(MAIN)), ("oddsFormat", "decimal"),
-                ("date", iso(t)), ("commenceTimeFrom", iso(t)), ("commenceTimeTo", iso(t + AHEAD))), PER_MARKET * len(MAIN)))
-    return out
+    return [snapshot_job(pull, int(season), t) for season, g in games.groupby("season") for t in main_times(g["kickoff"], step)]
 
 
 def event_jobs(games: pd.DataFrame, ids: pd.DataFrame, pull: str, markets: tuple[str, ...], hours: tuple[float, ...]) -> list[Job]:
