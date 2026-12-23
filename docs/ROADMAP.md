@@ -625,7 +625,7 @@ Approved by Jack 2026-12-22. Worktree `MarketScope-ev`. Compare prices first and
 - [x] **MS-128 Which prop gaps are real** (Addendum AP, ADR-141): no model and no extra looks beat the plain rule, so it is frozen: +3.9% (+1.6 to +6.1) on 2023–24, worth +0.6% at Pinnacle's last price.
 - [ ] **MS-129 One combined model for game lines,** trained on 2020–22 and checked on 2023–24 at the real best price.
 - [ ] **MS-130 Kalshi, research only** (waits: the API's developer agreement and the fee schedule couldn't be read): does posting our own price profit after fees? Free public trade history; Jack decides what follows.
-- [ ] **MS-131 Reality check:** how long prop gaps last, from 5-minute paid history (no recorder needed), and a short live list Jack checks in the apps: still there, and the largest bet allowed.
+- [ ] **MS-131 Reality check:** how long prop gaps last, from 5-minute paid history (no recorder needed), and a short live list Jack checks in the apps: still there, and the largest bet allowed. First half done (`reports/gap-life.md`): 54% of new gaps are still there after 10 minutes, 26% after 30 and 11% after an hour; FanDuel's last longest.
 - [ ] **MS-132 Final test, after the last regular-season game:** the frozen props rule alone on 2025 and 2026; the rest in order, only if it passes.
 - [ ] **MS-133 A page to act on** if it passes; a boost finder either way.
 

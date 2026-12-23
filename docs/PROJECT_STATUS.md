@@ -22,9 +22,10 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 - **Paid data:** cap 7.0M credits in total; `lake.theoddsapi plan` lists what isn't bought yet. Credits reset 2027-01-01 (check the balance first). **Cancel before 2027-01-22.**
 - **MS-127 is done** (ADR-140): inconclusive; only touchdowns go to the final test.
 - **MS-128 is done** (ADR-141): the plain rule at six looks is frozen in `prop_rule.json`. Its true edge is probably 1–2%, so the final test may well end "not proven".
-- **Credits:** 150,000 left in December, kept as a reserve. 2026 is bought through the games played so far; rerun `fetch` for `main`, `props` and `extra` after each week.
+- **MS-131, first half done:** half of new prop gaps are still there after 10 minutes (20 games, 5-minute history). No recorder or paid GitHub key is needed.
+- **Credits:** about 92,000 left in December, kept as a reserve. 2026 is bought through the games played so far; rerun `fetch` for `main`, `props` and `extra` after each week.
 - **MS-130 (Kalshi) waits:** using its API means accepting a developer agreement that couldn't be read, and the fee schedule failed to load. Nothing was downloaded beyond a list of markets.
-- **Next:** MS-129, then MS-131.
+- **Next:** the boost finder (MS-133, useful whatever the test says), the short live list for Jack's app check (MS-131), then MS-129.
 
 **Phase 25: MarketScope on a phone (MS-123–125, ADR-135), started 2026-12-22.** Built in a cloud session on `claude/adoring-goldberg-abdsku`; it touches only `apps/web` and docs.
 
