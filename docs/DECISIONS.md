@@ -3364,3 +3364,31 @@ no-vig price for the same exact line. The second is labeled an estimate and alwa
 - Pinnacle's price must be in the newest snapshot and under an hour old, the value finder's rule; both use the same function, `pinnacleFair`.
 - **Boosted prices** on one named bet, props included, are typed in. The chance comes from the bet's two normal prices, never from the boosted one.
 - A minimum-odds field leaves out prices an offer doesn't allow. Parlays aren't valued: their legs' chances aren't independent.
+
+## ADR-143 — First-touchdown prices are a lead; 2+ touchdowns are not (MS-134) (2026-12-23)
+
+**Context.** Jack asked whether first-touchdown and 2+ touchdown prices can be beaten. Pinnacle prices the first touchdown for about six players a game and never prices 2+. In
+a six-game probe the best price looked like +9%, −19% or −41% depending only on how Pinnacle's margin was removed, so the fair price had to be tested first (Addendum AQ).
+
+**Result, 2023–24, each season scored with the other's fit** (`research/reports/touchdown-prices.md`).
+
+| Question                                  | First touchdown, built from Pinnacle's anytime price and total | 2+ touchdowns                   |
+| ----------------------------------------- | -------------------------------------------------------------- | ------------------------------- |
+| Touchdowns ÷ expected                     | 0.99 (0.96 to 1.02), usable                                    | 1.08 (0.93 to 1.23), not usable |
+| Bets worth 5% to 30% on Jack's five books | 1,456                                                          | 444                             |
+| Value at the last look                    | +8.9% (+8.2 to +9.7)                                           | +8.6%                           |
+| Profit per unit                           | +18.0% (−1.0 to +36.8)                                         | −0.6% (−32.5 to +32.3)          |
+
+**Checks run afterwards, exploratory:**
+
+- Pinnacle's own first-touchdown price at the last look, which doesn't choose the bets, values 890 of them at +12.8% (+11.4 to +14.2). That interval leaves out the
+  uncertainty in how Pinnacle's margin is removed, about ±7 points.
+- The estimate adds to the US books' own prices: weight 0.50 (0.03 to 1.04) beside theirs, on 9,404 players.
+- Prices the estimate calls bad lose about what it says: −49.5% where −44.5% was expected, and −25.4% where −22.0% was.
+- 62% to 70% of the prices were as good or better at the next look, 1 to 18 hours later.
+- **Against it:** the same bets at the second-best price are worth −1.2%, so the value sits in one book's outlying price. Ten games gave 217 of the 262 units won. Betting every listed player at the best price loses 22.4%.
+
+**Decision.** The first-touchdown rule is frozen in `touchdown_rule.json` (fitted on both seasons) and joins MS-132's list after the tests already there. 2+ is dropped. `live_props`
+now lists first touchdowns too, 11 credits a game. Nothing is claimed, and nothing goes on the betting pages before the sealed seasons are tested.
+
+**What it can't show.** Limits on these bets are usually low. Profit alone can't settle it: 1,400 bets leave about ±19% of uncertainty.

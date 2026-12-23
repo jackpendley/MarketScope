@@ -1,8 +1,9 @@
 """MS-134 first-touchdown and 2+ touchdown prices, 2023-24 (research/PREREGISTRATION.md Addendum AQ). Read-only.
 
     STUDY_DATABASE_URL=... .venv/bin/python -m marketscope_research.run_touchdown_prices --out reports/touchdown-prices.md
+    STUDY_DATABASE_URL=... .venv/bin/python -m marketscope_research.run_touchdown_prices --freeze
 
-Runs once. 2025 and 2026 are sealed. Analysis of historical prices, not betting advice; reports never carry prices.
+The study runs once. `--freeze` writes the first-touchdown rule, fitted on both seasons, to touchdown_rule.json, also once. 2025 and 2026 are sealed. Analysis of historical prices, not betting advice; reports never carry prices.
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ from .run_props_v2 import BOOKS, boot, pct
 from .run_small_markets import SEASONS, load, played
 
 REPO = Path(__file__).resolve().parents[3]
+RULE = Path(__file__).parent / "touchdown_rule.json"
 RECORD = api.root_dir() / "studies" / "touchdown-prices.json"
 ENOUGH = 100
 OTHER = (0.02, 0.10)
@@ -48,9 +50,9 @@ def totals(kickoff: pd.Series) -> pd.DataFrame:
                      ignore_index=True).rename(columns={"point": "total"})[["game_id", "h", "total"]].astype({"total": float})
 
 
-def estimates(q: pd.DataFrame, total: pd.DataFrame, actual: pd.DataFrame, per_point: pd.Series, train: int) -> tuple[dict[str, pd.DataFrame], dict]:
-    """Fair chances for every game, fitted on `train`'s last look only. Returns name -> game_id, h, who, p."""
-    here = lambda d: d[(d["h"] == td.LAST) & (d["game_id"].str[:4] == str(train))].merge(actual, on=["game_id", "who"])  # noqa: E731
+def estimates(q: pd.DataFrame, total: pd.DataFrame, actual: pd.DataFrame, per_point: float, train: tuple[int, ...]) -> tuple[dict[str, pd.DataFrame], dict]:
+    """Fair chances for every game, fitted on the last look of the seasons in `train` only. Returns name -> game_id, h, who, p."""
+    here = lambda d: d[(d["h"] == td.LAST) & d["game_id"].str[:4].isin([str(y) for y in train])].merge(actual, on=["game_id", "who"])  # noqa: E731
     fits: dict[str, float] = {}
     a, f = td.sharp(q, "any"), td.sharp(q, "first")
     x = here(a)
@@ -60,7 +62,7 @@ def estimates(q: pd.DataFrame, total: pd.DataFrame, actual: pd.DataFrame, per_po
     fits["direct"] = td.fit_share(x["raw"], x["margin"], x["first"])
     f["p"] = f["raw"] - fits["direct"] * f["margin"]
     s = a.merge(total, on=["game_id", "h"])
-    s["shape"] = td.first_shape(s["p"], s["total"] * per_point[train])
+    s["shape"] = td.first_shape(s["p"], s["total"] * per_point)
     x = here(s)
     fits["share"] = td.fit_scale(x["shape"], x["first"])
     s["p"] = fits["share"] * s["shape"]
@@ -79,7 +81,7 @@ def study(q: pd.DataFrame, total: pd.DataFrame, actual: pd.DataFrame, per_point:
     fair: dict[str, list] = {k: [] for k in NAMES}
     fits = {}
     for train, test in (SEASONS, SEASONS[::-1]):
-        got, fits[train] = estimates(q, total, actual, per_point, train)
+        got, fits[train] = estimates(q, total, actual, per_point[train], (train,))
         for k, d in got.items():
             fair[k].append(d[d["game_id"].str[:4] == str(test)][["game_id", "h", "who", "p"]])
     held = {k: pd.concat(v, ignore_index=True) for k, v in fair.items()}
@@ -156,9 +158,14 @@ def report(s: dict, commit: str, now: str) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--out", type=Path)
+    ap.add_argument("--freeze", action="store_true")
     args = ap.parse_args()
-    if RECORD.exists():
+    if args.freeze == bool(args.out):
+        ap.error("give --out or --freeze")
+    if args.freeze and RULE.exists():
+        ap.error("the rule is frozen (ADR-143)")
+    if args.out and RECORD.exists():
         ap.error("the study has already been run once (Addendum AQ)")
     with connect(os.environ["STUDY_DATABASE_URL"]) as conn:
         games, _ = load(conn)
@@ -167,7 +174,15 @@ def main() -> None:
     pbp = data.plays(SEASONS)
     points = (games["home_score"] + games["away_score"]).groupby(games["season"]).sum()
     scored = pbp[pbp["touchdown"] == 1].groupby(pbp["game_id"].str[:4].astype(int)).size()
-    s = study(q, totals(kickoff), td.outcomes(pbp, played()), scored / points)
+    actual = td.outcomes(pbp, played())
+    if args.freeze:
+        per_point = float(scored.sum() / points.sum())
+        _, fits = estimates(q, totals(kickoff), actual, per_point, SEASONS)
+        RULE.write_text(json.dumps({"margin_share": round(fits["any"], 4), "scale": round(fits["share"], 4), "touchdowns_per_point": round(per_point, 5), "looks": list(td.HOURS),
+                                    "books": list(sm.MINE), "least": td.LEAST, "most": td.MOST, "max_price": td.MAX_PRICE}, indent=2) + "\n")
+        print(RULE.read_text())
+        return
+    s = study(q, totals(kickoff), actual, scored / points)
     commit, _ = provenance.git_state(REPO)
     text = report(s, commit, datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"))
     args.out.write_text(text)

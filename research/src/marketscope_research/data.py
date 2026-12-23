@@ -1,4 +1,4 @@
-"""Read-only data access for studies. Never writes: the session is set read-only."""
+"""Read-only data access for studies. Never writes: every transaction begins read-only."""
 
 from __future__ import annotations
 
@@ -15,7 +15,9 @@ STUDY_FEEDS = [*FEED_TO_BOOK, "pinnacle"]
 
 def connect(dsn: str) -> psycopg.Connection:
     conn = psycopg.connect(dsn, connect_timeout=15, prepare_threshold=None)
-    conn.execute("SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY")
+    # Sent with each BEGIN. A session setting would miss the first transaction, and behind a transaction pooler it
+    # would stay on a server connection that other clients use next.
+    conn.read_only = True
     return conn
 
 

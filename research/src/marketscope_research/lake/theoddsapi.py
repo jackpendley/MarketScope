@@ -23,6 +23,7 @@ never logged and errors are redacted.
 from __future__ import annotations
 
 import argparse
+import fcntl
 import gzip
 import json
 import os
@@ -253,6 +254,16 @@ def fetch(jobs: list[Job], client, cap: int, root: Path | None = None, floor: in
           log: Callable[..., None] = print) -> dict:
     """Answer every job not yet in the ledger, within `cap` credits in total and leaving at least `floor`."""
     root = root or root_dir()
+    root.mkdir(parents=True, exist_ok=True)
+    with open(root / "ledger.lock", "w") as only:  # a second run would count the same spending and buy the same jobs
+        try:
+            fcntl.flock(only, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise HistoryError("another fetch is running") from None
+        return _fetch(jobs, client, cap, root, floor, workers, log)
+
+
+def _fetch(jobs: list[Job], client, cap: int, root: Path, floor: int, workers: int, log: Callable[..., None]) -> dict:
     ledger = Ledger(root / "ledger.jsonl", cap)
     for j in jobs:  # saved, but interrupted before it was recorded: paid for, so count it at its most
         if j.key not in ledger.done and raw_path(j, root).exists():
