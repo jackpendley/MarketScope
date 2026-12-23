@@ -1,6 +1,6 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-22, after ratings-v3 (ADR-126) and player value 2.0 (MS-106/107, ADR-127). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-127, with 113–119 free; ADR-104 was never used)._
+_Rewrite this file at the end of every session. Last updated: 2026-12-22, after linemen, absences and the matchup view (MS-113, MS-114, ratings-v4, ADR-129 to 132) and the phone layout (ADR-135). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-135, with 113–119 free; ADR-104 was never used)._
 
 ## Sessions and ownership (2026-12-21)
 
@@ -21,6 +21,26 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 - **Done:** the phone shell (MS-123), the daily pages (MS-124) and everything else (MS-125). Desktop is pixel-identical.
 - **Next:** Jack adds the site to his Home Screen, tests it and lists fixes. Research and Signals are still very long on a phone (about 30,000 px); paging them would change desktop too, so it waits for his feedback.
 - **For other sessions:** merge `main` before your next change in `apps/web`. A new or changed table needs a phone pattern (`app/phone.css`; ADR-135 says which). `e2e/mobile.spec.ts` fails if a page doesn't fit.
+
+**Phase 24: linemen, blockers and absences (MS-113, MS-114, ratings-v4), done 2026-12-22.** ADR-129 to 132; plan in `docs/PLAYER_VALUE.md` §8 and ROADMAP. No migration was needed.
+
+- **Big Data Bowl data** (ADR-129, amended): Kaggle withdrew the 2024 and 2025 editions, so MS-113 uses the 2023 edition (2021 PFF charting) and the 2027 edition (NGS charting of the 2023–25 rookies).
+  - Jack accepted both competitions' rules; the files are in `fixtures/bdb/local/` (gitignored).
+  - The Kaggle CLI is signed in through the browser (`kaggle auth login`).
+- **MS-113 player value 3.0 failed** (ADR-130; Amendments A and B registered before use):
+  - team reconstruction ties (Δ MSE +0.00002, rule ≤ 0) and the panel ties;
+  - OL stability (0.28 vs 0.33) and held-out charted protection (0.13 vs 0.28) fail.
+  - Linemen do differ (charted reliability 0.65), but play data can't place it on the right lineman. **The site keeps MS-106.**
+- **MS-114 absences** (ADR-131):
+  - half of games have at least 1 point of missing value;
+  - the market moves about ⅓ point per point of value after the open (a lower bound, untimed openers);
+  - v1.2's residual falls 0.38 per point (detectable).
+  - `ratings.value_history` writes the shared point-in-time player-value history (local; the props work can read it).
+- **ratings-v4 failed gate 1** (ADR-132): 2026 +0.030 MAE against v3. The value term (−0.26, SE 0.42) adds little beyond v3's memory terms. A published null.
+- **Matchup "if he plays / if he's out"** (#208): the shown estimate restated with one absence at zero or full, with win and cover chances from the version's own margin distribution. Regenerate `apps/web/lib/generated/margin-distributions.json` with `python -m marketscope_football.ratings.margin_dist` if a version's params change; a test checks it.
+- **Open leads:**
+  - a timed version of MS-114's market price on the paid history or the 2026 lake;
+  - paid lineman charting (PFF or SIS) is the only route left for individual linemen, and needs Jack's decision.
 
 **Phase 24: remove the limits (MS-115–122), started 2026-12-22.** Worktree `MarketScope-ev`; numbers from ADR-133, Addendum AK and migration 0036 (the player-value session has MS-113/114, ADR-129 to 132 and migration 0035).
 
