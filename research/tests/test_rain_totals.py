@@ -33,6 +33,12 @@ def test_rain_uses_only_the_named_run_and_the_periods_over_the_game():
     assert pd.isna(none["wet"]) and pd.isna(none["windy"])
 
 
+def test_the_archives_999_is_missing_not_certain_rain():
+    m = pd.DataFrame({"runtime": [T("2015-12-19T12:00Z")], "ftime": [T("2015-12-21T00:00Z")], "tmp": [40], "wsp": [999], "p06": [999], "station": ["KBUF"]})
+    f = rt.flags(rt.forecast(one("2015-12-20T20:00Z"), m, "day")).iloc[0]
+    assert pd.isna(f["wet"]) and pd.isna(f["windy"])
+
+
 def test_under_pays_the_price_and_pushes():
     s = pd.Series
     assert np.allclose(rt.under(s([40, 41, 50, 40]), s([41, 41, 41, 41]), s([-120, -110, 100, np.nan])), [100 / 120, 0, -1, 100 / 110])

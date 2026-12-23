@@ -2546,3 +2546,6 @@ how far the total moves from the day before to the close; teams' passing and rec
 
 **What follows.** A pass: the rule is frozen, and paper positions start with the next game it fits, at real prices on Jack's books. It is shown on the owner's page as supported on history and not yet confirmed. The forward record is read after 40 and 80 bets. A miss: no rule, and wind stays closed.
 AV-2 is withdrawn either way, because its games come after this test's.
+
+**Amendment 1 (2026-12-23, before any forecast was joined to a score).** The archive writes some missing values as 99 or 999. A chance of rain outside 0–100, a temperature outside −60 to 130°F or a wind above 80 knots is missing. A second copy of the same archive exists for 2008–26, built by the public hike2vec project
+with its own definitions (rain chances over the game combined, the newest run at least 24 hours old). Its results are read after AW-1 and AW-2 and reported beside them as a cross-check of our data handling.

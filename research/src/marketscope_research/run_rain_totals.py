@@ -26,6 +26,7 @@ RAIN, WARM, WINDY, RECENT = 50.0, 35.0, 10.0, 2018
 KNOTS = 1.15078
 HOUR = pd.Timedelta(hours=1)
 NO_PRICE = -110
+POSSIBLE = {"p06": (0, 100), "tmp": (-60, 130), "wsp": (0, 80)}  # the archive writes some missing values as 99 or 999
 
 
 # --- the forecast -----------------------------------------------------------------------------------------------------
@@ -34,6 +35,7 @@ def forecast(g: pd.DataFrame, m: pd.DataFrame, lead: str) -> pd.DataFrame:
     """Adds `rain` (highest 6-hour chance over the game), `temp` and `wind_mph`, from the one run Addendum AW names.
     A 6-hour chance stamped t covers the six hours before t."""
     g = g.assign(run=mos.run_time(g["kickoff"], lead))
+    m = m.assign(**{c: pd.to_numeric(m[c], errors="coerce").where(lambda x, a=a, b=b: x.between(a, b)) for c, (a, b) in POSSIBLE.items()})
     j = g[["game_id", "station", "run", "kickoff"]].merge(m, left_on=["station", "run"], right_on=["station", "runtime"])
     after = j["ftime"] - j["kickoff"]
     overlap = np.minimum(after, 3 * HOUR) - np.maximum(after - 6 * HOUR, pd.Timedelta(0))
