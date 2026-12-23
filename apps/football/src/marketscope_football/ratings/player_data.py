@@ -318,15 +318,28 @@ def pbp_direction(seasons: list[int], refresh: bool | set[int] = False) -> pd.Da
     return per_season("pbp_direction", seasons, fetch, refresh)
 
 
+def special_teams(seasons: list[int], refresh: bool | set[int] = False) -> pd.DataFrame:
+    """Per kicking play (field goal, extra point, punt, kickoff; full nflverse play-by-play): game_id, play_id,
+    play_type, kick_distance, the kicker, punter and returner ids. No EPA: the runner joins it from the pinned
+    play-by-play the ratings read (ADR-122)."""
+    cols = ["play_type", "kick_distance", "field_goal_result", "extra_point_result", "kicker_player_id",
+            "punter_player_id", "kickoff_returner_player_id", "punt_returner_player_id"]
+
+    def fetch(s):
+        d = nfl.load_pbp([s]).filter(pl.col("play_type").is_in(["field_goal", "extra_point", "punt", "kickoff"]))
+        return d.select("game_id", "play_id", *[c for c in cols if c in d.columns]).to_pandas()
+    return per_season("special_teams", seasons, fetch, refresh)
+
+
 # NFL Big Data Bowl (Kaggle; ADR-129): Jack's local download, never committed or republished. Non-commercial use only;
 # values derived from it are marked in data_licenses.NONCOMMERCIAL_DERIVED.
 BDB_DIR = Path(__file__).resolve().parents[5] / "fixtures" / "bdb" / "local"
-BDB_2021_COLUMNS = ["gameId", "playId", "nflId", "pff_role", "pff_positionLinedUp", "pff_hitAllowed",
-                    "pff_hurryAllowed", "pff_sackAllowed", "pff_beatenByDefender", "pff_nflIdBlockedPlayer",
-                    "pff_blockType"]
-BDB_2022_COLUMNS = ["gameId", "playId", "nflId", "wasRunningRoute", "routeRan", "pressureAllowedAsBlocker",
-                    "timeToPressureAllowedAsBlocker", "blockedPlayerNFLId1", "blockedPlayerNFLId2",
-                    "blockedPlayerNFLId3", "pff_defensiveCoverageAssignment",
+BDB_2021_COLUMNS = ["gameId", "playId", "nflId", "pff_role", "pff_positionLinedUp", "pff_hit", "pff_hurry",
+                    "pff_sack", "pff_hitAllowed", "pff_hurryAllowed", "pff_sackAllowed", "pff_beatenByDefender",
+                    "pff_nflIdBlockedPlayer", "pff_blockType"]
+BDB_2022_COLUMNS = ["gameId", "playId", "nflId", "wasRunningRoute", "routeRan", "causedPressure",
+                    "pressureAllowedAsBlocker", "timeToPressureAllowedAsBlocker", "blockedPlayerNFLId1",
+                    "blockedPlayerNFLId2", "blockedPlayerNFLId3", "pff_defensiveCoverageAssignment",
                     "pff_primaryDefensiveCoverageMatchupNflId"]
 
 
@@ -377,3 +390,35 @@ def bdb_2022_player_play() -> pd.DataFrame:
     return _bdb_frame("2025", 2022, "player_play.csv", BDB_2022_COLUMNS,
                       {"nflId": "player", "blockedPlayerNFLId1": "blocked_1", "blockedPlayerNFLId2": "blocked_2",
                        "blockedPlayerNFLId3": "blocked_3", "pff_primaryDefensiveCoverageMatchupNflId": "matchup"})
+
+
+def bdb_2027_player_play() -> pd.DataFrame:
+    """BDB 2027 edition (MS-113 Amendment A; the 2023-25 rookie cohort, every snap, regular season): NGS per
+    player-play with game_id (nflverse), season, play_id and player (gsis): alignment, route run, pressure and sack
+    allowed, pass rushers met."""
+    from .design_ms113a import BDB_2027_COLUMNS
+
+    g = pd.read_csv(_bdb_file("2027", "games.csv"))
+    g = g[g["season_type"] == "REG"]
+    keys = zip(g["season"], g["week"], g["visitor_team_abbr"], g["home_team_abbr"])
+    games = pd.DataFrame({"bdb_game": g["game_id"], "season": g["season"],
+                          "game_id": [f"{int(s)}_{int(w):02d}_{_fr(a)}_{_fr(h)}" for s, w, a, h in keys]})
+    d = pd.read_csv(_bdb_file("2027", "player_play.csv"), low_memory=False)
+    missing = [c for c in BDB_2027_COLUMNS if c not in d.columns]
+    if missing:
+        raise ValueError(f"BDB 2027 player_play.csv lacks {missing}: check the edition's data dictionary")
+    players = nfl.load_players().select("nfl_id", "gsis_id").drop_nulls().to_pandas()
+    gsis = players.assign(nfl_id=pd.to_numeric(players["nfl_id"], errors="coerce")).dropna() \
+        .drop_duplicates("nfl_id").set_index("nfl_id")["gsis_id"]
+    d = d[list(BDB_2027_COLUMNS)].rename(columns={"game_id": "bdb_game"}).merge(games, on="bdb_game", how="inner")
+    d["player"] = pd.to_numeric(d["nfl_id"], errors="coerce").map(gsis)
+    return d.drop(columns=["bdb_game", "nfl_id"])
+
+
+def bdb_2027_cohort() -> set[str]:
+    """The 2027 edition's rookie cohort (players.csv) as gsis ids (Amendment B1 labels only these players)."""
+    ids = pd.read_csv(_bdb_file("2027", "players.csv"))["nfl_id"]
+    players = nfl.load_players().select("nfl_id", "gsis_id").drop_nulls().to_pandas()
+    gsis = players.assign(nfl_id=pd.to_numeric(players["nfl_id"], errors="coerce")).dropna() \
+        .drop_duplicates("nfl_id").set_index("nfl_id")["gsis_id"]
+    return set(pd.to_numeric(ids, errors="coerce").map(gsis).dropna())

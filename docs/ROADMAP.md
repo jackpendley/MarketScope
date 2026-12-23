@@ -566,11 +566,11 @@ Jack's request (2026-12-22):
 
 He chose to use the Big Data Bowl's charted data in the model (ADR-129).
 
-- [ ] **Data** (ADR-129): depth-chart slots, run direction, Big Data Bowl loaders, Pro Bowl panel; the non-commercial license class.
-- [ ] **MS-113 Player value 3.0:**
+- [x] **Data** (ADR-129, #193): depth-chart slots, run direction, Big Data Bowl loaders, Pro Bowl panel; the non-commercial license class.
+- [x] **MS-113 Player value 3.0** (ADR-130): fails team reconstruction (a tie) and both line rules, so the site keeps MS-106. Linemen do differ (charted reliability 0.65), but play data can't place it on the right lineman.
   - What it adds: directional run blocking, charted pass protection, line unit values and their allocation, the tight-end route/block split, special teams, κ chosen on next-season prediction, pressure-flag rescaling, value intervals.
   - Rules: team reconstruction, the All-Pro + Pro Bowl panel, OL stability, held-out charted protection.
-- [ ] **MS-113 Site:** line unit values on team pages, intervals, the TE split; migration 0035.
+- [ ] ~~**MS-113 Site:** line unit values on team pages, intervals, the TE split~~. Not needed: MS-113 isn't published (ADR-130).
 - [ ] **MS-114 Absences:** exposure and power, market-implied player value (open→close moves on injury news, 2016–26), and a point-in-time value history shared with the props work.
 - [ ] **ratings-v4:** v3 with a structural absence term from player values (weight centered on −1) and the line's unit continuity; gate 1, then the forward test.
 - [ ] **Matchup "if he plays / if he's out":** win and cover probability from the shown version's own term, beside the player value and the market's typical move.

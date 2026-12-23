@@ -139,12 +139,13 @@ def fit(dz: Design, y: np.ndarray, lams: dict, mu: np.ndarray | None = None) -> 
 
 
 def cv_penalties(dz: Design, y: np.ndarray, folds: int = CV_FOLDS, passes: int = CV_PASSES,
-                 grid: tuple = LAMBDAS, seed: int = SEED) -> tuple[dict, dict]:
+                 grid: tuple = LAMBDAS, seed: int = SEED, order: list[str] | None = None) -> tuple[dict, dict]:
     """Coordinate search for one lambda per class: start every class at START_LAMBDA, visit classes in
-    class_order, set each to the grid value (units: grid + UNIT_OFF) with the lowest out-of-fold squared error given
-    the others, `passes` passes. Folds are grouped by game. Returns (class -> lambda, class -> {lambda: mse})."""
+    class_order (or `order`, for designs with extra classes), set each to the grid value (units: grid + UNIT_OFF)
+    with the lowest out-of-fold squared error given the others, `passes` passes. Folds are grouped by game. Returns
+    (class -> lambda, class -> {lambda: mse})."""
     present = set(dz.classes)
-    order = [c for c in class_order(dz.model) if c in present]
+    order = [c for c in (order or class_order(dz.model)) if c in present]
     games = np.unique(dz.games)
     rng = np.random.default_rng(seed)
     fold_of = dict(zip(games, rng.integers(0, folds, len(games))))
@@ -188,14 +189,15 @@ def pressure_cost(d: pd.DataFrame) -> float:
     return float(-beta[0])
 
 
-def coefficient_values(dz: Design, beta: np.ndarray, cost: float) -> pd.DataFrame:
+def coefficient_values(dz: Design, beta: np.ndarray, cost: float, keep_units: bool = False) -> pd.DataFrame:
     """One row per penalized player column: kind, player, class, coefficient, and value per exposure in points
-    (positive = good for the player's side). Unit columns are dropped."""
+    (positive = good for the player's side). Unit columns are dropped unless keep_units (MS-113 G1; their "player"
+    is "season:team" and a defense unit's value is from the defense's side)."""
     kinds = np.array([k for k, _ in dz.keys])
     ids = np.array([i for _, i in dz.keys])
     b = beta[: dz.n_cols]
-    keep = ~np.isin(kinds, ["uoff", "udef"])
-    sign = np.where(kinds == "def", -1.0, 1.0)
+    keep = np.ones(len(kinds), bool) if keep_units else ~np.isin(kinds, ["uoff", "udef"])
+    sign = np.where(np.isin(kinds, ["def", "udef"]), -1.0, 1.0)
     if dz.model == "PR":  # b is pressure probability; offense: -b x cost, defense: +b x cost
         val = -sign * b * cost
     else:  # b is EPA for the offense

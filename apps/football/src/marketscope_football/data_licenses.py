@@ -7,11 +7,11 @@
 - share-alike: FTN charting and FTN-sourced participation (CC-BY-SA 4.0). Since ADR-088 they may feed models
   and the site, attributed "FTN Data via nflverse"; values derived from them are published under CC-BY-SA;
   raw tables are never republished.
-- noncommercial: NFL Big Data Bowl data (Kaggle; competition rules allow non-commercial and academic use; 2024's
-  data is CC BY-NC 4.0). Since ADR-129 (Jack, 2026-12-22) it may feed models and values shown on the site while
-  the site stays non-commercial, attributed "NFL Big Data Bowl (NGS tracking, PFF charting) via Kaggle". Raw files
-  stay in Jack's local download and are never committed or republished. Every feature derived from it is listed
-  in NONCOMMERCIAL_DERIVED, so it can be removed if the site ever earns money.
+- noncommercial: NFL Big Data Bowl data (Kaggle; competition rules allow non-commercial and academic use; the
+  2024 and 2027 data is CC BY-NC 4.0). Since ADR-129 (Jack, 2026-12-22) it may feed models and values shown on the
+  site while the site stays non-commercial, attributed "NFL Big Data Bowl (NGS tracking, PFF charting) via Kaggle".
+  Raw files stay in Jack's local download and are never committed or republished. Every feature derived from it is
+  listed in NONCOMMERCIAL_DERIVED, so it can be removed if the site ever earns money.
 - research-only: never in the product or the database: hand-copied article tables (ESPN win rates).
 
 A test checks that every player_data loader is registered and that no product module calls a
@@ -49,11 +49,21 @@ LOADERS = {
     # MS-113
     "depth_slots": CC_BY,
     "pbp_direction": CC_BY,
+    "special_teams": CC_BY,
     "bdb_2021_blocking": NONCOMMERCIAL,
-    "bdb_2022_player_play": NONCOMMERCIAL,
+    "bdb_2022_player_play": NONCOMMERCIAL,  # withdrawn from Kaggle; unused since MS-113 Amendment A
+    "bdb_2027_player_play": NONCOMMERCIAL,
+    "bdb_2027_cohort": NONCOMMERCIAL,
 }
 
-# Features and values derived from NONCOMMERCIAL loaders (filled by MS-113's code; each name is a feature column).
-NONCOMMERCIAL_DERIVED: tuple[str, ...] = ()
+# Features and values derived from NONCOMMERCIAL loaders (MS-113, ratings/ms113.py). Anything computed from one of
+# these carries the class: every MS-113 player value (via the charted prior and the PR:off:OL penalty) and the line
+# units' protection share. MS-106 values (the site's) use none of them.
+NONCOMMERCIAL_DERIVED: tuple[str, ...] = (
+    "charted_block_prior",  # F3: predicted pressure-allowed rate minus the group mean, prior of PR offense columns
+    "pr_off_ol_eb_penalty",  # F2: the PR:off:OL penalty from the charted rates' split-half reliability
+    "te_route_rate",  # H2: predicted TE route rate (r_hat), splits TE value and scales the TE prior
+    "line_share_protection",  # G2: share of charted pressures charged to linemen (line allocation)
+)
 
 RESEARCH_ONLY_CALLS: tuple[str, ...] = ()  # FTN loaders moved to share-alike (ADR-088); none left in code
