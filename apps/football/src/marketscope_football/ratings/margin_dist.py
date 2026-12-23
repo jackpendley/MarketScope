@@ -5,8 +5,10 @@ expected margin into win, cover and push probabilities."""
 
 from __future__ import annotations
 
+import json
 import math
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 from scipy.optimize import minimize
@@ -68,3 +70,28 @@ def fit_scale(shape: MarginDistribution, m: np.ndarray, k: np.ndarray) -> Margin
     res = minimize(lambda z: _nll(MarginDistribution(math.exp(z[0]), shape.weights), m, k),
                    np.array([math.log(shape.scale)]), method="L-BFGS-B")
     return MarginDistribution(float(math.exp(res.x[0])), list(shape.weights))
+
+
+# ---------- the site's copy (MS-114 C6, ADR-132) ----------
+
+WEB_FILE = Path(__file__).resolve().parents[5] / "apps" / "web" / "lib" / "generated" / "margin-distributions.json"
+
+
+def web_document() -> dict:
+    """Each frozen version's adopted margin distribution, for the matchup "if he plays / if he's out" view: the
+    site turns a shifted expected margin into win and cover probabilities with the version's own distribution."""
+    from .version import V1, V1_1, V1_2, V3
+
+    out = {}
+    for spec in (V1, V1_1, V1_2, V3):
+        md = json.loads(spec.params_path.read_text())["model"]["margin_dist"]
+        if md.get("adopted"):
+            out[spec.version] = {"scale": md["scale"], "weights": md["weights"]}
+    return {"source": "apps/football ratings params (margin_dist); regenerate with `python -m "
+                      "marketscope_football.ratings.margin_dist`", "keyMax": KEY_MAX, "support": MARGIN_SUPPORT,
+            "versions": out}
+
+
+if __name__ == "__main__":
+    WEB_FILE.write_text(json.dumps(web_document(), indent=2) + "\n")
+    print(f"wrote {WEB_FILE}")

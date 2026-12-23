@@ -7,6 +7,7 @@ import {
   matchupForGame,
   ratingVersion,
   teamNews,
+  teamPlayerValues,
   type AvailabilityRow,
   type Matchup,
   type NewsRow,
@@ -18,19 +19,24 @@ import {
   espnFor,
   espnText,
   newsSince,
+  playsOrOut,
   qbChangeText,
   returnText,
+  scenarioText,
   shareText,
   sleeperQb1,
   statusText,
   teamAvailability,
   unitLabel,
+  valueBesideText,
   valueText,
   type TeamAvailability,
 } from "@/lib/injuries-view";
+import { marginDist } from "@/lib/margin-dist";
 import { favoriteText } from "@/lib/model-view";
 import { isSyntheticVersion, signed, weekLabel } from "@/lib/ratings-view";
 import { isConnectionError } from "@/lib/server/api";
+import { loadConsensus } from "@/lib/server/games";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
 import { formatKickoff, formatTimestamp } from "@/lib/time";
 
@@ -41,16 +47,24 @@ export async function generateMetadata(
   return { title: `Injuries · ${gameId.replaceAll("_", " ")}` };
 }
 
+type Restate = Omit<Parameters<typeof playsOrOut>[1], "dist"> & {
+  dist: ReturnType<typeof marginDist>;
+};
+
 function TeamSignificant({
   t,
   name,
   news,
   expectedQb,
+  restate,
+  values,
 }: {
   t: TeamAvailability;
   name: string;
   news: NewsRow[];
   expectedQb: AvailabilityRow | null;
+  restate: Restate | null;
+  values: Map<string, number>;
 }) {
   const qb = qbChangeText(t);
   const depth = sleeperQb1(news, t.team);
@@ -93,6 +107,7 @@ function TeamSignificant({
               {espnFor(news, r) && (
                 <p className="text-xs text-subtle">{espnText(espnFor(news, r)!)}</p>
               )}
+              <IfPlays r={r} restate={restate} value={values.get(r.playerId) ?? null} />
             </li>
           ))}
         </ul>
@@ -106,6 +121,35 @@ function TeamSignificant({
         {t.team}&apos;s margin.
       </p>
     </section>
+  );
+}
+
+/** "If he plays / if he's out" under one absence (ADR-132), with his player value beside it. */
+function IfPlays({
+  r,
+  restate,
+  value,
+}: {
+  r: AvailabilityRow;
+  restate: Restate | null;
+  value: number | null;
+}) {
+  const s = restate ? playsOrOut(r, restate) : null;
+  const beside = valueBesideText(value);
+  if (!s && !beside) return null;
+  return (
+    <div className="text-xs text-muted" data-testid="if-plays">
+      {s && (
+        <p>
+          <span className="text-fg">If he plays:</span> {r.team}{" "}
+          {scenarioText(s.plays, s.teamSpread)}
+          {" · "}
+          <span className="text-fg">if he&apos;s out:</span> {scenarioText(s.out, s.teamSpread)}{" "}
+          <span className="text-subtle">(model estimate)</span>
+        </p>
+      )}
+      {beside && <p className="text-subtle">{beside}.</p>}
+    </div>
   );
 }
 
@@ -231,7 +275,14 @@ export default async function InjuriesPage(props: PageProps<"/matchups/[gameId]/
   await connection();
   const { gameId } = await props.params;
 
-  let data: { m: Matchup; rows: AvailabilityRow[]; version: string; news: NewsRow[] } | null;
+  let data: {
+    m: Matchup;
+    rows: AvailabilityRow[];
+    version: string;
+    news: NewsRow[];
+    homeSpread: number | null;
+    values: Map<string, number>;
+  } | null;
   try {
     const db = getDb();
     const shown = await ratingVersion(db);
@@ -239,18 +290,33 @@ export default async function InjuriesPage(props: PageProps<"/matchups/[gameId]/
     if (!m) notFound();
     // The breakdown behind the estimate the matchup shows (an older version may stand in, ADR-077).
     const version = m.estimate?.version ?? shown!;
-    const [rows, news] = await Promise.all([
+    const upcoming = m.homeFinal === null && m.eventId !== null;
+    const [rows, news, consensus, homeValues, awayValues] = await Promise.all([
       gameAvailability(db, { gameId, version }),
       teamNews(db, [m.awayTeam, m.homeTeam]),
+      upcoming ? loadConsensus(db, [m.eventId!]) : Promise.resolve(new Map()),
+      teamPlayerValues(db, { team: m.homeTeam, season: m.season, kind: "current" }),
+      teamPlayerValues(db, { team: m.awayTeam, season: m.season, kind: "current" }),
     ]);
-    data = { m, version, rows, news };
+    const homeSpread = upcoming ? (consensus.get(m.eventId!)?.homePoint ?? null) : null;
+    const values = new Map([...homeValues, ...awayValues].map((v) => [v.gsisId, v.pointsPerGame]));
+    data = { m, version, rows, news, homeSpread, values };
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
       return <DataUnavailable />;
     throw err;
   }
 
-  const { m, rows, version, news } = data;
+  const { m, rows, version, news, homeSpread, values } = data;
+  const restate: Restate | null = m.estimate
+    ? {
+        homeTeam: m.homeTeam,
+        expectedMargin: m.estimate.expectedMargin,
+        pHome: m.estimate.pHome,
+        dist: marginDist(m.estimate.version),
+        homeSpread,
+      }
+    : null;
   const expected = (team: string) =>
     rows.find((r) => r.team === team && r.qbRole === "expected") ?? null;
   const predictedAt = rows[0]?.predictedAt;
@@ -310,8 +376,12 @@ export default async function InjuriesPage(props: PageProps<"/matchups/[gameId]/
             snaps). &ldquo;In this estimate&rdquo; is his term in the model estimate, in points of
             his own team&apos;s margin. The model stops counting an absence after three games, when
             the team&apos;s ratings have mostly learned it; testing found counting longer helps only
-            a little (ADR-080). ESPN and Sleeper notes are shown, attributed, and not used by the
-            estimate.
+            a little (ADR-080). Under an absence the estimate counts, &ldquo;if he plays / if
+            he&apos;s out&rdquo; restates the same model estimate with his term at zero or at full,
+            as win and cover chances against the current consensus spread (ADR-132). His player
+            value is shown beside it, separate from the estimate, with how far news like this has
+            moved the line after the opener (MS-114). ESPN and Sleeper notes are shown, attributed,
+            and not used by the estimate.
           </PhoneIntro>
 
           <section className="space-y-3" aria-labelledby="significant">
@@ -324,12 +394,16 @@ export default async function InjuriesPage(props: PageProps<"/matchups/[gameId]/
                 name={m.awayName}
                 news={news}
                 expectedQb={expected(m.awayTeam)}
+                restate={restate}
+                values={values}
               />
               <TeamSignificant
                 t={home}
                 name={m.homeName}
                 news={news}
                 expectedQb={expected(m.homeTeam)}
+                restate={restate}
+                values={values}
               />
             </div>
             <p className="text-sm text-muted">

@@ -6,13 +6,17 @@ import {
   espnFor,
   espnText,
   newsSince,
+  playsOrOut,
   qbChangeText,
   returnText,
+  scenarioText,
   sleeperQb1,
   statusText,
   teamAvailability,
+  valueBesideText,
   valueText,
 } from "./injuries-view";
+import { marginDist, pHome } from "./margin-dist";
 
 const row = (over: Partial<AvailabilityRow>): AvailabilityRow => ({
   team: "MIA",
@@ -196,5 +200,56 @@ describe("injuries view", () => {
     expect(t.qbExpected).toBeNull();
     expect(t.qbPoints).toBe(0.3);
     expect(qbChangeText(t)).toBeNull();
+  });
+});
+
+describe("if he plays / if he's out (ADR-132)", () => {
+  const dist = marginDist("ratings-v1.1")!;
+  // LA at home, favored by 3; Puka questionable (half a chance to miss) costs LA 0.6 pts in the estimate
+  const puka = row({
+    team: "LA",
+    playerName: "Puka Nacua",
+    unit: "skill",
+    pMiss: 0.5,
+    impact: -0.6,
+    inModel: true,
+  });
+  const base = { homeTeam: "LA", expectedMargin: 3, pHome: pHome(dist, 3), dist, homeSpread: -3.5 };
+
+  it("restates the estimate with his term at zero and at full", () => {
+    const s = playsOrOut(puka, base)!;
+    expect(s.plays.margin).toBeCloseTo(3.6, 6); // his −0.6 removed
+    expect(s.out.margin).toBeCloseTo(2.4, 6); // his full term is −0.6 / 0.5 = −1.2
+    expect(s.plays.win).toBeGreaterThan(s.out.win);
+    expect(s.teamSpread).toBe(-3.5);
+    expect(s.plays.cover! + s.plays.push!).toBeLessThanOrEqual(1);
+  });
+
+  it("works from the away side", () => {
+    const away = row({ ...puka, team: "SF" });
+    const s = playsOrOut(away, base)!;
+    // SF's term is in SF's margin: with him SF's margin is −3 + 0.6 = −2.4; without −3.6
+    expect(s.plays.margin).toBeCloseTo(-2.4, 6);
+    expect(s.out.margin).toBeCloseTo(-3.6, 6);
+    expect(s.teamSpread).toBe(3.5);
+    expect(s.plays.win).toBeCloseTo(1 - pHome(dist, 2.4), 6);
+  });
+
+  it("only restates what the estimate's own math supports", () => {
+    expect(playsOrOut(row({ ...puka, inModel: false }), base)).toBeNull();
+    expect(playsOrOut(row({ ...puka, pMiss: 0 }), base)).toBeNull();
+    expect(playsOrOut(row({ ...puka, qbRole: "expected" }), base)).toBeNull();
+    expect(playsOrOut(puka, { ...base, dist: null })).toBeNull();
+    expect(playsOrOut(puka, { ...base, pHome: 0.9 })).toBeNull(); // not the estimate's distribution
+  });
+
+  it("writes the scenario and the value beside it", () => {
+    const s = playsOrOut(puka, base)!;
+    expect(scenarioText(s.plays, s.teamSpread)).toMatch(/^\d+% to win, \d+% to cover -3\.5$/);
+    expect(scenarioText(playsOrOut(puka, { ...base, homeSpread: null })!.plays, null)).toMatch(
+      /^\d+% to win$/,
+    );
+    expect(valueBesideText(4.3)).toContain("about 1.4 pts after the opener");
+    expect(valueBesideText(null)).toBeNull();
   });
 });
