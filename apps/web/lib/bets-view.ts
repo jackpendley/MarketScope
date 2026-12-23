@@ -1,7 +1,17 @@
 // The owner's bet log (MS-093, ADR-109). Pure: parsing, grading and totals, no I/O.
 
-import type { NewUserBet, UserBetRow } from "@marketscope/db";
-import { decimalAfterFees, MY_BOOK_OPTIONS } from "@marketscope/shared";
+import type { LastPinnacleRow, NewUserBet, PropResult, UserBetRow } from "@marketscope/db";
+import {
+  americanToImpliedProbability,
+  convertLine,
+  decimalAfterFees,
+  devig,
+  GOOD_PRICE,
+  isScorerProp,
+  MY_BOOK_OPTIONS,
+  propStat,
+  valueAt,
+} from "@marketscope/shared";
 import { STRATEGIES } from "./portfolio-view";
 
 /** Market and side in one choice, so an impossible pair can't be picked. */
@@ -12,12 +22,17 @@ export const BET_TYPES = [
   { value: "moneyline:home", label: "Moneyline: home team" },
   { value: "total:over", label: "Total: over" },
   { value: "total:under", label: "Total: under" },
+  { value: "prop:over", label: "Player prop: over" },
+  { value: "prop:under", label: "Player prop: under" },
+  { value: "prop:yes", label: "Player prop: touchdown scorer" },
 ] as const;
 
 export const BET_ERRORS = {
   game: "Choose a game from the list.",
   type: "Choose what you bet on.",
-  line: "Spreads and totals need a line in half points, such as -3.5 or 44.",
+  line: "Spreads, totals and props need a line in half points, such as -3.5 or 44.",
+  player: "Props need the player's name.",
+  stat: "Choose what the prop counts. A touchdown scorer needs a touchdown choice, and an over or under doesn't.",
   price: "Enter American odds of +100 or longer, or -100 or shorter.",
   book: "Choose a book.",
   stake: "Enter a stake above zero, in dollars.",
@@ -41,12 +56,20 @@ export function parseBetForm(form: FormData): { bet: NewUserBet } | { error: Bet
   if (!type) return { error: "type" };
   const [market, side] = type.value.split(":") as [NewUserBet["market"], NewUserBet["side"]];
 
-  const line = market === "moneyline" ? null : number(form, "line");
-  if (market !== "moneyline") {
-    const limit = market === "total" ? 100 : 60;
+  const isProp = market === "prop";
+  const player = isProp ? String(form.get("player") ?? "").trim() : null;
+  const stat = isProp ? (propStat(String(form.get("stat") ?? ""))?.id ?? null) : null;
+  if (isProp) {
+    if (!player || player.length > 60 || !/\p{L}/u.test(player)) return { error: "player" };
+    if (!stat || isScorerProp(stat) !== (side === "yes")) return { error: "stat" };
+  }
+  const hasLine = market !== "moneyline" && side !== "yes";
+  const line = hasLine ? number(form, "line") : null;
+  if (hasLine) {
+    const limit = isProp ? 700 : market === "total" ? 100 : 60;
     if (line === null || !Number.isInteger(line * 2) || Math.abs(line) > limit)
       return { error: "line" };
-    if (market === "total" && line <= 0) return { error: "line" };
+    if (market !== "spread" && line <= 0) return { error: "line" };
   }
   const price = number(form, "price");
   if (price === null || !Number.isInteger(price) || Math.abs(price) < 100 || Math.abs(price) > 1e5)
@@ -68,21 +91,54 @@ export function parseBetForm(form: FormData): { bet: NewUserBet } | { error: Bet
       stake: cents / 100,
       bonusBet: form.get("bonus") === "on",
       strategy: STRATEGIES.find((s) => s.id === form.get("strategy"))?.id ?? null,
+      player,
+      stat,
     },
   };
 }
 
+export const PROP_RESULTS = ["win", "loss", "push", "void"] as const satisfies PropResult[];
+
 export interface GradedBet extends UserBetRow {
-  result: "win" | "loss" | "push" | null;
+  /** Void: the player didn't play and the stake came back. */
+  result: PropResult | null;
   /** Dollars won or lost after exchange fees; null while open. */
   profit: number | null;
-  /** Points better than the closing line; null for moneylines, open bets and unknown closes. */
+  /**
+   * How much better the line taken was than the closing one: points on spreads and totals against the
+   * nflverse close, or the stat's own units on props against Pinnacle's last line. Null without a line.
+   */
   clv: number | null;
+  /** Expected profit per dollar at Pinnacle's last price before kickoff, or null if we didn't see one. */
+  closeValue: number | null;
 }
 
-export function gradeBet(b: UserBetRow): GradedBet {
-  if (b.homeScore === null || b.awayScore === null)
-    return { ...b, result: null, profit: null, clv: null };
+const LAST_MARKET = { spread: "spreads", total: "totals", moneyline: "h2h" } as const;
+
+/** What the bet was worth at Pinnacle's last quote, moved to the bet's own line. */
+export function gameCloseValue(b: UserBetRow, last: readonly LastPinnacleRow[]): number | null {
+  if (b.market === "prop") return null;
+  const market = LAST_MARKET[b.market];
+  const [first, second] = market === "totals" ? ["OVER", "UNDER"] : ["HOME", "AWAY"];
+  const find = (selection: string) =>
+    last.find((q) => q.gameId === b.gameId && q.market === market && q.selection === selection);
+  const [one, two] = [find(first!), find(second!)];
+  if (!one || !two) return null;
+  const implied = [one.price, two.price].map(americanToImpliedProbability);
+  if (implied[0]! + implied[1]! <= 1) return null;
+  const isFirst = b.side === "home" || b.side === "over";
+  const line = b.side === "away" && b.line !== null ? -b.line + 0 : b.line;
+  if (one.point !== null && line !== null) {
+    // The conversion between lines was only checked this far (Addendum AK).
+    if (Math.abs(line - one.point) > GOOD_PRICE.maxPointsFromPinnacle) return null;
+  }
+  const chance = convertLine(market, one.point, devig(implied, "shin")[0]!, line);
+  return valueAt(chance, isFirst, decimalAfterFees(b.bookId, b.price));
+}
+
+function grade(b: UserBetRow): PropResult | null {
+  if (b.market === "prop") return b.typedResult;
+  if (b.homeScore === null || b.awayScore === null) return null;
   const margin = b.homeScore - b.awayScore;
   const points = b.homeScore + b.awayScore;
   const line = b.line ?? 0;
@@ -92,20 +148,42 @@ export function gradeBet(b: UserBetRow): GradedBet {
       : b.side === "under"
         ? line - points
         : (b.side === "home" ? margin : -margin) + line;
-  const result = v > 0 ? "win" : v === 0 ? "push" : "loss";
-  const profit =
-    result === "win"
-      ? b.stake * (decimalAfterFees(b.bookId, b.price) - 1)
-      : result === "loss" && !b.bonusBet
-        ? -b.stake
-        : 0;
+  return v > 0 ? "win" : v === 0 ? "push" : "loss";
+}
 
-  let clv: number | null = null;
-  if (b.market === "total" && b.closeTotal !== null)
-    clv = b.side === "over" ? b.closeTotal - line : line - b.closeTotal;
-  if (b.market === "spread" && b.closeHomeSpread !== null)
-    clv = line - (b.side === "home" ? b.closeHomeSpread : -b.closeHomeSpread);
-  return { ...b, result, profit, clv };
+/** Units of line better than the closing line. */
+function lineValue(b: UserBetRow): number | null {
+  if (b.line === null) return null;
+  if (b.market === "spread")
+    return b.closeHomeSpread === null
+      ? null
+      : b.line - (b.side === "home" ? b.closeHomeSpread : -b.closeHomeSpread);
+  const close = b.market === "prop" ? b.closeLine : b.closeTotal;
+  if (close === null) return null;
+  return b.side === "over" ? close - b.line : b.line - close;
+}
+
+export function gradeBet(b: UserBetRow, last: readonly LastPinnacleRow[] = []): GradedBet {
+  const result = grade(b);
+  const paid = decimalAfterFees(b.bookId, b.price);
+  const profit =
+    result === null
+      ? null
+      : result === "win"
+        ? b.stake * (paid - 1)
+        : result === "loss" && !b.bonusBet
+          ? -b.stake
+          : 0;
+  // A game bet's closing line is only known once the game is final; a prop's is saved before kickoff.
+  const clv = result === null && b.market !== "prop" ? null : lineValue(b);
+  // A chance at another line doesn't price this bet; the line's own move is shown instead.
+  const closeValue =
+    b.market !== "prop"
+      ? gameCloseValue(b, last)
+      : b.closeChance !== null && b.closeLine === b.line
+        ? b.closeChance * paid - 1
+        : null;
+  return { ...b, result, profit, clv, closeValue };
 }
 
 export interface BetTotals {
@@ -115,24 +193,31 @@ export interface BetTotals {
   wins: number;
   losses: number;
   pushes: number;
-  /** Settled cash stakes: bonus bets risk none of the owner's money. */
+  /** Settled cash stakes, without voids: bonus bets risk none of the owner's money. */
   staked: number;
   /** From cash bets, and separately from bonus bets, so bonuses never look like skill. */
   cashProfit: number;
   bonusProfit: number;
   /** Cash profit over cash staked. */
   roi: number | null;
+  /** Average line value in points, spreads and totals only: a prop's units would not add up with them. */
   meanClv: number | null;
+  /** Average value at Pinnacle's last price, over the bets that have one. */
+  meanCloseValue: number | null;
+  priced: number;
 }
 
 export function totals(key: string, bets: readonly GradedBet[]): BetTotals {
   const settled = bets.filter((b) => b.result !== null);
   const sum = (list: readonly GradedBet[], f: (b: GradedBet) => number) =>
     list.reduce((n, b) => n + f(b), 0);
-  const cash = settled.filter((b) => !b.bonusBet);
+  const cash = settled.filter((b) => !b.bonusBet && b.result !== "void");
   const staked = sum(cash, (b) => b.stake);
   const cashProfit = sum(cash, (b) => b.profit!);
-  const clvs = settled.flatMap((b) => (b.clv === null ? [] : [b.clv]));
+  const clvs = settled.flatMap((b) => (b.clv === null || b.market === "prop" ? [] : [b.clv]));
+  const values = bets.flatMap((b) => (b.closeValue === null ? [] : [b.closeValue]));
+  const mean = (x: readonly number[]) =>
+    x.length ? x.reduce((a, b) => a + b, 0) / x.length : null;
   return {
     key,
     bets: bets.length,
@@ -147,7 +232,9 @@ export function totals(key: string, bets: readonly GradedBet[]): BetTotals {
       (b) => b.profit!,
     ),
     roi: staked > 0 ? cashProfit / staked : null,
-    meanClv: clvs.length ? clvs.reduce((a, b) => a + b, 0) / clvs.length : null,
+    meanClv: mean(clvs),
+    meanCloseValue: mean(values),
+    priced: values.length,
   };
 }
 

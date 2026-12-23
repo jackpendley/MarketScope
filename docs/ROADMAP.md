@@ -639,7 +639,7 @@ Approved by Jack 2026-12-22. Worktree `MarketScope-ev`. Compare prices first and
 - [x] **MS-139 A touchdown model** (Addendum AT, ADR-148): well calibrated, but it adds nothing to Pinnacle's price, so it isn't used. A published null.
 - [ ] **MS-140 Players and props in the database** for next season, built only if the final test passes: a player identity table, prop bets in the bet log, and one job that records each candidate price and whether Jack found it.
 - [x] **MS-141 A more useful live list** (ADR-150): the lowest price that still fits, what moved when the gap opened, BetMGM and Hard Rock first, and a record of what the app showed.
-- [ ] **MS-142 Closing value in the bet log** (ADR-150): price-based for spreads, totals and moneylines, and prop bets with Pinnacle's last price collected near kickoff.
+- [x] **MS-142 Closing value in the bet log** (ADR-150): each bet's value at Pinnacle's last price before kickoff, moneylines included, and player props with a typed-in result. Their last price is collected near kickoff, one credit per game and stat.
 - [ ] **MS-143 Three follow-up tests** (Addendum AV, ADR-150), apart from the final test: registered, coded and rehearsed. AV-1 and AV-3 run once after the final test (`run_next_tests --final`); AV-2, on wind, after the 2028 season.
 
 ## Out of scope until the core works

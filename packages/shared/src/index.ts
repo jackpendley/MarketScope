@@ -3,6 +3,7 @@ export * from "./bookmakers";
 export * from "./odds";
 export * from "./fees";
 export * from "./pricing";
+export * from "./props";
 export * from "./good-prices";
 export * from "./format";
 export * from "./compare";

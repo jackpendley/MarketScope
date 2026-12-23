@@ -1323,9 +1323,13 @@ export const userBets = pgTable(
     gameId: text()
       .notNull()
       .references(() => nflGames.gameId),
-    market: text({ enum: ["spread", "total", "moneyline"] }).notNull(),
-    side: text({ enum: ["home", "away", "over", "under"] }).notNull(),
-    /** The side's own spread, or the total. Null for moneylines. */
+    market: text({ enum: ["spread", "total", "moneyline", "prop"] }).notNull(),
+    /** "yes" is a touchdown scorer. */
+    side: text({ enum: ["home", "away", "over", "under", "yes"] }).notNull(),
+    /** Props only (MS-142): the player as typed, and a PROP_STATS id (packages/shared). */
+    player: text(),
+    stat: text(),
+    /** The side's own spread, the total or the prop's line. Null for moneylines and touchdown scorers. */
     line: numeric({ precision: 5, scale: 1, mode: "number" }),
     /** American odds as taken, including any boost. */
     price: integer().notNull(),
@@ -1337,6 +1341,15 @@ export const userBets = pgTable(
     bonusBet: boolean().notNull().default(false),
     /** A paper strategy id this bet followed, if any. */
     strategy: text(),
+    /** Props only: typed in by the owner, because no player results are stored. */
+    result: text({ enum: ["win", "loss", "push", "void"] }),
+    /**
+     * Props only: Pinnacle's last price we saw before kickoff, as this side's chance without the margin, and
+     * the line it was for, which may have moved from the bet's own. Game bets read odds_observations.
+     */
+    closeLine: numeric({ precision: 5, scale: 1, mode: "number" }),
+    closeChance: doublePrecision(),
+    closeSeenAt: tstz(),
     createdAt: tstz().notNull().defaultNow(),
   },
   (t) => [
@@ -1350,8 +1363,16 @@ export const userBets = pgTable(
         WHEN 'spread' THEN ${t.side} IN ('home', 'away') AND ${t.line} IS NOT NULL
         WHEN 'total' THEN ${t.side} IN ('over', 'under') AND ${t.line} IS NOT NULL
         WHEN 'moneyline' THEN ${t.side} IN ('home', 'away') AND ${t.line} IS NULL
+        WHEN 'prop' THEN ${t.player} IS NOT NULL AND ${t.stat} IS NOT NULL
+          AND ((${t.side} IN ('over', 'under') AND ${t.line} IS NOT NULL) OR (${t.side} = 'yes' AND ${t.line} IS NULL))
         ELSE false END`,
     ),
+    check(
+      "user_bets_prop_only",
+      sql`${t.market} = 'prop' OR (${t.player} IS NULL AND ${t.stat} IS NULL AND ${t.result} IS NULL AND ${t.closeChance} IS NULL)`,
+    ),
+    check("user_bets_valid_result", sql`${t.result} IN ('win', 'loss', 'push', 'void')`),
+    check("user_bets_valid_close", sql`${t.closeChance} > 0 AND ${t.closeChance} < 1`),
   ],
 ).enableRLS();
 

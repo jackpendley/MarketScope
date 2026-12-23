@@ -3510,7 +3510,9 @@ The roof (T1) uses none and is the one candidate for the site's total. It would 
 
 1. **The live list (MS-141)** shows the lowest price that still fits the rule and what moved when the gap opened. It puts BetMGM and Hard Rock first, and `--record` keeps what Jack finds in the app. Which prices are listed doesn't change.
    "What moved" compares looks already saved, so it costs nothing extra but needs a second run of the list.
-2. **The bet log (MS-142)** measures closing value in price, for moneylines too, and takes props.
+2. **The bet log (MS-142)** measures closing value in price, for moneylines too, and takes props. The reference is Pinnacle's last quote we saw within 6.5 hours of kickoff, moved to the bet's own line with Addendum AK's conversion.
+   It is the last quote observed, not the true close. A prop's result is typed in, because no player results are stored; its last price costs one credit per game and stat, within the usual budget guard. If Pinnacle's prop line moved, the page shows the move and no value.
+   This brings forward the bet-log part of MS-140.
 3. **Three separate tests are registered (MS-143, Addendum AV):** bigger gaps at BetMGM and Hard Rock at a worse price, wind the day before, and anytime touchdowns priced by both. The final test doesn't change.
 4. **No faster or wider data is bought** unless the props rule passes. If it does, looks every 15 minutes in the last three hours need about 10,000 credits a month, which fits The Odds API's $30 plan.
 

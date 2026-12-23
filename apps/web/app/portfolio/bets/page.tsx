@@ -3,8 +3,14 @@ import { PhoneIntro } from "@/components/phone-intro";
 import { AppLink as Link } from "@/components/app-link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { listGamesBetween, listUserBets, listUserBooks } from "@marketscope/db";
-import { formatAmericanOdds, formatPoint, MY_BOOK_OPTIONS } from "@marketscope/shared";
+import { listGamesBetween, listLastPinnacle, listUserBets, listUserBooks } from "@marketscope/db";
+import {
+  formatAmericanOdds,
+  formatPoint,
+  MY_BOOK_OPTIONS,
+  PROP_STATS,
+  propStat,
+} from "@marketscope/shared";
 import { DataUnavailable } from "@/components/data-states";
 import {
   BET_ERRORS,
@@ -12,6 +18,7 @@ import {
   gradeBet,
   groupTotals,
   isBetError,
+  PROP_RESULTS,
   totals,
   type BetTotals,
   type GradedBet,
@@ -22,7 +29,7 @@ import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
 import { currentOwnerId } from "@/lib/server/owner";
 import { formatKickoff } from "@/lib/time";
-import { addBet, removeBet } from "./actions";
+import { addBet, removeBet, savePropResult } from "./actions";
 import { bettingWindow } from "./window";
 
 export const metadata: Metadata = { title: "My Bets" };
@@ -33,7 +40,14 @@ const bookName = (id: string) => MY_BOOK_OPTIONS.find((b) => b.id === id)?.displ
 const dollars = (x: number) => `${x < 0 ? "−" : ""}$${Math.abs(x).toFixed(2)}`;
 const gain = (x: number) => (x > 0 ? `+${dollars(x)}` : dollars(x));
 
+const percent = (x: number | null) => (x === null ? "–" : `${signed(100 * x, 1)}%`);
+const RESULT_LABELS = { win: "won", loss: "lost", push: "push", void: "void (didn't play)" };
+
 function describe(b: GradedBet): string {
+  if (b.market === "prop") {
+    const stat = propStat(b.stat)?.label.toLowerCase() ?? b.stat;
+    return b.side === "yes" ? `${b.player}, ${stat}` : `${b.player} ${b.side} ${b.line} ${stat}`;
+  }
   if (b.market === "total") return `${b.side === "over" ? "Over" : "Under"} ${b.line}`;
   const team = b.side === "home" ? b.homeTeam : b.awayTeam;
   return b.market === "moneyline" ? `${team} to win` : `${team} ${formatPoint(b.line, "spreads")}`;
@@ -52,12 +66,13 @@ export default async function BetsPage(props: PageProps<"/portfolio/bets">) {
     if (owner) {
       const db = getDb();
       const { from, to } = bettingWindow(now);
-      const [logged, inWindow, marked] = await Promise.all([
+      const [logged, last, inWindow, marked] = await Promise.all([
         listUserBets(db, owner),
+        listLastPinnacle(db, owner),
         listGamesBetween(db, from, to),
         listUserBooks(db, owner),
       ]);
-      bets = logged.map(gradeBet);
+      bets = logged.map((b) => gradeBet(b, last));
       games = inWindow;
       mine = new Set(myBookIds(marked));
     }
@@ -90,8 +105,10 @@ export default async function BetsPage(props: PageProps<"/portfolio/bets">) {
         <h1 className="text-xl font-semibold tracking-tight">My Bets</h1>
         <PhoneIntro className="max-w-3xl text-sm text-muted">
           A record of bets you placed yourself. Only you can see it, and nothing here places a bet.
-          Results come from the final score. Closing-line value (CLV) compares your line with the
-          nflverse closing line, and shows good bets long before the profit does.
+          Game bets are graded from the final score; you type in how a prop ended. Closing value is
+          what your price was worth at the last Pinnacle price we saw before kickoff. If it stays
+          above zero over many bets, your prices are good, and it shows that long before the profit
+          does.
         </PhoneIntro>
       </div>
 
@@ -135,7 +152,7 @@ export default async function BetsPage(props: PageProps<"/portfolio/bets">) {
               </select>
             </label>
             <label>
-              Line (not for moneylines)
+              Line (not for moneylines or touchdowns)
               <input name="line" placeholder="-3.5 or 44.5" autoComplete="off" className={FIELD} />
             </label>
             <label>
@@ -165,6 +182,21 @@ export default async function BetsPage(props: PageProps<"/portfolio/bets">) {
                 {books.map((b) => (
                   <option key={b.id} value={b.id}>
                     {b.displayName}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Player (props only)
+              <input name="player" autoComplete="off" maxLength={60} className={FIELD} />
+            </label>
+            <label>
+              Prop counts
+              <select name="stat" defaultValue="" className={FIELD}>
+                <option value="">Not a prop</option>
+                {PROP_STATS.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.label}
                   </option>
                 ))}
               </select>
@@ -220,7 +252,7 @@ export default async function BetsPage(props: PageProps<"/portfolio/bets">) {
               key: t.key ? strategyInfo(t.key).label : "No strategy",
             }))}
           />
-          <BetTable bets={bets} />
+          <BetTable bets={bets} now={now.getTime()} />
         </>
       )}
       {bets.length === 0 && <p className="text-sm text-muted">No bets logged yet.</p>}
@@ -233,20 +265,27 @@ function TotalsTable({ title, rows }: { title: string; rows: readonly BetTotals[
     <section className="space-y-2">
       <h2 className={HEADING}>{title}</h2>
       <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-        <table className="w-full min-w-[680px] text-sm phone-cards">
+        <table className="w-full min-w-[760px] text-sm phone-cards">
           <caption className="sr-only">{title}</caption>
           <thead>
             <tr className="text-left text-xs text-muted">
               <th scope="col" className="px-4 py-2 font-medium">
                 {title === "Totals" ? "Book" : "Strategy"}
               </th>
-              {["Bets", "Won–lost–pushed", "Staked", "Profit", "Return", "From bonuses", "CLV"].map(
-                (h) => (
-                  <th key={h} scope="col" className="px-3 py-2 text-right font-medium">
-                    {h}
-                  </th>
-                ),
-              )}
+              {[
+                "Bets",
+                "Won–lost–pushed",
+                "Staked",
+                "Profit",
+                "Return",
+                "From bonuses",
+                "Closing value",
+                "Line value",
+              ].map((h) => (
+                <th key={h} scope="col" className="px-3 py-2 text-right font-medium">
+                  {h}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -274,7 +313,11 @@ function TotalsTable({ title, rows }: { title: string; rows: readonly BetTotals[
                 <td data-label="From bonuses" className="px-3 py-2">
                   {gain(t.bonusProfit)}
                 </td>
-                <td data-label="CLV" className="px-3 py-2">
+                <td data-label="Closing value" className="px-3 py-2">
+                  {percent(t.meanCloseValue)}
+                  {t.priced > 0 && <span className="text-xs text-muted"> ({t.priced})</span>}
+                </td>
+                <td data-label="Line value" className="px-3 py-2">
                   {t.meanClv === null ? "–" : signed(t.meanClv)}
                 </td>
               </tr>
@@ -285,29 +328,66 @@ function TotalsTable({ title, rows }: { title: string; rows: readonly BetTotals[
       {title === "Totals" && (
         <p className="text-xs text-subtle">
           Staked, profit and return count settled cash bets. Bonus bets are kept apart so they
-          don&apos;t look like skill. CLV is the average in points.
+          don&apos;t look like skill. Closing value is an estimate averaged over the bets in
+          brackets, those with a Pinnacle price from the last 6.5 hours before kickoff. Line value
+          is the average in points against the nflverse closing line, for spreads and totals.
         </p>
       )}
     </section>
   );
 }
 
-function BetTable({ bets }: { bets: readonly GradedBet[] }) {
+function PropResultForm({ bet }: { bet: GradedBet }) {
+  return (
+    <form action={savePropResult} className="flex items-center gap-2">
+      <input type="hidden" name="id" value={bet.id} />
+      <select
+        name="result"
+        defaultValue={bet.result ?? ""}
+        aria-label={`Result of ${describe(bet)}`}
+        className="rounded border border-line bg-canvas px-1 py-0.5 text-fg"
+      >
+        <option value="">open</option>
+        {PROP_RESULTS.map((r) => (
+          <option key={r} value={r}>
+            {RESULT_LABELS[r]}
+          </option>
+        ))}
+      </select>
+      <button type="submit" className="text-xs text-accent underline phone-button">
+        Save
+      </button>
+    </form>
+  );
+}
+
+function BetTable({ bets, now }: { bets: readonly GradedBet[]; now: number }) {
   return (
     <section className="space-y-2">
-      <h2 className={HEADING}>Bets</h2>
+      <h2 id="bets" className={HEADING}>
+        Bets
+      </h2>
       <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-        <table className="w-full min-w-[820px] text-sm phone-cards">
+        <table className="w-full min-w-[900px] text-sm phone-cards">
           <caption className="sr-only">Every logged bet, latest game first</caption>
           <thead>
             <tr className="text-left text-xs text-muted">
-              {["Kickoff", "Game", "Bet", "Odds", "Book", "Stake", "Result", "Profit", "CLV"].map(
-                (h) => (
-                  <th key={h} scope="col" className="px-3 py-2 font-medium">
-                    {h}
-                  </th>
-                ),
-              )}
+              {[
+                "Kickoff",
+                "Game",
+                "Bet",
+                "Odds",
+                "Book",
+                "Stake",
+                "Result",
+                "Profit",
+                "Closing value",
+                "Line value",
+              ].map((h) => (
+                <th key={h} scope="col" className="px-3 py-2 font-medium">
+                  {h}
+                </th>
+              ))}
               <th scope="col" className="px-3 py-2">
                 <span className="sr-only">Remove</span>
               </th>
@@ -336,12 +416,19 @@ function BetTable({ bets }: { bets: readonly GradedBet[] }) {
                   {b.bonusBet && <span className="text-xs text-muted"> bonus</span>}
                 </td>
                 <td data-label="Result" className="px-3 py-2">
-                  {b.result ?? <span className="text-muted">open</span>}
+                  {b.market === "prop" && Date.parse(b.kickoffUtc) <= now ? (
+                    <PropResultForm bet={b} />
+                  ) : (
+                    (b.result ?? <span className="text-muted">open</span>)
+                  )}
                 </td>
                 <td data-label="Profit" className="px-3 py-2">
                   {b.profit === null ? "–" : gain(b.profit)}
                 </td>
-                <td data-label="CLV" className="px-3 py-2">
+                <td data-label="Closing value" className="px-3 py-2">
+                  {percent(b.closeValue)}
+                </td>
+                <td data-label="Line value" className="px-3 py-2">
                   {b.clv === null ? "–" : signed(b.clv)}
                 </td>
                 <td className="px-3 py-2 phone-wide">
