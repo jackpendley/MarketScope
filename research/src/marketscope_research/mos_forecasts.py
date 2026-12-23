@@ -26,7 +26,7 @@ GFS_FROM = pd.Timestamp("2003-12-16T12:00Z")
 FIRST_SEASON = 2000
 PAUSE = 4  # seconds; the connection closes if it is idle for long
 STRETCHES = (("AVN", "2000-08-30", "2003-12-16T11:00"), ("GFS", "2003-12-16T12:00", "2011-02-10"), ("GFS", "2011-08-30", "2019-02-10"), ("GFS", "2019-08-30", "2026-12-24"))
-COLUMNS = ["station", "model", "runtime", "ftime", "tmp", "wsp", "p06", "p12", "typ"]
+COLUMNS = ["station", "model", "runtime", "ftime", "tmp", "wsp", "p06", "p12"]
 # nflverse stadium_id -> the nearest airport with a forecast for the whole period.
 STATIONS = {"BAL00": "KBWI", "BUF00": "KBUF", "CAR00": "KCLT", "CHI98": "KMDW", "CHI99": "KCMI", "CIN00": "KCVG", "CLE00": "KCLE", "DAL99": "KDFW", "DEN99": "KDEN", "DEN00": "KDEN",
             "GNB00": "KGRB", "JAX00": "KJAX", "KAN00": "KMCI", "LAX97": "KLAX", "LAX99": "KLAX", "MIA00": "KMIA", "MIN98": "KMSP", "BOS99": "KPVD", "BOS00": "KPVD", "NYC00": "KEWR",
@@ -96,7 +96,7 @@ def slim(body: bytes) -> pd.DataFrame:
         return pd.DataFrame(columns=COLUMNS)
     run, valid = (pd.to_datetime(d[c], utc=True) for c in ("runtime", "ftime"))
     keep = run.dt.hour.isin([6, 12]) & (valid - run <= pd.Timedelta(hours=48))
-    return d.assign(runtime=run, ftime=valid).loc[keep, COLUMNS].drop_duplicates(["station", "runtime", "ftime"])
+    return d.assign(runtime=run, ftime=valid).reindex(columns=COLUMNS)[keep].drop_duplicates(["station", "runtime", "ftime"])
 
 
 def main() -> None:

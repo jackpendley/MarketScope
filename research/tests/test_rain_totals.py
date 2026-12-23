@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 
 from marketscope_research import mos_forecasts as mos
+from marketscope_research import run_rain_prices as rp
 from marketscope_research import run_rain_totals as rt
 
 T = pd.Timestamp
@@ -60,3 +61,8 @@ def test_a_planted_gap_passes_and_none_does_not():
 
 def test_every_open_air_stadium_in_the_country_has_an_airport():
     assert all(s.startswith("K") and len(s) == 4 for s in mos.STATIONS.values())
+
+
+def test_best_under_is_the_highest_total_then_the_best_price():
+    q = pd.DataFrame({"game_id": "a", "when": "x", "book": ["draftkings", "fanduel", "betmgm", "pinnacle"], "point": [40.5, 41.5, 41.5, 43.0], "price": [2.1, 1.87, 1.95, 1.9]})
+    assert rp.best_under(q)["book"].tolist() == ["betmgm"]

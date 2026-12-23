@@ -44,6 +44,11 @@ def forecast(g: pd.DataFrame, m: pd.DataFrame, lead: str) -> pd.DataFrame:
     return g.assign(rain=g["game_id"].map(rain), temp_f=g["game_id"].map(during["tmp"]), wind_mph=g["game_id"].map(during["wsp"]) * KNOTS)
 
 
+def archive() -> pd.DataFrame:
+    d = pd.concat([pd.read_parquet(p) for p in sorted(mos.FOLDER.glob("K*.parquet"))], ignore_index=True)
+    return d.drop_duplicates(["station", "runtime", "ftime"])
+
+
 def flags(g: pd.DataFrame) -> pd.DataFrame:
     """Missing forecasts stay missing: the game leaves the comparison."""
     known = g["rain"].notna() & g["temp_f"].notna()
@@ -164,7 +169,7 @@ def main() -> None:
     if RECORD.exists():
         ap.error("this test has already been run once")
     g = settled(mos.outdoor(mos.schedule()))
-    m = pd.concat([pd.read_parquet(p) for p in sorted(mos.FOLDER.glob("*.parquet"))], ignore_index=True)
+    m = archive()
     day, morning = (others(flags(forecast(g, m, lead))) for lead in ("day", "morning"))
     v = {f: verdict(day, f) for f in ("wet", "windy")}
     now, commit = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), provenance.git_state(mos.REPO)[0]
