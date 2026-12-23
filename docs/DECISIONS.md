@@ -3092,6 +3092,49 @@ Their rules allow non-commercial and academic use. Jack was offered validation o
 - A charted per-snap source covering every lineman every season (PFF or SIS, both paid) is the only remaining route. It stays closed unless Jack decides otherwise.
 - The rookie-only 2027 charting (156 lineman-seasons) is too narrow to replace it.
 
+## ADR-131 — Absences: the market moves about a third of a point per point of player value after the open, and v1.2 under-prices absences (MS-114) (2026-12-22)
+
+**Context.** Jack (2026-12-22): "a key player like Puka not playing affects the Rams' probability of winning / covering the spread … I believe we can explore this further." MS-114 was pre-registered in `ratings/design_ms114.py` (9d0a647) before any quantity was computed. It ran after MS-113's decision, so it uses the values the site publishes: MS-106's (ADR-130).
+
+- **Code:** 29b4181.
+- **Reports:** `research/reports/ms114-absences.md`, rerun from a clean tree with the value history rebuilt, and identical.
+- **Lines:** AusSportsBetting openers and closes, with Sportsbook Reviews as a robustness check. Both are local and research only; the report shows aggregates.
+
+**C3, the value history (the shared output).** `ratings/value_history.py` writes one row per team-game and player, 2019–26: `as_of` = kickoff, quality, expected plays, played, and value in points per game above replacement. It uses only games before kickoff and skips unplayed games. The per-team-game missing value and news go to `fixtures/model/local/` (local, values derived from FTN data). The props work can read the same file.
+
+**Results.**
+
+- **C1, how often absences matter.**
+  - Half of games (45–62% a season) have a home-minus-away missing value of at least 1 point. 13–27% have at least 3.
+  - Against v1.2's close-time margin, the residual falls 0.38 points per point of missing value (SE 0.12, 1,960 games 2019–25). The smallest slope this sample can detect is ±0.32, so the effect is detectable: the "negligible" verdict was a measurement problem, not a fact about football.
+  - **Star non-QBs (top 10%):** in the first game a team plays without one, it did 0.75 (home) to 1.26 (away) points worse than v1.2 expected. The away side's interval excludes 0; the home side's doesn't. In later games the effect fades, as v1.2's memory terms catch up.
+- **C2, the market's price of a player (rule; Holm over 7, discovery 2019–21, confirmation 2022–25).**
+  - **Pooled:** the line moves −0.33 points per point of news after the open in confirmation (season blocks −0.54 to −0.23; games −0.44 to −0.23), and −0.21 in discovery. **Claimed.**
+  - **The market's scale is about a third of ours,** and the interval excludes 1.
+  - **By group:**
+    - claimed for QB (0.31), WR/TE (0.26), DB (0.44) and DL/LB (1.32, where the scale of 1 is inside);
+    - not claimed for OL (discovery interval crosses 0) or RB (confirmation crosses 0).
+  - **Robustness:** without QBs −0.37, news capped at ±5 −0.36, and Sportsbook Reviews lines 2019–21 −0.37.
+  - **2026 (forward, 192 games):** −0.09 pooled.
+- **Why "a third" is a lower bound.** The opener is the first posted line, usually after the previous game, so an injury in that game is already in the opener. The study measures news after the open. Exact news times exist only in 2026 (the lake, and the paid history the other session bought), so a timed version is the natural follow-up.
+- **C5, mispricing (reported).**
+  - **The close:** slope of (actual − close) on missing value −0.17, with an interval that includes 0 (−0.44 to +0.07). The close prices absences about fully on our scale, as R2h found.
+  - **The model:** slope of (actual − v1.2) on missing value −0.38 (−0.66 to −0.12). **v1.2 under-prices absences.** Its memory terms by group miss about 0.4 points of margin per point of missing value.
+  - In the 741 games with at least 1 point of news, the line moved 0.72 points in the news's direction on average.
+
+**Decision.**
+
+- **The value history is the shared, point-in-time player-value output** (local; rebuild after an MS-106 run).
+- **ratings-v4 goes ahead as planned.** C5b says the game model leaves absence value on the table, and the size it suggests is about 0.4 points per point of value, not 1. ratings-v4's pre-registration (`design_v4.py`) will take its prior from these numbers, then face gate 1 against v3.
+- **No betting claim follows.** The close already prices absences (C5a), and the news timing isn't known before 2026.
+
+**Accounting.**
+
+- The C2 family (7 slopes, Holm) is pre-registered in a football design file, not in `research/PREREGISTRATION.md`, so it isn't in the trials ledger. Its claims are about the market's scale against our values, not a strategy.
+- No deviations from the design. Two fixes were made before the reported run:
+  - unplayed 2026 games had been counted as absences;
+  - the report's table headers broke the markdown.
+
 ## ADR-133 — Paid price history, kept locally, with a hard credit cap (MS-115) (2026-12-22)
 
 **Context.** No system in the factory beat luck. The audit (`research/reports/limits-audit.md`) names two main causes: one season of price history, and prices looked at too rarely. Free feeds don't reach before 2026.
