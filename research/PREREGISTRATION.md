@@ -2203,3 +2203,78 @@ long before kickoff; value at Pinnacle's last price.
 
 **What this can't see.** Prop limits, whether a price could be bet, news after the final injury report, and players on
 injured reserve, who don't appear on that report.
+
+## Addendum AM (2026-12-22): MS-119 early lines, our ratings and the best price together, 2021–2024
+
+Committed before any paid price was compared with these estimates and before the study's code was written.
+
+**What was seen.** Lines move toward our ratings after opening: +0.23 points per point of disagreement on 2022–24
+openers with no exact time (Addendum AA, met), but betting the opener at −110 didn't clear the book's cut. Early totals
+on Tuesday lost on 2026 (Addendum AI, −3.5%, 59 bets, inconclusive by its own gate). AK-1 has scored 2020–24 prices
+against Pinnacle, without our ratings. Results and closes of these seasons are known. New here: exact times, real prices at every book,
+and ratings that include Sunday's games.
+
+**The estimates.** Ratings-v1.2's filters as they stood at the decision time, from games already finished
+(`ratings/export_early.py`). Margin: least squares on the rating features and home field. Total: least squares on pace
+times points per drive. Weights are fitted on 2016 to the season before. No injuries. **The quarterback term is left
+out:** assuming the starter of the last game changed the 2020–24 error by 0.002 points (Monday 10.156 with it, 10.154
+without), which was checked before reading any price. It is reported beside the primary.
+
+**Decision time.** Monday 12:00 UTC of the game's week (Tuesday to Monday night is one week). Prices come from the
+last snapshot at or before it, at most 30 minutes old. A game with no usable price then is skipped and counted.
+
+**The line at that moment, L.** Pinnacle's main line and no-vig probability (Shin). Without Pinnacle: the median main
+line of at least three US books, and the mean no-vig probability of the books on it.
+
+**The blend.** On earlier paid seasons (2020 to the season before), least squares of (closing line − L) on (our line − L), with an
+intercept. The close is Pinnacle's last main line before kickoff. The predicted move changes the no-vig probability at
+L by move × 0.3989 ÷ s, where s is the standard deviation of results around the closing line in earlier seasons.
+
+**The bet.** For each game and market, the side and book with the highest expected value at the blended probability,
+converted to the book's line as in Addendum AK. Bet if it is worth at least 1% and at most 10%, at −200 to +200, within
+3 points of L, from a quote updated within 20 minutes. Books: AK's US list. One bet per game and market.
+
+**Tests, seasons 2021–24.** Value per unit at Pinnacle's last main line before kickoff, converted as in Addendum AK.
+
+- **AM-1, spreads,** and **AM-2, totals.** Each passes if its 95% interval lies above 0, Holm across the two, **and** its mean
+  actual profit is above 0.
+- With fewer than 100 bets, a test that doesn't pass is inconclusive.
+
+**Reported beside them, never claimed:** the slope by season; the same rule with no ratings (best price alone); with
+our lines shuffled among a season's games (200 times); Tuesday 15:00 UTC; with the quarterback term; at 0%, 2% and 3%; by season, book and side.
+
+## Addendum AN (2026-12-22): MS-121 slow books after injury news, 2020–2024
+
+Committed with Addendum AM, before any price was compared with an injury report's time.
+
+**What was seen.** On 2026, 33 retail prices that lagged Pinnacle after injury news were worth +5.1% (−0.1 to +9.8),
+under its gate of 50. MS-114: the line moves about a third of a point per point of our player value after the open. AK-1 has
+scored 2020–24 prices without looking at news. Event counts were read: 273 on injury reports and 118 at the inactives.
+
+**News.** A player who played in his team's previous game that season and is worth at least 0.5 points a game (the
+point-in-time value history, `ratings/value_history.py`), and is newly missing:
+
+- **Report:** listed Out or Doubtful. Time T is the report's `date_modified` in nflverse. It is the record's last edit,
+  so T can be later than the news, never earlier than the listing we use.
+- **Inactives:** listed Questionable and then didn't play. T is 90 minutes before kickoff, when inactive lists are due.
+
+A team's news at the same T counts once. If both teams have news within an hour of each other, the side is the one
+favored by the difference in value, and a difference under 0.5 is dropped. **The side is always the opponent of the
+team that lost value.**
+
+**AN-1, slow books.** From T to 6 hours later (and to 15 minutes before kickoff), the first good price on that side as
+Addendum AK defines one: at least 1% better than Pinnacle's no-vig price, still there at the next snapshot. The
+definition's limit of one hour before kickoff becomes 15 minutes. Spreads and moneylines, each once per event.
+
+**AN-2, reacting at once.** At the first snapshot at or after T (within 20 minutes), the best US price on that side's spread, whatever its value.
+
+**Scoring.** Value at Pinnacle's last main line before kickoff, converted as in Addendum AK. Each passes if its 95% interval lies
+above 0, Holm across the two, **and** its mean actual profit is above 0. With fewer than 100 bets, a test that doesn't
+pass is inconclusive.
+
+**Reported beside them, never claimed:** reports and inactives apart; players worth 1 and 2 points; quarterbacks and the rest; by season and
+book; AN-1 at Pinnacle's exact price where there is one; and how far Pinnacle and the US books have moved 15, 30, 60,
+180 and 360 minutes after T.
+
+**Both addenda.** Game bootstrap, 5,000 draws, seed 2026. 2025 stays sealed. A pass makes a finalist for MS-122, not a
+claim. **What they can't see:** limits, refused bets, and news that broke on social media before a report.
