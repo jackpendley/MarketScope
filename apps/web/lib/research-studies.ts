@@ -1255,7 +1255,7 @@ export const MODEL_STUDIES: Study[] = [
       interval: "+0.16 to +0.58",
     },
     finding:
-      "The line moves toward the model in every season, and the closing-line value of taking the model's side at the opener grows with the disagreement. Confirmed on 2022–24 openers (Addendum AA): the move toward the model (+0.23 per point) and the line-movement model's closing-line value (+0.8 to +1.2 points) held; the return at 5+ points did not (+7.9%, interval −11.6% to +27.4%, 77 games). The move appears only from early openers: a mainstream book's weekly line shows little. At the close the disagreement is worth nothing.",
+      "The line moves toward the model in every season, and the closing-line value of taking the model's side at the opener grows with the disagreement. Confirmed on 2022–24 openers (Addendum AA): the move toward the model (+0.23 per point) and the line-movement model's closing-line value (+0.8 to +1.2 points) held; the return at 5+ points did not (+7.9%, interval −11.6% to +27.4%, 77 games). The move appears only from early openers: a mainstream book's weekly line shows little. At the close the disagreement is worth nothing. At exact Monday times and real prices (2021–24, ADR-138) the spread's move toward the model is almost gone (+0.01 to +0.06 per point), so most of this happened before the opener could be used.",
     exploratory: [
       "Quarter-Kelly sizing from a calibrated cover probability: +11% per unit staked against −1.9% flat (descriptive, hypothetical).",
       "A line-movement model predicts the move's direction 64% of the time on moves of half a point or more.",

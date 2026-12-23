@@ -638,7 +638,7 @@
       "run": true,
       "claim": true,
       "confirmation": "met",
-      "note": "2019–21 and 2026; forward paper test running (ADR-089). Addendum AA (2022–24): met.",
+      "note": "2019–21 and 2026; forward paper test running (ADR-089). Addendum AA (2022–24): met. Not bettable: at real Monday prices the move is almost gone for spreads (ADR-138).",
       "confirmed_by": "AA"
     },
     {
@@ -1161,6 +1161,18 @@
       "claim": false,
       "confirmation": "none",
       "note": "Runs once, after the last 2026 regular-season game."
+    },
+    {
+      "id": "AS-1",
+      "addendum": "AS",
+      "milestone": "MS-138",
+      "name": "Monday totals with a better total, final test",
+      "kind": "primary",
+      "phase": "single",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Enters the final test only if its 2021–24 rehearsal is worth +1.0% or more at Pinnacle's close."
     }
   ],
   "best_of": [

@@ -11,7 +11,9 @@ reads the same endpoints, ADR-081). We keep only what the site shows (status, in
 return date, a short note, depth order), never redistribute the feeds, poll lightly, and attribute the
 source on the page. A row is written when a player's entry changes; an unchanged entry only moves its
 last_seen_at, so first_seen_at says when we first saw each state. The rows present in the latest poll
-are a source's current view. Nothing here feeds a model: a version that uses these must be
+are a source's current view. ESPN lists only
+the 25 most recently updated players per team (every team is at the limit), so a player who isn't there is unknown,
+not healthy: apply_news only ever adds to the official report. Nothing here feeds a model: a version that uses these must be
 pre-registered and is tested forward (ADR-080).
 """
 

@@ -634,8 +634,8 @@ Approved by Jack 2026-12-22. Worktree `MarketScope-ev`. Compare prices first and
 
 - [x] **MS-135 The final test, settled before any sealed price is opened** (Addendum AR, ADR-144; approved by Jack 2026-12-23): props judged by Pinnacle's last price and profit together, from 12 hours before kickoff on; first touchdowns get their own test. Rehearsed on 2023–24.
 - [x] **MS-136 Odds close to kickoff** (ADR-145): the game-day watcher starts collections about 90 and 20 minutes before each kickoff window, and a daily check fails loudly on missed runs, old injury news and database size.
-- [ ] **MS-137 Records:** paper placement now uses the earlier of two start times and refuses old quotes (ADR-145). Left: ESPN's injury feed stops at 25 players a team, so a missing player should mean unknown; the home-field number shown on game pages leaves out most of the real 1.6 points; the MS-068 card should say that its result failed at real Monday prices (ADR-138).
-- [ ] **MS-138 Totals version 2:** our total ignores the roof and the quarterback. Adding both improves it on 2020–24 (error 10.60 to 10.54, not significant). Tested as a Tuesday total.
+- [x] **MS-137 Records** (ADR-145, ADR-146): paper placement uses the earlier of two start times and refuses old quotes; game pages show the full home-field edge; MS-068 carries its correction; ESPN's 25-player limit was checked and did no harm.
+- [ ] **MS-138 Monday totals with a better total** (Addendum AS): adds the roof, the quarterbacks and past closing totals. It replaces MS-129 and enters the final test only if its rehearsal on 2021–24 is worth +1.0% or more.
 - [ ] **MS-139 One scoring model** for team touchdowns, anytime and first, from free play-by-play. A prototype beats past touchdowns alone; it is a second opinion beside Pinnacle, not a replacement.
 - [ ] **MS-140 Players and props in the database** for next season: a player identity table, prop bets in the bet log, and one job that records each candidate price and whether Jack found it.
 
