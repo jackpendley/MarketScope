@@ -2422,3 +2422,30 @@ stat line all season is **unmatched**, not void. If more than 1% of a test's bet
 the original six looks, for comparison; the second-best price; voids and unmatched names; bets by book. A miss is "not proven". A pass shows that the prices were good, not that they can be bet in size.
 
 **If data is missing:** a season's looks that can't be bought before the paid plan ends are left out and counted. The test isn't delayed or repeated.
+
+## Addendum AS (2026-12-23): MS-138 Monday totals with a better total, 2021–2024, and its place in the final test
+
+Committed before the new estimate was compared with any paid price. It replaces MS-129's combined game-line model: Monday spreads carry no information of ours (AM-1), so totals are the only game line left to combine.
+
+**What was seen.** AM-2 used our plain total on these seasons: 290 bets, +1.3% (+0.0 to +2.4) at Pinnacle's close, +0.5% actual. A reviewer then tried better totals on 2020–24 results and free Tuesday lines, using each game's
+actual roof. Average error fell from 10.60 to 10.54 with roof and quarterback and to 10.47 with past closing totals; the last was the only gain outside its 95% interval. **So 2021–24 can choose a rule and can't confirm one.**
+
+**The estimate, as of Monday 12:00 UTC.** Least squares on earlier seasons from 2016, no intercept shrinkage. Candidates, each adding one term to the one before:
+
+- T0: pace times points per drive (AM-2's total).
+- T1: the roof. A fixed dome is 1 and an open stadium 0. A retractable roof is the share of its games played closed in earlier seasons, because Monday doesn't know the roof decision.
+- T2: both quarterbacks' value above their teams' usual quarterback, assuming last week's starters.
+- T3: the teams' past closing totals: a rating per team and a league level, updated by each game that has kicked off. Its three variances are chosen on 2013–19 closing totals.
+
+**The choice** is the lowest average error against actual totals on 2020–24, with no price read. T3 is market-informed, so it stays in research and never becomes the site's total.
+
+**The rule.** Addendum AM's totals rule with that estimate: the same Monday snapshot, reference line, blend, 1% to 10% value, −200 to +200, within 3 points, one bet per game. One change: only the five books Jack uses
+(DraftKings, FanDuel, BetMGM, Caesars, Hard Rock).
+
+**One run on 2021–24, a rehearsal and never a claim.** If its mean value at Pinnacle's close is **+1.0% or more**, the rule is frozen, with the blend fitted on 2020–24, and takes the game-line place in Addendum AR's order.
+Below that, a two-season test has little chance of an answer, so totals leave the final test and MS-138 closes.
+
+**AS-1, in the final test:** the frozen rule on 2025 and 2026 through week 18. The estimate's weights are refitted each season on earlier seasons. Passes if mean value at Pinnacle's close has a lower 95% limit above zero
+and mean actual profit is above zero.
+
+**Reported beside it, never claimed:** T0 to T3 under the same rule; all US books; Tuesday 15:00 UTC; the best price with no estimate of ours; our totals dealt to the wrong games 200 times; by season, side and book.

@@ -3429,3 +3429,13 @@ no price within six hours of kickoff. It also found three live paper positions p
   or the database passes 400 of its 500 MB.
 - **Paper positions use the earlier of the schedule's and the odds feed's start times, and a quote at most 6.5 hours old.** In `2026_11_PIT_PHI` the schedule said 21:25 and the game began at 18:00, so F1, F4 and F10 were placed at 19:29 on a 13-hour-old quote.
   The table keeps them, because placement is immutable. The site never counted them: a position placed over 12 hours after its quote is listed as "not counted".
+
+## ADR-146 — Record corrections from the review: home field, inactive lists, ESPN's limit and MS-068 (MS-137) (2026-12-23)
+
+**Checked and corrected.**
+
+- **Home field on game pages was understated.** The breakdown showed the margin model's intercept (0.16 to 0.54 points by version), but each unit's rating also has a home edge, which was counted under "Team ratings". The full edge is 1.63 points (1.64 in v3).
+  New estimates show it under "Home field". The margin itself doesn't change. Stored estimates are immutable, so games estimated before today keep the old split.
+- **nflverse has no inactive lists for 2016–18.** `design_v1_2_timing.py` says they exist for every game since 2016; the rosters' INA status starts in 2019. So ratings-v1.2's 2016–22 fit used inactives in four of its seven seasons. The frozen file and parameters stay, and any refit should start inactives in 2019.
+- **ESPN's feed lists 25 players a team, newest first,** and every team is at that limit. No estimate was wrong: the feed only adds to the official report, and a player who isn't in it is never read as healthy. The rule is now written in `news.py`.
+- **MS-068's result now carries ADR-138's correction** on the research page and in the trials ledger: at exact Monday times and real prices, the spread's move toward the model is almost gone.

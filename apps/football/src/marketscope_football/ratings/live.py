@@ -96,9 +96,13 @@ def estimates(model: KalmanRatings, upcoming: pd.DataFrame, starters: pd.DataFra
         pred = model.predict(slot)
         for g, (_, pr) in zip(slot.itertuples(index=False), pred.iterrows()):
             f = model._features(g)
+            # The ratings features include each unit's home edge, so the teams alone are the neutral-field features.
+            # (Until 2026-12-23 only the intercept, about 0.2 points, was shown as home field; ADR-146.)
+            level = model.engine.features(g.home, g.away, True, layer)
+            units = [k for k in RATING_FEATURES if k in layer.w]
             contrib = {
-                "ratings": float(sum(layer.w[k] * f[k] for k in RATING_FEATURES if k in layer.w)),
-                "home": 0.0 if g.neutral else float(layer.c),
+                "ratings": float(sum(layer.w[k] * level[k] for k in units)),
+                "home": 0.0 if g.neutral else float(layer.c + sum(layer.w[k] * (f[k] - level[k]) for k in units)),
                 "qb": float(layer.w.get("qb", 0.0) * f.get("qb", 0.0)),
                 "absences": float(sum(layer.w[k] * f[k] for k in layer.w if k.startswith("avail_"))),
             }
