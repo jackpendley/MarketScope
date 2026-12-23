@@ -1173,6 +1173,28 @@
       "claim": false,
       "confirmation": "none",
       "note": "Rehearsed on 2021–24 at +1.1% (+0.1 to +2.2), over its +1.0% bar (ADR-147). Runs in Addendum AR's order."
+    },
+    {
+      "id": "AT-1",
+      "addendum": "AT",
+      "milestone": "MS-139",
+      "name": "Our touchdown model adds to Pinnacle's anytime price",
+      "kind": "primary",
+      "phase": "single",
+      "run": false,
+      "claim": false,
+      "confirmation": "none"
+    },
+    {
+      "id": "AT-2",
+      "addendum": "AT",
+      "milestone": "MS-139",
+      "name": "Our touchdown model adds to the first-touchdown estimate",
+      "kind": "primary",
+      "phase": "single",
+      "run": false,
+      "claim": false,
+      "confirmation": "none"
     }
   ],
   "best_of": [

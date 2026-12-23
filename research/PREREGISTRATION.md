@@ -2449,3 +2449,31 @@ Below that, a two-season test has little chance of an answer, so totals leave th
 and mean actual profit is above zero.
 
 **Reported beside it, never claimed:** T0 to T3 under the same rule; all US books; Tuesday 15:00 UTC; the best price with no estimate of ours; our totals dealt to the wrong games 200 times; by season, side and book.
+
+## Addendum AT (2026-12-23): MS-139 does our touchdown model know anything Pinnacle's price doesn't? 2023–2024
+
+Committed before any estimate of this model was compared with a price. The first-touchdown rule in the final test (AR-2) is frozen and can't change, whatever this finds.
+
+**What was seen.** A reviewer built a prototype on 2016–24 results: better than past touchdowns alone, well calibrated, no prices read. The structure below copies it, so its accuracy on 2020–24 results isn't new evidence.
+Pinnacle's anytime price, with a fitted share of its margin removed, is already calibrated on 2023–24 (ADR-143).
+
+**The model,** walking forward by season, for quarterbacks, backs, receivers and tight ends with an offensive snap and at least three earlier games since 2016:
+
+1. **Team touchdowns.** Expected offensive touchdowns from the team's implied points (closing total and spread), Poisson regression on earlier seasons. The count is binomial with 10 tries, because real counts vary less than Poisson.
+2. **Each player's share.** Gradient boosting (Poisson loss) on averages over his earlier games, half-lives of 3 and 8: expected touchdowns from where his carries and targets came (rates from 2016–19), touchdowns, shares of the
+   team's targets, carries and expected touchdowns, carries inside the 5, end-zone targets, games, position and the team's expected touchdowns. Shares are scaled to add up to 0.985 of the team, and vary by game around that (Dirichlet, fitted on 2020–21).
+3. **Anytime** follows from 1 and 2. **First** is the share, raised to a power fitted on 2020–21, times the team's part of all touchdowns, times the chance that anyone scores.
+
+It knows who played, which is settled 90 minutes before kickoff, and the closing line. So it is compared with Pinnacle's last look (0.25 hours).
+
+**The tests.** For players with both, two logistic fits on one season, scored on the other, both ways:
+
+- Pinnacle alone: chance from a + b × logit(Pinnacle's fair chance).
+- Both: the same, plus c × (logit(model) − logit(Pinnacle's)).
+
+**AT-1, anytime** (Pinnacle's price, margin share fitted on the training season) and **AT-2, first** (AR-2's estimate from Pinnacle's anytime price and total). Each passes if adding the model lowers the average log loss, with the
+95% interval below zero (games resampled, 5,000 draws), Holm across the two, and c is positive in both fits.
+
+**What follows.** A pass: the live list shows the model beside Pinnacle, and a blended rule may be registered for 2027. No pass: the model isn't used, the live list keeps Pinnacle alone, and MS-139 closes.
+
+**Reported beside it, never claimed:** calibration by quarter; the model alone against Pinnacle alone; by position; AR-2's 2023–24 bets split by whether the model also finds the price good.
