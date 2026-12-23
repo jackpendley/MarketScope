@@ -521,3 +521,46 @@ def test_postgame_marks_a_release_processed_once(conn):
     assert not processed(conn, key)  # started, not finished
     finish_run(conn, claim.run_id, 0, "nflverse pbp release")
     assert processed(conn, key)
+
+
+def test_the_watcher_asks_for_odds_near_kickoff_once(conn):
+    """MS-136: an early collection only when the last one is old, then the last one before kickoff."""
+    from datetime import timedelta
+
+    from marketscope_football.kickoff import odds_due
+
+    conn.execute("TRUNCATE ingestion_runs CASCADE")
+    def run(key, at, status="completed"):
+        conn.execute("""INSERT INTO ingestion_runs (job_key, provider, request_type, started_at, status) VALUES (%s, 'the-odds-api', 'live', %s, %s)
+                        ON CONFLICT (job_key) DO UPDATE SET status = excluded.status""", (key, at, status))
+        conn.commit()
+
+    kick = _kickoff_setup(conn)
+    stamp = f"live:kickoff:{kick:%Y-%m-%dT%H:%MZ}"
+    before = lambda m: kick - timedelta(minutes=m)  # noqa: E731
+    assert odds_due(conn, before(120)) is None
+    assert odds_due(conn, before(90)) == f"{stamp}:early"
+    run("live:nfl:slot", before(180))
+    assert odds_due(conn, before(90)) is None  # three hours old is recent enough
+    assert odds_due(conn, before(20)) == f"{stamp}:last"
+    run(f"{stamp}:last", before(20), "failed")
+    assert odds_due(conn, before(12)) == f"{stamp}:last"  # a failed one is tried again
+    for status in ("started", "completed", "skipped"):
+        run(f"{stamp}:last", before(12), status)
+        assert odds_due(conn, before(11)) is None
+    assert odds_due(conn, kick) is None
+
+
+def test_kickoffs_minutes_apart_share_their_odds_collections(conn):
+    from datetime import timedelta
+
+    from marketscope_football.kickoff import odds_due
+
+    conn.execute("TRUNCATE ingestion_runs CASCADE")
+    kick = _kickoff_setup(conn)
+    conn.execute("""INSERT INTO nfl_games (game_id, season, game_type, week, kickoff_utc, home_team, away_team, neutral_site, division_game)
+                    VALUES ('2026_01_LA_SF', 2026, 'REG', 1, %s, 'SF', 'LA', false, true)""", (kick + timedelta(minutes=20),))
+    conn.commit()
+    stamp = f"live:kickoff:{kick:%Y-%m-%dT%H:%MZ}"
+    assert odds_due(conn, kick - timedelta(minutes=15)) == f"{stamp}:last"
+    assert odds_due(conn, kick + timedelta(minutes=2)) is None  # not a second run for the game 20 minutes later

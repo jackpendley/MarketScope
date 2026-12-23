@@ -8,6 +8,8 @@ name: Kickoff windows
 #   the games that are ready (inactives out for both teams, or kickoff - 50), every live version in the
 #   same run so versions stay paired in time. The database refuses an estimate at or after kickoff;
 # - it starts postgame.yml when nflverse has published new play-by-play;
+# - it starts collect-odds.yml about 90 minutes (if the last collection is over 4 hours old) and 20 minutes
+#   before each kickoff window (MS-136): scheduled collections are often dropped;
 # - it stops when no kickoff is within 12 hours, and before the job's time limit hands over to a fresh run
 #   (workflow_dispatch: the workflow's own token may trigger it).
 # Any trigger that fires starts it: these crons, football-data.yml and news.yml, or a manual dispatch.
@@ -19,7 +21,7 @@ on:
 
 permissions:
   contents: read
-  actions: write # to hand over to the next watcher run and start postgame.yml
+  actions: write # to hand over to the next watcher run and start postgame.yml and collect-odds.yml
 
 concurrency:
   group: kickoff-windows
@@ -75,8 +77,14 @@ jobs:
           out() { f=$(mktemp); GITHUB_OUTPUT=$f PYTHONPATH=src python -m "$@" >&2; grep -m1 "=" "$f" | cut -d= -f2-; rm -f "$f"; }
           deadline=$((SECONDS + 320 * 60))
           last_post=""
+          last_odds=""
           while [ $SECONDS -lt $deadline ]; do
             stamp=$(date -u +%Y-%m-%dT%H:%M)
+            odds=$(out marketscope_football.kickoff odds) || odds=""
+            if [ -n "$odds" ] && [ "$odds" != "$last_odds" ]; then
+              gh workflow run collect-odds.yml --ref main -f job_key="$odds" && last_odds="$odds" \
+                || echo "::error::could not start the odds collection $odds at $stamp"
+            fi
             due=$(out marketscope_football.kickoff due) || due=""
             if [ -n "$due" ]; then
               if [ "$NEWS_ESPN" = "on" ]; then

@@ -1,5 +1,6 @@
 name: Collect NFL odds
 
+# Also started by the game-day watcher (kickoff.yml, MS-136) near kickoff, with its own job key.
 # 4×/day, one run per 6-hour slot. The collector's job key is derived from the slot
 # (COLLECT_SLOT_MINUTES=360), so a delayed or duplicated GitHub cron run still collects
 # exactly once per slot, and the budget guard stops it before credits run out.
@@ -7,6 +8,10 @@ on:
   schedule:
     - cron: "7 0,6,12,18 * * *"
   workflow_dispatch:
+    inputs:
+      job_key:
+        description: "job key from the game-day watcher; empty for the current 6-hour slot"
+        default: ""
 
 permissions:
   contents: read
@@ -41,7 +46,14 @@ jobs:
       - run: pnpm install --frozen-lockfile --filter @marketscope/collector...
 
       - name: Collect
-        run: pnpm --filter @marketscope/collector collect:nfl --scheduled
+        env:
+          JOB_KEY: ${{ inputs.job_key }}
+        run: |
+          if [ -n "$JOB_KEY" ]; then
+            pnpm --filter @marketscope/collector collect:nfl --job-key "$JOB_KEY" --reserve
+          else
+            pnpm --filter @marketscope/collector collect:nfl --scheduled
+          fi
 
       # Recompute versioned signals for games kicking off from 2 days ago to 14 days out.
       # Idempotent; runs even when the slot was already collected so definitions stay current.

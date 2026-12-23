@@ -2,7 +2,14 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { bookmakers, events, ingestionRuns, lineMoves, nflGames, nflTeams } from "../schema";
 import { openTestDb, resetDatabase } from "../testing";
-import { databaseBytes, datasetFreshness } from "./health";
+import {
+  collectionHealth,
+  databaseBytes,
+  datasetFreshness,
+  healthProblems,
+  type CollectionHealth,
+  type DatasetFreshness,
+} from "./health";
 
 const { db, sql, close } = openTestDb();
 afterAll(() => close());
@@ -151,5 +158,85 @@ describe("datasetFreshness", () => {
 describe("databaseBytes", () => {
   it("returns the database's size", async () => {
     expect(await databaseBytes(db)).toBeGreaterThan(1_000_000);
+  });
+});
+
+describe("collectionHealth", () => {
+  const run = (
+    jobKey: string,
+    startedAt: string,
+    status: "completed" | "failed" = "completed",
+  ) => ({
+    jobKey,
+    provider: "the-odds-api",
+    requestType: "live" as const,
+    startedAt,
+    status,
+  });
+
+  it("counts what ran on schedule, not only what failed", async () => {
+    await seed();
+    await db
+      .insert(ingestionRuns)
+      .values([
+        run("live:nfl:a", "2026-10-21T18:00:00Z"),
+        run("live:nfl:b", "2026-10-22T06:00:00Z"),
+        run("live:nfl:c", "2026-10-22T10:00:00Z", "failed"),
+        run("live:kickoff:x:last", "2026-10-22T09:00:00Z"),
+        run("live:nfl:old", "2026-10-10T06:00:00Z"),
+      ]);
+    const c = await collectionHealth(db, NOW);
+    expect(c.slotsCollected).toBe(2);
+    expect(c.oddsAgeHours).toBeCloseTo(3);
+    expect(c.newsAgeHours).toBeNull();
+    expect(c.bytes).toBeGreaterThan(0);
+  });
+});
+
+describe("healthProblems", () => {
+  const good: CollectionHealth = {
+    oddsAgeHours: 5,
+    slotsCollected: 16,
+    newsAgeHours: 3,
+    inSeason: true,
+    bytes: 300_000_000,
+  };
+  const fresh = {
+    lineMoves: { finalsWithoutMoves: 0 },
+    results: { pastKickoffWithoutScore: 0 },
+  } as DatasetFreshness;
+
+  it("is quiet when all is well, and out of season", () => {
+    expect(healthProblems(good, fresh)).toEqual([]);
+    const idle = {
+      ...good,
+      inSeason: false,
+      oddsAgeHours: 900,
+      slotsCollected: 0,
+      newsAgeHours: null,
+    };
+    expect(healthProblems(idle, fresh)).toEqual([]);
+  });
+
+  it("names each problem", () => {
+    const bad = {
+      ...good,
+      oddsAgeHours: null,
+      slotsCollected: 4,
+      newsAgeHours: 50,
+      bytes: 420_000_000,
+    };
+    const gaps = {
+      lineMoves: { finalsWithoutMoves: 2 },
+      results: { pastKickoffWithoutScore: 1 },
+    } as DatasetFreshness;
+    expect(healthProblems(bad, gaps)).toEqual([
+      "Odds were last collected never.",
+      "Only 4 of the last 28 scheduled odds collections ran.",
+      "Injury news was last checked 50 hours ago.",
+      "The database is 420 MB; the plan's limit is 500 MB.",
+      "2 finished games have no line history.",
+      "1 games that should be over have no score.",
+    ]);
   });
 });

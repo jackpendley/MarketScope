@@ -45,7 +45,10 @@ def connect_writer(dsn: str) -> psycopg.Connection:
 def load_season_games(conn, season: int) -> pd.DataFrame:
     """Every game of a season (final or not) with situational fields and its odds event."""
     g = _frame(conn, """
-        SELECT g.game_id, g.season, g.week, g.kickoff_utc AS kickoff, g.home_team AS home, g.away_team AS away,
+        SELECT g.game_id, g.season, g.week,
+               -- the earlier of the schedule's and the odds feed's start time: one of them can be wrong (ADR-145)
+               least(g.kickoff_utc, (SELECT e.commence_time_utc FROM events e WHERE e.id = g.event_id)) AS kickoff,
+               g.home_team AS home, g.away_team AS away,
                g.neutral_site AS neutral, g.division_game AS division,
                coalesce(g.event_id, (
                  SELECT e.id FROM events e
@@ -75,9 +78,11 @@ def load_quotes(conn, event_ids: list[str]) -> pd.DataFrame:
     return q
 
 
-def book_line(quotes: pd.DataFrame, event_id: str, cutoff: pd.Timestamp) -> dict | None:
-    """The preferred book's latest snapshot at or before `cutoff` with both a spread and a total."""
+def book_line(quotes: pd.DataFrame, event_id: str, cutoff: pd.Timestamp, oldest: pd.Timestamp | None = None) -> dict | None:
+    """The preferred book's latest snapshot at or before `cutoff` (and after `oldest`) with both a spread and a total."""
     q = quotes[(quotes["event_id"] == event_id) & (quotes["observed_at"] <= cutoff)]
+    if oldest is not None:
+        q = q[q["observed_at"] > oldest]
     for book in BOOKS:
         b = q[q["bookmaker_key"] == book]
         if b.empty:
@@ -212,7 +217,7 @@ def place(conn, season: int, mode: str, now: datetime) -> int:
     lines = []
     for g in todo.itertuples():
         cutoff = min(pd.Timestamp(now), g.kickoff - MIN_LEAD)
-        b = book_line(quotes, g.event_id, cutoff)
+        b = book_line(quotes, g.event_id, cutoff, pd.Timestamp(now) - tt.MAX_QUOTE_AGE if mode == "live" else None)
         if b:
             lines.append({"game_id": g.game_id, **b})
     if not lines:
