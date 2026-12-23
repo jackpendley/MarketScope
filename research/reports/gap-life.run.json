@@ -1,0 +1,24 @@
+{
+  "corrections": [],
+  "gaps": 250,
+  "generated_at": "2026-12-23T05:13:21+00:00",
+  "git_commit": "8558e1d00fb513ebffe446be352c498779c4e7fa",
+  "git_dirty": true,
+  "inputs": [
+    {
+      "rows": 602613,
+      "table": "the-odds-api minutes"
+    }
+  ],
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "python": "3.11.6",
+  "study": "ms131-gap-life"
+}

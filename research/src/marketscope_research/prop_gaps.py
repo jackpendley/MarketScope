@@ -25,7 +25,7 @@ FOLDS, SEED = 5, 2026
 PRIOR = 0.1  # a stat's shift is expected to be within about this many logits of zero
 RIDGES = (3.0, 10.0, 30.0, 100.0, 300.0)
 NUMBERS = ("claimed", "p_side", "h", "stood", "pin_move", "mates_move", "next_best", "us_gap", "spread_move", "total_move", "expected_snaps",
-           "out_targets", "out_carries", "our_gap")
+           "absent_targets", "absent_carries", "our_gap")
 KINDS = {"stat": tuple(pv.MARKETS.values()), "book": MINE, "side": ("over", "under")}
 
 
@@ -77,7 +77,7 @@ def prices(q: pd.DataFrame, team: pd.DataFrame) -> pd.DataFrame:
     s = s.sort_values([*on, "price", "book"], ascending=[True] * 6 + [False, True], kind="stable")
     g = s.groupby(on, sort=False)
     s["us_gap"] = (g["own"].transform("sum") - s["own"]) / (g["own"].transform("size") - 1).replace(0, np.nan) - s["p_side"]
-    s["next_best"] = s["price"] / g["price"].transform(lambda x: x.iloc[1] if len(x) > 1 else np.nan) - 1
+    s["next_best"] = s["price"] / g["price"].shift(-1) - 1  # best first, so the next row is the runner-up
     s = s[s["book"].isin(MINE) & s["price"].between(pv.LEAST - 1e-6, pv.MOST + 1e-6)].drop_duplicates(on)
     return s[(s["claimed"] <= pv.MAX_EDGE) & (s["claimed"] >= -0.03)][[*on, "book", "price", "claimed", "p", "p_side", "stood", "pin_move", "mates_move", "next_best", "us_gap", "team"]].reset_index(drop=True)
 

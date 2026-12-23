@@ -3330,3 +3330,26 @@ returned +2.1% (+0.2 to +4.1) and missed a three-test bar (ADR-137). Exploring t
 
 **Decision.** Touchdowns go to the final test, after the main props rule and its short list. Team totals, first halves, alternate lines and longest
 receptions stop here. A check on settlement found no error: final scores match the plays in all 570 games, and results track Pinnacle's prices.
+
+## ADR-141 — The plain props rule is frozen for the final test; models and hourly looks don't help (MS-128) (2026-12-22)
+
+**Context.** Addendum AP fixed how one props rule is chosen on 2023–24. Each model was fitted on one season and bet the other.
+
+**Result.**
+
+- **Hourly looks don't help.** They add 2,079 bets that lost: −3.4% in 2023 and −1.5% in 2024, and worth less than they cost at Pinnacle's last price. Gaps that show up
+  only between the six looks are mostly noise.
+- **No model beats the plain rule** (+3.9%, +1.6 to +6.1, 6,168 bets): corrected price +2.3%, ridge +3.0%, boosted trees +2.0%. None was better in both seasons.
+- **Pinnacle's lean toward overs isn't stable** by stat, except rushing yards (about 2 points in both seasons).
+- **Who closes a gap:** the book moves 26% of it, Pinnacle 31%, and 43% is still there at the last look. So a gap is as often Pinnacle's lag as the book's.
+
+**A caution.** Counting bets whose line later moved, the rule is worth +0.6% (+0.3 to +0.8) at Pinnacle's last price, not the +1.5% measured on unchanged lines (ADR-137).
+The conversion to another line tracks results near even odds and overshoots on large moves, so the true edge is probably 1–2%, not the +3.9% these bets returned.
+
+**Decision.**
+
+- `prop_rule.json` freezes the plain rule: AL-3 on Jack's five books, at six looks. MS-132 tests it once.
+- **Short list** (second in MS-132's order): a 5.5% gap or better, at most two bets a game, about 15 a week. +6.3% (−1.2 to +13.6) here, with a cutoff chosen on the same data.
+- **The final test is weaker than planned.** Without hourly looks it should have about 4,000 bets (2024 had 2,078), so it needs about +2.8% to pass. It would pass about 30% of the time if
+  the true edge is 2%, 56% at 3% and 80% at 4%. A miss will be reported as "not proven", and the rule can then be paper-traded in 2027.
+- No more hourly history is bought.

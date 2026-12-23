@@ -69,6 +69,8 @@ NEW_PROPS = ("player_rush_reception_yds", "player_pass_rush_yds", "player_pass_i
              "player_solo_tackles", "player_sacks", "player_receptions_alternate", "player_reception_yds_alternate",
              "player_rush_yds_alternate", "player_pass_yds_alternate")
 PROBE_GAMES = 6
+MINUTE_GAMES = 20  # MS-131: how long prop gaps last, from 5-minute snapshots over the last three hours
+MINUTE_HOURS = tuple(round(m / 60, 4) for m in range(180, 0, -5))
 EXTRA_HOURS = (24, 6, 0.25)
 AHEAD = pd.Timedelta(days=7)
 STEP_MINUTES = 15
@@ -447,10 +449,10 @@ def played(games: pd.DataFrame, now: pd.Timestamp | None = None) -> pd.DataFrame
     return games[games["kickoff"] <= (now or pd.Timestamp.now(tz="UTC"))]
 
 
-def probe_games(games: pd.DataFrame) -> pd.DataFrame:
+def probe_games(games: pd.DataFrame, count: int = PROBE_GAMES) -> pd.DataFrame:
     """A few 2024 games spread over the season."""
     g = games[(games["season"] == 2024) & (games["game_type"] == "REG")].sort_values(["kickoff", "game_id"])
-    return g.iloc[[round(i * (len(g) - 1) / (PROBE_GAMES - 1)) for i in range(PROBE_GAMES)]] if len(g) else g
+    return g.iloc[[round(i * (len(g) - 1) / (count - 1)) for i in range(count)]] if len(g) else g
 
 
 def jobs_for(pull: str, games: pd.DataFrame, root: Path | None = None, step: int = STEP_MINUTES,
@@ -470,10 +472,12 @@ def jobs_for(pull: str, games: pd.DataFrame, root: Path | None = None, step: int
         return event_jobs(past, ids, "extra", EXTRA, EXTRA_HOURS)
     if pull == "probe":
         return event_jobs(probe_games(past), ids, "probe", NEW_PROPS, (1.5,))
+    if pull == "minutes":
+        return event_jobs(probe_games(past, MINUTE_GAMES), ids, "minutes", HOURLY, MINUTE_HOURS)
     raise ValueError(f"unknown pull: {pull}")
 
 
-PULLS = ("pilot", "main", "props", "hourly", "extra", "probe")
+PULLS = ("pilot", "main", "props", "hourly", "extra", "probe", "minutes")
 
 
 def planned(games: pd.DataFrame, step: int = STEP_MINUTES, done: set[str] = frozenset(), now: pd.Timestamp | None = None) -> list[dict]:

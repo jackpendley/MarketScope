@@ -51,11 +51,11 @@ def main_moves(d: pd.DataFrame, kickoff: pd.Series, looks: tuple[float, ...]) ->
 
 def with_football(d: pd.DataFrame, f: pd.DataFrame, models: dict[str, dict], moves: pd.DataFrame) -> pd.DataFrame:
     """Adds the inputs that come from football data. Team news counts from 24 hours out, once the final report is known."""
-    own = f.drop_duplicates(["game_id", "key"], keep=False)[["game_id", "key", "home_team", "expected_snaps", "out_targets", "out_carries"]]
+    own = f.drop_duplicates(["game_id", "key"], keep=False)[["game_id", "key", "home_team", "expected_snaps", "absent_targets", "absent_carries"]]
     d = d.merge(own, on=["game_id", "key"], how="left").merge(moves, on=["game_id", "h"], how="left")
     d["spread_move"] = d["spread_move"] * np.where(d["team"] == d["home_team"], 1.0, -1.0)
     late = d["h"] <= 24
-    d[["out_targets", "out_carries"]] = d[["out_targets", "out_carries"]].where(late)
+    d[["absent_targets", "absent_carries"]] = d[["absent_targets", "absent_carries"]].where(late)
     on = ["game_id", "key", "stat", "line"]
     m = pv.chances(d[on].drop_duplicates(), models)[[*on, "model"]]
     d = d.merge(m, on=on, how="left")
