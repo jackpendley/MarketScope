@@ -2351,3 +2351,35 @@ second test in MS-132's order.
 
 **Reported beside them, never claimed:** what closes the gaps (the book or Pinnacle moving), the bias by stat and season, and each candidate at
 each season. Intervals: game bootstrap, 5,000 draws, seed 2026.
+
+## Addendum AQ (2026-12-23): MS-134 first touchdown and 2+ touchdown prices, 2023–2024
+
+Committed before any of these prices was compared with a result. Jack asked whether these markets can be beaten. This is development on opened
+seasons. **It makes no claim.**
+
+**What was seen first.** Which books quote these markets, their margins, and how far prices sit from Pinnacle's in six games of 2024. In those
+six games the best of Jack's five prices looked like +9%, −19% or −41% depending only on how Pinnacle's margin was removed. AO-1 had already
+used anytime-touchdown results for 2023–24 (+3.1%, −4.9 to +11.3).
+
+**Why profit can't decide this.** At average odds near 9 to 1, 1,000 bets leave about ±20% of uncertainty. So the questions are asked in order,
+and the second counts only if the first is answered.
+
+**1. Is the fair price right?** Three estimates, each fitted on one season and scored on the other, both ways, at the last look (15 minutes):
+
+- **Anytime:** Pinnacle's 1/price for "yes", less a share _w_ of its margin. _w_ is fitted by maximum likelihood (0 to 1; AO-1 assumed 0.5).
+- **First, direct:** the same, with its own _w_, on Pinnacle's first-touchdown price.
+- **First, from anytime:** a player's scoring rate is λ = −ln(1 − anytime chance). The game's rate Λ is Pinnacle's total times touchdowns per
+  total point in the training season. His chance of being first is c × λ/Λ × (1 − e^−Λ), with _c_ fitted.
+- **2+, from anytime:** m × (1 − e^−λ(1 + λ)), with _m_ fitted. Fitted on 2023 results only, because its prices exist only in 2024.
+- The better first-touchdown estimate is the one with the lower held-out log loss on players that have both. An estimate is **usable** if
+  touchdowns ÷ expected touchdowns, held out, has a 95% range that includes 1 and lies within 0.85 to 1.15.
+
+**2. Do Jack's books pay more than that?** The first look (24, 6, 1.5 or 0.25 hours) at which the best of DraftKings, FanDuel, BetMGM, Caesars
+and Hard Rock is worth 5% to 30% at the held-out estimate, decimal prices up to 26, once per game and player. A bet is void without an offensive snap.
+Reported: value at the last look's estimate for earlier bets, and profit.
+
+**Goes on** to MS-132's list, after the tests already there, only if its estimate is usable, it has 100 bets, its value at the last look is positive in
+each season scored, and its profit is positive.
+
+**Beside them, never claimed:** least values of 2% and 10%; each book; price bands; the average cost of betting every listed player at the best
+price; anytime bets at AO-1's rule with the fitted _w_. Intervals: game bootstrap, 5,000 draws, seed 2026.

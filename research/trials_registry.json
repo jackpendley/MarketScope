@@ -40,6 +40,10 @@
     {
       "addendum": "AP",
       "reason": "MS-128: how the one props rule for the final test is chosen. Development on opened seasons; it makes no claim."
+    },
+    {
+      "addendum": "AQ",
+      "reason": "First-touchdown and 2+ touchdown prices: development on opened seasons, no claim rule."
     }
   ],
   "tests": [

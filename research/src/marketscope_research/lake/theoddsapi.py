@@ -68,6 +68,9 @@ NEW_PROPS = ("player_rush_reception_yds", "player_pass_rush_yds", "player_pass_i
              "player_pass_longest_completion", "player_kicking_points", "player_field_goals", "player_tackles_assists",
              "player_solo_tackles", "player_sacks", "player_receptions_alternate", "player_reception_yds_alternate",
              "player_rush_yds_alternate", "player_pass_yds_alternate")
+# MS-134: touchdown markets besides anytime. First and last scorer list every player as "Yes"; 2+ is an over at 1.5.
+TOUCHDOWNS = ("player_1st_td", "player_last_td", "player_tds_over")
+TOUCHDOWN_PULL, TOUCHDOWN_HOURS = ("player_1st_td", "player_tds_over"), (24, 6, 1.5, 0.25)
 PROBE_GAMES = 6
 MINUTE_GAMES = 20  # MS-131: how long prop gaps last, from 5-minute snapshots over the last three hours
 MINUTE_HOURS = tuple(round(m / 60, 4) for m in range(180, 0, -5))
@@ -472,12 +475,16 @@ def jobs_for(pull: str, games: pd.DataFrame, root: Path | None = None, step: int
         return event_jobs(past, ids, "extra", EXTRA, EXTRA_HOURS)
     if pull == "probe":
         return event_jobs(probe_games(past), ids, "probe", NEW_PROPS, (1.5,))
+    if pull == "tdprobe":
+        return event_jobs(probe_games(past), ids, "tdprobe", TOUCHDOWNS, (1.5,))
+    if pull == "touchdowns":
+        return event_jobs(past, ids, "touchdowns", TOUCHDOWN_PULL, TOUCHDOWN_HOURS)
     if pull == "minutes":
         return event_jobs(probe_games(past, MINUTE_GAMES), ids, "minutes", HOURLY, MINUTE_HOURS)
     raise ValueError(f"unknown pull: {pull}")
 
 
-PULLS = ("pilot", "main", "props", "hourly", "extra", "probe", "minutes")
+PULLS = ("pilot", "main", "props", "hourly", "extra", "probe", "tdprobe", "touchdowns", "minutes")
 
 
 def planned(games: pd.DataFrame, step: int = STEP_MINUTES, done: set[str] = frozenset(), now: pd.Timestamp | None = None) -> list[dict]:
