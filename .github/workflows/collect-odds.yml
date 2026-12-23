@@ -60,6 +60,7 @@ jobs:
       - name: Compute signals
         run: pnpm --filter @marketscope/collector signals:compute
 
+      # Pinnacle's last price for logged prop bets on games about to start (MS-142; 1 credit per game and stat).
       # One receptions snapshot per game, within 9 hours of kickoff (Addendum AF; 1 credit a game). It
       # leaves enough credits for the rest of the month's scheduled runs, and never fails the odds job.
       - name: Collect prop snapshots

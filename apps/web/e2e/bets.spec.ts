@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 
+// Both tests write to the one account's bet log.
+test.describe.configure({ mode: "serial" });
+
 test("portfolio at another price, then log and remove a real bet", async ({ page }) => {
   await page.goto("/portfolio/benchmarks");
   const shopping = page.getByRole("table", { name: /Units by book price/ });
@@ -18,7 +21,7 @@ test("portfolio at another price, then log and remove a real bet", async ({ page
   await page.getByLabel("Odds").fill("-110");
   await page.getByLabel("Stake ($)").fill("25");
   await page.getByRole("button", { name: "Save bet" }).click();
-  await expect(page.getByText(/Not saved. Spreads and totals need a line/)).toBeVisible();
+  await expect(page.getByText(/Not saved. Spreads, totals and props need a line/)).toBeVisible();
 
   await page.getByRole("combobox", { name: "Game" }).selectOption({ index: 1 });
   await page.getByLabel(/^Line/).fill("+3.5");
@@ -30,6 +33,29 @@ test("portfolio at another price, then log and remove a real bet", async ({ page
   await expect(bets).toContainText("+3.5");
   await expect(bets).toContainText("$25.00");
 
+  await bets.locator("summary").click();
+  await bets.getByRole("button", { name: "Remove for good" }).click();
+  await expect(page.getByText("No bets logged yet.")).toBeVisible();
+});
+
+test("log a player prop and type in how it ended", async ({ page }) => {
+  await page.goto("/portfolio/bets");
+  const started = page.locator('optgroup[label="Started or finished"] option').first();
+  await page
+    .getByRole("combobox", { name: "Game" })
+    .selectOption(await started.getAttribute("value"));
+  await page.getByRole("combobox", { name: "Bet" }).selectOption("prop:over");
+  await page.getByLabel(/^Line/).fill("4.5");
+  await page.getByLabel("Odds").fill("+105");
+  await page.getByLabel("Stake ($)").fill("10");
+  await page.getByLabel("Player (props only)").fill("Synthetic Player");
+  await page.getByLabel("Prop counts").selectOption("receptions");
+  await page.getByRole("button", { name: "Save bet" }).click();
+  const bets = page.getByRole("table", { name: /Every logged bet/ });
+  await expect(bets).toContainText("Synthetic Player over 4.5 receptions");
+  await bets.getByRole("combobox", { name: /^Result of Synthetic Player/ }).selectOption("win");
+  await bets.getByRole("button", { name: "Save" }).click();
+  await expect(bets).toContainText("+$10.50");
   await bets.locator("summary").click();
   await bets.getByRole("button", { name: "Remove for good" }).click();
   await expect(page.getByText("No bets logged yet.")).toBeVisible();
