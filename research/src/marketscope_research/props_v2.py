@@ -42,12 +42,12 @@ def player_key(name: str) -> str:
 
 # --- prices ----------------------------------------------------------------------------------------------------------
 
-def quotes(d: pd.DataFrame, kickoff: pd.Series) -> pd.DataFrame:
-    """Usable two-sided quotes. `kickoff` is indexed by game_id."""
+def quotes(d: pd.DataFrame, kickoff: pd.Series, hours: tuple[float, ...] = HOURS) -> pd.DataFrame:
+    """Usable two-sided quotes. `kickoff` is indexed by game_id; `hours` are the times that were asked for."""
     d = d[d["market"].isin(list(MARKETS)) & d["side"].isin(["OVER", "UNDER"]) & (d["at"] - d["updated"] <= FRESH)]
     d = d.astype({c: str for c in ("game_id", "book", "market", "side", "player")})
     lead = (d["game_id"].map(kickoff) - d["at"]) / pd.Timedelta(hours=1)
-    asked = np.array(HOURS)
+    asked = np.array(hours)
     # A request is answered by the last snapshot at or before it, minutes earlier.
     near = np.abs(lead.to_numpy(float)[:, None] - asked[None, :]).argmin(axis=1)
     d = d.assign(h=asked[near], off=np.abs(lead.to_numpy(float) - asked[near]))

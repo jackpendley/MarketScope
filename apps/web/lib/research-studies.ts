@@ -1118,6 +1118,27 @@ export const MARKET_STUDIES: Study[] = [
     sample: { n: 325, unit: "positions" },
     report: `${REPO}/research/reports/injury-lag.md`,
   },
+  {
+    id: "AO-1",
+    title: "Smaller markets priced better than Pinnacle",
+    question:
+      "Longest receptions, touchdowns, team totals, first halves and alternate lines: does a price at least 2% better than Pinnacle's make money?",
+    window: "2023–24, five sportsbooks",
+    status: "inconclusive",
+    primary: {
+      label: "Profit per unit (%)",
+      estimate: "−0.2",
+      interval: "−5.7 to +5.5",
+    },
+    finding:
+      "Too few prices to tell. They were worth more than they cost at Pinnacle's last price, but actual results swing widely in these markets. Only touchdowns go to the final test.",
+    exploratory: [
+      "Touchdowns: +3.1% (−4.9% to +11.3%) over 1,438 prices, worth +1.7% at Pinnacle's last price.",
+      "Longest receptions: −1.8% (−9.7% to +6.4%). Team totals: −10.6% (−25.2% to +4.9%).",
+    ],
+    sample: { n: 2410, unit: "prices" },
+    report: `${REPO}/research/reports/small-markets.md`,
+  },
 ];
 
 const FOOTBALL_REPORTS = `${REPO}/apps/football/reports`;

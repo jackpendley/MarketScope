@@ -36,6 +36,10 @@
     {
       "addendum": "AJ",
       "reason": "MS-109 registers how the system factory finds candidates. A validated system is a candidate for paper trading; each promoted one gets its own registered test."
+    },
+    {
+      "addendum": "AP",
+      "reason": "MS-128: how the one props rule for the final test is chosen. Development on opened seasons; it makes no claim."
     }
   ],
   "tests": [
@@ -1125,10 +1129,10 @@
       "name": "Profit from smaller markets priced 2% better than Pinnacle's, five groups pooled, 2023–24",
       "kind": "primary",
       "phase": "discovery",
-      "run": false,
+      "run": true,
       "claim": false,
       "confirmation": "none",
-      "note": "Registered, not run."
+      "note": "−0.2% (−5.7% to +5.5%), 2,410 bets: inconclusive. Only touchdowns pass the filter for MS-132."
     }
   ],
   "best_of": [

@@ -1,0 +1,37 @@
+{
+  "AO-1": {
+    "clusters": 563,
+    "high": 0.05548501956085085,
+    "low": -0.056706005959575694,
+    "n": 2410,
+    "p": 0.9596,
+    "value": -0.0017676362358188234,
+    "verdict": "inconclusive"
+  },
+  "corrections": [],
+  "generated_at": "2026-12-23T04:58:16+00:00",
+  "git_commit": "ef71f0178a1403436a378cf3c0f76504fd72e898",
+  "git_dirty": true,
+  "goes_on": ["touchdown"],
+  "inputs": [
+    {
+      "rows": 570,
+      "table": "nfl_games"
+    },
+    {
+      "rows": 3346876,
+      "table": "the-odds-api props and extra"
+    }
+  ],
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "python": "3.11.6",
+  "study": "ms127-small-markets"
+}
