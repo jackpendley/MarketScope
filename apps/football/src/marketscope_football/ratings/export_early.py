@@ -73,8 +73,8 @@ def features(model, g, history: dict, t: pd.Timestamp) -> dict[str, float]:
     return {**f, "qb": side[0] - side[1], "qb_sum": side[0] + side[1]}
 
 
-def early(games: pd.DataFrame, model, starters: pd.DataFrame) -> pd.DataFrame:
-    done = games[games["margin"].notna() & (games["season"] >= 2012) & (games["season"] <= LAST_OUT)]
+def early(games: pd.DataFrame, model, starters: pd.DataFrame, last: int = LAST_OUT) -> pd.DataFrame:
+    done = games[games["margin"].notna() & (games["season"] >= 2012) & (games["season"] <= last)]
     actual = {(r.game_id, r.team): r.actual_qb for r in starters.itertuples(index=False)}
     history: dict[str, list[tuple]] = {}
     for g in done.sort_values("kickoff_utc").itertuples(index=False):
