@@ -203,8 +203,8 @@ def number(x: str | None) -> int | None:
 
 
 class Client:
-    def __init__(self, api_key: str, per_second: float = CALLS_PER_SECOND):
-        self.key, self.gap = api_key, 1 / per_second
+    def __init__(self, api_key: str, per_second: float = CALLS_PER_SECOND, base: str = BASE):
+        self.key, self.gap, self.base = api_key, 1 / per_second, base
         self.next, self.lock = 0.0, threading.Lock()
 
     def _wait(self) -> None:
@@ -216,7 +216,7 @@ class Client:
 
     def get(self, path: str, params: Iterable[tuple[str, str]]) -> tuple[bytes, int | None, int | None]:
         """(body, credits this call cost, credits left)."""
-        url = f"{BASE}{path}?{urllib.parse.urlencode([*params, ('apiKey', self.key)])}"
+        url = f"{self.base}{path}?{urllib.parse.urlencode([*params, ('apiKey', self.key)])}"
         for attempt in range(4):
             self._wait()
             try:

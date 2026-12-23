@@ -26,7 +26,8 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 - **Credits:** about 92,000 left in December, kept as a reserve. 2026 is bought through the games played so far; rerun `fetch` for `main`, `props` and `extra` after each week.
 - **MS-130 (Kalshi) waits:** using its API means accepting a developer agreement that couldn't be read, and the fee schedule failed to load. Nothing was downloaded beyond a list of markets.
 - **The boost finder is done** (ADR-142): `/portfolio/bonuses` values an offer hedged and not hedged.
-- **Next:** the short live list for Jack's app check (MS-131), then MS-129.
+- **The live list is ready** (`live_props`, 8 credits a game): run it about 6 hours before kickoff, when books and Pinnacle have props up, and have Jack check about 20 prices in the apps.
+- **Next:** that check on the week 17 games, then MS-129.
 
 **Phase 25: MarketScope on a phone (MS-123–125, ADR-135), started 2026-12-22.** Built in a cloud session on `claude/adoring-goldberg-abdsku`; it touches only `apps/web` and docs.
 
