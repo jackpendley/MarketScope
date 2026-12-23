@@ -99,10 +99,12 @@ def quotes(d: pd.DataFrame) -> pd.DataFrame:
     return q.astype({"d1": float, "d2": float}).drop_duplicates(["game_id", "at", "book", "market", "point"])
 
 
-def with_pinnacle(q: pd.DataFrame, conv: Converter) -> pd.DataFrame:
-    """Retail quotes, two rows each (one per side), valued at Pinnacle's fair price in the same snapshot."""
+def with_pinnacle(q: pd.DataFrame, conv: Converter, reference: str = "pinnacle") -> pd.DataFrame:
+    """Retail quotes, two rows each (one per side), valued at Pinnacle's fair price in the same snapshot.
+
+    `reference` swaps in another sharp book for the registered side tables."""
     on = ["game_id", "at", "market"]
-    pin = q[q["book"] == "pinnacle"].drop_duplicates(on)  # featured markets carry one line per book
+    pin = q[q["book"] == reference].drop_duplicates(on)  # featured markets carry one line per book
     pin = pin.assign(p=fair(pin["d1"], pin["d2"]))[[*on, "point", "p", "updated"]].dropna(subset=["p"])
     r = q[q["book"].isin(RETAIL)].merge(pin, on=on, suffixes=("", "_pin"))
     parts = []

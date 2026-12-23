@@ -8,6 +8,7 @@ from marketscope_research import good_prices as gp
 from marketscope_research import market_ml as ml
 from marketscope_research import openers_totals as ot
 from marketscope_research import quant
+from marketscope_research import run_good_prices as runner
 
 KICK = pd.Timestamp("2023-10-15T17:00Z")
 T0 = KICK - pd.Timedelta(hours=30)
@@ -242,3 +243,27 @@ def test_the_runner_cannot_read_2025():
 
     with pytest.raises(run_.api.HistoryError, match="sealed"):
         run_.load_games(None, 2003, 2025)
+
+
+def test_paid_history_is_compared_with_our_own_snapshots():
+    at = pd.Timestamp("2026-10-20T12:03Z")
+    own = pd.DataFrame([{"game_id": "g", "book": "draftkings", "market": "spreads", "side": s, "point": p, "decimal": 1.9091, "at": at}
+                        for s, p in (("HOME", -3.0), ("AWAY", 3.0))])
+    paid = own.assign(price=[1.91, 1.91], point=[-3.0, 3.5], at=at - pd.Timedelta(minutes=3)).drop(columns="decimal")
+    assert runner.own_agreement(own, paid) == {"quotes": 2, "same_line": 0.5, "same_line_and_price": 0.5}
+    late = paid.assign(at=at - pd.Timedelta(minutes=30))
+    assert runner.own_agreement(own, late)["quotes"] == 0
+
+
+def test_a_gap_to_the_free_feed_needs_an_explanation():
+    assert runner.explained(0.91, None)
+    assert not runner.explained(0.85, None)
+    assert not runner.explained(0.85, {"same_line_and_price": 0.94})
+    assert runner.explained(0.85, {"same_line_and_price": 0.993})
+
+
+def test_another_book_can_be_the_fair_price(conv):
+    d = table(quote(T0, "circasports", -3.0, 1.95, 1.95), quote(T0, "pinnacle", -3.0, 1.80, 2.10), quote(T0, "draftkings", -3.0, 2.05, 1.80))
+    q = gp.quotes(d)
+    circa, pin = (gp.with_pinnacle(q, conv, r).set_index("side1")["value"][True] for r in ("circasports", "pinnacle"))
+    assert circa > 0 > pin - 0.2 and circa < pin

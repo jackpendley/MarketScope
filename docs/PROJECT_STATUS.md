@@ -19,13 +19,12 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 **Phase 24: remove the limits (MS-115–122), started 2026-12-22.** Worktree `MarketScope-ev`; numbers from ADR-133, Addendum AK and migration 0036 (the player-value session has MS-113/114, ADR-129 to 132 and migration 0035).
 
 - **Why nothing beat luck** (`research/reports/limits-audit.md`): one season of prices, and only 9% of good prices stand at the factory's eight fixed times.
-- **MS-115:** the paid-history downloader is built and tested on synthetic responses. No credits spent on it.
+- **MS-115:** Jack bought the 5M plan on 2026-12-22. The test week cost what was planned, and the paid history matches 99.3% of our own live quotes. The free feed matched only 82% of DraftKings' (Addendum AK, Amendment 1). The 2020–25 download started the same day.
 - **MS-116 registered** (Addendum AK): AK-1, the good-price rule, and AK-2, a model that picks among good prices. Not run.
-  Its code (`run_good_prices.py`) is tested on synthetic prices.
+  Its code (`run_good_prices.py`) is tested on synthetic prices, and the pilot passes as amended.
 - **MS-117 built, switched off** (ADR-134): `live-prices.yml` checks nine books against Pinnacle every minute, stores only better prices (`price_alerts`), and alerts Jack's phone. `docs/DEPLOYMENT.md` has the steps to turn it on.
-- **Next:** Jack buys the $119 month, ideally before week 17. Meanwhile MS-118's code can be built and tested on the free 2026 prices.
-- **First steps after buying:** `fetch --pull pilot --step 60 --cap 10000`, check that a call costs 30 credits, `build`, compare with the free feed, then `main`, `props`, `extra`.
-- **Dates:** cancel the plan before it renews.
+- **Next:** finish the download (`fetch --pull main`, `build`, then `props` and `extra`), then `run_good_prices --phase build`. The files live in the main checkout: set `ODDS_HISTORY_DIR` to its `fixtures/the-odds-api/local/history`.
+- **Dates:** the plan renews about 2027-01-22; cancel before then.
 
 **Phase 23: the system factory (MS-108–112), 2026-12-22; `/portfolio` is live, and its open items moved to Phase 24.** Addenda AI and AJ, ADR-128, worktree `MarketScope-ev`.
 
