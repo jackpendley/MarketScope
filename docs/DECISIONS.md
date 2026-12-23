@@ -3048,6 +3048,8 @@ Their rules allow non-commercial and academic use. Jack was offered validation o
 - **The 2025 season is sealed.** `load` refuses it until the one registered final test.
 - **Two providers are compared first.** A pilot buys one 2026 week that the free feed also covers.
 
+**Update, 2026-12-22 (bought).** A call costs 30 credits, as planned. The paid history matches 99.3% of our own live quotes; the free OddsPapi feed matches 82% of DraftKings' and 93% of FanDuel's, because it is often late (Addendum AK, Amendment 1). Studies that read `line_moves` for retail prices carry that error; conclusions about a retail book's price should be checked on the paid history or our own snapshots. The paid key is separate: the scheduled collector keeps the free key (`ODDS_API_KEY`), and the live checker uses the secret `ODDS_API_KEY_PAID`, so cancelling the plan breaks nothing.
+
 **Trade-offs.** A price that lasts under 15 minutes can be missed; the live checker (MS-117) measures those. Before 2022-09-18 the provider stored decimal odds only, so we request decimal odds for every season.
 
 ## ADR-134 — A live checker for the owner, with phone alerts (MS-117) (2026-12-22)
