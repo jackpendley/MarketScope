@@ -36,10 +36,10 @@ BANDS = ((1.0, 5.0), (5.0, 10.0), (10.0, 26.0))
 NAMES = {"any": "Anytime", "direct": "First, direct", "share": "First, from anytime", "two": "2+, from anytime"}
 
 
-def totals(kickoff: pd.Series) -> pd.DataFrame:
+def totals(kickoff: pd.Series, seasons: tuple[int, ...] = SEASONS) -> pd.DataFrame:
     """Pinnacle's main total as it stood at each look: game_id, h, total."""
     out = []
-    for y in SEASONS:
+    for y in seasons:
         files = sorted((api.root_dir() / "main" / f"season={y}").glob("*.parquet"))
         for f in files:
             d = pd.read_parquet(f, columns=["game_id", "at", "book", "market", "side", "point"])

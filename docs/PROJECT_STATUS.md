@@ -23,13 +23,14 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 - **MS-127 is done** (ADR-140): inconclusive; only touchdowns go to the final test.
 - **MS-128 is done** (ADR-141): the plain rule at six looks is frozen in `prop_rule.json`. Its true edge is probably 1–2%, so the final test may well end "not proven".
 - **MS-131, first half done:** half of new prop gaps are still there after 10 minutes (20 games, 5-minute history). No recorder or paid GitHub key is needed.
-- **Credits:** about 58,000 left in December, kept as a reserve. 2026 is bought through the games played so far; rerun `fetch` for `main`, `props` and `extra` after each week.
+- **Credits:** about 18,000 left in December, kept as a reserve. 2026 is bought through the games played so far; rerun `fetch` for `main`, `props` and `extra` after each week.
 - **MS-130 (Kalshi) waits:** using its API means accepting a developer agreement that couldn't be read, and the fee schedule failed to load. Nothing was downloaded beyond a list of markets.
 - **The boost finder is done** (ADR-142): `/portfolio/bonuses` values an offer hedged and not hedged.
 - **First touchdowns are a new lead** (MS-134, ADR-143): +8.9% at the last look, +18.0% (−1.0 to +36.8) in profit, 2023–24. The rule is frozen in `touchdown_rule.json`. 2+ touchdowns are dropped.
-- **Review of 2026-12-23:** findings and order of work are in ROADMAP Phase 26 (MS-135–140). MS-135, the final test's design, waits for Jack.
+- **Review of 2026-12-23:** findings and order of work are in ROADMAP Phase 26 (MS-135–140). MS-135 is done: Addendum AR and `run_final_test` replace the old design (ADR-144).
 - **The live list is ready** (`live_props`, 11 credits a game, first touchdowns included): run it about 6 hours before kickoff, when books and Pinnacle have props up, and have Jack check about 20 prices in the apps.
-- **Next:** that check on the week 17 games, MS-135, then MS-136 and MS-137.
+- **Next:** that check on the week 17 games, then MS-136 and MS-137. After the last regular-season game: refresh the 2026 nflverse files, `run_final_test --names`, fix names, `--final`.
+- **Paid history backup:** rerun `scripts/history-backup.sh` after each purchase (Jack's iCloud Drive holds the first copy, verified 2026-12-23).
 
 **Phase 25: MarketScope on a phone (MS-123–125, ADR-135), started 2026-12-22.** Built in a cloud session on `claude/adoring-goldberg-abdsku`; it touches only `apps/web` and docs.
 
