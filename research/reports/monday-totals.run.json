@@ -1,0 +1,37 @@
+{
+  "bets": 321,
+  "corrections": [],
+  "enters": true,
+  "generated_at": "2026-12-23T14:09:41+00:00",
+  "git_commit": "8b575511dfc0da06e512f648a450e56d622b6396",
+  "git_dirty": false,
+  "inputs": [
+    {
+      "rows": 5947,
+      "table": "nfl_games"
+    },
+    {
+      "rows": 2816,
+      "table": "ms138_totals"
+    }
+  ],
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "python": "3.11.6",
+  "study": "ms138-monday-totals",
+  "value": {
+    "clusters": 321,
+    "high": 0.022199876028631698,
+    "low": 0.0006880535214675295,
+    "n": 321,
+    "p": 0.0368,
+    "value": 0.01127295098715289
+  }
+}
