@@ -1,0 +1,7 @@
+{
+  "estimate": "T3",
+  "books": ["draftkings", "fanduel", "betmgm", "williamhill_us", "hardrockbet"],
+  "least": 0.01,
+  "blend": [-0.3272, 0.2289],
+  "fitted": [2020, 2024]
+}

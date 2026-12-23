@@ -623,7 +623,7 @@ Approved by Jack 2026-12-22. Worktree `MarketScope-ev`. Compare prices first and
 - [ ] **MS-126 Data:** 2026 main lines, props and smaller markets, and hourly props for 2023, 2024 and part of 2026 (stopped: they don't help, ADR-141), while the paid month lasts (cancel before 2027-01-22). 2026 is sealed like 2025.
 - [x] **MS-127 Smaller markets** (Addendum AO, ADR-140): inconclusive, −0.2% (−5.7 to +5.5) on 2,410 bets. Only touchdowns go to the final test.
 - [x] **MS-128 Which prop gaps are real** (Addendum AP, ADR-141): no model and no extra looks beat the plain rule, so it is frozen: +3.9% (+1.6 to +6.1) on 2023–24, worth +0.6% at Pinnacle's last price.
-- [ ] **MS-129 One combined model for game lines,** trained on 2020–22 and checked on 2023–24 at the real best price.
+- [x] **MS-129 One combined model for game lines,** trained on 2020–22 and checked on 2023–24 at the real best price. **Closed 2026-12-23:** replaced by MS-138 (ADR-147).
 - [ ] **MS-130 Kalshi, research only** (waits: the API's developer agreement and the fee schedule couldn't be read): does posting our own price profit after fees? Free public trade history; Jack decides what follows.
 - [ ] **MS-131 Reality check:** how long prop gaps last, from 5-minute paid history (no recorder needed), and a short live list Jack checks in the apps: still there, and the largest bet allowed. First half done (`reports/gap-life.md`): 54% of new gaps are still there after 10 minutes, 26% after 30 and 11% after an hour; FanDuel's last longest.
 - [ ] **MS-132 Final test, after the last regular-season game** (design: MS-135, Addendum AR): `run_final_test --names`, then `--final` once.
@@ -635,7 +635,7 @@ Approved by Jack 2026-12-22. Worktree `MarketScope-ev`. Compare prices first and
 - [x] **MS-135 The final test, settled before any sealed price is opened** (Addendum AR, ADR-144; approved by Jack 2026-12-23): props judged by Pinnacle's last price and profit together, from 12 hours before kickoff on; first touchdowns get their own test. Rehearsed on 2023–24.
 - [x] **MS-136 Odds close to kickoff** (ADR-145): the game-day watcher starts collections about 90 and 20 minutes before each kickoff window, and a daily check fails loudly on missed runs, old injury news and database size.
 - [x] **MS-137 Records** (ADR-145, ADR-146): paper placement uses the earlier of two start times and refuses old quotes; game pages show the full home-field edge; MS-068 carries its correction; ESPN's 25-player limit was checked and did no harm.
-- [ ] **MS-138 Monday totals with a better total** (Addendum AS): adds the roof, the quarterbacks and past closing totals. It replaces MS-129 and enters the final test only if its rehearsal on 2021–24 is worth +1.0% or more.
+- [x] **MS-138 Monday totals with a better total** (Addendum AS, ADR-147): the estimate's error fell from 10.61 to 10.45 points. Its betting rule was worth +1.1% on 2021–24, just over the bar, so it enters the final test; the evidence is thin. It replaces MS-129.
 - [ ] **MS-139 One scoring model** for team touchdowns, anytime and first, from free play-by-play. A prototype beats past touchdowns alone; it is a second opinion beside Pinnacle, not a replacement.
 - [ ] **MS-140 Players and props in the database** for next season: a player identity table, prop bets in the bet log, and one job that records each candidate price and whether Jack found it.
 

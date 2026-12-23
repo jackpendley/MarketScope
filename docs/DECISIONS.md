@@ -3439,3 +3439,26 @@ no price within six hours of kickoff. It also found three live paper positions p
 - **nflverse has no inactive lists for 2016–18.** `design_v1_2_timing.py` says they exist for every game since 2016; the rosters' INA status starts in 2019. So ratings-v1.2's 2016–22 fit used inactives in four of its seven seasons. The frozen file and parameters stay, and any refit should start inactives in 2019.
 - **ESPN's feed lists 25 players a team, newest first,** and every team is at that limit. No estimate was wrong: the feed only adds to the official report, and a player who isn't in it is never read as healthy. The rule is now written in `news.py`.
 - **MS-068's result now carries ADR-138's correction** on the research page and in the trials ledger: at exact Monday times and real prices, the spread's move toward the model is almost gone.
+
+## ADR-147 — A better Monday total, and a thin case for betting it (MS-138) (2026-12-23)
+
+**Context.** Our total used pace and points per drive and ignored the roof and the quarterback. AM-2 narrowly missed with it (ADR-138). Addendum AS fixed four estimates, how to choose one without prices, and the bar for the final test.
+
+**The estimate is clearly better.** Average error against actual totals, as of Monday, 1,408 games in 2020–24:
+
+| Estimate                    | Error  | Against the plain total (95%) |
+| --------------------------- | ------ | ----------------------------- |
+| T0, the plain total         | 10.607 | –                             |
+| T1, with the roof           | 10.540 | −0.067 (−0.134 to −0.000)     |
+| T2, and the quarterbacks    | 10.521 | −0.086 (−0.178 to +0.010)     |
+| T3, and past closing totals | 10.454 | −0.153 (−0.262 to −0.040)     |
+
+**The betting result is thin** (`research/reports/monday-totals.md`; 2021–24, already seen, never a claim). T3's rule made 321 bets on Jack's five books, worth **+1.1% (+0.1 to +2.2)** at Pinnacle's close. The bar was +1.0%, so it enters the final test. Reasons for doubt:
+
+- **Our totals dealt to the wrong games still averaged +0.6%, and 13% of the deals did as well.** Some of the value comes from shopping and from Monday totals drifting down, not from knowing the game.
+- All of it is in unders (+2.6%); overs lost 1.3%. AM-2 showed the same split.
+- Actual profit was +11.0% (+0.9 to +21.3), ten times what the closing price supports. That is mostly luck.
+- Two seasons give about 160 bets. If the true value is +1.1%, the test passes about 3 times in 10.
+
+**Decision.** `monday_totals_rule.json` is frozen and takes the game-line place in Addendum AR's order. MS-129 closes: Monday spreads had nothing of ours to combine. T3 uses market inputs, so it stays in research.
+The roof (T1) uses none and is the one candidate for the site's total. It would need its own model version and the usual 2023–24 check (domain rule 8), at the next ratings version.
