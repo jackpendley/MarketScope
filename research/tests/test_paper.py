@@ -33,6 +33,12 @@ def test_book_line_falls_back_when_the_preferred_book_lacks_a_market():
     assert paper.book_line(q, "e1", T("2026-10-25T11:00Z")) is None
 
 
+def test_book_line_refuses_an_old_quote_when_asked():
+    q = pd.DataFrame(quote_rows("williamhill_us", "2026-10-25T06:07Z"))
+    assert paper.book_line(q, "e1", T("2026-10-25T16:50Z"), T("2026-10-25T06:00Z")) is not None
+    assert paper.book_line(q, "e1", T("2026-10-25T16:50Z"), T("2026-10-25T10:00Z")) is None
+
+
 def test_grading_spreads_totals_and_teaser_legs():
     assert paper.grade_one("spread", "KC", -3, None, "KC", 7, 45) == "win"
     assert paper.grade_one("spread", "LV", 3, None, "KC", 3, 45) == "push"

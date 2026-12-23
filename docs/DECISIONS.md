@@ -3414,3 +3414,18 @@ Both rules were chosen on these seasons, so this only shows that the code works.
 split fits results worse (1.12 first touchdowns per expected one, 1.05 to 1.20), and AR-2 includes this uncertainty instead of assuming a split.
 
 **Backup.** `scripts/history-backup.sh` packs the paid history into one verified archive per pull and season, outside the project's disk folder. Rerun it after each purchase.
+
+## ADR-145 — Odds near kickoff, a daily check that fails loudly, and no paper bets after kickoff (MS-136, MS-137) (2026-12-23)
+
+**Context.** The review of 2026-12-23 counted 150 of 252 scheduled odds collections stored between October 19 and December 14. GitHub drops scheduled runs without an error, so in some weeks two thirds of the games had
+no price within six hours of kickoff. It also found three live paper positions placed after kickoff.
+
+**Decision.**
+
+- **The game-day watcher starts odds collections itself** (`kickoff.yml` → `collect-odds.yml`): about 90 minutes before each kickoff window if the last collection is over four hours old, and about 20 minutes before. Kickoffs within
+  25 minutes share them. Each has its own job key, so nothing runs twice.
+- **They spend only credits the month's scheduled runs won't need** (`--reserve`, the rule the prop snapshots use). The 400-credit budget is unchanged.
+- **`data-health.yml` checks every day and fails,** which sends an email, when odds are over 20 hours old, fewer than 9 of the last 28 slots ran, injury news is over 36 hours old, a finished game lacks a score or line history,
+  or the database passes 400 of its 500 MB.
+- **Paper positions use the earlier of the schedule's and the odds feed's start times, and a quote at most 6.5 hours old.** In `2026_11_PIT_PHI` the schedule said 21:25 and the game began at 18:00, so F1, F4 and F10 were placed at 19:29 on a 13-hour-old quote.
+  The table keeps them, because placement is immutable. The site never counted them: a position placed over 12 hours after its quote is listed as "not counted".

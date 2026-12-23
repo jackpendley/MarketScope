@@ -3,10 +3,12 @@
 //   pnpm collect:nfl                     manual run (fresh job key every time)
 //   pnpm collect:nfl --scheduled         one job key per COLLECT_SLOT_MINUTES slot (cron-safe)
 //   pnpm collect:nfl --job-key <key>     retry a specific job (completed keys are not re-run)
+//     --reserve                          only with credits the month's scheduled runs won't need (MS-136)
 
 import { createDb } from "@marketscope/db";
 import { parseArgs } from "node:util";
 import { collectNflOdds, manualJobKey, scheduledJobKey } from "../collect";
+import { oddsReserve } from "../collect-props";
 import { ConfigError, loadConfig, requireDatabaseUrl, requireOddsApiKey } from "../config";
 import { jsonLogger } from "../log";
 import { createTheOddsApiClient } from "../providers/the-odds-api/client";
@@ -16,9 +18,16 @@ async function main() {
     options: {
       scheduled: { type: "boolean", default: false },
       "job-key": { type: "string" },
+      reserve: { type: "boolean", default: false },
     },
   });
-  const config = loadConfig();
+  const loaded = loadConfig();
+  const config = values.reserve
+    ? {
+        ...loaded,
+        MONTHLY_CREDIT_BUDGET: loaded.MONTHLY_CREDIT_BUDGET - oddsReserve(new Date()),
+      }
+    : loaded;
   const jobKey =
     values["job-key"] ??
     (values.scheduled ? scheduledJobKey(new Date(), config.COLLECT_SLOT_MINUTES) : manualJobKey());

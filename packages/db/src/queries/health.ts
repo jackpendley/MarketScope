@@ -89,3 +89,73 @@ export async function databaseBytes(db: Database): Promise<number> {
   );
   return Number(row!.bytes);
 }
+
+export interface CollectionHealth {
+  /** Hours since the last completed odds collection; null if there is none. */
+  oddsAgeHours: number | null;
+  /** Of the last 28 six-hour slots, how many were collected on schedule. */
+  slotsCollected: number;
+  /** Hours since the last injury-news poll; null if there is none. */
+  newsAgeHours: number | null;
+  /** Whether a game kicks off in the next 8 days (nothing is expected to run otherwise). */
+  inSeason: boolean;
+  bytes: number;
+}
+
+/** What should have run by now (MS-136). Dropped scheduled runs leave no error, so they are counted. */
+export async function collectionHealth(db: Database, now: Date): Promise<CollectionHealth> {
+  const at = now.toISOString();
+  const [row] = await db.execute<{
+    odds: number | null;
+    slots: number;
+    news: number | null;
+    season: boolean;
+  }>(sql`
+    SELECT
+      (SELECT extract(epoch FROM ${at}::timestamptz - max(started_at))::float8 / 3600 FROM ingestion_runs
+        WHERE provider = 'the-odds-api' AND request_type = 'live' AND status = 'completed') AS odds,
+      (SELECT count(*)::int FROM ingestion_runs
+        WHERE job_key LIKE 'live:nfl:%' AND status = 'completed'
+          AND started_at > ${at}::timestamptz - interval '7 days') AS slots,
+      (SELECT extract(epoch FROM ${at}::timestamptz - max(polled_at))::float8 / 3600 FROM nfl_news_polls) AS news,
+      EXISTS (SELECT 1 FROM nfl_games WHERE kickoff_utc BETWEEN ${at}::timestamptz AND ${at}::timestamptz + interval '8 days') AS season
+  `);
+  return {
+    oddsAgeHours: row!.odds,
+    slotsCollected: row!.slots,
+    newsAgeHours: row!.news,
+    inSeason: row!.season,
+    bytes: await databaseBytes(db),
+  };
+}
+
+export const HEALTH_LIMITS = {
+  oddsAgeHours: 20,
+  /** GitHub normally starts 14 to 20 of 28. */
+  slotsCollected: 9,
+  newsAgeHours: 36,
+  /** The hosting plan stops accepting writes at 500 MB. */
+  bytes: 400_000_000,
+} as const;
+
+/** The problems worth an email, in plain words; empty when all is well. */
+export function healthProblems(c: CollectionHealth, d: DatasetFreshness): string[] {
+  const old = (h: number | null, most: number) => h === null || h > most;
+  const ago = (h: number | null) => (h === null ? "never" : `${Math.round(h)} hours ago`);
+  const out: string[] = [];
+  if (c.inSeason) {
+    if (old(c.oddsAgeHours, HEALTH_LIMITS.oddsAgeHours))
+      out.push(`Odds were last collected ${ago(c.oddsAgeHours)}.`);
+    if (c.slotsCollected < HEALTH_LIMITS.slotsCollected)
+      out.push(`Only ${c.slotsCollected} of the last 28 scheduled odds collections ran.`);
+    if (old(c.newsAgeHours, HEALTH_LIMITS.newsAgeHours))
+      out.push(`Injury news was last checked ${ago(c.newsAgeHours)}.`);
+  }
+  if (c.bytes > HEALTH_LIMITS.bytes)
+    out.push(`The database is ${Math.round(c.bytes / 1e6)} MB; the plan's limit is 500 MB.`);
+  if (d.lineMoves.finalsWithoutMoves)
+    out.push(`${d.lineMoves.finalsWithoutMoves} finished games have no line history.`);
+  if (d.results.pastKickoffWithoutScore)
+    out.push(`${d.results.pastKickoffWithoutScore} games that should be over have no score.`);
+  return out;
+}
