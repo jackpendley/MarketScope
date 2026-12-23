@@ -33,7 +33,7 @@ export function LivePrices({
           ? "The live checker hasn't run yet."
           : age > STALE_MINUTES
             ? `The live checker isn't running. It last checked ${formatAge(age)} ago.`
-            : "Checked every minute, at nine sportsbooks. A price at another line is converted to Pinnacle's. Confirm it in the book's app first."}
+            : "Checked every minute, at nine sportsbooks. A price at another line is converted to Pinnacle's. Prices like these showed no edge on 2023–24, so treat this as price shopping."}
       </p>
       {there.length > 0 && <LiveTable caption="Better than Pinnacle now" items={there} />}
       {there.length === 0 && age !== null && age <= STALE_MINUTES && (

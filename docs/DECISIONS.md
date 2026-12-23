@@ -3232,3 +3232,23 @@ So Jack's intuition holds in the data: absences move results, and an untimed mar
 - A phone turned sideways is wider than 640 px and gets the desktop tables. That is also the way to see a whole wide table.
 - iOS reads the status bar setting when the icon is added. After changing it, remove the icon and add it again.
 - Class names now carry both layouts. A new table needs one of the three patterns, and `data-label` on its cells if it becomes cards.
+
+## ADR-136 — Good prices fail on 2023–24: no stakes, and the live checker stays off (MS-116) (2026-12-22)
+
+**Context.** The lead behind Phase 24 was that US prices at least 1% better than Pinnacle's, still there minutes later, held about +3% at the close. It came from one season of a free feed.
+
+**Result** (Addendum AK; reports `good-prices-build.md` and `good-prices-check.md`).
+
+| Test                                | Build, 2020–22                        | Check, 2023–24, run once                 | Verdict |
+| ----------------------------------- | ------------------------------------- | ---------------------------------------- | ------- |
+| AK-1, the rule                      | +1.06% (+0.76 to +1.35), 2,480 prices | −0.43% (−0.82 to −0.05), 1,304 prices    | fails   |
+| AK-2, a model that picks among them | –                                     | +0.42% better (−0.43 to +1.27), kept 24% | fails   |
+
+**Decision.**
+
+- **The value finder shows no stakes.** They were allowed "until it passes" (ADR-121). It stays as a price-shopping page and states the result.
+- **The live checker stays off** (ADR-134). An alert would point at prices with no shown edge. It can still measure prices that last under 15 minutes, which this history can't show; turning it on is Jack's call.
+- **2025 stays sealed.** A failed rule doesn't get another try on it.
+- **One lead, not a finding:** prices at least 3% better were worth +1.67% (+0.71 to +2.66) on 2020–22 and +1.23% (+0.04 to +2.41) on 2023–24, about 5 a week. It was one of four cutoffs listed beforehand as never claimed. It may be registered for MS-122's final test; one season holds only about 100 of them, so that test will be weak.
+
+**What was learned.** On 2020–22 the exact-line values disagreed with the converted ones for spreads and totals. Before 2023 there is no alternate line, so an exact price exists only when Pinnacle's own line closed on the bet's number, which selects the bets that moved the wrong way. That is why the check used 2023–24.

@@ -5,7 +5,6 @@
 import {
   americanToImpliedProbability,
   devig,
-  kelly,
   type Market,
   type NormalizedQuote,
   type Selection,
@@ -20,10 +19,8 @@ const BOOK_STALE_MINUTES = 24 * 60;
 const SHARP_STALE_MINUTES = 60;
 const MAX_LEAD_MINUTES = 7 * 24 * 60;
 const MIN_LEAD_MINUTES = 10;
-/** Past this age a price must be rechecked, and no stake is shown (ADR-108). */
+/** Past this age a price must be rechecked. No stake is shown at any age: the rule failed its test (ADR-136). */
 export const RECHECK_MINUTES = 30;
-/** Largest share of bankroll until the rule is confirmed on prices we collected ourselves. */
-export const STAKE_CAP = 0.005;
 const EXCHANGES = new Set(["kalshi", "prophetx"]);
 
 export type ValueStatus = "value" | "error" | "below" | "excluded";
@@ -41,32 +38,21 @@ export interface ValueRow {
   status: ValueStatus;
   /** Why a price at or above the minimum doesn't count. */
   reason: string | null;
-  /** Share of bankroll, or null when no stake may be shown. */
-  stake: number | null;
 }
 
 const minutes = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 60_000;
-
-/**
- * Quarter Kelly at half the measured value, capped. Half, because the measured value is an upper guess:
- * the best of many prices is partly luck.
- */
-export function suggestedStake(value: number, netDecimal: number): number {
-  return kelly((1 + value / 2) / netDecimal, netDecimal, { fraction: 0.25, cap: STAKE_CAP });
-}
 
 /** The best-valued chosen book on every side Pinnacle prices, best value first. */
 export function findValue(
   quotes: readonly NormalizedQuote[],
   bookIds: ReadonlySet<string>,
-  { kickoff, now }: { kickoff: string; now: Date },
+  kickoff: string,
 ): ValueRow[] {
   const newest = quotes.reduce((max, q) => (q.observedAt > max ? q.observedAt : max), "");
   const sharp = quotes.filter(
     (q) => q.bookmakerKey === "pinnacle" && q.observedAt === newest && !q.isLive,
   );
   if (sharp.length === 0) return [];
-  const age = minutes(newest, now.toISOString());
   const lead = minutes(newest, kickoff);
   const windowReason =
     lead > MAX_LEAD_MINUTES
@@ -121,10 +107,6 @@ export function findValue(
             : status === "error"
               ? "over 10%: probably an error"
               : null,
-        stake:
-          status === "value" && age <= RECHECK_MINUTES
-            ? suggestedStake(value, offer.netDecimal)
-            : null,
       });
     });
   }

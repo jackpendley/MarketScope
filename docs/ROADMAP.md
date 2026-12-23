@@ -599,8 +599,8 @@ Jack's request (2026-12-22): find edges with our models and data, not teasers, b
 Jack asked why nothing beats luck and how to fix it (2026-12-22). The audit is `research/reports/limits-audit.md`. Plan approved 2026-12-22; Jack buys one month of The Odds API at $119 when the tools are ready. The rest of Phase 23's open items move here.
 
 - [x] **MS-115 Price history** (ADR-133): a downloader with a hard credit cap, tested on synthetic responses. Bought 2026-12-22; the paid history matches 99.3% of our own live quotes.
-- [ ] **MS-116 Good prices** (Addendum AK, registered before any price is bought): the first moment a US book beats Pinnacle's fair price by 1%. Build on 2020–22, check on 2023–24; 2025 stays sealed. The code is tested on synthetic prices.
-- [ ] **MS-117 Live checker and phone alerts** (ADR-134, migration 0035): built and tested on synthetic prices, and switched off. It needs the paid plan, the push keys and a test on Jack's phone.
+- [x] **MS-116 Good prices** (Addendum AK, ADR-136): the first moment a US book beats Pinnacle's fair price by 1%. **Fails:** +1.06% on 2020–22, −0.43% (−0.82 to −0.05) on the 2023–24 check. The model that picks among them fails too.
+- [ ] **MS-117 Live checker and phone alerts** (ADR-134, migration 0035): built and tested on synthetic prices, and switched off. It stays off since MS-116 failed (ADR-136).
 - [ ] **MS-118 Factory version 2:** systems trigger at the first moment they are true; one combined model instead of the best of millions.
 - [ ] **MS-119 Early lines:** our ratings' disagreement, only at the best early price; the quarterback term in the total.
 - [ ] **MS-120 Props version 2:** expected snaps, tested on 2023–24 prices.

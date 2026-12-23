@@ -1,0 +1,53 @@
+{
+  "AK-1": "fails",
+  "AK-2": "fails",
+  "corrections": [],
+  "difference": {
+    "high": 0.012663422797975358,
+    "low": -0.004250972640684803,
+    "p": 0.3132,
+    "value": 0.004172449013834133
+  },
+  "errors": 37,
+  "exact": 1304,
+  "generated_at": "2026-12-23T03:14:41+00:00",
+  "git_commit": "3128c460db0bdfcd9c210f7ccf990201e27725b8",
+  "git_dirty": false,
+  "holm": {
+    "AK-1": false,
+    "AK-2": false
+  },
+  "inputs": [
+    {
+      "rows": 5947,
+      "table": "nfl_games"
+    },
+    {
+      "rows": 1349,
+      "table": "the-odds-api history"
+    }
+  ],
+  "kept_share": 0.2361963190184049,
+  "p": {
+    "AK-1": 0.0264,
+    "AK-2": 0.3132
+  },
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "passed": false,
+  "per_week": 30.65909090909091,
+  "positions": 1349,
+  "python": "3.11.6",
+  "study": "ms116-good-prices-check",
+  "tree_sizes": {
+    "2023": 3,
+    "2024": 3
+  }
+}

@@ -1017,10 +1017,10 @@
       "name": "Value at the close of prices 1% or more better than Pinnacle's that still stand 15 minutes later, 2020–24",
       "kind": "primary",
       "phase": "discovery",
-      "run": false,
+      "run": true,
       "claim": false,
       "confirmation": "none",
-      "note": "Registered 2026-12-22, before any paid price was bought."
+      "note": "Build 2020–22 converted +1.06% (+0.76% to +1.35%), 2,480 positions. Check 2023–24 exact −0.43% (−0.82% to −0.05%), 1,304 positions, converted −0.23%: fails."
     },
     {
       "id": "AK-2",
@@ -1029,10 +1029,10 @@
       "name": "A model that picks among those prices beats taking them all, 2023–24",
       "kind": "primary",
       "phase": "discovery",
-      "run": false,
+      "run": true,
       "claim": false,
       "confirmation": "none",
-      "note": "Registered 2026-12-22, before any paid price was bought."
+      "note": "Kept positions beat all of them by +0.42% (−0.43% to +1.27%) and only 24% were kept, against a third required: fails."
     }
   ],
   "best_of": [

@@ -45,11 +45,10 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 **Phase 24: remove the limits (MS-115–122), started 2026-12-22.** Worktree `MarketScope-ev`; numbers from ADR-133, Addendum AK and migration 0036 (the player-value session has MS-113/114, ADR-129 to 132 and migration 0035).
 
 - **Why nothing beat luck** (`research/reports/limits-audit.md`): one season of prices, and only 9% of good prices stand at the factory's eight fixed times.
-- **MS-115:** Jack bought the 5M plan on 2026-12-22. The test week cost what was planned, and the paid history matches 99.3% of our own live quotes. The free feed matched only 82% of DraftKings' (Addendum AK, Amendment 1). The 2020–25 download started the same day.
-- **MS-116 registered** (Addendum AK): AK-1, the good-price rule, and AK-2, a model that picks among good prices. Not run.
-  Its code (`run_good_prices.py`) is tested on synthetic prices, and the pilot passes as amended.
-- **MS-117 built, switched off** (ADR-134): `live-prices.yml` checks nine books against Pinnacle every minute, stores only better prices (`price_alerts`), and alerts Jack's phone. `docs/DEPLOYMENT.md` has the steps to turn it on.
-- **Next:** finish the download (`fetch --pull main`, `build`, then `props` and `extra`), then `run_good_prices --phase build`. The files live in the main checkout: set `ODDS_HISTORY_DIR` to its `fixtures/the-odds-api/local/history`.
+- **MS-115 done:** Jack bought the 5M plan on 2026-12-22; 3,383,970 credits bought every planned pull for 2020–25. The test week cost what was planned, and the paid history matches 99.3% of our own live quotes. The free feed matched only 82% of DraftKings' (Addendum AK, Amendment 1).
+- **MS-116 failed** (Addendum AK, ADR-136): prices 1% better than Pinnacle's were worth +1.06% on 2020–22 and −0.43% (−0.82 to −0.05) on the 2023–24 check. The model that picks among them failed too. The value finder no longer shows stakes. The one lead is prices 3% better (+1.23% on 203), never claimed.
+- **MS-117 built, and stays off since MS-116 failed** (ADR-134, ADR-136): `live-prices.yml` checks nine books against Pinnacle every minute, stores only better prices (`price_alerts`), and alerts Jack's phone. `docs/DEPLOYMENT.md` has the steps to turn it on.
+- **Next:** MS-120, props version 2 on the 2023–24 prop prices (register first), then MS-119 (early lines at the best price), MS-121 (slow books after injury news, using MS-114's values) and MS-118. The files live in the main checkout: set `ODDS_HISTORY_DIR` to its `fixtures/the-odds-api/local/history`.
 - **Dates:** the plan renews about 2027-01-22; cancel before then.
 
 **Phase 23: the system factory (MS-108–112), 2026-12-22; `/portfolio` is live, and its open items moved to Phase 24.** Addenda AI and AJ, ADR-128, worktree `MarketScope-ev`.
