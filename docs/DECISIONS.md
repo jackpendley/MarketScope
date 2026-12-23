@@ -3481,3 +3481,13 @@ The roof (T1) uses none and is the one candidate for the site's total. It would 
 
 **Decision.** The model isn't used, the live list keeps Pinnacle alone and MS-139 closes. The final test's first-touchdown rule is unchanged; its report adds the same split on 2025–26, never claimed.
 **The direction this confirms:** the value we find comes from comparing prices, so work goes to more books, faster checks and knowing which prices can really be bet, not to more player models.
+
+## ADR-149 — Monday totals run right after the props test, on their own branch (2026-12-23)
+
+**Context.** ADR-147 put Monday totals fourth in the final test, behind two player-prop tests that say nothing about them. Jack prefers game lines and left the order to Claude.
+
+**Decision** (Addendum AU). If the props test (AR-1) passes, two branches run at 2.5% each: Monday totals, and the short list, anytime touchdowns and injury news in their old order. A miss in one doesn't stop the other. This replaces ADR-147's "takes the game-line place in Addendum AR's order".
+
+**Alternatives.** Totals second in one chain at 5%: a likely miss would block the rest. Both branches at 5%: easier to pass, but it doubles the chance of a false one.
+
+**Cost.** Totals pass about 2 times in 10, not 3, if the true value is +1.1%. No sealed price had been read.

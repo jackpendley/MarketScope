@@ -1,6 +1,6 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-23, after the review's fixes and two model studies (MS-134–139, ADR-143 to 148). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-148, with 113–119 free; ADR-104 was never used)._
+_Rewrite this file at the end of every session. Last updated: 2026-12-23, after the review's fixes and two model studies (MS-134–139, ADR-143 to 148). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-149, with 113–119 free; ADR-104 was never used)._
 
 ## Sessions and ownership (2026-12-21)
 
@@ -16,7 +16,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 ## Current milestone
 
-**Phase 26: player-prop price gaps to a yes or no (MS-126–133, ADR-139), started 2026-12-22.** Worktree `MarketScope-ev`; next free: MS-141, ADR-149, Addendum AU.
+**Phase 26: player-prop price gaps to a yes or no (MS-126–133, ADR-139), started 2026-12-22.** Worktree `MarketScope-ev`; next free: MS-141, ADR-150, Addendum AV.
 
 - **Lead:** prop prices 2% better than Pinnacle's, on Jack's five books: +4.0% (+1.8 to +6.2) on 2023–24, exploratory. The final test is MS-132, on sealed 2025 and 2026.
 - **Paid data:** cap 7.0M credits in total; `lake.theoddsapi plan` lists what isn't bought yet. Credits reset 2027-01-01 (check the balance first). **Cancel before 2027-01-22.**
@@ -30,7 +30,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 - **Review of 2026-12-23:** findings and order of work are in ROADMAP Phase 26 (MS-135–140). MS-135 is done: Addendum AR and `run_final_test` replace the old design (ADR-144).
 - **The live list is ready** (`live_props`, 11 credits a game, first touchdowns included): run it about 6 hours before kickoff, when books and Pinnacle have props up, and have Jack check about 20 prices in the apps.
 - **Next:** that check on the week 17 games, then the code for the final test's follow-ups (the short list, anytime touchdowns, Monday totals and AN-1), rehearsed on 2023–24. Confirm that the watcher's first `live:kickoff:…` collections ran on December 24 and 25 (ADR-145). After the last regular-season game: refresh the 2026 nflverse files, `run_final_test --names`, fix names, `--final`.
-- **Monday totals (MS-138, ADR-147):** the estimate's error fell from 10.61 to 10.45. The rule was worth +1.1% (+0.1 to +2.2) on 2021–24, just over its bar, so `monday_totals_rule.json` enters the final test. The evidence is thin.
+- **Monday totals (MS-138, ADR-147):** the estimate's error fell from 10.61 to 10.45. The rule was worth +1.1% (+0.1 to +2.2) on 2021–24, just over its bar, so `monday_totals_rule.json` enters the final test, right after AR-1 on its own branch at 2.5% (Addendum AU, ADR-149). The evidence is thin.
 - **The touchdown model (MS-139, ADR-148) adds nothing to Pinnacle's price.** A null; it isn't used.
 - **Data checks (MS-136, ADR-145):** `data-health.yml` runs daily and fails, which sends an email, when data is late or missing.
 - **Paid history backup:** rerun `scripts/history-backup.sh` after each purchase (Jack's iCloud Drive holds the first copy, verified 2026-12-23).
