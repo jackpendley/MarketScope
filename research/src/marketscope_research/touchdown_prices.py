@@ -24,13 +24,13 @@ MARKETS = {"player_anytime_td": "any", "player_1st_td": "first", "player_tds_ove
 KEY = ["game_id", "h", "who"]
 
 
-def quotes(d: pd.DataFrame, kickoff: pd.Series) -> pd.DataFrame:
+def quotes(d: pd.DataFrame, kickoff: pd.Series, hours: tuple[float, ...] = HOURS) -> pd.DataFrame:
     """One price per game, look, market, player, side and book. `yes` is the player scoring."""
     d = d[d["market"].isin(list(MARKETS)) & d["player"].notna() & (d["at"] - d["updated"] <= FRESH)]
     d = d[(d["market"] != "player_tds_over") | (d["point"] == 1.5)]
     d = d.astype({c: "str" for c in ("game_id", "book", "market", "side", "player")})
     lead = ((d["game_id"].map(kickoff) - d["at"]) / pd.Timedelta(hours=1)).to_numpy(float)
-    asked = np.array(HOURS)
+    asked = np.array(hours)
     near = np.abs(lead[:, None] - asked[None, :]).argmin(axis=1)
     ok = (np.abs(lead - asked[near]) <= 0.5) & (lead > 0)
     d = d.assign(h=asked[near])[ok]

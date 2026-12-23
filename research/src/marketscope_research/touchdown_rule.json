@@ -1,0 +1,10 @@
+{
+  "margin_share": 0.6098,
+  "scale": 1.0334,
+  "touchdowns_per_point": 0.11087,
+  "looks": [24.0, 6.0, 1.5, 0.25],
+  "books": ["draftkings", "fanduel", "betmgm", "williamhill_us", "hardrockbet"],
+  "least": 0.05,
+  "most": 0.3,
+  "max_price": 26.0
+}

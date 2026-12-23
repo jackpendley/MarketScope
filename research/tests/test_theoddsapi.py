@@ -211,3 +211,13 @@ def test_the_plan_leaves_out_what_is_already_bought():
     done = {"props/2025/2025_06_AAA_BBB_48h"}
     after = {(p["pull"], p["season"]): p["calls"] for p in api.planned(g, now=now, done=done)}
     assert before["props", 2025] == 6 and after["props", 2025] == 5 and after["hourly", 2026] == len(api.HOURLY_HOURS)
+
+
+def test_two_fetches_never_run_at_once(tmp_path):
+    import fcntl
+
+    with open(tmp_path / "ledger.lock", "w") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        with pytest.raises(api.HistoryError, match="another fetch"):
+            api.fetch([], None, 100, root=tmp_path)
+    assert api.fetch([], None, 100, root=tmp_path)["asked"] == 0

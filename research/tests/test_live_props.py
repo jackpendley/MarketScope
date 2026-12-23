@@ -1,5 +1,6 @@
 """MS-131: the live list. Synthetic prices."""
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -37,3 +38,24 @@ def test_only_games_still_to_start_and_soon():
 
 def test_american_prices():
     assert [lp.american(x) for x in (2.1, 2.0, 1.5)] == ["+110", "+100", "-200"]
+
+
+def touchdown_event(price, total=True):
+    def book(key, market, sides):
+        return {"key": market, "last_update": "2027-01-03T11:59:00Z", "outcomes": [{"name": n, "description": "Synthetic Player", "price": p} for n, p in sides]}
+    pin = [book("pinnacle", "player_anytime_td", [("Yes", 2.4), ("No", 1.6)])]
+    if total:
+        pin.append({"key": "totals", "last_update": "2027-01-03T11:59:00Z", "outcomes": [{"name": "Over", "price": 1.9, "point": 45.0}, {"name": "Under", "price": 1.9, "point": 45.0}]})
+    return {**event(), "bookmakers": [{"key": "pinnacle", "markets": pin}, {"key": "betmgm", "markets": [book("betmgm", "player_1st_td", [("Yes", price)])]}]}
+
+
+def test_first_touchdowns_use_the_frozen_formula():
+    r = lp.TD_RULE
+    chance = 1 / 2.4 - r["margin_share"] * (1 / 2.4 + 1 / 1.6 - 1)
+    lam, every = -np.log(1 - chance), 45 * r["touchdowns_per_point"]
+    fair = r["scale"] * lam / every * (1 - np.exp(-every))
+    s = lp.first_touchdowns(touchdown_event(1.10 / fair), NOW)
+    assert s["fair"].iloc[0] == pytest.approx(fair) and s["gap"].iloc[0] == pytest.approx(0.10, abs=1e-4)
+    assert "first touchdown" in lp.shown(s)
+    assert lp.first_touchdowns(touchdown_event(1.02 / fair), NOW).empty
+    assert lp.first_touchdowns(touchdown_event(1.10 / fair, total=False), NOW).empty
