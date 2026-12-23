@@ -1069,6 +1069,54 @@
       "claim": false,
       "confirmation": "none",
       "note": "+2.1% (+0.2% to +4.1%), 7,519 positions, p 0.032. Fails: it needed p under 0.017 beside the other two tests (Holm)."
+    },
+    {
+      "id": "AM-1",
+      "addendum": "AM",
+      "milestone": "MS-119",
+      "name": "Early spreads: our ratings and the best price together, Monday, 2021–24",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Registered, not run."
+    },
+    {
+      "id": "AM-2",
+      "addendum": "AM",
+      "milestone": "MS-119",
+      "name": "Early totals: our ratings and the best price together, Monday, 2021–24",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Registered, not run."
+    },
+    {
+      "id": "AN-1",
+      "addendum": "AN",
+      "milestone": "MS-121",
+      "name": "US prices that lag Pinnacle within 6 hours of injury news, 2020–24",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Registered, not run."
+    },
+    {
+      "id": "AN-2",
+      "addendum": "AN",
+      "milestone": "MS-121",
+      "name": "Betting against the injured team at the first price after the news, 2020–24",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Registered, not run."
     }
   ],
   "best_of": [
