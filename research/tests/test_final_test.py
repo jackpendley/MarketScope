@@ -96,3 +96,23 @@ def test_old_player_files_stop_the_run():
 def test_the_rule_matches_what_is_registered():
     assert ft.LOOKS == (12.0, 6.0, 1.5, 0.25) and set(ft.LOOKS) <= set(pg.SIX)
     assert (ft.LEAST, ft.WORTH, ft.LEVEL, ft.FIRST_SHARE) == (0.02, 0.005, 0.975, 0.39)
+
+
+def test_second_best_price_is_another_books_for_the_same_bet():
+    q = pd.DataFrame([quote("g", 6.0, "pinnacle", 0.5), {**quote("g", 6.0, "fanduel", 0.5), "over": 2.10}, {**quote("g", 6.0, "betmgm", 0.5), "over": 2.04},
+                      {**quote("g", 6.0, "caesars", 0.5), "over": 2.00}, {**quote("g", 6.0, "betrivers", 0.5), "over": 2.08},
+                      {**quote("g", 6.0, "draftkings", 0.5, line=5.5), "over": 2.09}, quote("g", 0.25, "pinnacle", 0.5)])
+    for actual, real in ((6.0, 1.04), (4.0, -1.0), (None, None)):
+        b = ft.settle_props(ft.prop_bets(q), q, pd.DataFrame({"game_id": ["g"], "key": ["player one"], "stat": ["receptions"], "actual": [actual]}).astype({"actual": float}), {})
+        s = ft.second_props(b, q)
+        assert s["price"].tolist() == [2.04] and s["value"].iloc[0] == pytest.approx(0.02)
+        assert pd.isna(s["real"].iloc[0]) if real is None else s["real"].iloc[0] == pytest.approx(real)
+    assert ft.second_props(b, q[~q["book"].isin(["betmgm", "caesars"])]).empty
+
+
+def test_second_best_first_touchdown_price():
+    row = {"game_id": "g", "h": 6.0, "who": "p", "market": "first", "yes": True}
+    t = pd.DataFrame([{**row, "book": "fanduel", "price": 13.0}, {**row, "book": "betmgm", "price": 11.0}, {**row, "book": "betmgm", "price": 12.0, "market": "any"}])
+    b = pd.DataFrame([{**row, "book": "fanduel", "price": 13.0, "value": 0.3, "real": 12.0}])
+    s = ft.second_first(b, t)
+    assert s["price"].tolist() == [11.0] and s["real"].tolist() == [10.0] and s["value"].iloc[0] == pytest.approx(0.1)

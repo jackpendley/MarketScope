@@ -114,6 +114,23 @@ def touchdown_bets(q: pd.DataFrame, total: pd.DataFrame) -> pd.DataFrame:
     return td.bets(q, "first", a, TD_RULE["least"], TD_RULE["most"], tuple(TD_RULE["books"]), TD_RULE["max_price"])
 
 
+def second_best(b: pd.DataFrame, quotes: pd.DataFrame, on: list[str]) -> pd.DataFrame:
+    """The same settled bets at the next best of the five books' prices (`price` in `quotes`) for the same bet, where another book posts one."""
+    other = b[[*on, "book"]].merge(quotes[quotes["book"].isin(pg.MINE)][[*on, "book", "price"]], on=on, suffixes=("", "_other"))
+    best = other[other["book"] != other["book_other"]].groupby(on, as_index=False)["price"].max().rename(columns={"price": "second"})
+    x = b.merge(best, on=on)
+    return x.assign(value=(x["value"] + 1) * x["second"] / x["price"] - 1, real=x["real"].mask(x["real"] > 0, x["second"] - 1), price=x["second"]).drop(columns="second")
+
+
+def second_props(b: pd.DataFrame, q: pd.DataFrame) -> pd.DataFrame:
+    sides = pd.concat([q.assign(side=k, price=q[k]) for k in ("over", "under")])
+    return second_best(b, sides, [*pg.PROP, "h", "line", "side"])
+
+
+def second_first(b: pd.DataFrame, t: pd.DataFrame) -> pd.DataFrame:
+    return second_best(b, t[(t["market"] == "first") & t["yes"]], td.KEY)
+
+
 def pinnacle_first(q: pd.DataFrame) -> pd.DataFrame:
     """Pinnacle's own first-touchdown chance at the last look: game_id, who, pin."""
     f = td.sharp(q, "first")
@@ -189,7 +206,7 @@ def study(f: Football, q: pd.DataFrame, t: pd.DataFrame, total: pd.DataFrame, ra
     value, real = mean(props.dropna(subset=["real"]), "value", LEVEL), mean(props, "real", LEVEL)
     checked, calibration = checked_value(first, pinnacle_first(t), f.touchdowns)
     first_real = mean(first, "real", LEVEL)
-    return {"props": props, "first": first, "six": settle_props(prop_bets(q, pg.SIX), q, f.actual, ratios), "calibration": calibration,
+    return {"props": props, "first": first, "second": {"AR-1": second_props(props, q), "AR-2": second_first(first, t)}, "six": settle_props(prop_bets(q, pg.SIX), q, f.actual, ratios), "calibration": calibration,
             "unmatched": {k: int(x.sum()) for k, x in lost.items()}, "void": {"AR-1": int(props["real"].isna().sum()), "AR-2": int(first["real"].isna().sum())},
             "tests": {"AR-1": {"value": value, "real": real, "passes": passes(value, real, WORTH)}, "AR-2": {"value": checked, "real": first_real, "passes": passes(checked, first_real, 0.0)}}}
 
@@ -208,8 +225,9 @@ def report(s: dict, title: str, commit: str, now: str) -> str:
          "## Beside it (never claimed)", "", "First-touchdown values here use the rule's own estimate.", ""]
     head = ["Bets", "Count", "Value at the last look (95%)", "Profit per unit (95%)"]
     L += [table(head, [row("**Player props**", p), *[row(n, x) for n, x in blocks(p).items() if len(x)], row("The original six looks", s["six"]),
+                       row("At the second-best price", s["second"]["AR-1"]),
                        *[row(BOOKS.get(k, k), x) for k, x in p.groupby("book")]]), "",
-          table(head, [row("**First touchdowns**", t), *[row(n, x) for n, x in blocks(t).items() if len(x)], *[row(BOOKS.get(k, k), x) for k, x in t.groupby("book")]]), "",
+          table(head, [row("**First touchdowns**", t), *[row(n, x) for n, x in blocks(t).items() if len(x)], row("At the second-best price", s["second"]["AR-2"]), *[row(BOOKS.get(k, k), x) for k, x in t.groupby("book")]]), "",
           "_Plays, player stats and scores: nflverse (CC-BY 4.0); snap counts: PFR via nflverse._", ""]
     return "\n".join(L)
 
