@@ -1033,6 +1033,42 @@
       "claim": false,
       "confirmation": "none",
       "note": "Kept positions beat all of them by +0.42% (−0.43% to +1.27%) and only 24% were kept, against a third required: fails."
+    },
+    {
+      "id": "AL-1",
+      "addendum": "AL",
+      "milestone": "MS-120",
+      "name": "Profit from betting the blend of player model and prop market, 2023–24",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Registered 2026-12-22, before any 2023–25 prop price was compared with a projection or a result."
+    },
+    {
+      "id": "AL-2",
+      "addendum": "AL",
+      "milestone": "MS-120",
+      "name": "The player model adds to the prop market's price, 2023–24",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Registered 2026-12-22, before any 2023–25 prop price was compared with a projection or a result."
+    },
+    {
+      "id": "AL-3",
+      "addendum": "AL",
+      "milestone": "MS-120",
+      "name": "Profit from prop prices at least 2% better than Pinnacle's, 2023–24",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Registered 2026-12-22, before any 2023–25 prop price was compared with a projection or a result."
     }
   ],
   "best_of": [
