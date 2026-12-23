@@ -2278,3 +2278,39 @@ book; AN-1 at Pinnacle's exact price where there is one; and how far Pinnacle an
 
 **Both addenda.** Game bootstrap, 5,000 draws, seed 2026. 2025 stays sealed. A pass makes a finalist for MS-122, not a
 claim. **What they can't see:** limits, refused bets, and news that broke on social media before a report.
+
+## Addendum AO (2026-12-22): MS-127 smaller markets priced better than Pinnacle, 2023–2024
+
+Committed before any price in these markets was compared with a result, a fair price or a later price. Only row counts and
+book coverage were read.
+
+**What was seen.** The same rule on eight player stats returned +2.1% (+0.2 to +4.1) in 2023–24 (AL-3), short of its
+three-test bar. An exploratory cut to Jack's five registered books gave +4.0% (+1.8 to +6.2). On game spreads, totals and moneylines
+it failed (AK-1). These markets were bought at the same time and never tested.
+
+**Five groups:** longest reception; anytime touchdown; team totals; first half (spread, total and moneyline); alternate game
+lines (spreads and totals).
+
+**The rule.** Books: DraftKings, FanDuel, BetMGM, Caesars, Hard Rock. A price at least 2% and at most 10% better than
+Pinnacle's no-vig price (Shin) in the same snapshot, for the same market, player or team, and exact line. Both quotes updated within 20
+minutes. Pinnacle must post both sides with a margin of 0 to 15%. American odds from −200 to +200, or to +400 for touchdowns.
+Looks: 48, 24, 12, 6, 1.5 and 0.25 hours before kickoff for the two player markets, and 24, 6 and 0.25 hours for the others.
+The first time only, at the best such price, once per game, market, side, and player or team. Alternate lines count once per game,
+market and side, however many lines qualify.
+
+**Results** come from nflverse play-by-play and scores. A touchdown counts if the player scored it (passing doesn't count).
+A player with no offensive snap is void. A tied first half returns a moneyline stake. An exact landing on the line is a push.
+
+**AO-1 (primary, one test).** Actual profit per unit over all five groups, 2023–24. It passes if the 95% interval lies above 0. If the
+interval holds 0 and reaches +3%, it is inconclusive.
+
+**Which groups go on.** A group goes to the final test on unseen seasons (MS-132) if it has at least 100 bets, a positive mean
+value at Pinnacle's last look in 2023 and in 2024 separately (bets taken before that look, same line still posted), and a positive
+actual profit over both. This is a filter, not a claim.
+
+**Reported beside them, never claimed:** each group by season, side and book; at 1% and 3%; all seven US books; without the
+last look.
+
+**Statistics.** Game bootstrap, 5,000 draws, seed 2026. 2025 and 2026 are sealed.
+
+**What this can't see.** Stake limits, which are low in these markets; refused bets; and a price that was gone minutes later.

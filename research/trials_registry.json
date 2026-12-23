@@ -1117,6 +1117,18 @@
       "claim": false,
       "confirmation": "none",
       "note": "−2.2% (−2.8% to −1.5%), 325 positions: fails."
+    },
+    {
+      "id": "AO-1",
+      "addendum": "AO",
+      "milestone": "MS-127",
+      "name": "Profit from smaller markets priced 2% better than Pinnacle's, five groups pooled, 2023–24",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Registered, not run."
     }
   ],
   "best_of": [
