@@ -35,7 +35,7 @@ from .factors import RecordingKalman
 from .live import build_model
 from .margin_dist import MarginDistribution, fit_scale
 from .project import rating_error_variance
-from .v1_2_inputs import AVAIL_VALUE, MEM_FEATURES, PAIRING
+from .v1_2_inputs import AVAIL_V4, AVAIL_VALUE, MEM_FEATURES, PAIRING
 from .version import V1_1, V1_2, params_sha256, variant
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -43,10 +43,11 @@ REPORT = ROOT / "reports" / "ratings-v1.2.md"
 RECORDS = ROOT / "reports" / "model_runs"
 COLS = [*FEATURES, "qb", *MEM_FEATURES, PAIRING]
 COLS_V1_4 = [*FEATURES, "qb", AVAIL_VALUE, PAIRING]  # ratings-v1.4: one player-value availability term
+COLS_V4 = [*FEATURES, "qb", *MEM_FEATURES, AVAIL_V4, PAIRING]  # ratings-v4: the value term beside the memory terms
 
 
 def cols_for(spec) -> list[str]:
-    return COLS_V1_4 if spec.player_value else COLS
+    return COLS_V1_4 if spec.player_value else COLS_V4 if spec.value_v4 else COLS
 
 
 def base_params(cols: list[str] = COLS, base: dict | None = None) -> dict:

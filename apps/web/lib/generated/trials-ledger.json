@@ -103,8 +103,8 @@
     }
   ],
   "model_gates": {
-    "studies": 16,
-    "candidates": 42,
+    "studies": 17,
+    "candidates": 43,
     "kept": 12
   }
 }

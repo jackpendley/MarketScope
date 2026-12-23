@@ -41,6 +41,7 @@ class ModelSpec:
     ol_pm: bool = False  # linemen's role weighted by pass-protection plus-minus (v1.3, MS-066 OL-b)
     player_value: bool = False  # availability as (p - a) x player value, one feature (v1.4, MS-067b C3)
     pbp_build: str = "pre7"  # the nflfastR build it was fitted on (ADR-122): pre7, or 7 (ratings-v3)
+    value_v4: bool = False  # adds (p - a) x MS-106 player value beside the memory terms (ratings-v4, design_v4.py)
 
 
 V1 = ModelSpec(MODEL_VERSION, PARAMS_PATH, PARAMS_PATH.with_name("simulation.json"), "R5", False)
@@ -55,6 +56,8 @@ V1_4 = ModelSpec("ratings-v1.4", PARAMS_PATH.with_name("params_v1_4.json"), PARA
                  "R6", True, inactives=True, depth_lead_minutes=75, memory=True, news=True, player_value=True)
 V3 = ModelSpec("ratings-v3", PARAMS_PATH.with_name("params_v3.json"), PARAMS_PATH.with_name("simulation_v3.json"),
                "R6", True, inactives=True, depth_lead_minutes=75, memory=True, news=True, pbp_build="7")
+V4 = ModelSpec("ratings-v4", PARAMS_PATH.with_name("params_v4.json"), PARAMS_PATH.with_name("simulation_v4.json"),
+               "R6", True, inactives=True, depth_lead_minutes=75, memory=True, news=True, pbp_build="7", value_v4=True)
 FROZEN_PARAMS_V3_SHA256 = "4ba7380d2550b8593fd4ba88b6a98c0a7db5cc2c75dceab6ff7493d28a305df5"  # fitted 2026-12-22; candidate after the retrospective check (reports/ratings-v3.md)
 FROZEN_PARAMS_V1_4_SHA256: str | None = None  # pinned once fitted (reports/ratings-v1.4.md)
 FROZEN_PARAMS_V1_3_SHA256: str | None = None  # pinned once fitted (reports/ratings-v1.3.md)

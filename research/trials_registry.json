@@ -1165,6 +1165,13 @@
       "candidates": 1,
       "kept": 0,
       "what": "Player value 3.0 (directional run blocking, Big Data Bowl charted protection, line units, TE route split, special teams): team reconstruction Δ MSE +0.00002 against MS-106 (a tie, rule ≤ 0) fails; the panel ties (passes); OL stability 0.28 vs 0.33 and held-out charted protection 0.13 vs 0.28 fail; the site keeps MS-106"
+    },
+    {
+      "milestone": "ratings-v4",
+      "adr": "ADR-132",
+      "candidates": 1,
+      "kept": 0,
+      "what": "Gate 1 against v3 (v3 plus a player-value absence term beside the memory terms): 2023–24 Δ MAE −0.003 passes, 2026 Δ MAE +0.030 fails; the term's weight −0.26 (SE 0.42)"
     }
   ]
 }

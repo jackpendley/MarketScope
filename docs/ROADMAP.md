@@ -572,7 +572,7 @@ He chose to use the Big Data Bowl's charted data in the model (ADR-129).
   - Rules: team reconstruction, the All-Pro + Pro Bowl panel, OL stability, held-out charted protection.
 - [ ] ~~**MS-113 Site:** line unit values on team pages, intervals, the TE split~~. Not needed: MS-113 isn't published (ADR-130).
 - [x] **MS-114 Absences** (ADR-131): half of games have 1+ point of missing value. The market moves about ⅓ point per point of value after the open (a lower bound). v1.2 under-prices absences by about 0.4 points per point. The point-in-time value history is the shared output.
-- [ ] **ratings-v4** (pre-registered in `ratings/design_v4.py`): v3 plus one absence term, Σ (p − a) × player value, beside v3's memory terms. Gate 1 against v3 on 2023–24 and on 2026 (the season MS-114 never saw), then the forward test.
+- [x] **ratings-v4** (ADR-132): fails gate 1. 2023–24 −0.003 MAE, but 2026 +0.030 MAE against v3. The value term (−0.26, SE 0.42) adds little beyond v3's memory terms, so v4 is a published null.
 - [ ] **Matchup "if he plays / if he's out":** win and cover probability from the shown version's own term, beside the player value and the market's typical move.
 
 ## Phase 23 — The system factory (MS-108–112)
