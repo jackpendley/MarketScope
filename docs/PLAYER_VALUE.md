@@ -260,3 +260,7 @@ Kaggle withdrew the 2024 and 2025 Big Data Bowl editions' data, so the 2022 char
 - **O2** checks each source's seasons against a prior fitted on the other source.
 - **The tight-end route model** learns from rookie tight ends 2023–25, which include Darnell Washington, Sam LaPorta, Dalton Kincaid and Brock Bowers.
 - **The charted coverage prior is dropped,** because neither source names a coverage matchup.
+
+### 8.5 Amendment B: tight-end routes over on-field dropbacks (2026-12-22)
+
+The 2027 edition has a row for a tight end only when he ran a route, so counting his rows gave every tight end a route rate of 1.0. The first run stopped there, before any value was fitted. `ratings/design_ms113b.py` divides his route rows by his dropbacks on the field from the lineups. On cohort tight ends that ratio runs from 0.55 to 0.97.
