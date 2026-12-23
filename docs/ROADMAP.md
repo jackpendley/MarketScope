@@ -601,11 +601,11 @@ Jack asked why nothing beats luck and how to fix it (2026-12-22). The audit is `
 - [x] **MS-115 Price history** (ADR-133): a downloader with a hard credit cap, tested on synthetic responses. Bought 2026-12-22; the paid history matches 99.3% of our own live quotes.
 - [x] **MS-116 Good prices** (Addendum AK, ADR-136): the first moment a US book beats Pinnacle's fair price by 1%. **Fails:** +1.06% on 2020–22, −0.43% (−0.82 to −0.05) on the 2023–24 check. The model that picks among them fails too.
 - [ ] **MS-117 Live checker and phone alerts** (ADR-134, migration 0035): built and tested on synthetic prices, and switched off. It stays off since MS-116 failed (ADR-136).
-- [ ] **MS-118 Factory version 2:** systems trigger at the first moment they are true; one combined model instead of the best of millions.
+- [ ] **MS-118 Factory version 2:** replaced by MS-129 (Phase 26).
 - [x] **MS-119 Early lines** (Addendum AM, ADR-138): Monday spreads add nothing. Monday totals are worth +1.3% (+0.0 to +2.4), a near miss. The quarterback term doesn't help on Monday.
 - [x] **MS-120 Props version 2** (Addendum AL, ADR-137): expected snaps improve the projections, but the model adds nothing to the market. Prices 2% better than Pinnacle's returned +2.1% (+0.2 to +4.1), a near miss that goes to MS-122.
 - [x] **MS-121 Slow books after injury news** (Addendum AN, ADR-138): +2.3% (+0.3 to +4.9) on 31 bets in five seasons, a finalist for MS-122. Betting at once on a report loses 2.2%.
-- [ ] **MS-122 Final test on 2025, once,** then `/portfolio` shows the ideas, their status and what limits us.
+- [ ] **MS-122 Final test:** replaced by MS-132 (Phase 26), so 2025 is opened once for everything.
 
 ## Phase 25 — MarketScope on a phone (MS-123–125, ADR-135)
 
@@ -615,6 +615,19 @@ Jack will add the site to his Home Screen and test it (2026-12-22). Phones get t
 - [x] **MS-124 The daily pages:** board, best price, value finder, game, replay, matchups, injuries, ratings, projections, teams and players.
 - [x] **MS-125 The rest:** Portfolio and its pages, Research, Systems, Signals, ML Lab, Methods, Scorecard and Data. Long pages get links to their sections. The calculator's price fields now open the full keyboard: the iPhone's number pad has no minus sign.
 - [ ] **Jack's testing on his iPhone,** then a list of fixes.
+
+## Phase 26 — Player-prop price gaps to a yes or no (MS-126–133, ADR-139)
+
+Approved by Jack 2026-12-22. Worktree `MarketScope-ev`. Compare prices first and predict second: our models choose which price gaps are real.
+
+- [ ] **MS-126 Data:** 2026 main lines, props and smaller markets, and hourly props for 2023–26, while the paid month lasts (cancel before 2027-01-22). 2026 is sealed like 2025.
+- [ ] **MS-127 Smaller markets** (Addendum AO): longest reception, touchdowns, team totals, first halves and alternate lines against Pinnacle's price, 2023–24.
+- [ ] **MS-128 Which prop gaps are real:** a model, or a correction to Pinnacle's price, that beats the plain rule when trained on one season and tested on the other. Ends with one frozen rule.
+- [ ] **MS-129 One combined model for game lines,** trained on 2020–22 and checked on 2023–24 at the real best price.
+- [ ] **MS-130 Kalshi, research only:** does posting our own price profit after fees? Free public trade history; Jack decides what follows.
+- [ ] **MS-131 Live reality check:** how long prop gaps last, whether they are in the app, and the largest bet allowed. Records and paper bets only.
+- [ ] **MS-132 Final test, after the last regular-season game:** the frozen props rule alone on 2025 and 2026; the rest in order, only if it passes.
+- [ ] **MS-133 A page to act on** if it passes; a boost finder either way.
 
 ## Out of scope until the core works
 

@@ -3302,3 +3302,21 @@ So Jack's intuition holds in the data: absences move results, and an untimed mar
 **Checked afterward on the same data (exploratory).** The best Monday under was worth +2.3% (+1.0 to +3.6) in the games the rule chose and −2.7% (−3.4 to −2.0) in the rest, so AM-2 isn't only a tilt toward unders. Assuming last week's quarterback adds nothing to Monday estimates.
 
 **Decision.** AN-1 goes to MS-122. AM-1 and AN-2 are closed. AM-2 can return only as an input to a new registered model, never as the same rule on the same seasons. No stakes and no alerts come from any of these.
+
+## ADR-139 — Phase 26: price gaps in player props first, 2026 sealed too, and a higher cap for the paid month (MS-126) (2026-12-22)
+
+**Context.** Phase 24 found no edge in our models alone and none in game-line price gaps. Prop prices 2% better than Pinnacle's
+returned +2.1% (+0.2 to +4.1) and missed a three-test bar (ADR-137). Exploring the same data, Jack's five registered books alone gave
++4.0% (+1.8 to +6.2) over 6,177 bets. Jack approved a plan built around that lead (2026-12-22).
+
+**Decision.**
+
+- **One main test, alone.** MS-132 tests one frozen props rule on Jack's five books, on 2025 and 2026 together. Other ideas are tested in a
+  fixed order, each only if the one before it passes, so they can't cost the main test its error limit.
+- **2026 is sealed like 2025.** `lake.theoddsapi.load` refuses both seasons except the pilot week, which was already read.
+- **Cap:** 7.0M credits in total for the paid month, approved with the plan, at no extra charge. Credits reset on January 1; the balance is
+  checked before anything is spent on that assumption. The collector's 400 cap is unchanged.
+- **What is bought:** 2026 main lines hourly, 2026 props and smaller markets, and hourly props over the last 24 hours for 2023–26. More looks
+  mean more bets, and a true 2% edge needs roughly 15,000 of them.
+- **A six-game probe (840 credits) decided the new prop types.** Pinnacle prices kicking points, interceptions and longest completion. It
+  doesn't price tackles, sacks, combined yards or alternate player lines, so those aren't bought: the rule has no fair price there.

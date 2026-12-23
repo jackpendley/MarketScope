@@ -34,6 +34,21 @@ def files() -> list[Path]:
     return [path(k, y) for y in SEASONS for k in FILES] + [path("stats", 2026)]
 
 
+PBP_COLS = ["game_id", "qtr", "total_home_score", "total_away_score", "complete_pass", "receiver_player_id", "receiving_yards", "touchdown", "td_player_id"]
+
+
+def plays(seasons) -> pd.DataFrame:
+    """Play-by-play with the columns MS-127 settles bets from. The football app's own cache leaves these out."""
+    out = []
+    for y in seasons:
+        f = directory() / f"play_by_play_{y}.parquet"
+        if not f.exists():
+            f.parent.mkdir(parents=True, exist_ok=True)
+            urllib.request.urlretrieve(f"{BASE}/pbp/play_by_play_{y}.parquet", f)
+        out.append(pd.read_parquet(f, columns=PBP_COLS))
+    return pd.concat(out, ignore_index=True)
+
+
 def read(kind: str, seasons) -> pd.DataFrame:
     cols = STAT_COLS if kind == "stats" else None
     return pd.concat([pd.read_parquet(path(kind, y), columns=cols) for y in seasons], ignore_index=True)

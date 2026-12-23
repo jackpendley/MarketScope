@@ -14,7 +14,8 @@ Layout (ODDS_HISTORY_DIR, default fixtures/the-odds-api/local/history; gitignore
   ledger.jsonl                        one line per answered call: job, credits, credits left, time
   <pull>/season=<s>/<part>.parquet    long rows: one price per snapshot, book, market, side (and player)
 
-The 2025 season is the sealed final test (Addendum AK): `load` refuses it unless told this is that test.
+The 2025 season is the sealed final test (Addendum AK), and since MS-126 so is all of 2026 except the pilot week:
+`load` refuses both unless told this is that test.
 Each row's `at` is the provider's snapshot time, never the import time. The key travels in the query string, so URLs are
 never logged and errors are redacted.
 """
@@ -44,6 +45,7 @@ from . import store
 BASE = "https://api.the-odds-api.com/v4/historical/sports/americanfootball_nfl"
 DEFAULT_DIR = store.REPO / "fixtures/the-odds-api/local/history"
 SEALED_SEASON = 2025
+LAST_SEASON = 2026  # bought as it is played, hourly instead of every 15 minutes; sealed too
 CALLS_PER_SECOND = 20  # the documented limit is 30
 WORKERS = 16
 PER_MARKET = 10  # credits per market per region; up to ten named books count as one region
@@ -59,6 +61,14 @@ PROPS = ("player_receptions", "player_reception_yds", "player_rush_yds", "player
 EXTRA = ("team_totals", "alternate_spreads", "alternate_totals", "h2h_h1", "spreads_h1", "totals_h1")
 EXTRA_FROM = pd.Timestamp("2023-05-03T05:30Z")  # props, alternates and periods start here
 PROP_HOURS = (48, 24, 12, 6, 1.5, 0.25)
+HOURLY = PROPS[:8]  # the stats Addendum AL-3 used
+HOURLY_HOURS = tuple(float(h) for h in range(23, 0, -1) if h not in PROP_HOURS)
+# Prop types not bought yet. The probe asks for them in a few games to see whether Pinnacle prices them.
+NEW_PROPS = ("player_rush_reception_yds", "player_pass_rush_yds", "player_pass_interceptions", "player_rush_longest",
+             "player_pass_longest_completion", "player_kicking_points", "player_field_goals", "player_tackles_assists",
+             "player_solo_tackles", "player_sacks", "player_receptions_alternate", "player_reception_yds_alternate",
+             "player_rush_yds_alternate", "player_pass_yds_alternate")
+PROBE_GAMES = 6
 EXTRA_HOURS = (24, 6, 0.25)
 AHEAD = pd.Timedelta(days=7)
 STEP_MINUTES = 15
@@ -392,10 +402,11 @@ def build_season(folder: Path, pull: str, games: pd.DataFrame, root: Path) -> tu
 
 def load(pull: str, seasons: Iterable[int], *, final_test: bool = False, columns: list[str] | None = None,
          root: Path | None = None) -> pd.DataFrame:
-    """Prices for the given seasons. 2025 is sealed until the one registered final test."""
+    """Prices for the given seasons. 2025 and 2026 are sealed until the one registered final test."""
     seasons = [int(s) for s in seasons]
-    if SEALED_SEASON in seasons and not final_test:
-        raise HistoryError(f"{SEALED_SEASON} is sealed for the final test (Addendum AK)")
+    sealed = [s for s in seasons if s >= SEALED_SEASON]
+    if sealed and pull != "pilot" and not final_test:
+        raise HistoryError(f"{sealed[0]} is sealed for the final test (Addendum AK)")
     root = root or root_dir()
     files = [f for s in seasons for f in sorted((root / pull / f"season={s}").glob("*.parquet"))]
     if not files:
@@ -431,37 +442,58 @@ def load_games(conn, seasons: Iterable[int]) -> pd.DataFrame:
     return g
 
 
-def jobs_for(pull: str, games: pd.DataFrame, root: Path | None = None, step: int = STEP_MINUTES) -> list[Job]:
+def played(games: pd.DataFrame, now: pd.Timestamp | None = None) -> pd.DataFrame:
+    """Games already under way. History can't be asked about the future."""
+    return games[games["kickoff"] <= (now or pd.Timestamp.now(tz="UTC"))]
+
+
+def probe_games(games: pd.DataFrame) -> pd.DataFrame:
+    """A few 2024 games spread over the season."""
+    g = games[(games["season"] == 2024) & (games["game_type"] == "REG")].sort_values(["kickoff", "game_id"])
+    return g.iloc[[round(i * (len(g) - 1) / (PROBE_GAMES - 1)) for i in range(PROBE_GAMES)]] if len(g) else g
+
+
+def jobs_for(pull: str, games: pd.DataFrame, root: Path | None = None, step: int = STEP_MINUTES,
+             ids: pd.DataFrame | None = None, now: pd.Timestamp | None = None) -> list[Job]:
     if pull == "pilot":
         season, week = PILOT_WEEK
         return main_jobs(games[(games["season"] == season) & (games["week"] == week)], "pilot", step)
-    past = games[games["season"] <= SEALED_SEASON]
+    past = played(games, now)
     if pull == "main":
-        return main_jobs(past, step=step)
-    ids = event_ids(root)
+        return main_jobs(past[past["season"] <= SEALED_SEASON], step=step) + main_jobs(past[past["season"] == LAST_SEASON], step=max(step, 60))
+    ids = event_ids(root) if ids is None else ids
     if pull == "props":
         return event_jobs(past, ids, "props", PROPS, PROP_HOURS)
+    if pull == "hourly":
+        return event_jobs(past, ids, "hourly", HOURLY, HOURLY_HOURS)
     if pull == "extra":
         return event_jobs(past, ids, "extra", EXTRA, EXTRA_HOURS)
+    if pull == "probe":
+        return event_jobs(probe_games(past), ids, "probe", NEW_PROPS, (1.5,))
     raise ValueError(f"unknown pull: {pull}")
 
 
-def planned(games: pd.DataFrame, step: int = STEP_MINUTES) -> list[dict]:
-    """Calls and the most they can cost. Event pulls assume every game was listed in time."""
+PULLS = ("pilot", "main", "props", "hourly", "extra", "probe")
+
+
+def planned(games: pd.DataFrame, step: int = STEP_MINUTES, done: set[str] = frozenset(), now: pd.Timestamp | None = None) -> list[dict]:
+    """Calls not yet answered and the most they can cost, by pull and season. Event pulls assume every game was listed in time."""
     every = pd.DataFrame({"game_id": games["game_id"], "event_id": games["game_id"], "at": games["kickoff"] - pd.Timedelta(days=30)})
-    past = games[games["season"] <= SEALED_SEASON]
     out = []
-    for name, jobs in (("pilot", jobs_for("pilot", games, step=step)), ("main", main_jobs(past, step=step)),
-                       ("props", event_jobs(past, every, "props", PROPS, PROP_HOURS)),
-                       ("extra", event_jobs(past, every, "extra", EXTRA, EXTRA_HOURS))):
-        out.append({"pull": name, "calls": len(jobs), "most": sum(j.most for j in jobs)})
+    for name in PULLS:
+        left: dict[int, list[Job]] = {}
+        for j in jobs_for(name, games, step=step, ids=every, now=now):
+            if j.key not in done:
+                left.setdefault(j.season, []).append(j)
+        out += [{"pull": name, "season": s, "calls": len(jobs), "most": sum(j.most for j in jobs)} for s, jobs in sorted(left.items())]
     return out
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["plan", "fetch", "build", "status"])
-    ap.add_argument("--pull", choices=["pilot", "main", "props", "extra"])
+    ap.add_argument("--pull", choices=PULLS)
+    ap.add_argument("--seasons", type=int, nargs="+", help="only these seasons")
     ap.add_argument("--cap", type=int, help="the most credits this tool may ever have spent, earlier runs included")
     ap.add_argument("--floor", type=int, default=0, help="stop while at least this many credits are left on the plan")
     ap.add_argument("--limit", type=int, help="ask for at most this many calls")
@@ -477,12 +509,13 @@ def main() -> None:
     from ..data import connect
 
     with connect(os.environ["STUDY_DATABASE_URL"]) as conn:
-        games = load_games(conn, range(2020, PILOT_WEEK[0] + 1))
+        games = load_games(conn, range(2020, LAST_SEASON + 1))
     if args.command == "plan":
         total = 0
-        for p in planned(games, args.step):
+        done = {e["job"] for e in read_ledger(root_dir() / "ledger.jsonl")}
+        for p in planned(games, args.step, done):
             total += p["most"]
-            print(f"{p['pull']:6s} {p['calls']:7,} calls  at most {p['most']:9,} credits")
+            print(f"{p['pull']:6s} {p['season']} {p['calls']:7,} calls not yet bought  at most {p['most']:9,} credits")
         print(f"total           at most {total:,} credits, if ten named books count as one region")
         return
     if args.pull is None:
@@ -492,7 +525,8 @@ def main() -> None:
         return
     if args.cap is None:
         ap.error("fetch spends credits: set --cap")
-    jobs = jobs_for(args.pull, games, step=args.step)[: args.limit]
+    jobs = jobs_for(args.pull, games, step=args.step)
+    jobs = [j for j in jobs if args.seasons is None or j.season in args.seasons][: args.limit]
     out = fetch(jobs, Client(os.environ["ODDS_API_KEY"]), args.cap, floor=args.floor)
     print(json.dumps({**out, "failed": out["failed"][:5], "failures": len(out["failed"])}, indent=1))
 

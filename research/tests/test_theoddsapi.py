@@ -167,8 +167,47 @@ def test_build_load_and_the_seal(tmp_path):
     assert api.event_ids(tmp_path)["event_id"].tolist() == ["e1"]
     with pytest.raises(api.HistoryError, match="sealed"):
         api.load("main", [2024, 2025], root=tmp_path)
+    with pytest.raises(api.HistoryError, match="2026 is sealed"):
+        api.load("hourly", [2026], root=tmp_path)
+    assert api.load("hourly", [2026], root=tmp_path, final_test=True).empty
+    assert api.load("pilot", [2026], root=tmp_path).empty  # the pilot week was read before the seal
 
 
 def test_parts():
     assert api.part_of("20231014T1200") == "20231014"
     assert api.part_of("2023_06_AAA_BBB_0.25h") == "2023_06_AAA_BBB"
+
+
+def season_2026():
+    k = pd.Timestamp("2026-10-18T17:00Z")
+    return schedule([("2025_06_AAA_BBB", 2025, 6, k - pd.Timedelta(days=364), "H", "A"), ("2026_06_AAA_BBB", 2026, 6, k, "H", "A"),
+                     ("2026_18_AAA_BBB", 2026, 18, k + pd.Timedelta(days=84), "H", "A")]), k
+
+
+def test_only_games_already_under_way_are_asked_for():
+    g, k = season_2026()
+    ids = pd.DataFrame({"game_id": g["game_id"], "event_id": g["game_id"], "at": g["kickoff"] - pd.Timedelta(days=9)})
+    now = k + pd.Timedelta(hours=1)
+    assert {j.name.rsplit("_", 1)[0] for j in api.jobs_for("props", g, ids=ids, now=now)} == {"2025_06_AAA_BBB", "2026_06_AAA_BBB"}
+    main = [j for j in api.jobs_for("main", g, now=now) if j.season == 2026]
+    assert len(main) == 7 * 24 + 1  # hourly, plus the minute before kickoff
+
+
+def test_hourly_props_fill_the_last_day_without_buying_a_time_twice():
+    assert not set(api.HOURLY_HOURS) & set(api.PROP_HOURS) and len(api.HOURLY) == 8
+    assert set(api.HOURLY_HOURS) | {6, 12} == set(range(1, 24))
+
+
+def test_the_probe_is_a_few_2024_games():
+    g = schedule([(f"2024_{i:02d}", 2024, i, pd.Timestamp("2024-09-05T17:00Z") + pd.Timedelta(days=7 * i), "H", "A") for i in range(1, 19)])
+    got = api.probe_games(g)["week"].tolist()
+    assert len(got) == api.PROBE_GAMES and (got[0], got[-1]) == (1, 18)
+
+
+def test_the_plan_leaves_out_what_is_already_bought():
+    g, k = season_2026()
+    now = k + pd.Timedelta(hours=1)
+    before = {(p["pull"], p["season"]): p["calls"] for p in api.planned(g, now=now)}
+    done = {"props/2025/2025_06_AAA_BBB_48h"}
+    after = {(p["pull"], p["season"]): p["calls"] for p in api.planned(g, now=now, done=done)}
+    assert before["props", 2025] == 6 and after["props", 2025] == 5 and after["hourly", 2026] == len(api.HOURLY_HOURS)

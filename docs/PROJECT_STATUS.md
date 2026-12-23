@@ -16,6 +16,12 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 ## Current milestone
 
+**Phase 26: player-prop price gaps to a yes or no (MS-126–133, ADR-139), started 2026-12-22.** Worktree `MarketScope-ev`; numbers from MS-126, ADR-139 and Addendum AO.
+
+- **Lead:** prop prices 2% better than Pinnacle's, on Jack's five books: +4.0% (+1.8 to +6.2) on 2023–24, exploratory. The final test is MS-132, on sealed 2025 and 2026.
+- **Paid data:** cap 7.0M credits in total; `lake.theoddsapi plan` lists what isn't bought yet. Credits reset 2027-01-01 (check the balance first). **Cancel before 2027-01-22.**
+- **Next:** MS-127 (Addendum AO), then MS-128.
+
 **Phase 25: MarketScope on a phone (MS-123–125, ADR-135), started 2026-12-22.** Built in a cloud session on `claude/adoring-goldberg-abdsku`; it touches only `apps/web` and docs.
 
 - **Done:** the phone shell (MS-123), the daily pages (MS-124) and everything else (MS-125). Desktop is pixel-identical.
@@ -50,7 +56,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 - **MS-117 built, and stays off since MS-116 failed** (ADR-134, ADR-136): `live-prices.yml` checks nine books against Pinnacle every minute, stores only better prices (`price_alerts`), and alerts Jack's phone. `docs/DEPLOYMENT.md` has the steps to turn it on.
 - **MS-120 done, nothing passes** (Addendum AL, ADR-137): the model adds nothing to the prop market on 2023–24 (+0.022), betting the blend is near zero (+0.4%), and prop prices 2% better than Pinnacle's returned +2.1% (+0.2 to +4.1, 7,519 bets), which misses after correcting for three tests. That last one is the best lead and gets one independent retest in MS-122.
 - **MS-119 and MS-121 done** (Addenda AM and AN, ADR-138), on exact times. Monday spreads: nothing (−0.2%). Monday totals: +1.3% (+0.0 to +2.4), a near miss. US prices lagging injury news: +2.3% (+0.3 to +4.9) but only 31 bets in five seasons, so a finalist for MS-122 and no more.
-- **Next:** Jack asked for a plan for the next phase (2026-12-22). MS-122 waits for it, so the sealed 2025 prices are opened once for everything. The paid files live in the main checkout: set `ODDS_HISTORY_DIR` to its `fixtures/the-odds-api/local/history`
+- **Next:** Phase 26. The paid files live in the main checkout: set `ODDS_HISTORY_DIR` to its `fixtures/the-odds-api/local/history`.
 - **Dates:** the plan renews about 2027-01-22; cancel before then.
 
 **Phase 23: the system factory (MS-108–112), 2026-12-22; `/portfolio` is live, and its open items moved to Phase 24.** Addenda AI and AJ, ADR-128, worktree `MarketScope-ev`.
