@@ -25,7 +25,7 @@ FOLDS, SEED = 5, 2026
 PRIOR = 0.1  # a stat's shift is expected to be within about this many logits of zero
 RIDGES = (3.0, 10.0, 30.0, 100.0, 300.0)
 NUMBERS = ("claimed", "p_side", "h", "stood", "pin_move", "mates_move", "next_best", "us_gap", "spread_move", "total_move", "expected_snaps",
-           "out_targets", "out_carries", "our_gap")
+           "absent_targets", "absent_carries", "our_gap")
 KINDS = {"stat": tuple(pv.MARKETS.values()), "book": MINE, "side": ("over", "under")}
 
 
