@@ -32,7 +32,7 @@ import urllib.parse
 import urllib.request
 from collections import Counter
 from collections.abc import Callable, Iterable
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -361,24 +361,33 @@ def part_of(name: str) -> str:
 def build(pull: str, games: pd.DataFrame, root: Path | None = None) -> dict:
     """Raw responses to Parquet, one file per day or game. A part is rewritten when it has newer responses."""
     root = root or root_dir()
+    folders = sorted((root / "raw" / pull).glob("*"))
+    if not folders:
+        return {"files": 0, "rows": 0, "unplaced": {}}
+    with ProcessPoolExecutor(min(6, len(folders))) as pool:
+        got = list(pool.map(build_season, folders, [pull] * len(folders), [games] * len(folders), [root] * len(folders)))
+    return {"files": sum(g[0] for g in got), "rows": sum(g[1] for g in got),
+            "unplaced": dict(sum((g[2] for g in got), Counter()).most_common(20))}
+
+
+def build_season(folder: Path, pull: str, games: pd.DataFrame, root: Path) -> tuple[int, int, Counter]:
     find, misses, written, rows = match_games(games), Counter(), 0, 0
-    for folder in sorted((root / "raw" / pull).glob("*")):
-        parts: dict[str, list[Path]] = {}
-        for f in sorted(folder.glob("*.json.gz")):
-            parts.setdefault(part_of(f.name.removesuffix(".json.gz")), []).append(f)
-        for part, files in parts.items():
-            dest = root / pull / f"season={folder.name}" / f"{part}.parquet"
-            if dest.exists() and dest.stat().st_mtime >= max(f.stat().st_mtime for f in files):
-                continue
-            got = [x for f in files for x in parse(json.loads(gzip.decompress(f.read_bytes())), find, misses)]
-            # Two requests can be answered by the same provider snapshot; keep it once.
-            d = frame(got).drop_duplicates(["event_id", "at", "book", "market", "side", "player", "point"])
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            tmp = dest.with_suffix(".part")
-            d.to_parquet(tmp, compression="zstd", index=False)
-            tmp.replace(dest)
-            written, rows = written + 1, rows + len(d)
-    return {"files": written, "rows": rows, "unplaced": dict(misses.most_common(20))}
+    parts: dict[str, list[Path]] = {}
+    for f in sorted(folder.glob("*.json.gz")):
+        parts.setdefault(part_of(f.name.removesuffix(".json.gz")), []).append(f)
+    for part, files in parts.items():
+        dest = root / pull / f"season={folder.name}" / f"{part}.parquet"
+        if dest.exists() and dest.stat().st_mtime >= max(f.stat().st_mtime for f in files):
+            continue
+        got = [x for f in files for x in parse(json.loads(gzip.decompress(f.read_bytes())), find, misses)]
+        # Two requests can be answered by the same provider snapshot; keep it once.
+        d = frame(got).drop_duplicates(["event_id", "at", "book", "market", "side", "player", "point"])
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dest.with_suffix(".part")
+        d.to_parquet(tmp, compression="zstd", index=False)
+        tmp.replace(dest)
+        written, rows = written + 1, rows + len(d)
+    return written, rows, misses
 
 
 def load(pull: str, seasons: Iterable[int], *, final_test: bool = False, columns: list[str] | None = None,
