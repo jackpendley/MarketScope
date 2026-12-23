@@ -112,6 +112,25 @@ def team_games(h: pd.DataFrame) -> pd.DataFrame:
     return out.fillna({"stars_first_missed": 0, "stars_later_missed": 0}).reset_index()
 
 
+def team_terms(pg: pd.DataFrame, path: Path | None = None) -> dict:
+    """ratings-v4's AVAIL_V4 per (game_id, team) (design_v4.py): the sum over the availability layer's non-QB rows
+    (study_matrix.player_games: p, idx, missed_idx) of (p - a) x v, with a = MS-064's learned share (half-life 2)
+    and v = the value history's value for that player at that game (0 when not listed, before VALUE_FROM, or with
+    no expected plays yet)."""
+    from .design_v1_2 import MEMORY_HALF_LIFE
+    from .design_v4 import VALUE_FROM
+    from .ms064 import learned
+
+    v = pd.read_parquet(path or LOCAL / "value_history.parquet").set_index(["game_id", "team", "player"])["value"]
+    x = pg[pg["season"] >= VALUE_FROM]
+    if x.empty:
+        return {}
+    a = np.array([learned(m, i, MEMORY_HALF_LIFE) for m, i in zip(x["missed_idx"], x["idx"])])
+    vals = v[~v.index.duplicated()].reindex(pd.MultiIndex.from_arrays([x["game_id"], x["team"], x["player"]]))
+    term = (x["p"].to_numpy(float) - a) * vals.fillna(0.0).to_numpy(float)
+    return pd.Series(term).groupby([x["game_id"].to_numpy(), x["team"].to_numpy()]).sum().to_dict()
+
+
 def main() -> None:
     from ..eval.run_benchmarks import prepare
 

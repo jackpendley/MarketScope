@@ -30,6 +30,7 @@ NEWS_COLUMNS = ["source", "gsis_id", "team", "position", "status", "fantasy_stat
 MEM_FEATURES = tuple(f"avail_mem_{g}" for g in GROUPS)
 PAIRING = "qb_hc_new_diff"
 AVAIL_VALUE = "avail_value"  # ratings-v1.4: (p - a) x player value, home minus away
+AVAIL_V4 = "avail_value_v4"  # ratings-v4 (design_v4.py): (p - a) x MS-106 value, beside the memory features
 
 
 def load_news(conn, now: pd.Timestamp) -> pd.DataFrame:
@@ -148,11 +149,13 @@ def head_coaches() -> dict[tuple[str, str], str]:
 
 def v12_table(games: pd.DataFrame, last: int, starters: pd.DataFrame, inactives: bool,
               injuries: pd.DataFrame | None = None, refresh: bool | set[int] = False,
-              hc: dict | None = None, ol_pm: bool = False, player_value: bool = False) -> pd.DataFrame:
+              hc: dict | None = None, ol_pm: bool = False, player_value: bool = False,
+              value_v4: bool = False) -> pd.DataFrame:
     """game_id plus the home-minus-away memory-matched availability (receivers by target share) and the
     QB-head coach pairing, for every game in `games` from 2013 on (point in time). `player_value` (ratings-v1.4,
     design_v1_4.py) adds AVAIL_VALUE, the (p - a) x player value term (player_values_v1_4.py). `ol_pm` (ratings-v1.3,
-    design_v1_3.py): each lineman's role times his pass-protection multiplier (MS-066 OL-b)."""
+    design_v1_3.py): each lineman's role times his pass-protection multiplier (MS-066 OL-b). `value_v4` (ratings-v4,
+    design_v4.py) adds AVAIL_V4 beside the memory features: (p - a) x MS-106 value (value_history.team_terms)."""
     from .design_v1_2 import NEW_PAIR_GAMES
 
     usage = load_usage(list(range(2013, last + 1)), refresh)
@@ -170,6 +173,11 @@ def v12_table(games: pd.DataFrame, last: int, starters: pd.DataFrame, inactives:
         need = pg[pg["season"] >= 2016]
         gs = game_stats(list(range(2015, last + 1)), games, refresh)
         value = team_terms(need, games, gs, player_positions(), load())
+    value4 = {}
+    if value_v4:
+        from .value_history import team_terms as v4_terms
+
+        value4 = v4_terms(pg)
     st = starters.merge(games[["game_id", "game_type"]], on="game_id", how="left")
     starts = pair_starts(st, hc if hc is not None else head_coaches())
     zero = dict.fromkeys(MEM_FEATURES, 0.0)
@@ -181,5 +189,7 @@ def v12_table(games: pd.DataFrame, last: int, starters: pd.DataFrame, inactives:
         row = {"game_id": g.game_id, **{f: h[f] - a[f] for f in MEM_FEATURES}, PAIRING: new(sh) - new(sa)}
         if player_value:
             row[AVAIL_VALUE] = value.get((g.game_id, g.home), 0.0) - value.get((g.game_id, g.away), 0.0)
+        if value_v4:
+            row[AVAIL_V4] = value4.get((g.game_id, g.home), 0.0) - value4.get((g.game_id, g.away), 0.0)
         rows.append(row)
     return pd.DataFrame(rows)

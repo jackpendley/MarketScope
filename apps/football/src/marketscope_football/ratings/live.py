@@ -53,11 +53,12 @@ def build_model(games: pd.DataFrame, sigma: float, refresh: bool | set[int] = Fa
     dist = MarginDistribution(md["scale"], md["weights"]) if md["adopted"] else None
     if spec.memory:
         from .factors import FactorTable
-        from .v1_2_inputs import AVAIL_VALUE, MEM_FEATURES, PAIRING, v12_table
+        from .v1_2_inputs import AVAIL_V4, AVAIL_VALUE, MEM_FEATURES, PAIRING, v12_table
 
-        names = [AVAIL_VALUE, PAIRING] if spec.player_value else [*MEM_FEATURES, PAIRING]
+        names = ([AVAIL_VALUE, PAIRING] if spec.player_value else [*MEM_FEATURES, AVAIL_V4, PAIRING] if spec.value_v4
+                 else [*MEM_FEATURES, PAIRING])
         avail = FactorTable(v12_table(games, last, starters, spec.inactives, injuries, refresh, ol_pm=spec.ol_pm,
-                                      player_value=spec.player_value), names)
+                                      player_value=spec.player_value, value_v4=spec.value_v4), names)
     else:
         avail = AvailabilityAdjuster(availability_inputs(games, last, refresh, spec))
     model = cls(name or spec.version, teams, (units, st, layer), obs, sf, wf, sigma,
