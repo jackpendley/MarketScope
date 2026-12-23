@@ -53,6 +53,7 @@ LOADERS = {
     "bdb_2021_blocking": NONCOMMERCIAL,
     "bdb_2022_player_play": NONCOMMERCIAL,  # withdrawn from Kaggle; unused since MS-113 Amendment A
     "bdb_2027_player_play": NONCOMMERCIAL,
+    "bdb_2027_cohort": NONCOMMERCIAL,
 }
 
 # Features and values derived from NONCOMMERCIAL loaders (filled by MS-113's code; each name is a feature column).

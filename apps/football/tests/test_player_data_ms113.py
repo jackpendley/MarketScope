@@ -76,6 +76,8 @@ def test_bdb_2027_keeps_regular_season_and_maps_ids(cache, monkeypatch):
     assert len(d) == 1  # the playoff game is dropped
     assert d.loc[0, "game_id"] == "2023_01_LV_KC" and d.loc[0, "season"] == 2023 and d.loc[0, "player"] == "00-1"
     assert "nfl_id" not in d
+    pd.DataFrame({"nfl_id": [11, 99]}).to_csv(folder / "players.csv", index=False)
+    assert player_data.bdb_2027_cohort() == {"00-1"}  # unmapped ids are dropped
 
 
 def test_bdb_download_lives_in_a_gitignored_local_folder():

@@ -98,13 +98,17 @@ def cross_fit(rates: pd.DataFrame, feats: pd.DataFrame, target: str = "shrunk") 
     return pd.concat(out).reindex(rates.index)
 
 
-def route_labels(b27: pd.DataFrame, dropbacks: pd.DataFrame, pos: dict) -> pd.DataFrame:
-    """H1 (Amendment A5): per (player, season) TE: dropbacks with a row, and routes run (route_ran recorded)."""
-    x = _on_dropbacks(b27, dropbacks)
-    x = x[x["player"].map(pos) == "TE"]
-    route = x["route_ran"].notna().astype(float)
-    return pd.DataFrame({"player": x["player"], "season": x["season"], "route": route}) \
-        .groupby(["player", "season"]).agg(snaps=("route", "size"), routes=("route", "sum"))
+def route_labels(b27: pd.DataFrame, dropbacks: pd.DataFrame, pos: dict, cohort: set) -> pd.DataFrame:
+    """H1 (Amendment B1): per (player, season) for cohort TEs: dropbacks on the field (dropbacks' "off" lineups)
+    and routes run (a 2027-edition row with route_ran recorded on one of those dropbacks)."""
+    on = dropbacks[["game_id", "play_id", "season", "off"]].explode("off").rename(columns={"off": "player"})
+    on = on[on["player"].isin(cohort) & (on["player"].map(pos) == "TE")]
+    ran = b27[b27["route_ran"].notna()][["game_id", "play_id", "player"]].assign(route=1.0)
+    ran["play_id"] = ran["play_id"].astype(float)
+    x = on.assign(play_id=on["play_id"].astype(float)).merge(ran.drop_duplicates(), how="left",
+                                                             on=["game_id", "play_id", "player"])
+    return x.assign(route=x["route"].fillna(0.0)).groupby(["player", "season"]).agg(
+        snaps=("route", "size"), routes=("route", "sum"))
 
 
 def route_rate(model: dict, X: pd.DataFrame) -> pd.Series:

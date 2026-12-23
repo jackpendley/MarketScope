@@ -52,10 +52,13 @@ def test_ridge_cross_fit_recovers_a_signal():
 
 
 def test_route_labels_and_protection_share():
-    b27 = pd.DataFrame({"game_id": ["h1", "h1", "h1"], "play_id": [10, 20, 30], "season": 2023,
-                        "player": ["te1", "te1", "te1"], "route_ran": ["FLAT", np.nan, "GO"]})
-    r = ch.route_labels(b27, DB, POS)
-    assert r.loc[("te1", 2023), "snaps"] == 2 and r.loc[("te1", 2023), "routes"] == 1  # play 30 is not a dropback
+    b27 = pd.DataFrame({"game_id": ["h1", "h1"], "play_id": [10, 30], "season": 2023,
+                        "player": ["te1", "te1"], "route_ran": ["FLAT", "GO"]})
+    db = DB.assign(season=2023, off=[["te1", "ol1"], ["te1"], ["ol1"]])
+    r = ch.route_labels(b27, db, POS, cohort={"te1"})
+    # on the field for dropbacks 10 and 20 (a blocking snap has no row); play 30 is not a dropback
+    assert r.loc[("te1", 2023), "snaps"] == 2 and r.loc[("te1", 2023), "routes"] == 1
+    assert ch.route_labels(b27, db, POS, cohort=set()).empty
     b21 = pd.DataFrame({"game_id": ["g1"] * 4, "play_id": [1, 1, 2, 3], "player": ["ol1", "cb1", "cb1", "cb1"],
                         "pff_role": ["Pass Block", "Pass Rush", "Pass Rush", "Pass Rush"],
                         "pff_hit": [0, 1, 0, 1], "pff_hurry": [0, 0, 1, 0], "pff_sack": [0, 0, 0, 0],

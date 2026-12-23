@@ -1,4 +1,4 @@
-"""MS-113 runner (design_ms113.py, Amendment A in design_ms113a.py): player value 3.0, its validation and report.
+"""MS-113 runner (design_ms113.py; Amendments A and B in design_ms113a.py, design_ms113b.py): player value 3.0.
 
     cd apps/football && PYTHONPATH=src .venv/bin/python -m marketscope_football.ratings.ms113 [--stage S]
 
@@ -379,7 +379,8 @@ def main() -> None:  # noqa: C901 (one pre-registered pipeline, kept in order)
     from ..eval.run_benchmarks import prepare
     from ..pbp import load_season
     from .ms067b import player_game_plays
-    from .player_data import bdb_2021_blocking, bdb_2027_player_play, depth_slots, pbp_direction, snap_counts
+    from .player_data import (bdb_2021_blocking, bdb_2027_cohort, bdb_2027_player_play, depth_slots, pbp_direction,
+                              snap_counts)
     from .player_value import controls, player_positions
     from .qb import player_names
 
@@ -463,7 +464,8 @@ def main() -> None:  # noqa: C901 (one pre-registered pipeline, kept in order)
     cf = charted_features(ss, role, penalty_counts(seasons), unit, tackle)
     heavy = _cache("heavy_share", lambda: heavy_share(LINEUP_SEASONS, pos))
     tf = te_route_features(ss, feat, role, heavy, players["weight"])
-    rl_te = ch.route_labels(b27, dropbacks, pos)
+    db_lineups = d[d["kind"] == "db"][["game_id", "play_id", "season", "off"]]
+    rl_te = ch.route_labels(b27, db_lineups, pos, bdb_2027_cohort())  # Amendment B1
     rl_te = rl_te[rl_te["snaps"] >= MIN_TE_PASS_SNAPS]
     te_y = rl_te["routes"] / rl_te["snaps"]
     Xte = tf.reindex(rl_te.index)

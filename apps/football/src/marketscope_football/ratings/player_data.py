@@ -413,3 +413,12 @@ def bdb_2027_player_play() -> pd.DataFrame:
     d = d[list(BDB_2027_COLUMNS)].rename(columns={"game_id": "bdb_game"}).merge(games, on="bdb_game", how="inner")
     d["player"] = pd.to_numeric(d["nfl_id"], errors="coerce").map(gsis)
     return d.drop(columns=["bdb_game", "nfl_id"])
+
+
+def bdb_2027_cohort() -> set[str]:
+    """The 2027 edition's rookie cohort (players.csv) as gsis ids (Amendment B1 labels only these players)."""
+    ids = pd.read_csv(_bdb_file("2027", "players.csv"))["nfl_id"]
+    players = nfl.load_players().select("nfl_id", "gsis_id").drop_nulls().to_pandas()
+    gsis = players.assign(nfl_id=pd.to_numeric(players["nfl_id"], errors="coerce")).dropna() \
+        .drop_duplicates("nfl_id").set_index("nfl_id")["gsis_id"]
+    return set(pd.to_numeric(ids, errors="coerce").map(gsis).dropna())
