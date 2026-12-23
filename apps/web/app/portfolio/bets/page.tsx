@@ -84,7 +84,7 @@ export default async function BetsPage(props: PageProps<"/portfolio/bets">) {
             ← Paper Portfolio
           </Link>
           <Link href="/portfolio/bonuses" className="ml-4 text-accent underline max-sm:hidden">
-            Bonus calculator
+            Boost and bonus finder
           </Link>
         </p>
         <h1 className="text-xl font-semibold tracking-tight">My Bets</h1>

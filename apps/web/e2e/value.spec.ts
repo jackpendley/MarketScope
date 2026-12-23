@@ -77,6 +77,25 @@ test("the owner's brief on a game page gathers value, movement, model and weathe
   await expect(brief).toContainText("None logged.");
 });
 
+test("the boost finder ranks a boost hedged and unhedged, and values a boosted price", async ({
+  page,
+}) => {
+  await page.goto("/portfolio/bonuses?type=boost&boost=50&amount=25");
+  await expect(page.getByRole("heading", { name: "Boost and Bonus Finder" })).toBeVisible();
+  const alone = page.getByRole("table", { name: /no hedge/ });
+  await expect(alone.getByRole("row").nth(1)).toContainText("%");
+  await page.goto("/portfolio/bonuses?type=boost&boost=50&amount=25&minOdds=50");
+  await expect(page.getByText(/Minimum odds: American odds/)).toBeVisible();
+
+  await page.goto("/portfolio/bonuses");
+  await page.locator("select[name=type]").selectOption("special");
+  await page.getByLabel("Offer's price (optional)").fill("+150");
+  await page.getByLabel("Other side's price").fill("-120");
+  await page.getByLabel("Price before the boost").fill("+100");
+  await page.getByRole("button", { name: "Calculate" }).click();
+  await expect(page.getByText(/Not hedged: an average of/)).toContainText("if it wins 48% of");
+});
+
 test.describe("a member who isn't the owner", () => {
   test.use({ storageState: MEMBER_STORAGE_STATE });
 

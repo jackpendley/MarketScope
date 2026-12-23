@@ -1,6 +1,17 @@
 import type { Market, NormalizedQuote, Selection } from "@marketscope/shared";
 import { describe, expect, it } from "vitest";
-import { bonusForm, bonusPlans, hedge, parseOffer, typedHedge, type BonusOffer } from "./bonus";
+import {
+  alonePlans,
+  bonusForm,
+  bonusPlans,
+  expectedAlone,
+  hedge,
+  meetsMinimum,
+  parseMinimum,
+  parseOffer,
+  typedPlan,
+  type BonusOffer,
+} from "./bonus";
 
 const offer = (over: Partial<BonusOffer> = {}): BonusOffer => ({
   type: "bonus",
@@ -95,10 +106,78 @@ describe("the form", () => {
   });
 
   it("works out typed prices, for books without live prices", () => {
-    expect(typedHedge(bonusForm({}), offer())).toBeNull();
-    expect(typedHedge(bonusForm({ price: "+300" }), offer())).toMatchObject({ ok: false });
-    const typed = typedHedge(bonusForm({ price: "+300", hedgePrice: "-400" }), offer());
+    expect(typedPlan(bonusForm({}), offer())).toBeNull();
+    expect(typedPlan(bonusForm({ price: "+300" }), offer())).toMatchObject({ ok: false });
+    const typed = typedPlan(bonusForm({ price: "+300", hedgePrice: "-400" }), offer());
     expect(typed).toMatchObject({ ok: true });
     if (typed?.ok) expect(typed.value.profit).toBeCloseTo(60, 10);
+  });
+});
+
+describe("with no hedge", () => {
+  it("values each type of offer at a fair chance", () => {
+    // A 50% boost on a fair coin flip at +100: wins 150 or loses 100.
+    expect(expectedAlone(offer({ type: "boost" }), 2, 0.5)).toBeCloseTo(25, 10);
+    expect(expectedAlone(offer(), 4, 0.25)).toBeCloseTo(75, 10);
+    expect(expectedAlone(offer({ type: "refund" }), 2, 0.5)).toBeCloseTo(32.5, 10);
+    expect(expectedAlone(offer({ type: "special" }), 2.5, 0.4)).toBeCloseTo(0, 10);
+  });
+
+  const at = { bookmakerUpdatedAt: "2026-12-24T11:58:00.000Z" };
+  const quotes = [
+    q("pinnacle", "AWAY", 290, at),
+    q("pinnacle", "HOME", -340, at),
+    q("draftkings", "AWAY", 270, at),
+    q("draftkings", "HOME", -350, at),
+    q("draftkings", "AWAY", -110, { market: "spreads", point: 7.5, ...at }),
+    q("pinnacle", "AWAY", -110, { market: "spreads", point: 7, ...at }),
+    q("pinnacle", "HOME", -110, { market: "spreads", point: -7, ...at }),
+  ];
+
+  it("ranks only prices Pinnacle posts at the same line, best first", () => {
+    const plans = alonePlans(quotes, offer({ type: "boost" }), "draftkings");
+    expect(plans.map((p) => [p.market, p.side.selection])).toEqual([
+      ["h2h", "AWAY"],
+      ["h2h", "HOME"],
+    ]);
+    const [away] = plans;
+    expect(away!.chance).toBeGreaterThan(0.23);
+    expect(away!.chance).toBeLessThan(0.26);
+    expect(away!.win).toBeCloseTo(405, 10);
+    expect(away!.expected).toBeCloseTo(away!.chance * 405 - (1 - away!.chance) * 100, 10);
+    expect(alonePlans(quotes, offer(), "fanduel")).toEqual([]);
+  });
+
+  it("leaves out a Pinnacle price over an hour old", () => {
+    const old = quotes.map((x) =>
+      x.bookmakerKey === "pinnacle" ? { ...x, bookmakerUpdatedAt: "2026-12-24T10:30:00.000Z" } : x,
+    );
+    expect(alonePlans(old, offer(), "draftkings")).toEqual([]);
+  });
+
+  it("applies an offer's minimum odds", () => {
+    expect([-250, -200, -110, 150].map((x) => meetsMinimum(x, -200))).toEqual([
+      false,
+      true,
+      true,
+      true,
+    ]);
+    expect(meetsMinimum(-110, 100)).toBe(false);
+    expect(meetsMinimum(-1000, null)).toBe(true);
+    expect(parseMinimum(bonusForm({ minOdds: "-200" }))).toEqual({ ok: true, value: -200 });
+    expect(parseMinimum(bonusForm({}))).toEqual({ ok: true, value: null });
+    expect(parseMinimum(bonusForm({ minOdds: "50" })).ok).toBe(false);
+  });
+
+  it("values a boosted price from the normal prices, never from the boost itself", () => {
+    const special = offer({ type: "special" });
+    const form = { type: "special", price: "+150", hedgePrice: "-120" };
+    const full = typedPlan(bonusForm({ ...form, regular: "+100" }), special);
+    if (!full?.ok) throw new Error("expected a result");
+    expect(full.value.chance!).toBeGreaterThan(0.47);
+    expect(full.value.chance!).toBeLessThan(0.49);
+    expect(full.value.expected!).toBeCloseTo(full.value.chance! * 250 - 100, 10);
+    const missing = typedPlan(bonusForm(form), special);
+    expect(missing).toMatchObject({ ok: true, value: { chance: null, expected: null } });
   });
 });
