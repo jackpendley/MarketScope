@@ -251,3 +251,12 @@ A plus-minus model learns a player's effect only from the plays his team runs wi
   - linemen's year-to-year stability is at least MS-106's (O1);
   - linemen's pass-protection values track the charted pressures of a Big Data Bowl season they weren't fitted on better than MS-106's do (O2).
 - **If the line changes fail,** team line values are still published, and individual linemen stay as in MS-106.
+
+### 8.4 Amendment A: the 2022 charted data was withdrawn (2026-12-22)
+
+Kaggle withdrew the 2024 and 2025 Big Data Bowl editions' data, so the 2022 charted weeks above no longer exist. `ratings/design_ms113a.py` was fixed before any Big Data Bowl row was read. It replaces them with the 2027 edition: Next Gen Stats charting on every snap of the 2023–25 rookie classes, 2023–25 seasons.
+
+- **Pass protection** learns from 2021 (PFF, every player, 8 weeks) and 2023–25 (NGS, rookies only, full seasons).
+- **O2** checks each source's seasons against a prior fitted on the other source.
+- **The tight-end route model** learns from rookie tight ends 2023–25, which include Darnell Washington, Sam LaPorta, Dalton Kincaid and Brock Bowers.
+- **The charted coverage prior is dropped,** because neither source names a coverage matchup.
