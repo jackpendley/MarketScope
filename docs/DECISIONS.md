@@ -3135,6 +3135,37 @@ Their rules allow non-commercial and academic use. Jack was offered validation o
   - unplayed 2026 games had been counted as absences;
   - the report's table headers broke the markdown.
 
+## ADR-132 — ratings-v4 fails gate 1: v3's memory terms already carry the absence value (2026-12-22)
+
+**Context.** MS-114's C5b (ADR-131) found v1.2's game residual falls 0.38 points per point of missing player value. ratings-v4 was pre-registered in `ratings/design_v4.py` (f351419) before any v4 parameter was fitted. It is v3 plus one game-layer feature: AVAIL_V4 = home minus away of Σ (p − a) × MS-106 value over non-QBs, kept beside v3's memory terms (v1.4, which replaced them, failed). The layer was refitted jointly on 2016–22.
+
+- **Report:** `apps/football/reports/ratings-v4.md`.
+- **Code:** the commit named in the report.
+- **Reruns:** the run was repeated twice from clean commits with identical numbers. The first attempt crashed after scoring gate 1, because the walk-forward recorder refuses the held-out 2025 season; the second was rerun to fix a report cell.
+
+**Result: gate 1 failed.**
+
+| Period                   | Δ margin MAE vs v3        | Δ log loss                   | Verdict |
+| ------------------------ | ------------------------- | ---------------------------- | ------- |
+| 2023–24 (seen by MS-114) | −0.003 (−0.019 to +0.013) | −0.0003 (−0.0012 to +0.0006) | passes  |
+| 2026 (never seen)        | +0.030 (−0.004 to +0.066) | +0.0009 (−0.0011 to +0.0029) | fails   |
+
+- **The harness reproduces the fitted layer.** 2025 (seen) is +0.001.
+- **Big-absence games** (|AVAIL_V4| ≥ 2 points; 45 in 2023–24 and 2026): Δ MAE +0.05, Δ log loss −0.003. Both are noise.
+- **The term's weight is −0.26 with a standard error of 0.42** (t −0.6), the expected sign but not distinguishable from 0.
+- **Adding it shrank v3's receiver memory weight from −2.52 to −1.98.** The other memory weights barely moved.
+
+**Why the study and the model disagree.** C5b regressed v1.2's residual on each game's realized missing value, which includes the part v1.2's memory terms carry imperfectly. v4's term weights each absence by its probability and subtracts what the ratings have already learned. On top of v3's memory terms, the extra value-based signal is small: a fraction of a point in a minority of games, against 13 points of noise.
+
+So Jack's intuition holds in the data: absences move results, and an untimed market move of about a third of a point per point of value backs it. But v3 already prices most of it through its memory-matched terms, and a value term doesn't add measurable accuracy.
+
+**Decision.**
+
+- ratings-v4 is a published null, as registered. Its params and simulation files were removed, and it isn't run live.
+- The code stays: the `value_v4` spec flag, `value_history.team_terms` and `v4.py`.
+- v3 stays the live candidate. The shown version is unchanged.
+- **The matchup "if he plays / if he's out" view** uses the shown version's own availability term (ADR-082: never a measure the estimate doesn't use). The player value and the market's typical move (MS-114) are shown beside it, labeled separately.
+
 ## ADR-133 — Paid price history, kept locally, with a hard credit cap (MS-115) (2026-12-22)
 
 **Context.** No system in the factory beat luck. The audit (`research/reports/limits-audit.md`) names two main causes: one season of price history, and prices looked at too rarely. Free feeds don't reach before 2026.
