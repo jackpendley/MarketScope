@@ -2477,3 +2477,19 @@ It knows who played, which is settled 90 minutes before kickoff, and the closing
 **What follows.** A pass: the live list shows the model beside Pinnacle, and a blended rule may be registered for 2027. No pass: the model isn't used, the live list keeps Pinnacle alone, and MS-139 closes.
 
 **Reported beside it, never claimed:** calibration by quarter; the model alone against Pinnacle alone; by position; AR-2's 2023–24 bets split by whether the model also finds the price good.
+
+## Addendum AU (2026-12-23): Monday totals get their own place after AR-1
+
+Changes only the order of the follow-ups in Addendum AR and AS-1's level. Committed before any sealed 2025 or 2026 price was compared with a result or a later price. Jack left the choice to Claude on 2026-12-23.
+
+**Why.** AS-1 stood fourth, behind the props short list and anytime touchdowns, so it would probably never have been tested. Those are player props and say nothing about game totals. Putting AS-1 second in the same chain would only
+turn the problem around: it passes about 3 times in 10 if its 2021–24 value is real, and a miss would block everything behind it.
+
+**After AR-1 passes, two branches run, each at 2.5% (97.5% intervals), so that together they keep the 5% the single chain had:**
+
+1. **Monday totals:** AS-1, its rule unchanged. Passes if mean value at Pinnacle's close has a lower 97.5% limit above zero and mean actual profit is above zero.
+2. **The rest, in Addendum AR's order,** each only if the one before it passed: the short list, anytime touchdowns, slow books after injury news (AN-1).
+
+**The cost.** Each follow-up faces a stricter limit than before. AS-1's chance of passing falls from about 3 in 10 to about 2 in 10 if its true value is +1.1%.
+
+If AR-1 doesn't pass, every follow-up is still computed and reported, and none is claimed. AR-1 and AR-2 are unchanged.

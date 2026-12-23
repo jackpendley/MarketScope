@@ -44,6 +44,10 @@
     {
       "addendum": "AQ",
       "reason": "First-touchdown and 2+ touchdown prices: development on opened seasons, no claim rule."
+    },
+    {
+      "addendum": "AU",
+      "reason": "Changes the order and level of the final test's follow-ups; no new rule."
     }
   ],
   "tests": [
@@ -1172,7 +1176,7 @@
       "run": false,
       "claim": false,
       "confirmation": "none",
-      "note": "Rehearsed on 2021–24 at +1.1% (+0.1 to +2.2), over its +1.0% bar (ADR-147). Runs in Addendum AR's order."
+      "note": "Rehearsed on 2021–24 at +1.1% (+0.1 to +2.2), over its +1.0% bar (ADR-147). Runs after AR-1 on its own branch (Addendum AU)."
     },
     {
       "id": "AT-1",
