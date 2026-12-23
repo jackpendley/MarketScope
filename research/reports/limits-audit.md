@@ -2,6 +2,8 @@
 
 _2026-12-22. Exploratory: not registered, no claim. Prices are 2026 weeks 1–9 only (136 games), from the free history feed. Value means expected profit per unit at Pinnacle's no-vig close. Analysis, not betting advice._
 
+**Correction (2026-12-22, later the same day):** the free feed used here is often late (82% of its DraftKings quotes match our own snapshots). On six years of paid prices the good-price idea failed its registered check: −0.43% (−0.82 to −0.05) on 2023–24 (`good-prices-check.md`). Don't rely on sections 3 and 4.
+
 **Short answer:** the factory looked at the wrong moments with too little data. It checked prices at eight fixed times, which catches 9% of the good ones, and it had one season of prices.
 
 A **good price** here is at least 1% (and at most 10%) better than Pinnacle's no-vig price at that moment, at DraftKings, FanDuel, Caesars or Hard Rock, spreads and totals, in the last seven days.

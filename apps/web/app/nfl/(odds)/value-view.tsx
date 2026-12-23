@@ -67,7 +67,7 @@ export async function ValueView({ params }: { params: SearchParams }) {
       const normalized = quotes.map((x) => toNormalizedQuote(game, x));
       const newest = quotes.reduce((max, x) => (x.observedAt > max ? x.observedAt : max), "");
       const ageMinutes = (now.getTime() - Date.parse(newest)) / 60_000;
-      return findValue(normalized, filters.books, { kickoff: game.commenceTime, now }).map((r) => ({
+      return findValue(normalized, filters.books, game.commenceTime).map((r) => ({
         ...r,
         game,
         ageMinutes,
@@ -95,11 +95,10 @@ export async function ValueView({ params }: { params: SearchParams }) {
         </Notice>
       )}
 
-      <Notice tone="warn" title="Evidence so far: unproven.">
-        This rule scored +3.3% per unit on 2026 history, measured against Pinnacle&apos;s close, not
-        actual results. Our own snapshots showed the same line and price for 78% of the 54 we could
-        check. A stricter test on earlier seasons is registered. Until it passes, stakes are capped
-        at 0.5% of bankroll.{" "}
+      <Notice tone="warn" title="Evidence so far: this rule failed its test.">
+        On 2023–24, prices at least 1% better than Pinnacle&apos;s were worth −0.4% per unit by the
+        close (−0.8% to −0.1%, 1,304 prices). The earlier +3.3% came from a feed that was often
+        late. Use this page to find the best price on a side you already want. It shows no stakes.{" "}
         <Link href="/research" className="underline">
           See the study
         </Link>
@@ -116,8 +115,8 @@ export async function ValueView({ params }: { params: SearchParams }) {
 
       {rows.length > 0 && oldest > RECHECK_MINUTES && (
         <Notice tone="warn" title={`These prices are up to ${formatAge(oldest)} old.`}>
-          Prices over {RECHECK_MINUTES} minutes old show no stake. Check that the book still has the
-          same line and price, and that Pinnacle hasn&apos;t moved, before relying on one.
+          Check that the book still has the same line and price, and that Pinnacle hasn&apos;t
+          moved, before relying on one.
         </Notice>
       )}
 
@@ -137,7 +136,7 @@ export async function ValueView({ params }: { params: SearchParams }) {
                 No price is {100 * MIN_VALUE}% better than fair right now. That is the usual result.
               </p>
             ) : (
-              <ValueTable caption="Prices better than fair" rows={flagged} stakes />
+              <ValueTable caption="Prices better than fair" rows={flagged} />
             )}
           </section>
           {others.length > 0 && (
@@ -153,26 +152,16 @@ export async function ValueView({ params }: { params: SearchParams }) {
 
       <p className="max-w-4xl text-xs text-subtle">
         Fair price: Pinnacle&apos;s two prices with the margin removed (Shin&apos;s method), an
-        estimate and not a certainty. On whole-number lines, values are per bet decided. Suggested
-        stake: a quarter of the Kelly stake at half the measured value. Two prices on one game are
-        mostly the same bet, so don&apos;t add their stakes together. Kalshi and ProphetX are valued
-        after fees; they are not part of the forward test, and our data doesn&apos;t show how much
-        money is available at their prices. Pinnacle isn&apos;t available in Arizona and is used
-        only as a reference.
+        estimate and not a certainty. On whole-number lines, values are per bet decided. Kalshi and
+        ProphetX are valued after fees; they are not part of the forward test, and our data
+        doesn&apos;t show how much money is available at their prices. Pinnacle isn&apos;t available
+        in Arizona and is used only as a reference.
       </p>
     </div>
   );
 }
 
-function ValueTable({
-  caption,
-  rows,
-  stakes = false,
-}: {
-  caption: string;
-  rows: Row[];
-  stakes?: boolean;
-}) {
+function ValueTable({ caption, rows }: { caption: string; rows: Row[] }) {
   return (
     <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
       <table className="w-full min-w-[720px] text-sm phone-cards">
@@ -192,7 +181,7 @@ function ValueTable({
               Value
             </th>
             <th scope="col" className="px-4 py-2 text-right font-medium">
-              {stakes ? "Stake" : "Note"}
+              Note
             </th>
           </tr>
         </thead>
@@ -232,13 +221,11 @@ function ValueTable({
               >
                 {pct(r.value)}
               </td>
-              <td data-label={stakes ? "Stake" : "Note"} className="px-4 py-2 text-right">
-                {!stakes ? (
-                  <span className="text-xs text-muted">{r.reason ?? "—"}</span>
-                ) : r.stake === null ? (
+              <td data-label="Note" className="px-4 py-2 text-right">
+                {r.status === "value" && r.ageMinutes > RECHECK_MINUTES ? (
                   <span className="text-xs text-warn">Recheck price</span>
                 ) : (
-                  <span className="tabular-nums">{(100 * r.stake).toFixed(2)}% of bankroll</span>
+                  <span className="text-xs text-muted">{r.reason ?? "—"}</span>
                 )}
               </td>
             </tr>

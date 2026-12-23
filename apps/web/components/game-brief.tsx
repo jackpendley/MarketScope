@@ -67,7 +67,7 @@ export async function GameBrief({
   const values = findValue(
     quotes.map((q) => toNormalizedQuote(game, q)),
     new Set(myBookIds(marked)),
-    { kickoff: game.commenceTime, now },
+    game.commenceTime,
   ).slice(0, TOP);
   const spread = lineMovement(spreads.rows);
   const total = lineMovement(totals.rows);

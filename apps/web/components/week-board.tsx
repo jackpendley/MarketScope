@@ -68,7 +68,6 @@ function WeekBoardView({
     eventIds,
     mine: new Set(mine),
     any: new Set(SHOP_BOOKS.map((b) => b.id)),
-    now,
   });
   const legs = teaserPicks(picks);
   const newest = games

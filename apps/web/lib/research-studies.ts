@@ -952,6 +952,45 @@ export const MARKET_STUDIES: Study[] = [
     sample: { n: 59, unit: "positions" },
     report: `${REPO}/research/reports/early-totals.md`,
   },
+  {
+    id: "AK-1",
+    title: "Sportsbook prices better than Pinnacle's",
+    question:
+      "When a US sportsbook's price is at least 1% better than Pinnacle's fair price, and still there 15 minutes later, is it still worth more at the close?",
+    window: "Built on 2020–22, checked once on 2023–24 (570 games)",
+    status: "no claim",
+    primary: {
+      label: "Mean value at the close, 2023–24 (% per unit)",
+      estimate: "−0.43",
+      interval: "−0.82 to −0.05",
+    },
+    finding:
+      "No. On 2020–22 these prices were worth +1.06% (+0.76% to +1.35%), so the rule went on to its one check, where the average was below zero in both seasons. An earlier look at 2026 had suggested about +3%, from a feed that was often late.",
+    exploratory: [
+      "Prices at least 3% better were worth +1.23% (+0.04% to +2.41%) on 2023–24, 203 of them. This was one of four cutoffs listed in advance as never claimed, so it is a lead and not a finding.",
+      "Actual results were −1.6% per unit (−5.7% to +2.5%), too noisy to settle anything.",
+    ],
+    sample: { n: 1304, unit: "positions" },
+    report: `${REPO}/research/reports/good-prices-check.md`,
+  },
+  {
+    id: "AK-2",
+    title: "A model that chooses the better prices",
+    question:
+      "Can machine learning tell which of those prices will hold their value, using only what was known at the time?",
+    window: "Trained on earlier seasons, checked on 2023–24 (570 games)",
+    status: "no claim",
+    primary: {
+      label: "Value of the prices it kept, against all of them (% per unit)",
+      estimate: "+0.42",
+      interval: "−0.43 to +1.27",
+    },
+    finding:
+      "No. The prices it kept did slightly better, but by no more than chance could explain, and were worth about zero at the close. It also kept 24% of them, short of the third its rule required.",
+    exploratory: [],
+    sample: { n: 1304, unit: "positions" },
+    report: `${REPO}/research/reports/good-prices-check.md`,
+  },
 ];
 
 const FOOTBALL_REPORTS = `${REPO}/apps/football/reports`;

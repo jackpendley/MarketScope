@@ -65,7 +65,6 @@ export function weekBoard({
   eventIds,
   mine,
   any,
-  now,
 }: {
   picks: readonly SystemPickRow[];
   edges: readonly PaperPositionRow[];
@@ -74,7 +73,6 @@ export function weekBoard({
   eventIds: ReadonlyMap<string, string>;
   mine: ReadonlySet<string>;
   any: ReadonlySet<string>;
-  now: Date;
 }): WeekPick[] {
   const byEvent = new Map(games.map((g) => [g.game.id, g]));
   const values = new Map<string, { mine: ValueRow[]; any: ValueRow[] }>();
@@ -96,7 +94,7 @@ export function weekBoard({
     let v = values.get(g.game.id);
     if (!v) {
       const quotes = g.quotes.map((q) => toNormalizedQuote(g.game, q));
-      const at = { kickoff: g.game.commenceTime, now };
+      const at = g.game.commenceTime;
       v = { mine: findValue(quotes, mine, at), any: findValue(quotes, any, at) };
       values.set(g.game.id, v);
     }

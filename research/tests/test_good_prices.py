@@ -267,3 +267,7 @@ def test_another_book_can_be_the_fair_price(conv):
     q = gp.quotes(d)
     circa, pin = (gp.with_pinnacle(q, conv, r).set_index("side1")["value"][True] for r in ("circasports", "pinnacle"))
     assert circa > 0 > pin - 0.2 and circa < pin
+
+
+def test_a_book_without_prices_shows_an_empty_row():
+    assert runner.row("Circa", pd.DataFrame()) == ["Circa", 0, 0, "–", "–", "–"]

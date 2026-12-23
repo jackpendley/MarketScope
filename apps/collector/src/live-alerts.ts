@@ -24,7 +24,8 @@ import { silentLogger, type Logger } from "./log";
 
 /**
  * How long a price must have stood. Half of good prices are gone within 5 minutes; three in four of those
- * that last 5 also last an hour, and they were worth as much at the close (reports/limits-audit.md).
+ * that last 5 also last an hour (reports/limits-audit.md, on a feed that was often late). Prices that last
+ * 15 minutes showed no edge on 2023-24 (reports/good-prices-check.md).
  */
 export const ALERT_AFTER_MINUTES = 5;
 /** Arizona has no daylight saving. No alerts from 11 pm to 7 am; a price still there at 7 is sent then. */

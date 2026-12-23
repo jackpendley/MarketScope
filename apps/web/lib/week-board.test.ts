@@ -67,7 +67,6 @@ const board = (picks: SystemPickRow[], edges: PaperPositionRow[] = [], ids = ["e
     ]),
     mine: new Set(["draftkings"]),
     any: new Set(SHOP_BOOKS.map((b) => b.id)),
-    now: NOW,
   });
 
 describe("this week's board", () => {

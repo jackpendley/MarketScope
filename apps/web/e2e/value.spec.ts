@@ -13,12 +13,13 @@ test("the owner finds prices better than fair, filtered like the other odds view
     "aria-current",
     "page",
   );
-  await expect(page.getByText("Evidence so far: unproven.")).toBeVisible();
+  await expect(page.getByText("Evidence so far: this rule failed its test.")).toBeVisible();
 
   // The demo's Pinnacle prices one home spread 15 cents dearer than DraftKings.
   const found = page.getByRole("table", { name: "Prices better than fair" });
   await expect(found.getByRole("row").nth(1)).toContainText(/\+\d+\.\d%/);
-  await expect(found.getByRole("row").nth(1)).toContainText("of bankroll");
+  // The rule failed its test, so no stake is shown (ADR-136).
+  await expect(page.getByText("of bankroll")).toHaveCount(0);
 
   // Pinnacle is a reference, never a book to choose.
   await expect(page.getByRole("checkbox", { name: "Pinnacle" })).toHaveCount(0);
