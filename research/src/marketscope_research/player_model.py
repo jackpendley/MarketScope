@@ -22,22 +22,22 @@ WIDTHS = (0.05, 0.10, 0.20)
 FLOOR = 0.05
 
 
-def fit(d: pd.DataFrame, stat: str, params: dict) -> HistGradientBoostingRegressor:
+def fit(d: pd.DataFrame, stat: str, params: dict, extra: tuple[str, ...] = ()) -> HistGradientBoostingRegressor:
     m = HistGradientBoostingRegressor(loss="poisson", learning_rate=0.05, l2_regularization=1.0, early_stopping=False,
                                       random_state=SEED, **params)
-    return m.fit(d[features(stat)].to_numpy(float), d[stat].clip(lower=0))
+    return m.fit(d[[*features(stat), *extra]].to_numpy(float), d[stat].clip(lower=0))
 
 
-def predict(m: HistGradientBoostingRegressor, d: pd.DataFrame, stat: str) -> np.ndarray:
-    return np.maximum(m.predict(d[features(stat)].to_numpy(float)), FLOOR)
+def predict(m: HistGradientBoostingRegressor, d: pd.DataFrame, stat: str, extra: tuple[str, ...] = ()) -> np.ndarray:
+    return np.maximum(m.predict(d[[*features(stat), *extra]].to_numpy(float)), FLOOR)
 
 
-def rolling(d: pd.DataFrame, stat: str, params: dict, seasons) -> pd.DataFrame:
+def rolling(d: pd.DataFrame, stat: str, params: dict, seasons, extra: tuple[str, ...] = ()) -> pd.DataFrame:
     """Each season predicted by a model fitted on the seasons before it."""
     out = []
     for y in seasons:
         test = d[d["season"] == y]
-        out.append(test.assign(mean=predict(fit(d[d["season"] < y], stat, params), test, stat)))
+        out.append(test.assign(mean=predict(fit(d[d["season"] < y], stat, params, extra), test, stat, extra)))
     return pd.concat(out, ignore_index=True)
 
 
