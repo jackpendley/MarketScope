@@ -573,7 +573,7 @@ He chose to use the Big Data Bowl's charted data in the model (ADR-129).
 - [ ] ~~**MS-113 Site:** line unit values on team pages, intervals, the TE split~~. Not needed: MS-113 isn't published (ADR-130).
 - [x] **MS-114 Absences** (ADR-131): half of games have 1+ point of missing value. The market moves about ⅓ point per point of value after the open (a lower bound). v1.2 under-prices absences by about 0.4 points per point. The point-in-time value history is the shared output.
 - [x] **ratings-v4** (ADR-132): fails gate 1. 2023–24 −0.003 MAE, but 2026 +0.030 MAE against v3. The value term (−0.26, SE 0.42) adds little beyond v3's memory terms, so v4 is a published null.
-- [ ] **Matchup "if he plays / if he's out":** win and cover probability from the shown version's own term, beside the player value and the market's typical move.
+- [x] **Matchup "if he plays / if he's out"** (ADR-132): under each absence the estimate counts, the same model estimate with his term at zero or at full, as win and cover chances against the consensus spread, from the version's own margin distribution. His MS-106 value and the market's typical move after the opener (MS-114) are shown beside it, labeled separately.
 
 ## Phase 23 — The system factory (MS-108–112)
 

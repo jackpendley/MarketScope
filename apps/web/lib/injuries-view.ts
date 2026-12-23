@@ -2,6 +2,7 @@
 // the model estimate. Pure functions over nfl_game_availability rows, so they're unit-tested.
 import type { AvailabilityRow, NewsRow } from "@marketscope/db";
 import { signed } from "@/lib/ratings-view";
+import { pHome, pHomeCover, type MarginDist } from "@/lib/margin-dist";
 
 const UNITS: Record<string, string> = {
   qb: "Quarterback",
@@ -171,4 +172,88 @@ export function cardText(t: TeamAvailability, max = 3): string | null {
   parts.push(...names.slice(0, max));
   if (names.length > max) parts.push(`${names.length - max} more`);
   return parts.length ? parts.join(" · ") : null;
+}
+
+/**
+ * MS-114 C2 (ADR-131, confirmation 2022–25): after the opener, the line moved about this many points per point of
+ * player value lost. A lower bound: news known before the opener was posted is already in it.
+ */
+export const MARKET_MOVE_PER_POINT = 0.33;
+
+export type Scenario = {
+  /** His team's expected margin (positive = his team favored). */
+  margin: number;
+  win: number;
+  /** Against the consensus spread from his team's side; null without a consensus. */
+  cover: number | null;
+  push: number | null;
+};
+
+export type PlaysOrOut = { plays: Scenario; out: Scenario; teamSpread: number | null };
+
+/**
+ * "If he plays / if he's out" (ADR-132): the same estimate with his term set to what it is when he plays (0) and
+ * when he is out. Only for non-QBs the estimate counts with some chance of missing, and only for versions whose
+ * breakdown is linear in P(miss) (the ones that store a breakdown: weight x P(miss) x share), so his full term is
+ * impact / P(miss). Win and cover come from the version's own margin distribution; null when that distribution
+ * doesn't reproduce the stored win probability (then the restatement wouldn't be the estimate's own).
+ */
+export function playsOrOut(
+  r: AvailabilityRow,
+  opts: {
+    homeTeam: string;
+    expectedMargin: number;
+    pHome: number;
+    dist: MarginDist | null;
+    homeSpread: number | null;
+  },
+): PlaysOrOut | null {
+  const { dist } = opts;
+  if (r.qbRole !== null || !r.inModel || r.pMiss <= 0 || r.impact === 0 || !dist) return null;
+  if (Math.abs(pHome(dist, opts.expectedMargin) - opts.pHome) > 0.005) return null;
+  const side = r.team === opts.homeTeam ? 1 : -1;
+  const homePlays = opts.expectedMargin - side * r.impact;
+  const homeOut = homePlays + (side * r.impact) / r.pMiss;
+  const scenario = (homeMargin: number): Scenario => {
+    const winHome = pHome(dist, homeMargin);
+    if (opts.homeSpread === null)
+      return {
+        margin: side * homeMargin,
+        win: side > 0 ? winHome : 1 - winHome,
+        cover: null,
+        push: null,
+      };
+    const c = pHomeCover(dist, homeMargin, opts.homeSpread);
+    return {
+      margin: side * homeMargin,
+      win: side > 0 ? winHome : 1 - winHome,
+      cover: side > 0 ? c.cover : 1 - c.cover - c.push,
+      push: c.push,
+    };
+  };
+  return {
+    plays: scenario(homePlays),
+    out: scenario(homeOut),
+    teamSpread: opts.homeSpread === null ? null : side * opts.homeSpread,
+  };
+}
+
+const spreadLabel = (s: number) => (s === 0 ? "pick'em" : s > 0 ? `+${s}` : `${s}`);
+
+/** "58% to win, 54% to cover −3.5" for one scenario. */
+export function scenarioText(s: Scenario, teamSpread: number | null): string {
+  const win = `${Math.round(100 * s.win)}% to win`;
+  if (s.cover === null || teamSpread === null) return win;
+  const push = s.push && s.push >= 0.005 ? ` (${Math.round(100 * s.push)}% push)` : "";
+  return `${win}, ${Math.round(100 * s.cover)}% to cover ${spreadLabel(teamSpread)}${push}`;
+}
+
+/** His player value beside the estimate (MS-106; not used by the estimate) and the market's typical move. */
+export function valueBesideText(pointsPerGame: number | null): string | null {
+  if (pointsPerGame === null || !Number.isFinite(pointsPerGame)) return null;
+  const move = MARKET_MOVE_PER_POINT * Math.max(pointsPerGame, 0);
+  return (
+    `Player value ${pointsPerGame.toFixed(1)} pts per game above replacement (separate from this estimate); ` +
+    `news like this has moved the line about ${move.toFixed(1)} pts after the opener`
+  );
 }
