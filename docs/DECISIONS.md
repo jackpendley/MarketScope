@@ -3019,6 +3019,18 @@ Their rules allow non-commercial and academic use. Jack was offered validation o
 - **Paid charting** (PFF, SIS): still closed.
 - **Hand-copying ESPN player win rates:** top 10s only. ESPN team tables stay a local, validation-only check.
 
+**Amendment (2026-12-22, MS-113 Amendment A): the 2027 edition replaces the withdrawn 2025 edition.**
+
+- **What changed.** Through the Kaggle API, the 2024 and 2025 competitions now hold only a 78-byte README dated 2025-08-14. Their data, including the 2022 `player_play.csv` that MS-113 planned to use, is gone.
+- **The replacement.** The 2027 edition (open now, deadline 2027-01-06) publishes Next Gen Stats per player-play for the 2023–25 rookie cohort (510 players) on every snap of the 2023–25 seasons. That includes `pressure_allowed`, `sack_allowed` and `route_ran`. Its rules are the same class: CC BY-NC 4.0, non-commercial use only, no redistribution.
+- **Decision.** `bdb_2027_player_play` joins the `noncommercial` class on the same conditions. `bdb_2022_player_play` stays in the code but is no longer used. MS-113's use of it is re-registered in `ratings/design_ms113a.py` before any Big Data Bowl row was read:
+  - linemen's labels come from 2021 (PFF) plus 2023–25 (NGS, rookies only);
+  - cross-fitting is by source;
+  - the tight-end route model uses 2023–25 rookie tight ends;
+  - the charted coverage prior is dropped;
+  - the protection share comes from 2021 alone.
+- **Jack's action.** Accept the 2023 and 2027 competition rules on Kaggle. The downloads are scripted.
+
 ## ADR-133 — Paid price history, kept locally, with a hard credit cap (MS-115) (2026-12-22)
 
 **Context.** No system in the factory beat luck. The audit (`research/reports/limits-audit.md`) names two main causes: one season of price history, and prices looked at too rarely. Free feeds don't reach before 2026.
