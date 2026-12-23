@@ -56,7 +56,14 @@ LOADERS = {
     "bdb_2027_cohort": NONCOMMERCIAL,
 }
 
-# Features and values derived from NONCOMMERCIAL loaders (filled by MS-113's code; each name is a feature column).
-NONCOMMERCIAL_DERIVED: tuple[str, ...] = ()
+# Features and values derived from NONCOMMERCIAL loaders (MS-113, ratings/ms113.py). Anything computed from one of
+# these carries the class: every MS-113 player value (via the charted prior and the PR:off:OL penalty) and the line
+# units' protection share. MS-106 values (the site's) use none of them.
+NONCOMMERCIAL_DERIVED: tuple[str, ...] = (
+    "charted_block_prior",  # F3: predicted pressure-allowed rate minus the group mean, prior of PR offense columns
+    "pr_off_ol_eb_penalty",  # F2: the PR:off:OL penalty from the charted rates' split-half reliability
+    "te_route_rate",  # H2: predicted TE route rate (r_hat), splits TE value and scales the TE prior
+    "line_share_protection",  # G2: share of charted pressures charged to linemen (line allocation)
+)
 
 RESEARCH_ONLY_CALLS: tuple[str, ...] = ()  # FTN loaders moved to share-alike (ADR-088); none left in code

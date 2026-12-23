@@ -603,6 +603,8 @@ def main() -> None:  # noqa: C901 (one pre-registered pipeline, kept in order)
     stv = st_values(ev)
     st_season = stv.reset_index()
     kp = st_season[st_season["role"].isin(["K", "P"])]
+    # A player who both kicked and punted is ranked in his main role (more attempts) only.
+    kp = kp.sort_values("attempts", ascending=False).drop_duplicates(["player", "season"])
     rep_kp = {}
     for role_ in ("K", "P"):
         r = kp[(kp["role"] == role_) & (kp["games"] < ST_REGULAR_GAMES) & (kp["season"] < CURRENT)]
@@ -621,8 +623,8 @@ def main() -> None:  # noqa: C901 (one pre-registered pipeline, kept in order)
         ts["points"] = ts["player"].map(ol["per_play"] * ol["plays"]) * ts["share"]
         u = units[s][["pr_points", "ru_points"]].fillna(0.0)
         o = f13.line_values(u, ts[["season", "team", "player", "points", "snaps"]], share_pr, share_ru)
+        lines.append(o.attrs.pop("lines").join(units[s], how="outer"))  # concat can't compare frame attrs
         alloc_rows.append(o)
-        lines.append(o.attrs["lines"].join(units[s], how="outer"))
     alloc = pd.concat(alloc_rows, ignore_index=True)
     lines = pd.concat(lines)
     allocated = alloc.groupby(["player", "season"])["allocated"].sum()
