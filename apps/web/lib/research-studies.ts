@@ -1139,6 +1139,27 @@ export const MARKET_STUDIES: Study[] = [
     sample: { n: 2410, unit: "prices" },
     report: `${REPO}/research/reports/small-markets.md`,
   },
+  {
+    id: "AT-1",
+    title: "A touchdown model beside Pinnacle's price",
+    question:
+      "Does a model built from play-by-play know anything about touchdown scorers that Pinnacle's anytime price doesn't?",
+    window: "2023–24, both seasons scored by a fit on the other",
+    status: "no claim",
+    primary: {
+      label: "Change in log loss from adding the model (below zero is better)",
+      estimate: "−0.00002",
+      interval: "−0.00030 to +0.00026",
+    },
+    finding:
+      "No. The model is well calibrated by itself, but Pinnacle's price already holds everything it knows, so it isn't used.",
+    exploratory: [
+      "First touchdowns: +0.00022 (−0.00003 to +0.00046).",
+      "By itself the model is worse than the price: +0.0094 for anytime and +0.0031 for first.",
+    ],
+    sample: { n: 9106, unit: "player-games" },
+    report: `${REPO}/research/reports/scoring-model.md`,
+  },
 ];
 
 const FOOTBALL_REPORTS = `${REPO}/apps/football/reports`;

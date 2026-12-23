@@ -1,0 +1,47 @@
+{
+  "AT-1": {
+    "clusters": 565,
+    "high": 0.00026200641810210856,
+    "low": -0.0003024440583357229,
+    "n": 9106,
+    "p": 0.8836,
+    "passes": false,
+    "value": -2.2068103743192032e-5,
+    "weights": [0.16573882017229458, 0.04536024610369762]
+  },
+  "AT-2": {
+    "clusters": 565,
+    "high": 0.00046275359677042886,
+    "low": -3.360625895316478e-5,
+    "n": 9106,
+    "p": 0.0876,
+    "passes": false,
+    "value": 0.00021758459022027735,
+    "weights": [0.25766677781968766, -0.1479512470002503]
+  },
+  "corrections": [],
+  "generated_at": "2026-12-23T14:22:00+00:00",
+  "git_commit": "d114ca7f0fbba6c572daa9d12cd5e4c67c92a5b1",
+  "git_dirty": false,
+  "inputs": [
+    {
+      "rows": 33421,
+      "table": "nflverse player-games"
+    },
+    {
+      "rows": 1030599,
+      "table": "the-odds-api touchdowns"
+    }
+  ],
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "python": "3.11.6",
+  "study": "ms139-scoring-model"
+}
