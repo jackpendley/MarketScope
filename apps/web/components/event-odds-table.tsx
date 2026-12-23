@@ -1,4 +1,5 @@
 import { AppLink as Link } from "@/components/app-link";
+import { BookName, PhoneShort } from "@/components/phone-short";
 import { MARKET_LABELS, formatAmericanOdds, formatPoint, type Market } from "@marketscope/shared";
 import type { BoardCell, EventBoard } from "@/lib/odds-board";
 import { formatKickoff, formatTimestamp } from "@/lib/time";
@@ -33,11 +34,14 @@ export function EventOddsTable({
       aria-labelledby={titleId}
       className="overflow-hidden rounded-lg border border-line bg-surface"
     >
-      <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line px-4 py-3">
+      <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line px-4 py-3 max-sm:gap-y-1 max-sm:px-3 max-sm:py-2.5">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <h3 id={titleId} className="font-medium">
             {linkToDetail && board.gameId ? (
-              <Link href={`/nfl/games/${board.gameId}`} className="hover:text-accent">
+              <Link
+                href={`/nfl/games/${board.gameId}`}
+                className="hover:text-accent max-sm:-my-2.5 max-sm:block max-sm:py-2.5"
+              >
                 {title}
               </Link>
             ) : (
@@ -57,7 +61,7 @@ export function EventOddsTable({
       </header>
 
       <div className="relative overflow-x-auto">
-        <table className="w-full min-w-[640px] border-collapse text-sm">
+        <table className="w-full min-w-[640px] border-collapse text-sm phone-books">
           <thead>
             <tr className="text-left text-xs text-muted">
               <th scope="col" className="px-4 py-2 font-medium">
@@ -65,16 +69,23 @@ export function EventOddsTable({
               </th>
               {columns.map((col) => (
                 <th key={col.book.id} scope="col" className="px-3 py-2 text-right font-medium">
-                  <div className="text-fg">{col.book.displayName}</div>
+                  <div className="text-fg">
+                    <BookName id={col.book.id} name={col.book.displayName} />
+                  </div>
                   {col.fallbackLabel && (
                     <div
-                      className="font-normal text-warn"
+                      className="font-normal text-warn max-sm:text-[0.625rem]"
                       title={`Preferred feed unavailable for this game; showing the ${col.fallbackLabel}`}
                     >
                       {col.fallbackLabel}
                     </div>
                   )}
-                  <div className="font-normal text-subtle">
+                  {col.feedKey && col.stale && (
+                    <div aria-hidden className="font-normal text-warn sm:hidden">
+                      old
+                    </div>
+                  )}
+                  <div className="font-normal text-subtle max-sm:sr-only">
                     {!col.feedKey
                       ? "not in feed"
                       : col.stale
@@ -96,10 +107,10 @@ export function EventOddsTable({
                   className={firstOfMarket ? "border-t border-line" : "border-t border-line/40"}
                 >
                   <th scope="row" className="whitespace-nowrap px-4 py-2 text-left font-normal">
-                    <span className="mr-2 inline-block w-20 text-xs uppercase tracking-wide text-subtle">
+                    <span className="mr-2 inline-block w-20 text-xs uppercase tracking-wide text-subtle max-sm:mr-0 max-sm:block max-sm:w-auto max-sm:text-[0.625rem] max-sm:empty:hidden">
                       {firstOfMarket ? MARKET_LABELS[row.market] : ""}
                     </span>
-                    {row.label}
+                    <PhoneShort full={row.label} short={row.label.split(" ").at(-1)!} />
                   </th>
                   {columns.map((col) => (
                     <td key={col.book.id} className="px-3 py-2 text-right font-mono tabular-nums">
@@ -114,7 +125,7 @@ export function EventOddsTable({
       </div>
 
       {board.issues.length > 0 && (
-        <details className="border-t border-line px-4 py-2 text-xs text-muted">
+        <details className="border-t border-line px-4 py-2 text-xs text-muted max-sm:px-3 max-sm:py-0">
           <summary className="cursor-pointer select-none">
             Data quality: {board.issues.length} issue{board.issues.length === 1 ? "" : "s"} in this
             feed
@@ -176,7 +187,7 @@ function Cell({ cell, market }: { cell: BoardCell; market: Market }) {
               : undefined
           }
         >
-          {point && <span className="mr-2">{point}</span>}
+          {point && <span className="mr-2 phone-line">{point}</span>}
           <span className={point && !cell.isBest && !cell.stale ? "text-muted" : undefined}>
             {formatAmericanOdds(cell.americanPrice)}
           </span>
@@ -197,7 +208,7 @@ function Cell({ cell, market }: { cell: BoardCell; market: Market }) {
     case "market-missing":
       return (
         <span
-          className="font-sans text-xs text-subtle"
+          className="font-sans text-xs text-subtle max-sm:text-[0.625rem]"
           title="This sportsbook does not list this market in the feed"
         >
           not offered
@@ -206,7 +217,7 @@ function Cell({ cell, market }: { cell: BoardCell; market: Market }) {
     case "selection-missing":
       return (
         <span
-          className="font-sans text-xs text-warn"
+          className="font-sans text-xs text-warn max-sm:text-[0.625rem] max-sm:[overflow-wrap:anywhere]"
           title="Missing or rejected by validation; see data quality"
         >
           unavailable

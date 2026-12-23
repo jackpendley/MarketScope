@@ -88,7 +88,7 @@ export default async function BonusesPage(props: PageProps<"/portfolio/bonuses">
   const oldest = Math.max(0, ...plans.map((p) => p.ageMinutes));
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 max-sm:space-y-4">
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Bonus Calculator</h1>
         <p className="max-w-3xl text-sm text-muted">
@@ -159,12 +159,12 @@ function OfferForm({ form }: { form: BonusForm }) {
     <form
       method="get"
       action="/portfolio/bonuses"
-      className="space-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm"
+      className="space-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm max-sm:p-3"
     >
-      <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
-        <label className="text-xs text-muted">
+      <div className="flex flex-wrap items-end gap-x-5 gap-y-3 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-3">
+        <label className="text-xs text-muted max-sm:col-span-2">
           Offer
-          <select name="type" defaultValue={form.type} className={`${FIELD} text-sm`}>
+          <select name="type" defaultValue={form.type} className={`${FIELD} text-sm max-sm:w-full`}>
             {Object.entries(OFFER_TYPES).map(([id, label]) => (
               <option key={id} value={id}>
                 {label}
@@ -174,7 +174,7 @@ function OfferForm({ form }: { form: BonusForm }) {
         </label>
         <label className="text-xs text-muted">
           Offer&apos;s book
-          <select name="book" defaultValue={form.book} className={`${FIELD} text-sm`}>
+          <select name="book" defaultValue={form.book} className={`${FIELD} text-sm max-sm:w-full`}>
             {SHOP_BOOKS.map((b) => (
               <option key={b.id} value={b.id}>
                 {b.displayName}
@@ -186,12 +186,12 @@ function OfferForm({ form }: { form: BonusForm }) {
         <NumberField name="conversion" label="Refund worth (%)" value={form.conversion} />
         <NumberField name="boost" label="Boost (%)" value={form.boost} />
       </div>
-      <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
+      <div className="flex flex-wrap items-end gap-x-5 gap-y-3 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-3">
         <NumberField name="price" label="Offer's price (optional)" value={form.price} />
         <NumberField name="hedgePrice" label="Other side's price" value={form.hedgePrice} />
         <button
           type="submit"
-          className="rounded bg-accent px-3 py-1 font-medium text-canvas hover:bg-accent/90"
+          className="rounded bg-accent px-3 py-1 font-medium text-canvas hover:bg-accent/90 phone-button max-sm:col-span-2"
         >
           Calculate
         </button>
@@ -212,7 +212,9 @@ function NumberField({ name, label, value }: { name: string; label: string; valu
         name={name}
         defaultValue={value}
         autoComplete="off"
-        className={`${FIELD} w-28 text-sm tabular-nums`}
+        // Prices need a minus sign, which the iPhone's number pad does not have.
+        inputMode={/price/i.test(name) ? undefined : "decimal"}
+        className={`${FIELD} w-28 text-sm tabular-nums max-sm:w-full`}
       />
     </label>
   );
@@ -234,7 +236,7 @@ function TypedResult({ hedge }: { hedge: Hedge }) {
 function PlanTable({ plans }: { plans: Plan[] }) {
   return (
     <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-      <table className="w-full min-w-[720px] text-sm">
+      <table className="w-full min-w-[720px] text-sm phone-cards">
         <caption className="sr-only">Ways to use the offer, most profit first</caption>
         <thead>
           <tr className="text-left text-xs text-muted">
@@ -267,21 +269,24 @@ function PlanTable({ plans }: { plans: Plan[] }) {
                   {formatKickoff(p.game.commenceTime)}
                 </span>
               </th>
-              <td className="px-3 py-2">
+              <td data-label="Use the offer on" className="px-3 py-2">
                 {describe(p, p.side)}
                 <span className="block text-xs text-muted">
                   {formatAmericanOdds(p.use.americanPrice)} {p.use.bookName}
                 </span>
               </td>
-              <td className="px-3 py-2">
+              <td data-label="Bet the other side" className="px-3 py-2">
                 {describe(p, p.other)}
                 <span className="block text-xs text-muted">
                   {formatAmericanOdds(p.against.americanPrice)} {p.against.bookName}
                 </span>
               </td>
-              <td className="px-3 py-2 text-right tabular-nums">{dollars(p.hedgeStake)}</td>
+              <td data-label="Other side’s stake" className="px-3 py-2 text-right tabular-nums">
+                {dollars(p.hedgeStake)}
+              </td>
               <td
-                className={`px-4 py-2 text-right font-semibold tabular-nums ${p.profit >= 0 ? "text-best" : "text-warn"}`}
+                data-label="Profit"
+                className={`phone-key px-4 py-2 text-right font-semibold tabular-nums ${p.profit >= 0 ? "text-best" : "text-warn"}`}
               >
                 {dollars(p.profit)}
               </td>

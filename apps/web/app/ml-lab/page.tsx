@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PhoneIntro } from "@/components/phone-intro";
 import { AppLink as Link } from "@/components/app-link";
 import {
   DRIVERS,
@@ -47,7 +48,7 @@ function ExperimentCard({ e }: { e: Experiment }) {
       </div>
       <p className="text-sm">{e.question}</p>
       <p className="text-xs text-subtle">{e.comparison}</p>
-      <dl className="grid grid-cols-1 gap-2 rounded border border-line/60 bg-canvas/40 px-3 py-2 text-sm sm:grid-cols-3">
+      <dl className="grid grid-cols-1 gap-2 max-sm:grid-cols-2 rounded border border-line/60 bg-canvas/40 px-3 py-2 text-sm sm:grid-cols-3">
         <Metric label="Δ Brier" m={e.dBrier} />
         <Metric label="Δ log loss" m={e.dLogLoss} />
         <Metric label="AUC" m={e.auc} />
@@ -62,16 +63,16 @@ function ExperimentCard({ e }: { e: Experiment }) {
 
 export default function MlLabPage() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-sm:space-y-5">
       <div className="space-y-2">
         <h1 className="text-xl font-semibold tracking-tight">ML Lab</h1>
-        <p className="max-w-3xl text-sm text-muted">
+        <PhoneIntro className="max-w-3xl text-sm text-muted">
           Can a model tell when the NFL betting consensus is about to move? These experiments use
           MarketScope&apos;s own odds history. Each design was pre-registered before any model was
           fitted, and the results are published whether or not they help. They describe market
           behavior; predicting a line move is not evidence of profit after the bookmaker&apos;s
           margin. Not betting advice.
-        </p>
+        </PhoneIntro>
       </div>
 
       <section aria-labelledby="setup" className="space-y-2">
@@ -110,7 +111,10 @@ export default function MlLabPage() {
           What the market-only model leans on
         </h2>
         <div className="overflow-x-auto rounded-lg border border-line bg-surface">
-          <table className="w-full min-w-[32rem] text-sm" aria-label="Largest model coefficients">
+          <table
+            className="w-full min-w-[32rem] text-sm phone-cards"
+            aria-label="Largest model coefficients"
+          >
             <thead className="text-xs text-muted">
               <tr>
                 <th scope="col" className="px-4 py-2 text-left font-medium">
@@ -127,9 +131,18 @@ export default function MlLabPage() {
             <tbody>
               {DRIVERS.map((d) => (
                 <tr key={d.feature} className="border-t border-line/60">
-                  <td className="px-4 py-1.5 font-mono text-xs">{d.feature}</td>
-                  <td className="px-4 py-1.5">{d.meaning}</td>
-                  <td className="px-4 py-1.5 text-right tabular-nums">{d.coefficient}</td>
+                  <td data-label="Feature" className="px-4 py-1.5 font-mono text-xs">
+                    {d.feature}
+                  </td>
+                  <td data-label="Meaning" className="px-4 py-1.5 phone-wide">
+                    {d.meaning}
+                  </td>
+                  <td
+                    data-label="Coefficient"
+                    className="px-4 py-1.5 text-right tabular-nums phone-key"
+                  >
+                    {d.coefficient}
+                  </td>
                 </tr>
               ))}
             </tbody>

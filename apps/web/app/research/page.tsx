@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { PhoneMore } from "@/components/phone-more";
+import { PhoneJump } from "@/components/phone-jump";
+import { PhoneIntro } from "@/components/phone-intro";
 import { AppLink as Link } from "@/components/app-link";
 import { ledgerSentence, REGISTRY_URL, TRIALS } from "@/lib/trials-ledger";
 import {
@@ -57,7 +60,7 @@ function StudyCard({ s }: { s: Study }) {
   return (
     <article
       aria-labelledby={`study-${s.id}`}
-      className="space-y-3 rounded-lg border border-line bg-surface px-4 py-4"
+      className="space-y-3 rounded-lg border border-line bg-surface px-4 py-4 max-sm:p-3"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 id={`study-${s.id}`} className="font-semibold">
@@ -119,17 +122,19 @@ function StudyCard({ s }: { s: Study }) {
       )}
       <p className="text-sm text-fg/90">{s.finding}</p>
       {s.exploratory.length > 0 && (
-        <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
-          {s.exploratory.map((e) => (
-            <li key={e}>
-              <span className="text-xs uppercase tracking-wide text-subtle">Exploratory · </span>
-              {e}
-            </li>
-          ))}
-        </ul>
+        <PhoneMore label="exploratory results">
+          <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
+            {s.exploratory.map((e) => (
+              <li key={e}>
+                <span className="text-xs uppercase tracking-wide text-subtle">Exploratory · </span>
+                {e}
+              </li>
+            ))}
+          </ul>
+        </PhoneMore>
       )}
       {s.report && (
-        <a href={s.report} className="inline-block text-sm text-accent hover:underline">
+        <a href={s.report} className="inline-block text-sm text-accent hover:underline max-sm:py-3">
           Full report
         </a>
       )}
@@ -215,10 +220,10 @@ export default function ResearchPage() {
     {},
   );
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-sm:space-y-5">
       <div className="space-y-2">
         <h1 className="text-xl font-semibold tracking-tight">Research</h1>
-        <p className="max-w-3xl text-sm text-muted">
+        <PhoneIntro className="max-w-3xl text-sm text-muted">
           {STUDIES.length + MARKET_STUDIES.length + MODEL_STUDIES.length} pre-registered studies,
           each with one primary question: {MARKET_STUDIES.length} on the betting market itself and{" "}
           {STUDIES.length + MODEL_STUDIES.length} on football and the model. The questions, data
@@ -230,7 +235,7 @@ export default function ResearchPage() {
           zero in the stated direction; everything else is published as no claim. Rating studies
           stop at 2024, because 2025 is the model&apos;s one-time test season. Research results, not
           betting advice.
-        </p>
+        </PhoneIntro>
         <p className="text-sm text-muted">
           {STUDIES.length + MARKET_STUDIES.length + MODEL_STUDIES.length} studies:{" "}
           {counts["claim"] ?? 0} claim
@@ -240,13 +245,20 @@ export default function ResearchPage() {
           data.
         </p>
       </div>
+      <PhoneJump
+        links={[
+          ["sharp-market", "Sharp market"],
+          ["model-studies", "Model and players"],
+          ["football", "Football"],
+        ]}
+      />
       <TrialsLedger />
       <EvidenceLadder />
       <section className="space-y-3" aria-labelledby="sharp-market">
         <h2 id="sharp-market" className="text-lg font-semibold tracking-tight">
           Sharp-market studies
         </h2>
-        <p className="max-w-3xl text-sm text-muted">
+        <PhoneIntro lines={3} className="max-w-3xl text-sm text-muted">
           Which books change their numbers first, and is a number that is slow to move worth
           anything? Measured on minute-level line moves, including the market makers Pinnacle, Circa
           and Bookmaker.eu, and scored by closing-line value against Pinnacle. Rules were{" "}
@@ -259,7 +271,7 @@ export default function ResearchPage() {
           code; a result counts only if it holds there too. Holm&apos;s adjustment across the 18
           registered confirmation primaries is shown as a sensitivity. Timing describes which book
           changed first, not who placed wagers. Analysis, not betting advice.
-        </p>
+        </PhoneIntro>
         <div className="grid gap-4 lg:grid-cols-2">
           {MARKET_STUDIES.map((s) => (
             <StudyCard key={s.id} s={s} />

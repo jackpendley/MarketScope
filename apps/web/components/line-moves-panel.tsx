@@ -129,7 +129,7 @@ export function LineMovesPanel({
         <div
           role="group"
           aria-label="Sportsbooks shown in line-move charts"
-          className="flex flex-wrap gap-2"
+          className="flex flex-wrap gap-2 phone-strip max-sm:max-w-[100vw]"
         >
           {shown.map((b) => {
             const on = !hidden.has(b.key);
@@ -139,7 +139,7 @@ export function LineMovesPanel({
                 type="button"
                 aria-pressed={on}
                 onClick={() => toggle(b.key)}
-                className={`flex items-center gap-2 rounded border px-2.5 py-1 text-xs ${
+                className={`flex items-center gap-2 rounded border px-2.5 py-1 text-xs max-sm:min-h-11 ${
                   on ? "border-line text-fg" : "border-line/50 text-subtle line-through"
                 }`}
               >
@@ -160,14 +160,14 @@ export function LineMovesPanel({
             );
           })}
         </div>
-        <div role="group" aria-label="Time range" className="flex gap-1 text-xs">
+        <div role="group" aria-label="Time range" className="flex gap-1 text-xs max-sm:w-full">
           {(Object.keys(LINE_MOVE_RANGES) as LineMoveRange[]).map((r) => (
             <button
               key={r}
               type="button"
               aria-pressed={range === r}
               onClick={() => setRange(r)}
-              className={`rounded border px-2.5 py-1 ${
+              className={`rounded border px-2.5 py-1 max-sm:min-h-11 max-sm:flex-1 ${
                 range === r ? "border-accent text-fg" : "border-line text-muted"
               }`}
             >
@@ -216,7 +216,7 @@ export function LineMovesPanel({
               aria-label="Line changes"
               className="relative max-h-96 overflow-auto rounded-lg border border-line bg-surface"
             >
-              <table className="w-full min-w-[600px] text-sm">
+              <table className="w-full min-w-[600px] text-sm phone-cards">
                 <thead className="sticky top-0 bg-surface">
                   <tr className="text-left text-xs text-muted">
                     <th scope="col" className="px-4 py-2 font-medium">
@@ -244,11 +244,16 @@ export function LineMovesPanel({
                           {exactFormat.format(m.t)}
                         </time>
                       </td>
-                      <td className="px-3 py-1.5">{names[m.bookmakerKey] ?? m.bookmakerKey}</td>
-                      <td className="whitespace-nowrap px-3 py-1.5 font-mono tabular-nums">
+                      <td data-label="Book" className="px-3 py-1.5">
+                        {names[m.bookmakerKey] ?? m.bookmakerKey}
+                      </td>
+                      <td
+                        data-label="Line"
+                        className="whitespace-nowrap px-3 py-1.5 font-mono tabular-nums"
+                      >
                         {formatPoint(m.from, market)} → {formatPoint(m.to, market)}
                       </td>
-                      <td className="px-3 py-1.5">
+                      <td data-label="First to post it" className="px-3 py-1.5">
                         {m.lagMs === 0 && m.leaderKey === m.bookmakerKey ? (
                           <span className="font-medium text-fg">First</span>
                         ) : (
@@ -257,7 +262,10 @@ export function LineMovesPanel({
                           </span>
                         )}
                       </td>
-                      <td className="px-3 py-1.5 text-right tabular-nums text-muted">
+                      <td
+                        data-label="Limit"
+                        className="px-3 py-1.5 text-right tabular-nums text-muted"
+                      >
                         {m.limit === null ? "–" : m.limit.toLocaleString("en-US")}
                       </td>
                     </tr>
@@ -317,7 +325,7 @@ function MovesChart({
     <figure className="rounded-lg border border-line bg-surface px-3 pb-2 pt-3">
       <figcaption className="mb-2 px-1 text-sm font-medium">{title}</figcaption>
       <p className="sr-only">{lineMoveSummary(byBook, names, field, from, until, format)}</p>
-      <div className="h-64 w-full">
+      <div className="h-64 w-full max-sm:-mx-1.5 max-sm:w-[calc(100%+0.75rem)]" data-no-pull>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 8, right: 16, bottom: 4, left: 4 }}>
             <CartesianGrid stroke="#263041" vertical={false} />

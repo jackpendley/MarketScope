@@ -28,7 +28,7 @@ export function ModelPanel({
   return (
     <section
       aria-labelledby="model-estimate"
-      className="space-y-3 rounded-lg border border-line bg-surface p-4"
+      className="space-y-3 rounded-lg border border-line bg-surface p-4 max-sm:p-3"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="model-estimate" className="text-sm font-medium uppercase tracking-wide text-muted">

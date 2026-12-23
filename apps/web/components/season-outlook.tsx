@@ -36,7 +36,7 @@ function WinDistribution({ dist, team }: { dist: number[]; team: string }) {
               x={PAD.l + k * bw + bw / 2}
               y={H - 6}
               textAnchor="middle"
-              className="fill-muted text-[10px]"
+              className="fill-muted text-[10px] max-sm:text-[17px]"
             >
               {k}
             </text>
@@ -64,7 +64,12 @@ function OddsTrend({ season, rows }: { season: number; rows: ProjectionHistoryRo
       {[0, 0.5, 1].map((p) => (
         <g key={p}>
           <line x1={PAD.l} x2={W - PAD.r} y1={y(p)} y2={y(p)} className="stroke-line" />
-          <text x={PAD.l - 4} y={y(p) + 3} textAnchor="end" className="fill-muted text-[10px]">
+          <text
+            x={PAD.l - 4}
+            y={y(p) + 3}
+            textAnchor="end"
+            className="fill-muted text-[10px] max-sm:text-[17px]"
+          >
             {p * 100}%
           </text>
         </g>
@@ -83,7 +88,12 @@ function OddsTrend({ season, rows }: { season: number; rows: ProjectionHistoryRo
             <title>{`${weekLabel(season, r.week)}: playoffs ${oddsText(r.playoffP)}, division ${oddsText(r.divisionP)}`}</title>
           </circle>
           {(i === 0 || i === rows.length - 1 || r.week % 4 === 0) && (
-            <text x={x(i)} y={H - 6} textAnchor="middle" className="fill-muted text-[10px]">
+            <text
+              x={x(i)}
+              y={H - 6}
+              textAnchor="middle"
+              className="fill-muted text-[10px] max-sm:text-[17px]"
+            >
               {r.week === 0 ? "Pre" : `W${r.week}`}
             </text>
           )}
@@ -120,7 +130,7 @@ export function SeasonOutlook({
       <h2 id="outlook" className="text-sm font-medium uppercase tracking-wide text-muted">
         Season outlook (simulated, after {weekLabel(season, now.week)})
       </h2>
-      <dl className="flex flex-wrap gap-x-8 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm">
+      <dl className="flex flex-wrap gap-x-8 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-3 max-sm:p-3">
         {cards.map(([label, value]) => (
           <div key={label}>
             <dt className="text-xs text-muted">{label}</dt>

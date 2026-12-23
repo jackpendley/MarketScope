@@ -3072,3 +3072,28 @@ Their rules allow non-commercial and academic use. Jack was offered validation o
 - **Actions logs are public**, so they carry counts only.
 
 **Trade-offs.** GitHub Actions isn't built for constant loops: a hand-over can lose a minute or two, and a dead run waits up to 30 minutes for the schedule. After a gap of 5 minutes a price's spell is closed as `unwatched`, not assumed to have lasted.
+
+## ADR-135 — A phone layout made with CSS on the same pages; desktop stays pixel-identical (MS-123–125) (2026-12-22)
+
+**Context.** Pages fit a phone without scrolling sideways, but no more than that: the first game was two screens down, prices were cut off inside tables made for 640 px or more, and notes in `title` tooltips never show on an iPhone. Jack will use the site from his Home Screen and wants desktop left exactly as it is.
+
+**Decision.** One set of pages, with phone styles that apply only under 640 px.
+
+- **Where:** Tailwind's `max-sm:` for one-off changes, and `app/phone.css` for shared patterns. That file is one media query, so wider screens never read it.
+- **Tables become one of three things:**
+  - `phone-books`: the five books side by side, line over price;
+  - `phone-cards`: each row is a card, and a cell prints its column name from `data-label`. Used where you act on one row;
+  - `phone-sticky`: still a table, with the team or player column frozen. Used where you compare down a column, such as ratings.
+- **Filters, introductions and exploratory results** fold up (`PhoneFilters`, `PhoneIntro`, `PhoneMore`), and long pages link to their sections (`PhoneJump`). Labels such as "model estimate", "hypothetical" and the age of a price are never folded away.
+- **The Home Screen app** has no reload button. So it refreshes when pulled down, and by itself when reopened after 5 minutes (`components/phone-app.tsx`). A browser tab does neither.
+- **Still no offline copy.** The service worker handles notifications only: an old price is worse than no page.
+
+**Alternatives.** Separate phone pages, or choosing a layout from the browser's name, would mean two versions of every page to keep correct. A native app would need an Apple account and a public API, which the odds provider's terms forbid.
+
+**How desktop is protected.** Before each merge, every page of the old and new builds was captured from the same synthetic data with the clock stopped, at 640, 768, 1024 and 1400 px: 144 screenshots, none different by a pixel. The desktop e2e tests passed unedited. `mobile.spec.ts` checks the phone side at 320 to 430 px: nothing cut off or behind the tab bar, controls at least 44 px, 16 px fields and no axe violations.
+
+**Trade-offs.**
+
+- A phone turned sideways is wider than 640 px and gets the desktop tables. That is also the way to see a whole wide table.
+- iOS reads the status bar setting when the icon is added. After changing it, remove the icon and add it again.
+- Class names now carry both layouts. A new table needs one of the three patterns, and `data-label` on its cells if it becomes cards.

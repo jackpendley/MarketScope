@@ -9,6 +9,7 @@ import {
 } from "@marketscope/shared";
 import { DataUnavailable, Notice } from "@/components/data-states";
 import { OddsFilters } from "@/components/odds-filters";
+import { PhoneIntro } from "@/components/phone-intro";
 import { toNormalizedQuote } from "@/lib/game-data";
 import { myBookIds } from "@/lib/my-books";
 import { matchesTeamSearch, parseOddsFilters, type SearchParams } from "@/lib/odds-filters";
@@ -60,14 +61,14 @@ export async function PriceView({ params }: { params: SearchParams }) {
     .filter((g) => g.lines.length > 0);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 max-sm:space-y-4">
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Best Price</h1>
-        <p className="max-w-3xl text-sm text-muted">
+        <PhoneIntro className="max-w-3xl text-sm text-muted">
           The best price at every exact line, after exchange fees. Margin left is what the two best
           prices together still cost: the closer to zero, the better the shopping. A good price is
           not by itself a good bet.
-        </p>
+        </PhoneIntro>
       </div>
 
       {hasSyntheticData(games) && (
@@ -123,10 +124,13 @@ function GameLines({
     <section aria-labelledby={`shop-${game.id}`} className="space-y-2">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id={`shop-${game.id}`} className="font-medium">
-          <Link href={`/nfl/games/${game.id}`} className="hover:text-accent">
+          <Link
+            href={`/nfl/games/${game.id}`}
+            className="hover:text-accent max-sm:block max-sm:py-1"
+          >
             {game.awayTeam} <span className="text-muted">@</span> {game.homeTeam}
           </Link>
-          <span className="ml-3 text-sm font-normal text-muted">
+          <span className="ml-3 text-sm font-normal text-muted max-sm:ml-0">
             {formatKickoff(game.commenceTime)}
           </span>
         </h2>
@@ -135,7 +139,7 @@ function GameLines({
         </p>
       </div>
       <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-        <table className="w-full min-w-[720px] text-sm">
+        <table className="w-full min-w-[720px] text-sm phone-cards phone-cols-2">
           <caption className="sr-only">
             Best prices for {game.awayTeam} at {game.homeTeam}
           </caption>
@@ -169,7 +173,10 @@ function GameLines({
                     <SideOffers side={side} market={l.market} name={name(side)} />
                   </td>
                 ))}
-                <td className="px-4 py-2 text-right tabular-nums">
+                <td
+                  data-label="Margin left"
+                  className="px-4 py-2 text-right tabular-nums phone-key"
+                >
                   {l.marginLeft === null ? (
                     <span className="text-subtle">—</span>
                   ) : (

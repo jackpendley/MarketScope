@@ -6,6 +6,7 @@ import {
   type FactoryRunRow,
   type FactorySystemRow,
 } from "@marketscope/db";
+import { PhoneFilters } from "@/components/phone-filters";
 import { AppLink as Link } from "@/components/app-link";
 import { DataUnavailable, Notice } from "@/components/data-states";
 import {
@@ -58,7 +59,7 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
   const totals = funnelTotals(runs);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-sm:space-y-5">
       <div className="space-y-2">
         <h1 className="text-xl font-semibold tracking-tight">Portfolio</h1>
         <p className="max-w-3xl text-sm text-muted">
@@ -120,7 +121,7 @@ function Funnel({ runs }: { runs: FactoryRunRow[] }) {
         From rules to candidates
       </h2>
       <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-        <table className="w-full min-w-[860px] text-sm">
+        <table className="w-full min-w-[860px] text-sm phone-cards">
           <caption className="sr-only">From rules to candidates, by group of bets</caption>
           <thead>
             <tr className="text-left text-xs text-muted">
@@ -162,14 +163,31 @@ function Funnel({ runs }: { runs: FactoryRunRow[] }) {
                   </Link>
                   <span className="block text-xs text-muted">{SLATES[r.slate].about}</span>
                 </th>
-                <td className="px-3 py-2 text-right tabular-nums">{n(r.info.games)}</td>
-                <td className="px-3 py-2 text-right tabular-nums">{n(r.info.generated)}</td>
-                <td className="px-3 py-2 text-right tabular-nums">{n(r.info.systems)}</td>
-                <td className="px-3 py-2 text-right tabular-nums">{n(r.info.above_2)}</td>
-                <td className="px-3 py-2 text-right tabular-nums">{n(r.info.luck_above_2)}</td>
-                <td className="px-3 py-2 text-right tabular-nums">{n(r.info.passed)}</td>
-                <td className="px-3 py-2 text-right tabular-nums">{n(r.info.validated)}</td>
-                <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">
+                <td data-label="Games" className="px-3 py-2 text-right tabular-nums">
+                  {n(r.info.games)}
+                </td>
+                <td data-label="Rules" className="px-3 py-2 text-right tabular-nums">
+                  {n(r.info.generated)}
+                </td>
+                <td data-label="Systems" className="px-3 py-2 text-right tabular-nums">
+                  {n(r.info.systems)}
+                </td>
+                <td data-label="Look good early" className="px-3 py-2 text-right tabular-nums">
+                  {n(r.info.above_2)}
+                </td>
+                <td data-label="Luck alone" className="px-3 py-2 text-right tabular-nums">
+                  {n(r.info.luck_above_2)}
+                </td>
+                <td data-label="Passed luck" className="px-3 py-2 text-right tabular-nums">
+                  {n(r.info.passed)}
+                </td>
+                <td data-label="Validated" className="px-3 py-2 text-right tabular-nums">
+                  {n(r.info.validated)}
+                </td>
+                <td
+                  data-label="Best 1% early → later"
+                  className="whitespace-nowrap px-3 py-2 text-right tabular-nums phone-2"
+                >
                   {signedPct(r.info.top_early)} → {signedPct(r.info.top_later)}
                 </td>
               </tr>
@@ -234,6 +252,16 @@ function Systems({
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const labels = (o: Record<string, { label: string }>) =>
     Object.entries(o).map(([k, v]): [string, string] => [k, v.label]);
+  const summary =
+    [
+      params.slate && SLATES[params.slate as keyof typeof SLATES]?.label,
+      params.family && FAMILIES[params.family]?.label,
+      params.market && (params.market === "spreads" ? "Spreads" : "Totals"),
+      params.stage && STAGES[params.stage]?.label,
+      params.q && `“${params.q}”`,
+    ]
+      .filter(Boolean)
+      .join(" · ") || "All systems";
   return (
     <section aria-labelledby="systems" className="space-y-3">
       <div className="space-y-1">
@@ -245,46 +273,58 @@ function Systems({
           it is. The top of a long list is mostly luck, so expect the estimate, not the raw average.
         </p>
       </div>
-      <form method="get" action="/portfolio" className="flex flex-wrap items-end gap-3 text-sm">
-        <Choice id="slate" label="Bets" value={params.slate} options={labels(SLATES)} />
-        <Choice id="family" label="Kind" value={params.family} options={labels(FAMILIES)} />
-        <Choice
-          id="market"
-          label="Market"
-          value={params.market}
-          options={[
-            ["spreads", "Spreads"],
-            ["totals", "Totals"],
-          ]}
-        />
-        <Choice id="stage" label="Stage" value={params.stage} options={labels(STAGES)} />
-        <div className="flex flex-col gap-1">
-          <label htmlFor="q" className="text-xs text-muted">
-            Contains
-          </label>
-          <input
-            key={params.q ?? ""}
-            id="q"
-            name="q"
-            type="search"
-            maxLength={80}
-            defaultValue={params.q ?? ""}
-            placeholder="underdog, Pinnacle…"
-            className="rounded border border-line bg-canvas px-2 py-1 text-fg"
+      <PhoneFilters summary={summary}>
+        <form
+          method="get"
+          action="/portfolio"
+          className="flex flex-wrap items-end gap-3 text-sm max-sm:grid max-sm:grid-cols-2 max-sm:rounded-lg max-sm:border max-sm:border-line max-sm:bg-surface max-sm:p-3"
+        >
+          <Choice id="slate" label="Bets" value={params.slate} options={labels(SLATES)} />
+          <Choice id="family" label="Kind" value={params.family} options={labels(FAMILIES)} />
+          <Choice
+            id="market"
+            label="Market"
+            value={params.market}
+            options={[
+              ["spreads", "Spreads"],
+              ["totals", "Totals"],
+            ]}
           />
-        </div>
-        <button type="submit" className="rounded border border-line px-3 py-1 hover:text-accent">
-          Apply
-        </button>
-        <Link href="/portfolio" className="py-1 text-accent underline">
-          Clear
-        </Link>
-      </form>
+          <Choice id="stage" label="Stage" value={params.stage} options={labels(STAGES)} />
+          <div className="flex flex-col gap-1 max-sm:col-span-2">
+            <label htmlFor="q" className="text-xs text-muted">
+              Contains
+            </label>
+            <input
+              key={params.q ?? ""}
+              id="q"
+              name="q"
+              type="search"
+              maxLength={80}
+              defaultValue={params.q ?? ""}
+              placeholder="underdog, Pinnacle…"
+              className="rounded border border-line bg-canvas px-2 py-1 text-fg"
+            />
+          </div>
+          <button
+            type="submit"
+            className="rounded border border-line px-3 py-1 hover:text-accent phone-button"
+          >
+            Apply
+          </button>
+          <Link
+            href="/portfolio"
+            className="py-1 text-accent underline max-sm:flex max-sm:min-h-11 max-sm:items-center max-sm:justify-center"
+          >
+            Clear
+          </Link>
+        </form>
+      </PhoneFilters>
       {rows.length === 0 ? (
         <Notice title="No systems match." />
       ) : (
         <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-          <table className="w-full min-w-[860px] text-sm">
+          <table className="w-full min-w-[860px] text-sm phone-cards">
             <caption className="sr-only">Best systems by estimate</caption>
             <thead>
               <tr className="text-left text-xs text-muted">
@@ -329,31 +369,47 @@ function Systems({
                         .join(" · ")}
                     </span>
                   </th>
-                  <td className="whitespace-nowrap px-3 py-2 text-muted">
+                  <td data-label="Kind" className="whitespace-nowrap px-3 py-2 text-muted">
                     {FAMILIES[s.family]?.label ?? s.family}
                   </td>
-                  <td className="px-3 py-2 text-right font-medium tabular-nums">
+                  <td
+                    data-label="Estimate"
+                    className="px-3 py-2 text-right font-medium tabular-nums phone-key"
+                  >
                     {signedPct(s.estimate)}
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums">{signedPct(s.mean)}</td>
-                  <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">
+                  <td data-label="Raw average" className="px-3 py-2 text-right tabular-nums">
+                    {signedPct(s.mean)}
+                  </td>
+                  <td
+                    data-label="Early (games)"
+                    className="whitespace-nowrap px-3 py-2 text-right tabular-nums"
+                  >
                     {signedPct(s.early)} <span className="text-muted">({s.gamesEarly})</span>
                   </td>
-                  <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">
+                  <td
+                    data-label="Later (games)"
+                    className="whitespace-nowrap px-3 py-2 text-right tabular-nums"
+                  >
                     {signedPct(s.later)} <span className="text-muted">({s.gamesLater})</span>
                   </td>
-                  <td className="whitespace-nowrap px-3 py-2">{STAGES[s.stage]!.label}</td>
+                  <td data-label="Stage" className="whitespace-nowrap px-3 py-2">
+                    {STAGES[s.stage]!.label}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
-      <nav aria-label="Pages" className="flex items-center gap-4 text-sm">
+      <nav
+        aria-label="Pages"
+        className="flex items-center gap-4 text-sm max-sm:flex-wrap max-sm:gap-y-0"
+      >
         {params.page > 1 && (
           <Link
             href={factoryHref({ ...params, page: params.page - 1 })}
-            className="text-accent underline"
+            className="text-accent underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
           >
             Previous page
           </Link>
@@ -364,7 +420,7 @@ function Systems({
         {params.page < pages && (
           <Link
             href={factoryHref({ ...params, page: params.page + 1 })}
-            className="text-accent underline"
+            className="text-accent underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
           >
             Next page
           </Link>

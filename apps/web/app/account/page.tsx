@@ -39,8 +39,10 @@ export default async function AccountPage(props: PageProps<"/account">) {
           <dd>{user.email}</dd>
         </dl>
         <p className="text-xs text-subtle">
-          You stay signed in for {SESSION_DAYS} days unless you sign out. <SignOutButton />
+          You stay signed in for {SESSION_DAYS} days unless you sign out.{" "}
+          <SignOutButton className="max-sm:hidden" />
         </p>
+        <SignOutButton className="phone-button border border-line sm:hidden" />
       </section>
       {statuses && (
         <section aria-labelledby="my-books" className="space-y-3">
@@ -77,7 +79,7 @@ export default async function AccountPage(props: PageProps<"/account">) {
             </div>
             <button
               type="submit"
-              className="rounded bg-accent px-3 py-1 text-sm font-medium text-canvas hover:bg-accent/90"
+              className="rounded bg-accent px-3 py-1 text-sm font-medium text-canvas hover:bg-accent/90 phone-button"
             >
               Save my books
             </button>

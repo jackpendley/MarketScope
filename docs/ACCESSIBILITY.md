@@ -38,8 +38,9 @@ The first run found two problems, both now fixed:
   - The rating trend's label gives the starting and current AdjEM with its ± range (`trendLabel`).
   - The season-outlook charts label the most likely win total, the middle 80% and the current odds.
   - The underlying numbers are also shown in tables or text on the same page.
-- **Responsive:** every page fits a 390 px phone screen without horizontal page scrolling. Wide
-  tables scroll inside their card (e2e `mobile.spec.ts`).
+- **Responsive:** every page fits phones from 320 to 430 px without horizontal page scrolling, and
+  nothing sits behind the tab bar. Phone controls are at least 44 px tall. Shortened names (DK, BUF)
+  keep the full name for screen readers (e2e `mobile.spec.ts`, ADR-135).
 - **Color is never the only signal:**
   - The best price is green and named in the legend.
   - Missing books are labeled "not in feed".

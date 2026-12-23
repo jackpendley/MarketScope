@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PhoneScroll } from "@/components/phone-scroll";
 import { AppLink as Link } from "@/components/app-link";
 import { connection } from "next/server";
 import { databaseBytes, footballDataStatus, latestCompletedRun, recentRuns } from "@marketscope/db";
@@ -80,7 +81,7 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
   const health = collectionStatus(latest, now);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-sm:space-y-5">
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Data Coverage</h1>
         <p className="max-w-3xl text-sm text-muted">
@@ -199,15 +200,18 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
                 key={m}
                 href={`/data?market=${m}#books`}
                 aria-current={m === market ? "page" : undefined}
-                className={m === market ? "font-medium text-fg" : "text-accent hover:underline"}
+                className={`max-sm:inline-flex max-sm:min-h-11 max-sm:items-center ${m === market ? "font-medium text-fg" : "text-accent hover:underline"}`}
               >
                 {MARKET_LABELS[m]}
               </Link>
             ))}
           </nav>
         </div>
-        <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-          <table className="w-full min-w-[860px] text-sm">
+        <PhoneScroll
+          label="Live prices by book"
+          className="relative overflow-x-auto rounded-lg border border-line bg-surface"
+        >
+          <table className="w-full min-w-[860px] text-sm phone-sticky">
             <caption className="sr-only">
               Share of live snapshots with a price, per book and time to kickoff
             </caption>
@@ -234,7 +238,9 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
                 <tr key={c.key} className="border-t border-line/60">
                   <th scope="row" className="whitespace-nowrap px-4 py-1.5 text-left font-normal">
                     {c.label}
-                    {c.consensus && <span className="ml-2 text-xs text-subtle">consensus</span>}
+                    {c.consensus && (
+                      <span className="ml-2 text-xs text-subtle max-sm:sr-only">consensus</span>
+                    )}
                   </th>
                   <td className="px-3 py-1.5 text-xs text-muted">
                     {c.arizona ? ARIZONA_LABELS[c.arizona] : "Reference only"}
@@ -275,7 +281,7 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
               ))}
             </tbody>
           </table>
-        </div>
+        </PhoneScroll>
         <p className="text-xs text-subtle">
           Percentages are out of the snapshots after a book first posted the game. A dash means no
           snapshots yet at that range. Only the five consensus books feed the consensus and signals.
@@ -367,7 +373,7 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
           </Notice>
         ) : (
           <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-            <table className="w-full min-w-[1280px] text-sm">
+            <table className="w-full min-w-[1280px] text-sm phone-sticky">
               <caption className="sr-only">
                 Pregame spread coverage per game and sportsbook, newest kickoff first
               </caption>
@@ -493,7 +499,7 @@ function Stat({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-lg border border-line bg-surface px-4 py-3">
+    <div className="rounded-lg border border-line bg-surface px-4 py-3 max-sm:px-3">
       <dt className="text-xs text-muted">{label}</dt>
       <dd className="mt-1 text-2xl font-semibold tabular-nums">{value}</dd>
       {children && <dd className="mt-1 text-xs text-muted">{children}</dd>}

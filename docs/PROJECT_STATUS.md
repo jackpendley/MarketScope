@@ -16,6 +16,12 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 ## Current milestone
 
+**Phase 25: MarketScope on a phone (MS-123–125, ADR-135), started 2026-12-22.** Built in a cloud session on `claude/adoring-goldberg-abdsku`; it touches only `apps/web` and docs.
+
+- **Done:** the phone shell (MS-123), the daily pages (MS-124) and everything else (MS-125). Desktop is pixel-identical.
+- **Next:** Jack adds the site to his Home Screen, tests it and lists fixes. Research and Signals are still very long on a phone (about 30,000 px); paging them would change desktop too, so it waits for his feedback.
+- **For other sessions:** merge `main` before your next change in `apps/web`. A new or changed table needs a phone pattern (`app/phone.css`; ADR-135 says which). `e2e/mobile.spec.ts` fails if a page doesn't fit.
+
 **Phase 24: remove the limits (MS-115–122), started 2026-12-22.** Worktree `MarketScope-ev`; numbers from ADR-133, Addendum AK and migration 0036 (the player-value session has MS-113/114, ADR-129 to 132 and migration 0035).
 
 - **Why nothing beat luck** (`research/reports/limits-audit.md`): one season of prices, and only 9% of good prices stand at the factory's eight fixed times.

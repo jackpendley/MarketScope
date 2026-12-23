@@ -80,7 +80,7 @@ export async function ValueView({ params }: { params: SearchParams }) {
   const oldest = Math.max(0, ...rows.map((r) => r.ageMinutes));
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 max-sm:space-y-4">
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Value Finder</h1>
         <p className="max-w-3xl text-sm text-muted">
@@ -175,7 +175,7 @@ function ValueTable({
 }) {
   return (
     <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-      <table className="w-full min-w-[720px] text-sm">
+      <table className="w-full min-w-[720px] text-sm phone-cards">
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="text-left text-xs text-muted">
@@ -206,12 +206,12 @@ function ValueTable({
                 <span className="font-medium">{side(r)}</span>
                 <Link
                   href={`/nfl/games/${r.game.id}`}
-                  className="block text-xs text-muted hover:text-accent"
+                  className="block text-xs text-muted hover:text-accent max-sm:py-1"
                 >
                   {r.game.awayTeam} @ {r.game.homeTeam}, {formatKickoff(r.game.commenceTime)}
                 </Link>
               </th>
-              <td className="px-3 py-2">
+              <td data-label="Best price" className="px-3 py-2">
                 <span className="tabular-nums">{formatAmericanOdds(r.offer.americanPrice)}</span>{" "}
                 {r.offer.bookName}
                 <span className="block text-xs text-muted">
@@ -220,18 +220,19 @@ function ValueTable({
                     `, ${formatAmericanOdds(Math.round(decimalToAmerican(r.offer.netDecimal)))} after fees`}
                 </span>
               </td>
-              <td className="px-3 py-2 text-right tabular-nums">
+              <td data-label="Fair price" className="px-3 py-2 text-right tabular-nums">
                 {formatAmericanOdds(Math.round(decimalToAmerican(1 / r.fairProbability)))}
                 <span className="block text-xs text-muted">
                   {(100 * r.fairProbability).toFixed(1)}%
                 </span>
               </td>
               <td
-                className={`px-3 py-2 text-right tabular-nums ${r.status === "value" ? "font-semibold text-best" : ""}`}
+                data-label="Value"
+                className={`px-3 py-2 text-right tabular-nums phone-key ${r.status === "value" ? "font-semibold text-best" : ""}`}
               >
                 {pct(r.value)}
               </td>
-              <td className="px-4 py-2 text-right">
+              <td data-label={stakes ? "Stake" : "Note"} className="px-4 py-2 text-right">
                 {!stakes ? (
                   <span className="text-xs text-muted">{r.reason ?? "—"}</span>
                 ) : r.stake === null ? (

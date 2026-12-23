@@ -3,6 +3,8 @@ import { AppLink as Link } from "@/components/app-link";
 import { connection } from "next/server";
 import { playerValueBoard, playerValueSeasons, type PlayerValueRow } from "@marketscope/db";
 import { DataUnavailable, Notice } from "@/components/data-states";
+import { PhoneIntro } from "@/components/phone-intro";
+import { PhoneShort } from "@/components/phone-short";
 import {
   ATTRIBUTION,
   KINDS,
@@ -48,19 +50,19 @@ export default async function PlayersPage(props: PageProps<"/players">) {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 max-sm:space-y-4">
       <header className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">Player value</h1>
-        <p className="max-w-3xl text-sm text-muted">
+        <PhoneIntro className="max-w-3xl text-sm text-muted">
           What each player is worth in points above a replacement-level player, for every position:
           who was on the field on every play, split into passing, receiving, rushing, blocking, pass
           rush, coverage, run defense and penalties, with small samples pulled toward the position
           average (MS-106, ADR-127). These are model estimates. The ratings model doesn&apos;t use
           them (ADR-105).
-        </p>
+        </PhoneIntro>
       </header>
 
-      <nav aria-label="Value kind" className="flex flex-wrap gap-2 text-sm">
+      <nav aria-label="Value kind" className="flex flex-wrap gap-2 text-sm phone-strip">
         {KINDS.map((k) => (
           <Link
             key={k.id}
@@ -76,7 +78,7 @@ export default async function PlayersPage(props: PageProps<"/players">) {
       </nav>
       <p className="max-w-3xl text-sm text-muted">{kind.description}</p>
 
-      <nav aria-label="Position" className="flex flex-wrap gap-2 text-sm">
+      <nav aria-label="Position" className="flex flex-wrap gap-2 text-sm phone-strip">
         {POSITION_GROUPS.map((g) => (
           <Link
             key={g.id}
@@ -94,7 +96,7 @@ export default async function PlayersPage(props: PageProps<"/players">) {
       </nav>
 
       {q.kind === "season" && seasons.season.length > 0 && (
-        <nav aria-label="Season" className="flex flex-wrap gap-2 text-sm">
+        <nav aria-label="Season" className="flex flex-wrap gap-2 text-sm phone-strip">
           {seasons.season.map((s) => (
             <Link
               key={s}
@@ -117,15 +119,15 @@ export default async function PlayersPage(props: PageProps<"/players">) {
           The daily football job writes them (`ingest player-values`).
         </Notice>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="min-w-full text-sm">
+        <div className="overflow-x-auto max-sm:rounded-lg max-sm:border max-sm:border-line">
+          <table className="min-w-full text-sm phone-sticky phone-sticky-2">
             <caption className="sr-only">
               {kind.label}, {POSITION_GROUPS.find((g) => g.id === q.group)!.label}, {q.season}
             </caption>
             <thead className="text-left text-muted">
               <tr>
                 <th scope="col" className="px-3 py-2">
-                  Rank
+                  <PhoneShort full="Rank" short="Rk" />
                 </th>
                 <th scope="col" className="px-3 py-2">
                   Player
@@ -136,31 +138,31 @@ export default async function PlayersPage(props: PageProps<"/players">) {
                 {q.kind === "season" ? (
                   <>
                     <th scope="col" className="px-3 py-2 text-right">
-                      Games
+                      <PhoneShort full="Games" short="G" />
                     </th>
                     <th scope="col" className="px-3 py-2 text-right">
                       Plays
                     </th>
                     <th scope="col" className="px-3 py-2 text-right">
-                      Points per game above replacement
+                      <PhoneShort full="Points per game above replacement" short="Pts/game" />
                     </th>
                     <th scope="col" className="px-3 py-2 text-right">
                       WAR
                     </th>
                     <th scope="col" className="px-3 py-2 text-right">
-                      Per 100 plays
+                      <PhoneShort full="Per 100 plays" short="Per 100" />
                     </th>
                   </>
                 ) : (
                   <>
                     <th scope="col" className="px-3 py-2 text-right">
-                      Expected plays next game
+                      <PhoneShort full="Expected plays next game" short="Exp. plays" />
                     </th>
                     <th scope="col" className="px-3 py-2 text-right">
-                      Quality per 100 plays
+                      <PhoneShort full="Quality per 100 plays" short="Per 100" />
                     </th>
                     <th scope="col" className="px-3 py-2 text-right">
-                      Points per game above replacement
+                      <PhoneShort full="Points per game above replacement" short="Pts/game" />
                     </th>
                   </>
                 )}
@@ -209,7 +211,7 @@ export default async function PlayersPage(props: PageProps<"/players">) {
               ))}
             </tbody>
           </table>
-          <p className="mt-2 text-xs text-subtle">
+          <p className="mt-2 text-xs text-subtle max-sm:px-2 max-sm:pb-2">
             {q.kind === "season"
               ? "Players with at least 200 plays that season, ranked by WAR."
               : "Players who played in one of their team's last three games."}{" "}

@@ -56,9 +56,12 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
   const coverage = feedCoverage(quotes);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-sm:space-y-5">
       <div className="space-y-1">
-        <Link href="/nfl" className="text-sm text-muted hover:text-accent">
+        <Link
+          href="/nfl"
+          className="text-sm text-muted hover:text-accent max-sm:-mt-2 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
+        >
           ← Odds board
         </Link>
         <h1 className="text-xl font-semibold tracking-tight">
@@ -105,7 +108,7 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
       <section className="space-y-2">
         <h2 className="text-sm font-medium uppercase tracking-wide text-muted">Feed coverage</h2>
         <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-          <table className="w-full min-w-[640px] text-sm">
+          <table className="w-full min-w-[640px] text-sm phone-cards phone-cols-2">
             <thead>
               <tr className="text-left text-xs text-muted">
                 <th scope="col" className="px-4 py-2 font-medium">
@@ -131,7 +134,7 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
                   <td className="px-4 py-2">
                     {f.displayName} <code className="text-xs text-subtle">{f.bookmakerKey}</code>
                   </td>
-                  <td className="px-3 py-2">
+                  <td data-label="Status" className="px-3 py-2">
                     <span
                       className={
                         f.status === "current"
@@ -148,13 +151,19 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
                           : "never returned"}
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-muted">
+                  <td data-label="Markets" className="px-3 py-2 text-muted">
                     {f.markets.length > 0 ? f.markets.map((m) => MARKET_LABELS[m]).join(", ") : "—"}
                   </td>
-                  <td className="px-3 py-2 font-mono text-xs tabular-nums text-muted">
+                  <td
+                    data-label="Last observed by us"
+                    className="px-3 py-2 font-mono text-xs tabular-nums text-muted"
+                  >
                     {f.lastObservedAt ? formatTimestamp(f.lastObservedAt) : "—"}
                   </td>
-                  <td className="px-3 py-2 font-mono text-xs tabular-nums text-muted">
+                  <td
+                    data-label="Last book update"
+                    className="px-3 py-2 font-mono text-xs tabular-nums text-muted"
+                  >
                     {f.lastBookUpdateAt ? formatTimestamp(f.lastBookUpdateAt) : "—"}
                   </td>
                 </tr>
@@ -169,7 +178,7 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
       </section>
 
       <section className="space-y-2">
-        <div className="flex items-baseline justify-between">
+        <div className="flex items-baseline justify-between max-sm:flex-wrap">
           <h2 className="text-sm font-medium uppercase tracking-wide text-muted">Recent signals</h2>
           <Link
             href={`/signals?event=${game.id}&window=30d`}
@@ -183,7 +192,10 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
         ) : (
           <ul className="divide-y divide-line/60 rounded-lg border border-line bg-surface text-sm">
             {signals.map((s) => (
-              <li key={s.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-2">
+              <li
+                key={s.id}
+                className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-2 max-sm:px-3 max-sm:py-2.5"
+              >
                 <span className="rounded bg-surface-raised px-1.5 py-0.5 text-xs">
                   {signalTitle(s.type)}
                 </span>
@@ -213,7 +225,7 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
         {stats.observations > 0 && (
           <Link
             href={`/nfl/games/${game.id}/history`}
-            className="rounded border border-line px-3 py-1 text-accent hover:border-accent"
+            className="rounded border border-line px-3 py-1 text-accent hover:border-accent phone-button"
           >
             Open market replay →
           </Link>

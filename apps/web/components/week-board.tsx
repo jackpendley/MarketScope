@@ -165,7 +165,7 @@ function Price({ row, market }: { row: ValueRow | null; market: WeekPick["market
 function PicksTable({ rows, caption }: { rows: WeekPick[]; caption: string }) {
   return (
     <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-      <table className="w-full min-w-[760px] text-sm">
+      <table className="w-full min-w-[760px] text-sm phone-cards phone-cols-2">
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="text-left text-xs text-muted">
@@ -203,7 +203,10 @@ function PicksTable({ rows, caption }: { rows: WeekPick[]; caption: string }) {
                     {p.awayTeam} @ {p.homeTeam}, {formatKickoff(p.game.commenceTime)}
                   </Link>
                 </th>
-                <td className="px-3 py-2 text-xs text-muted">
+                <td
+                  data-label="Systems (their line)"
+                  className="px-3 py-2 text-xs text-muted phone-wide"
+                >
                   {p.systems.map((s, i) => (
                     <span key={s.id}>
                       {i > 0 && ", "}
@@ -214,15 +217,16 @@ function PicksTable({ rows, caption }: { rows: WeekPick[]; caption: string }) {
                     </span>
                   ))}
                 </td>
-                <td className="px-3 py-2">
+                <td data-label="Best at your books" className="px-3 py-2">
                   <Price row={p.mine} market={p.market} />
                 </td>
                 <td
-                  className={`px-3 py-2 text-right tabular-nums ${value !== null && value >= MIN_VALUE ? "font-semibold text-best" : ""}`}
+                  data-label="Value"
+                  className={`phone-key px-3 py-2 text-right tabular-nums ${value !== null && value >= MIN_VALUE ? "font-semibold text-best" : ""}`}
                 >
                   {value === null ? "–" : pct(value)}
                 </td>
-                <td className="px-3 py-2">
+                <td data-label="Best at any book" className="px-3 py-2">
                   {better ? (
                     <>
                       <Price row={better} market={p.market} />{" "}

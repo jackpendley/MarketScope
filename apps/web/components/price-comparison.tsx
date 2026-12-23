@@ -16,7 +16,7 @@ export function PriceComparisonTable({
         What shopping would have been worth
       </h2>
       <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-        <table className="w-full min-w-[640px] text-sm">
+        <table className="w-full min-w-[640px] text-sm phone-sticky">
           <caption className="sr-only">Units by book price, against the recorded price</caption>
           <thead>
             <tr className="text-left text-xs text-muted">

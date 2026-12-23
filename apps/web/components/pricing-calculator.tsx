@@ -42,10 +42,11 @@ function Field({
         id={id}
         value={v}
         onChange={(e) => onChange(e.target.value)}
-        inputMode="decimal"
+        // Prices need a minus sign, which the iPhone's number pad does not have.
+        inputMode={/price|side/i.test(label) ? "text" : "decimal"}
         autoComplete="off"
         aria-describedby={hint ? `${id}-hint` : undefined}
-        className={`${width} rounded border border-line bg-bg px-2 py-1 text-sm tabular-nums text-fg`}
+        className={`${width} max-sm:w-full rounded border border-line bg-bg px-2 py-1 text-sm tabular-nums text-fg`}
       />
       {hint && (
         <p id={`${id}-hint`} className="text-xs text-subtle">
@@ -101,9 +102,9 @@ export function PricingCalculator() {
   const s = structure(str);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid gap-4 max-sm:grid-cols-1 lg:grid-cols-2">
       <Card step="1–2" title="Price to probability">
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-3 max-sm:grid max-sm:grid-cols-2 max-sm:items-end">
           {prices.map((x, i) => (
             <Field
               key={i}
@@ -166,7 +167,7 @@ export function PricingCalculator() {
       </Card>
 
       <Card step="3, 5" title="Value and size">
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-3 max-sm:grid max-sm:grid-cols-2 max-sm:items-end">
           <Field label="Price" value={val.price} onChange={(t) => setVal({ ...val, price: t })} />
           <Field
             label="Your probability (%)"
@@ -231,18 +232,18 @@ export function PricingCalculator() {
       </Card>
 
       <Card step="4" title="How many positions to prove it">
-        <div className="flex flex-wrap items-end gap-3">
+        <div className="flex flex-wrap items-end gap-3 max-sm:grid max-sm:grid-cols-2">
           <Field
             label="Edge per unit (%)"
             value={prf.edge}
             onChange={(t) => setPrf({ ...prf, edge: t })}
           />
           <Field label="Price" value={prf.price} onChange={(t) => setPrf({ ...prf, price: t })} />
-          <fieldset className="space-y-1">
+          <fieldset className="space-y-1 max-sm:col-span-2">
             <legend className="text-xs text-muted">Confidence (one-sided)</legend>
             <div className="flex gap-3 text-sm">
               {(Object.keys(CONFIDENCE) as Confidence[]).map((c) => (
-                <label key={c} className="flex items-center gap-1">
+                <label key={c} className="flex items-center gap-1 max-sm:min-h-11">
                   <input
                     type="radio"
                     name="confidence"
@@ -275,7 +276,7 @@ export function PricingCalculator() {
       </Card>
 
       <Card step="Also" title="Structure: combinations and middles">
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-3 max-sm:grid max-sm:grid-cols-2 max-sm:items-end">
           <Field label="Legs" value={str.legs} onChange={(t) => setStr({ ...str, legs: t })} />
           <Field
             label="Price per leg"

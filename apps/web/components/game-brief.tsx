@@ -79,7 +79,7 @@ export async function GameBrief({
   return (
     <section
       aria-labelledby="game-brief"
-      className="space-y-3 rounded-lg border border-line bg-surface p-4"
+      className="space-y-3 rounded-lg border border-line bg-surface p-4 max-sm:p-3"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="game-brief" className="text-sm font-medium uppercase tracking-wide text-muted">
@@ -164,7 +164,10 @@ export async function GameBrief({
                   {cardText(teamAvailability(absences, team), 4) ?? "no regular starters"}
                 </p>
               ))}
-              <Link href={`/matchups/${gameId}/injuries`} className="text-xs text-accent underline">
+              <Link
+                href={`/matchups/${gameId}/injuries`}
+                className="text-xs text-accent underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center max-sm:text-sm"
+              >
                 Full injury report
               </Link>
             </>
@@ -211,7 +214,10 @@ export async function GameBrief({
               ))}
             </ul>
           )}
-          <Link href="/portfolio/bets" className="text-xs text-accent underline">
+          <Link
+            href="/portfolio/bets"
+            className="text-xs text-accent underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center max-sm:text-sm"
+          >
             Log a bet
           </Link>
         </Item>

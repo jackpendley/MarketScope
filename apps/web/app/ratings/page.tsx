@@ -10,6 +10,9 @@ import {
   type RatingRow,
 } from "@marketscope/db";
 import { DataUnavailable, Notice } from "@/components/data-states";
+import { PhoneIntro } from "@/components/phone-intro";
+import { PhoneAutoSelect } from "@/components/phone-auto-select";
+import { PhoneShort } from "@/components/phone-short";
 import { PlayoffBadge, PlayoffLegend } from "@/components/playoff-badge";
 import { SeasonWeekPicker } from "@/components/season-week-picker";
 import {
@@ -118,16 +121,16 @@ export default async function RatingsPage(props: PageProps<"/ratings">) {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 max-sm:space-y-4">
       <div className="space-y-1">
         <h1 className="text-xl font-semibold tracking-tight">MarketScope Ratings</h1>
-        <p className="max-w-3xl text-sm text-muted">
+        <PhoneIntro lines={3} className="max-w-3xl text-sm text-muted">
           Opponent-adjusted offense, defense, special teams and pace, KenPom-style. Every number is
           a <strong className="text-fg">model estimate</strong> from games played by the date shown
           (point-in-time). AdjEM is the expected margin against an average team on a neutral field.
           As a game forecast, the model missed by 10.1 points on average in the 2025 test (the
           market close: 9.7).
-        </p>
+        </PhoneIntro>
       </div>
 
       {isSyntheticVersion(version) && (
@@ -139,7 +142,7 @@ export default async function RatingsPage(props: PageProps<"/ratings">) {
       <form
         method="get"
         action="/ratings"
-        className="flex flex-wrap items-end gap-x-5 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm"
+        className="flex flex-wrap items-end gap-x-5 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-2 max-sm:gap-y-2 max-sm:p-3"
       >
         <SeasonWeekPicker
           options={seasonOptions(weeks, (s) => resolveWeek(weeks, { season: s, week: null })?.week)}
@@ -149,7 +152,7 @@ export default async function RatingsPage(props: PageProps<"/ratings">) {
         />
         <label className="flex flex-col gap-1">
           <span className="text-xs text-muted">Conference</span>
-          <select
+          <PhoneAutoSelect
             name="conf"
             defaultValue={q.conference ?? ""}
             className="rounded border border-line bg-canvas px-2 py-1"
@@ -157,16 +160,16 @@ export default async function RatingsPage(props: PageProps<"/ratings">) {
             <option value="">All</option>
             <option value="AFC">AFC</option>
             <option value="NFC">NFC</option>
-          </select>
+          </PhoneAutoSelect>
         </label>
         {q.sort !== "adjEm" && <input type="hidden" name="sort" value={q.sort} />}
         <button
           type="submit"
-          className="rounded border border-line bg-surface-raised px-3 py-1 hover:border-accent"
+          className="rounded border border-line bg-surface-raised px-3 py-1 hover:border-accent max-sm:hidden"
         >
           Show
         </button>
-        <span className="text-xs text-subtle">
+        <span className="text-xs text-subtle max-sm:col-span-3">
           {at.season} · {weekLabel(at.season, at.week)} · model {version}
           {freshnessText(fresh.ratingsAt, fresh.through) && (
             <> · {freshnessText(fresh.ratingsAt, fresh.through)}</>
@@ -178,7 +181,7 @@ export default async function RatingsPage(props: PageProps<"/ratings">) {
 
       <div className="overflow-x-auto rounded-lg border border-line bg-surface">
         <table
-          className="w-full min-w-[56rem] text-sm"
+          className="w-full min-w-[56rem] text-sm phone-sticky phone-sticky-2"
           aria-label={`Ratings, ${at.season} ${weekLabel(at.season, at.week)}`}
         >
           <thead className="border-b border-line text-xs text-muted">
@@ -234,9 +237,9 @@ export default async function RatingsPage(props: PageProps<"/ratings">) {
                     href={`/teams/${r.team}?season=${at.season}&week=${at.week}`}
                     className="hover:text-accent"
                   >
-                    {r.fullName}
+                    <PhoneShort full={r.fullName} short={r.team} />
                   </Link>{" "}
-                  <span className="text-xs text-subtle">{r.division}</span>
+                  <span className="text-xs text-subtle max-sm:hidden">{r.division}</span>
                 </td>
                 <td className="px-2 py-1 text-right tabular-nums">{record(r)}</td>
                 {finished && (

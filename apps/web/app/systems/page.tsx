@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { PhoneScroll } from "@/components/phone-scroll";
+import { PhoneJump } from "@/components/phone-jump";
+import { PhoneIntro } from "@/components/phone-intro";
 import { EquityChart } from "@/components/equity-chart";
 import { SystemGuideBody } from "@/components/system-guide";
 import { strategyInfo } from "@/lib/portfolio-view";
@@ -29,7 +32,7 @@ export default function SystemsPage() {
   const be = breakEven[String(primaryPrice) as keyof typeof breakEven];
   const where = versusBreakEven(primary.low, primary.high, be);
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-sm:space-y-5">
       <div className="space-y-2">
         <h1 className="text-xl font-semibold tracking-tight">Systems</h1>
         <p className="max-w-3xl text-sm text-muted">
@@ -43,6 +46,15 @@ export default function SystemsPage() {
           advice.
         </p>
       </div>
+
+      <PhoneJump
+        links={[
+          ["guide", "Each system"],
+          ["wong", "Wong teasers"],
+          ["catalog", "Catalog"],
+          ["y2026", "2026"],
+        ]}
+      />
 
       <section aria-labelledby="guide" className="space-y-3">
         <h2 id="guide" className="text-lg font-semibold tracking-tight">
@@ -98,7 +110,7 @@ export default function SystemsPage() {
         </div>
 
         <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-          <table className="w-full min-w-[640px] text-sm">
+          <table className="w-full min-w-[640px] text-sm phone-cards">
             <caption className="sr-only">Leg win rate and hypothetical return by variant</caption>
             <thead>
               <tr className="text-left text-xs text-muted">
@@ -126,15 +138,24 @@ export default function SystemsPage() {
                     <th scope="row" className="px-4 py-2 text-left font-normal">
                       <span className="text-muted">{k}</span> {v.label}
                     </th>
-                    <td className="px-3 py-2 text-right tabular-nums">{v.legs}</td>
-                    <td className="whitespace-nowrap px-3 py-2 tabular-nums">
+                    <td data-label="Legs" className="px-3 py-2 text-right tabular-nums">
+                      {v.legs}
+                    </td>
+                    <td
+                      data-label="Leg win rate (95% CI)"
+                      className="whitespace-nowrap px-3 py-2 tabular-nums phone-2"
+                    >
                       {pct(v.value)}{" "}
                       <span className="text-xs text-muted">
                         ({pct(v.low)}–{pct(v.high)})
                       </span>
                     </td>
                     {PRICES.map((p) => (
-                      <td key={p} className="px-3 py-2 text-right tabular-nums">
+                      <td
+                        data-label={`Return at ${p}`}
+                        key={p}
+                        className="px-3 py-2 text-right tabular-nums"
+                      >
                         {signedPct(v.roi[String(p) as keyof typeof v.roi])}
                       </td>
                     ))}
@@ -174,16 +195,16 @@ export default function SystemsPage() {
         <h2 id="catalog" className="text-lg font-semibold tracking-tight">
           System catalog (2016–25)
         </h2>
-        <p className="max-w-3xl text-sm text-muted">
+        <PhoneIntro lines={3} className="max-w-3xl text-sm text-muted">
           Ten more published approaches, pre-registered together (Addendum F) and graded against the
           closing line at −110, where a position must win {pct(CATALOG.breakEven)} of the time to
           break even. Testing ten at once makes a lucky winner likely, so each must pass a
           Holm–Bonferroni correction and still beat break-even in 2024–25. F10 is a machine-learning
           system: a logistic regression on rest, travel, body clock and line features, refitted each
           season on earlier seasons only.
-        </p>
+        </PhoneIntro>
         <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-          <table className="w-full min-w-[720px] text-sm">
+          <table className="w-full min-w-[720px] text-sm phone-cards">
             <caption className="sr-only">System catalog results</caption>
             <thead>
               <tr className="text-left text-xs text-muted">
@@ -213,16 +234,27 @@ export default function SystemsPage() {
                   <th scope="row" className="px-4 py-2 text-left font-normal">
                     <span className="text-muted">{s.id}</span> {s.label}
                   </th>
-                  <td className="px-3 py-2 text-right tabular-nums">{s.decided}</td>
-                  <td className="whitespace-nowrap px-3 py-2 tabular-nums">
+                  <td data-label="Positions" className="px-3 py-2 text-right tabular-nums">
+                    {s.decided}
+                  </td>
+                  <td
+                    data-label="Win rate (95% CI)"
+                    className="whitespace-nowrap px-3 py-2 tabular-nums phone-2"
+                  >
                     {pct(s.rate)}{" "}
                     <span className="text-xs text-muted">
                       ({pct(s.low)}–{pct(s.high)})
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums">{pct(s.lateRate)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{signedPct(s.roi)}</td>
-                  <td className="px-3 py-2">{s.supported ? "supported" : "no claim"}</td>
+                  <td data-label="2024–25" className="px-3 py-2 text-right tabular-nums">
+                    {pct(s.lateRate)}
+                  </td>
+                  <td data-label="Return at −110" className="px-3 py-2 text-right tabular-nums">
+                    {signedPct(s.roi)}
+                  </td>
+                  <td data-label="Result" className="px-3 py-2">
+                    {s.supported ? "supported" : "no claim"}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -251,8 +283,11 @@ export default function SystemsPage() {
           legs: far too few to say anything about the system, shown because the question is a fair
           one to ask.
         </p>
-        <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-          <table className="w-full min-w-[560px] text-sm">
+        <PhoneScroll
+          label="2026 record"
+          className="relative overflow-x-auto rounded-lg border border-line bg-surface"
+        >
+          <table className="w-full min-w-[560px] text-sm phone-sticky">
             <caption className="sr-only">
               2026 hypothetical record by line source and variant
             </caption>
@@ -296,7 +331,7 @@ export default function SystemsPage() {
               )}
             </tbody>
           </table>
-        </div>
+        </PhoneScroll>
       </section>
 
       <p className="max-w-3xl text-xs text-subtle">

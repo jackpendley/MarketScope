@@ -39,7 +39,10 @@ export function TeaserSection({
         book&apos;s prices at the same moment, before either game starts, so every ticket could
         really have been placed.
       </p>
-      <nav aria-label="Teaser price" className="flex flex-wrap items-center gap-1 text-sm">
+      <nav
+        aria-label="Teaser price"
+        className="flex flex-wrap items-center gap-1 text-sm phone-strip"
+      >
         <span className="mr-1 text-muted">Price paid</span>
         {TEASER_PRICES.map((p) => (
           <Link
@@ -61,7 +64,7 @@ export function TeaserSection({
           aria-label="Teaser tickets"
           className="relative max-h-[28rem] overflow-auto rounded-lg border border-line bg-surface"
         >
-          <table className="w-full min-w-[760px] text-sm">
+          <table className="w-full min-w-[760px] text-sm phone-cards phone-cols-2">
             <caption className="sr-only">Teaser tickets, newest first</caption>
             <thead className="sticky top-0 bg-surface">
               <tr className="text-left text-xs text-muted">
@@ -83,20 +86,31 @@ export function TeaserSection({
                 const result = ticketResult(t.legs);
                 return (
                   <tr key={t.id} className="border-t border-line/60">
-                    <td className="px-4 py-1.5 tabular-nums">{t.week}</td>
-                    <td className="whitespace-nowrap px-3 py-1.5 text-muted">
+                    <td data-label="Week" className="px-4 py-1.5 tabular-nums">
+                      {t.week}
+                    </td>
+                    <td
+                      data-label="Strategy"
+                      className="phone-wide whitespace-nowrap px-3 py-1.5 text-muted"
+                    >
                       {strategyInfo(t.strategy).label.split(":")[0]}
                     </td>
-                    <Leg leg={t.legs[0]} />
-                    <Leg leg={t.legs[1]} />
-                    <td className="whitespace-nowrap px-3 py-1.5 text-xs text-muted">
+                    <Leg label="First leg" leg={t.legs[0]} />
+                    <Leg label="Second leg" leg={t.legs[1]} />
+                    <td
+                      data-label="Lines from"
+                      className="whitespace-nowrap px-3 py-1.5 text-xs text-muted"
+                    >
                       {getBookmakerInfo(t.bookmakerKey)?.displayName ?? t.bookmakerKey},{" "}
                       {formatTimestamp(t.quoteObservedAt)}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-1.5">
+                    <td data-label="Ticket" className="whitespace-nowrap px-3 py-1.5">
                       {result ? RESULT[result] : <span className="text-muted">open</span>}
                     </td>
-                    <td className="px-3 py-1.5 text-right tabular-nums">
+                    <td
+                      data-label="Units"
+                      className="px-3 py-1.5 text-right tabular-nums phone-key"
+                    >
                       {result ? signed(ticketUnits(result, price)) : "–"}
                     </td>
                   </tr>
@@ -109,7 +123,7 @@ export function TeaserSection({
 
       <h3 className="text-sm font-medium">What a teaser costs in Arizona</h3>
       <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-        <table className="w-full min-w-[760px] text-sm">
+        <table className="w-full min-w-[760px] text-sm phone-cards">
           <caption className="sr-only">Two-team, six-point NFL teaser prices by book</caption>
           <thead>
             <tr className="text-left text-xs text-muted">
@@ -141,17 +155,25 @@ export function TeaserSection({
                   <th scope="row" className="px-4 py-2 text-left font-normal">
                     {b.book}
                   </th>
-                  <td className="px-3 py-2 text-right tabular-nums">
+                  <td data-label="Price" className="px-3 py-2 text-right tabular-nums phone-key">
                     {b.price === null ? "by leg" : american(b.price)}
                   </td>
                   <td
+                    data-label="Leg rate needed"
                     className={`px-3 py-2 text-right tabular-nums ${need !== null && need < LEG_RATE - 0.005 ? "text-best" : ""}`}
                   >
                     {need === null ? "–" : pct(need)}
                   </td>
-                  <td className="px-3 py-2 text-xs text-muted">{b.detail}</td>
-                  <td className="px-3 py-2 text-xs text-muted">{b.push}</td>
-                  <td className="px-3 py-2 text-xs">
+                  <td data-label="Notes" className="px-3 py-2 text-xs text-muted phone-wide">
+                    {b.detail}
+                  </td>
+                  <td
+                    data-label="If a leg pushes"
+                    className="px-3 py-2 text-xs text-muted phone-wide"
+                  >
+                    {b.push}
+                  </td>
+                  <td data-label="Source" className="px-3 py-2 text-xs phone-wide">
                     <a href={b.href} className="text-accent underline">
                       {b.source}
                     </a>
@@ -174,9 +196,9 @@ export function TeaserSection({
   );
 }
 
-function Leg({ leg }: { leg: TeaserLeg }) {
+function Leg({ label, leg }: { label: string; leg: TeaserLeg }) {
   return (
-    <td className="px-3 py-1.5">
+    <td data-label={label} className="px-3 py-1.5">
       <span className="whitespace-nowrap font-mono tabular-nums">
         {leg.side} {formatPoint(leg.line, "spreads")} → {formatPoint(leg.teasedLine, "spreads")}
       </span>

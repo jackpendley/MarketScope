@@ -2,6 +2,7 @@ import { latestCompletedRun } from "@marketscope/db";
 import { DataUnavailable, Notice, SnapshotMeta } from "@/components/data-states";
 import { EventOddsTable } from "@/components/event-odds-table";
 import { OddsFilters } from "@/components/odds-filters";
+import { PhoneIntro } from "@/components/phone-intro";
 import type { EventBoard } from "@/lib/odds-board";
 import { matchesTeamSearch, parseOddsFilters, type SearchParams } from "@/lib/odds-filters";
 import { MAX_GAMES } from "@/lib/params";
@@ -52,7 +53,7 @@ export async function BoardView({ params }: { params: SearchParams }) {
   const visible = data.boards.filter((b) => matchesTeamSearch(b, filters.q));
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 max-sm:space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">NFL Odds Board</h1>
@@ -69,11 +70,11 @@ export async function BoardView({ params }: { params: SearchParams }) {
             {" · "}Source: The Odds API, collected periodically (not live odds)
           </p>
         </div>
-        <p className="max-w-md text-xs text-muted">
+        <PhoneIntro lines={1} className="max-w-md text-xs text-muted">
           <span className="font-semibold text-best">Green</span> = best price among books offering
           the <em>identical</em> line in the latest snapshot. <span className="italic">Italic</span>{" "}
           = last-seen price from a book missing from the latest snapshot.
-        </p>
+        </PhoneIntro>
       </div>
 
       {data.synthetic && (

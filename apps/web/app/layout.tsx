@@ -1,12 +1,15 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { AppLink as Link } from "@/components/app-link";
+import { PhoneIcon } from "@/components/nav-icons";
+import { PhoneApp } from "@/components/phone-app";
 import { SignOutButton } from "@/components/sign-out-button";
 import { PrimaryNav, SectionTabs } from "@/components/site-nav";
 import { FOOTER_LINKS } from "@/lib/navigation";
 import { currentOwnerId } from "@/lib/server/owner";
 import { currentSession } from "@/lib/server/session";
 import "./globals.css";
+import "./phone.css";
 
 /**
  * No page needs more than a few seconds, and queries give up after 10 (ADR-110). Without this a
@@ -17,6 +20,18 @@ export const maxDuration = 30;
 export const metadata: Metadata = {
   title: { default: "MarketScope", template: "%s · MarketScope" },
   description: "NFL sportsbook market intelligence: compare, replay, investigate, test.",
+  // An opaque status bar. iOS reads this only when the site is added to the Home Screen, so an icon
+  // added earlier keeps its old setting; "black-translucent" draws the page under the clock.
+  appleWebApp: { capable: true, title: "MarketScope", statusBarStyle: "default" },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  // Gives phone.css the size of the iPhone's home bar and notch.
+  viewportFit: "cover",
+  // Phones only: Safari on a Mac would color its toolbar with it.
+  themeColor: [{ media: "(max-width: 639px)", color: "#0b0f14" }],
 };
 
 async function OwnerSectionTabs() {
@@ -41,17 +56,30 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           Skip to main content
         </a>
         {user && (
-          <header className="border-b border-line bg-surface">
-            <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3">
-              <Link href="/nfl" className="font-semibold tracking-tight">
+          <header className="border-b border-line bg-surface max-sm:sticky max-sm:top-0 max-sm:z-30 max-sm:border-b-0 max-sm:bg-canvas max-sm:pt-[env(safe-area-inset-top)]">
+            <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3 max-sm:h-(--phone-header) max-sm:px-3 max-sm:py-0">
+              <Link
+                href="/nfl"
+                className="font-semibold tracking-tight max-sm:flex max-sm:h-full max-sm:items-center"
+              >
                 Market<span className="text-accent">Scope</span>
               </Link>
               <PrimaryNav />
               <div className="ml-auto flex items-center gap-4 text-sm">
-                <Link href="/account" className="text-fg hover:text-accent">
-                  {user.displayUsername ?? user.username ?? user.email}
+                <Link
+                  href="/account"
+                  className="text-fg hover:text-accent max-sm:-mr-2.5 max-sm:flex max-sm:size-11 max-sm:items-center max-sm:justify-center max-sm:text-muted"
+                >
+                  <PhoneIcon>
+                    <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 20a8 8 0 0 1 16 0" />
+                  </PhoneIcon>
+                  <span className="sr-only sm:hidden">Account: </span>
+                  <span className="max-sm:sr-only">
+                    {user.displayUsername ?? user.username ?? user.email}
+                  </span>
                 </Link>
-                <SignOutButton />
+                {/* On phones it is on the account page. */}
+                <SignOutButton className="max-sm:hidden" />
               </div>
             </div>
           </header>
@@ -62,14 +90,24 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <OwnerSectionTabs />
           </Suspense>
         )}
-        <main id="main" tabIndex={-1} className="mx-auto max-w-7xl px-4 py-6 outline-none">
+        <main
+          id="main"
+          tabIndex={-1}
+          className="mx-auto max-w-7xl px-4 py-6 outline-none max-sm:px-3 max-sm:py-4"
+        >
           {children}
         </main>
-        <footer className="mx-auto max-w-7xl space-y-1 px-4 pb-8 pt-4 text-xs text-subtle">
+        <footer
+          className={`mx-auto max-w-7xl space-y-1 px-4 pb-8 pt-4 text-xs text-subtle max-sm:px-3 ${user ? "max-sm:pb-[calc(var(--phone-tabs)+1.5rem+env(safe-area-inset-bottom))]" : ""}`}
+        >
           {user && (
             <nav aria-label="Footer" className="pb-1">
               {FOOTER_LINKS.map((l) => (
-                <Link key={l.href} href={l.href} className="underline hover:text-muted">
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  className="underline hover:text-muted max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
+                >
                   {l.label}
                 </Link>
               ))}
@@ -101,6 +139,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             call 1-800-GAMBLER.
           </p>
         </footer>
+        {user && <PhoneApp />}
       </body>
     </html>
   );
