@@ -9,14 +9,14 @@ import {
   type NormalizedQuote,
   type Selection,
 } from "@marketscope/shared";
-import { shopLines, type Offer } from "./shop";
+import { shopLines, type Offer, type ShopLine } from "./shop";
 
 export const MIN_VALUE = 0.01;
 /** Above this a price is more likely an error than an opportunity, and books void obvious errors. */
 export const MAX_VALUE = 0.1;
 const MAX_ODDS = 200;
 const BOOK_STALE_MINUTES = 24 * 60;
-const SHARP_STALE_MINUTES = 60;
+export const SHARP_STALE_MINUTES = 60;
 const MAX_LEAD_MINUTES = 7 * 24 * 60;
 const MIN_LEAD_MINUTES = 10;
 /** Past this age a price must be rechecked. No stake is shown at any age: the rule failed its test (ADR-136). */
@@ -42,6 +42,34 @@ export interface ValueRow {
 
 const minutes = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 60_000;
 
+/**
+ * Pinnacle's no-vig chance of each side of a line, in `line.sides` order (given no push), and how old the older of its two
+ * prices was at the newest snapshot. Null when Pinnacle doesn't post both sides of that exact line there.
+ */
+export function pinnacleFair(
+  quotes: readonly NormalizedQuote[],
+): (line: ShopLine) => { fair: [number, number]; ageMinutes: number } | null {
+  const newest = quotes.reduce((max, q) => (q.observedAt > max ? q.observedAt : max), "");
+  const sharp = quotes.filter(
+    (q) => q.bookmakerKey === "pinnacle" && q.observedAt === newest && !q.isLive,
+  );
+  return (line) => {
+    const [a, b] = line.sides.map((s) =>
+      sharp.find(
+        (q) => q.market === line.market && q.selection === s.selection && q.point === s.point,
+      ),
+    );
+    if (!a || !b) return null;
+    const implied = [a, b].map((q) => americanToImpliedProbability(q.americanPrice));
+    if (implied[0]! + implied[1]! <= 1) return null; // no margin to remove: not a usable pair
+    const [one, two] = devig(implied, "shin");
+    const ages = [a, b].map((q) =>
+      q.bookmakerUpdatedAt ? minutes(q.bookmakerUpdatedAt, newest) : Infinity,
+    );
+    return { fair: [one!, two!], ageMinutes: Math.max(...ages) };
+  };
+}
+
 /** The best-valued chosen book on every side Pinnacle prices, best value first. */
 export function findValue(
   quotes: readonly NormalizedQuote[],
@@ -49,10 +77,7 @@ export function findValue(
   kickoff: string,
 ): ValueRow[] {
   const newest = quotes.reduce((max, q) => (q.observedAt > max ? q.observedAt : max), "");
-  const sharp = quotes.filter(
-    (q) => q.bookmakerKey === "pinnacle" && q.observedAt === newest && !q.isLive,
-  );
-  if (sharp.length === 0) return [];
+  const fairOf = pinnacleFair(quotes);
   const lead = minutes(newest, kickoff);
   const windowReason =
     lead > MAX_LEAD_MINUTES
@@ -63,19 +88,9 @@ export function findValue(
 
   const rows: ValueRow[] = [];
   for (const line of shopLines(quotes, bookIds)) {
-    const pair = line.sides.map((s) =>
-      sharp.find(
-        (q) => q.market === line.market && q.selection === s.selection && q.point === s.point,
-      ),
-    );
-    const [a, b] = pair;
-    if (!a || !b) continue;
-    const implied = [a, b].map((q) => americanToImpliedProbability(q.americanPrice));
-    if (implied[0]! + implied[1]! <= 1) continue; // no margin to remove: not a usable pair
-    const fair = devig(implied, "shin");
-    const sharpAge = [a, b].map((q) =>
-      q.bookmakerUpdatedAt ? minutes(q.bookmakerUpdatedAt, newest) : Infinity,
-    );
+    const pinnacle = fairOf(line);
+    if (!pinnacle) continue;
+    const { fair, ageMinutes } = pinnacle;
 
     line.sides.forEach((side, i) => {
       const offer = side.offers[0]; // best after fees, and every offer here shares one fair price
@@ -85,7 +100,7 @@ export function findValue(
         windowReason ??
         (Math.abs(offer.americanPrice) > MAX_ODDS
           ? "odds outside −200 to +200"
-          : Math.max(...sharpAge) > SHARP_STALE_MINUTES
+          : ageMinutes > SHARP_STALE_MINUTES
             ? "Pinnacle's price is over an hour older than the snapshot"
             : !offer.bookUpdatedAt || minutes(offer.bookUpdatedAt, newest) > BOOK_STALE_MINUTES
               ? "the book hasn't updated this price in a day"

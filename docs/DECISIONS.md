@@ -3353,3 +3353,14 @@ The conversion to another line tracks results near even odds and overshoots on l
 - **The final test is weaker than planned.** Without hourly looks it should have about 4,000 bets (2024 had 2,078), so it needs about +2.8% to pass. It would pass about 30% of the time if
   the true edge is 2%, 56% at 3% and 80% at 4%. A miss will be reported as "not proven", and the rule can then be paper-traded in 2027.
 - No more hourly history is bought.
+
+## ADR-142 — The bonus calculator becomes a boost and bonus finder (MS-133, first part) (2026-12-22)
+
+**Context.** Boosts and offers are the one value that doesn't depend on beating the market. The calculator only hedged them, and couldn't value a boosted price on a named bet.
+
+**Decision.** `/portfolio/bonuses` (owner only, ADR-108) now shows each offer two ways: hedged, for the same profit either way; and not hedged, ranked by average profit at Pinnacle's
+no-vig price for the same exact line. The second is labeled an estimate and always shows what is won and lost.
+
+- Pinnacle's price must be in the newest snapshot and under an hour old, the value finder's rule; both use the same function, `pinnacleFair`.
+- **Boosted prices** on one named bet, props included, are typed in. The chance comes from the bet's two normal prices, never from the boosted one.
+- A minimum-odds field leaves out prices an offer doesn't allow. Parlays aren't valued: their legs' chances aren't independent.
