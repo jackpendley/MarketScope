@@ -123,7 +123,8 @@ def main() -> None:
          f"The value term's weight is {w[AVAIL_V4]:+.3f} (HC1 SE {se_of[AVAIL_V4]:.3f}) points of margin per point of "
          f"(p − a) × value; MS-114's C5b slope was −0.38. The term is 0 before {VALUE_FROM}.", "",
          "| Feature | ratings-v3 (2016–22) | ratings-v4 (2016–22) | HC1 t |", "|---|---|---|---|",
-         *[f"| {c} | {w3['w'].get(c, float('nan')):+.3f} | {w[c]:+.3f} | {w[c] / se_of[c]:+.1f} |" for c in COLS_V4],
+         *[f"| {c} | {w3['w'][c]:+.3f} | {w[c]:+.3f} | {w[c] / se_of[c]:+.1f} |" if c in w3["w"] else
+           f"| {c} | – | {w[c]:+.3f} | {w[c] / se_of[c]:+.1f} |" for c in COLS_V4],
          f"| home | {w3['c']:+.3f} | {layer.c:+.3f} | {layer.c / se_of['home']:+.1f} |", "",
          f"In-sample margin MAE {params['model']['meta']['selection']['in_sample_mae']:.3f}. Margin scale "
          f"{params['model']['margin_dist']['scale']:.3f}; season-simulation game scale {sim['game_scale']:.3f}.", "",
