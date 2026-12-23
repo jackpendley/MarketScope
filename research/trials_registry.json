@@ -1158,6 +1158,13 @@
       "candidates": 1,
       "kept": 1,
       "what": "Player value 2.0 (components, sample-size shrinkage, role and market priors, current role): team reconstruction out of sample no worse than MS-067b (Δ MSE −0.0011, interval crosses 0) and the All-Pro panel no worse (+0.019); the site switches"
+    },
+    {
+      "milestone": "MS-113",
+      "adr": "ADR-130",
+      "candidates": 1,
+      "kept": 0,
+      "what": "Player value 3.0 (directional run blocking, Big Data Bowl charted protection, line units, TE route split, special teams): team reconstruction Δ MSE +0.00002 against MS-106 (a tie, rule ≤ 0) fails; the panel ties (passes); OL stability 0.28 vs 0.33 and held-out charted protection 0.13 vs 0.28 fail; the site keeps MS-106"
     }
   ]
 }

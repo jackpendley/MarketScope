@@ -65,7 +65,7 @@ def test_summary_counts():
     assert s["confirmed"] == ["S1", "S2", "S3", "S2b", "E2", "D3-0.5", "D3-1.0", "D3-1.5"]
     assert set(s["not_confirmed"]) == {"MS-057", "C2", "A1", "E2-5"}
     assert s["expected_by_chance"] == pytest.approx(82 * 0.025, abs=0.06)
-    assert s["model_gates"] == {"studies": 15, "candidates": 41, "kept": 12}
+    assert s["model_gates"] == {"studies": 16, "candidates": 42, "kept": 12}
 
 
 def test_best_of_null_matches_known_quantiles():

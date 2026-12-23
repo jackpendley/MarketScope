@@ -264,3 +264,20 @@ Kaggle withdrew the 2024 and 2025 Big Data Bowl editions' data, so the 2022 char
 ### 8.5 Amendment B: tight-end routes over on-field dropbacks (2026-12-22)
 
 The 2027 edition has a row for a tight end only when he ran a route, so counting his rows gave every tight end a route rate of 1.0. The first run stopped there, before any value was fitted. `ratings/design_ms113b.py` divides his route rows by his dropbacks on the field from the lineups. On cohort tight ends that ratio runs from 0.55 to 0.97.
+
+### 8.6 Result (ADR-130)
+
+MS-113 fails, and the site keeps MS-106.
+
+| Rule                                | MS-113   | MS-106 | Verdict       |
+| ----------------------------------- | -------- | ------ | ------------- |
+| Team reconstruction, Δ MSE          | +0.00002 | –      | fails (a tie) |
+| All-Pro + Pro Bowl panel            | 0.814    | 0.814  | passes        |
+| Linemen's year-to-year stability    | 0.28     | 0.33   | fails         |
+| Tracking held-out charted pressures | 0.13     | 0.28   | fails         |
+
+- **Linemen genuinely differ in pass protection.** Their charted pressure rates have a split-half reliability of 0.65.
+- **Play data can't tell which lineman the difference belongs to.** Giving linemen more room made their values noisier, not more accurate.
+- **The exact limitation is identification.** It isn't how much the model shrinks linemen.
+
+Report: `apps/football/reports/ms113-player-value.md`.

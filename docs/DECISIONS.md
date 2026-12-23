@@ -3031,6 +3031,67 @@ Their rules allow non-commercial and academic use. Jack was offered validation o
   - the protection share comes from 2021 alone.
 - **Jack's action.** Accept the 2023 and 2027 competition rules on Kaggle. The downloads are scripted.
 
+## ADR-130 — Player value 3.0 fails team reconstruction and both line rules; the site keeps MS-106 (MS-113) (2026-12-22)
+
+**Context.** After MS-106 (ADR-127), Jack asked what exactly limits individual linemen and blocking tight ends, how to get past it, and what the model's other limits are. MS-113 was pre-registered in `ratings/design_ms113.py` (24343a3) before any value was computed. Two amendments followed, each fixed before the data it changes was used:
+
+- **Amendment A** (`design_ms113a.py`, a018f03): Kaggle withdrew the 2022 Big Data Bowl data, so the 2027 edition replaces it. That edition has NGS charting of the 2023–25 rookie classes, every snap. The charted coverage prior was dropped.
+- **Amendment B** (`design_ms113b.py`, 52211de): the 2027 edition has a tight-end row only when he ran a route. The first run gave every tight end a route rate of 1.0 and was stopped before any value was fitted. The rate is now his routes over his on-field dropbacks.
+
+- **Code:** e859e0e.
+- **Report:** `apps/football/reports/ms113-player-value.md`, rerun from a clean tree with every MS-113 cache cleared, and identical to the first complete run.
+
+**Method (beyond MS-106).**
+
+- **Directional run blocking:** each designed run is charged to the linemen and tight ends it was aimed at. Slots come from depth charts, and the responsibility matrix was fixed in the design.
+- **Charted pass protection:**
+  - split-half reliability of pressures allowed sets the individual linemen's penalty (empirical Bayes);
+  - a ridge from public features (penalties, the line's pressure rate with and without him, draft, contract, age, slot) gives each lineman a prior mean.
+- **Line units** are kept and allocated to linemen by snaps.
+- **Tight ends:** a route-rate model splits their value into receiving and blocking.
+- **New special-teams component:** kickers, punters and returners.
+- **Other limits:** κ chosen against the rest of the season, calibrated forecasts, value intervals, and a garbage-time variant.
+
+**Results.**
+
+| Rule                                                  | MS-113                                        | MS-106 | Verdict                 |
+| ----------------------------------------------------- | --------------------------------------------- | ------ | ----------------------- |
+| R1 team reconstruction, Δ pooled MSE 2020–26          | +0.00002 (season blocks −0.00011 to +0.00018) | –      | fails (a tie, rule ≤ 0) |
+| R4 All-Pro + Pro Bowl percentile (884 player-seasons) | 0.814                                         | 0.814  | passes (Δ +0.000)       |
+| O1 OL year-to-year r                                  | 0.28                                          | 0.33   | fails                   |
+| O2 OL vs held-out charted pressures, Spearman (293)   | +0.13                                         | +0.28  | fails                   |
+
+- **R1 by season:** better in 2020–22 and 2025, worse in 2023, 2024 and 2026.
+- **R4 by group:** OL up (0.763 against 0.753); TE and RB down.
+- **Linemen do differ, and the charted labels show it.** Split-half reliability of pressures allowed is 0.65 over 293 lineman-seasons. That implies an individual penalty of 367, against cross-validation's 30,000.
+- **The play data can't place that spread on the right linemen.** With the lighter penalty, linemen's values became less stable from year to year and tracked charted pressures worse. MS-106's heavy penalty leaves the work to the box-score and market prior, which already tracks charted protection at 0.28.
+- **The limit, restated:** it is identification, not prior variance. A lineman's on-field data is too collinear with his line's to say which lineman the pressures belong to.
+- **Run direction carries signal.** Cross-validation gave the directional columns light penalties (OL 100, TE 30, against 30,000 for presence). But it didn't improve team reconstruction.
+- **Tight-end route model:** leave-one-out r 0.53 on 45 rookie TE-seasons.
+- **Line share:** 70% of charted pressures are charged to linemen.
+- **κ** chose the grid floor (0.25) in every season 2020–26 even against the rest of the season. MS-106's floor choice is therefore not an artifact of the circular target.
+- **Garbage-time weights** gave R1 Δ +0.00001, so they were not adopted.
+
+**Decision.**
+
+- **The site keeps MS-106.** MS-113 is a published result.
+- **Line changes don't ship:** directional blocking, charted protection and allocation.
+- **Team line units are not published.** The design allowed them as descriptive, but in MS-113 they are mostly the sum of linemen's individual values from the model that failed O1 and O2.
+- **MS-114 and ratings-v4 use MS-106's values.** `value_history.published()` already falls back to MS-106 when R1 or R4 fails.
+- **Big Data Bowl data stays local and unused by the site.** `data_licenses.NONCOMMERCIAL_DERIVED` lists the four MS-113 features derived from it: the charted prior, the penalty, the route rate and the protection share.
+
+**Deviations.**
+
+- **Amendments A and B** (above).
+- **A player who both kicked and punted** is ranked in his main role (more attempts) only. Without that, the 2026 view had duplicate players.
+- **Field goals** are scored as points over MS-066's make-by-distance expectation. The design said "EPA minus expected EPA"; this is the same idea on a scale already validated.
+
+**Consequences.**
+
+- With free and Kaggle data, individual lineman value stays the weakest part of player value. The site's caveat stands.
+- A charted per-snap source covering every lineman every season (PFF or SIS, both paid) is the only remaining route. It stays closed unless Jack decides otherwise.
+- The rookie-only 2027 charting (156 lineman-seasons) is too narrow to replace it.
+
 ## ADR-133 — Paid price history, kept locally, with a hard credit cap (MS-115) (2026-12-22)
 
 **Context.** No system in the factory beat luck. The audit (`research/reports/limits-audit.md`) names two main causes: one season of price history, and prices looked at too rarely. Free feeds don't reach before 2026.
