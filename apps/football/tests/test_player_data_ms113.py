@@ -59,5 +59,24 @@ def test_bdb_missing_file_and_columns(cache, monkeypatch):
         player_data.bdb_2022_player_play()
 
 
+def test_bdb_2027_keeps_regular_season_and_maps_ids(cache, monkeypatch):
+    from marketscope_football.ratings.design_ms113a import BDB_2027_COLUMNS
+
+    folder = cache / "bdb" / "2027"
+    folder.mkdir(parents=True)
+    pd.DataFrame({"game_id": [2023091000, 2024011300], "season": [2023, 2023], "season_type": ["REG", "POST"],
+                  "week": [1, 19], "home_team_abbr": ["KC", "KC"], "visitor_team_abbr": ["OAK", "MIA"]}) \
+        .to_csv(folder / "games.csv", index=False)
+    rows = {c: [None, None] for c in BDB_2027_COLUMNS}
+    rows.update(game_id=[2023091000, 2024011300], play_id=[5, 6], nfl_id=[11, 11], pressure_allowed=[True, False])
+    pd.DataFrame(rows).to_csv(folder / "player_play.csv", index=False)
+    monkeypatch.setattr(player_data, "BDB_DIR", cache / "bdb")
+    monkeypatch.setattr(player_data.nfl, "load_players", lambda: pl.DataFrame({"nfl_id": ["11"], "gsis_id": ["00-1"]}))
+    d = player_data.bdb_2027_player_play()
+    assert len(d) == 1  # the playoff game is dropped
+    assert d.loc[0, "game_id"] == "2023_01_LV_KC" and d.loc[0, "season"] == 2023 and d.loc[0, "player"] == "00-1"
+    assert "nfl_id" not in d
+
+
 def test_bdb_download_lives_in_a_gitignored_local_folder():
     assert player_data.BDB_DIR.parts[-3:] == ("fixtures", "bdb", "local")

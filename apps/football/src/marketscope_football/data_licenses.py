@@ -7,11 +7,11 @@
 - share-alike: FTN charting and FTN-sourced participation (CC-BY-SA 4.0). Since ADR-088 they may feed models
   and the site, attributed "FTN Data via nflverse"; values derived from them are published under CC-BY-SA;
   raw tables are never republished.
-- noncommercial: NFL Big Data Bowl data (Kaggle; competition rules allow non-commercial and academic use; 2024's
-  data is CC BY-NC 4.0). Since ADR-129 (Jack, 2026-12-22) it may feed models and values shown on the site while
-  the site stays non-commercial, attributed "NFL Big Data Bowl (NGS tracking, PFF charting) via Kaggle". Raw files
-  stay in Jack's local download and are never committed or republished. Every feature derived from it is listed
-  in NONCOMMERCIAL_DERIVED, so it can be removed if the site ever earns money.
+- noncommercial: NFL Big Data Bowl data (Kaggle; competition rules allow non-commercial and academic use; the
+  2024 and 2027 data is CC BY-NC 4.0). Since ADR-129 (Jack, 2026-12-22) it may feed models and values shown on the
+  site while the site stays non-commercial, attributed "NFL Big Data Bowl (NGS tracking, PFF charting) via Kaggle".
+  Raw files stay in Jack's local download and are never committed or republished. Every feature derived from it is
+  listed in NONCOMMERCIAL_DERIVED, so it can be removed if the site ever earns money.
 - research-only: never in the product or the database: hand-copied article tables (ESPN win rates).
 
 A test checks that every player_data loader is registered and that no product module calls a
@@ -51,7 +51,8 @@ LOADERS = {
     "pbp_direction": CC_BY,
     "special_teams": CC_BY,
     "bdb_2021_blocking": NONCOMMERCIAL,
-    "bdb_2022_player_play": NONCOMMERCIAL,
+    "bdb_2022_player_play": NONCOMMERCIAL,  # withdrawn from Kaggle; unused since MS-113 Amendment A
+    "bdb_2027_player_play": NONCOMMERCIAL,
 }
 
 # Features and values derived from NONCOMMERCIAL loaders (filled by MS-113's code; each name is a feature column).

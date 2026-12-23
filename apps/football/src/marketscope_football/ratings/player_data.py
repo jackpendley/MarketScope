@@ -390,3 +390,26 @@ def bdb_2022_player_play() -> pd.DataFrame:
     return _bdb_frame("2025", 2022, "player_play.csv", BDB_2022_COLUMNS,
                       {"nflId": "player", "blockedPlayerNFLId1": "blocked_1", "blockedPlayerNFLId2": "blocked_2",
                        "blockedPlayerNFLId3": "blocked_3", "pff_primaryDefensiveCoverageMatchupNflId": "matchup"})
+
+
+def bdb_2027_player_play() -> pd.DataFrame:
+    """BDB 2027 edition (MS-113 Amendment A; the 2023-25 rookie cohort, every snap, regular season): NGS per
+    player-play with game_id (nflverse), season, play_id and player (gsis): alignment, route run, pressure and sack
+    allowed, pass rushers met."""
+    from .design_ms113a import BDB_2027_COLUMNS
+
+    g = pd.read_csv(_bdb_file("2027", "games.csv"))
+    g = g[g["season_type"] == "REG"]
+    keys = zip(g["season"], g["week"], g["visitor_team_abbr"], g["home_team_abbr"])
+    games = pd.DataFrame({"bdb_game": g["game_id"], "season": g["season"],
+                          "game_id": [f"{int(s)}_{int(w):02d}_{_fr(a)}_{_fr(h)}" for s, w, a, h in keys]})
+    d = pd.read_csv(_bdb_file("2027", "player_play.csv"), low_memory=False)
+    missing = [c for c in BDB_2027_COLUMNS if c not in d.columns]
+    if missing:
+        raise ValueError(f"BDB 2027 player_play.csv lacks {missing}: check the edition's data dictionary")
+    players = nfl.load_players().select("nfl_id", "gsis_id").drop_nulls().to_pandas()
+    gsis = players.assign(nfl_id=pd.to_numeric(players["nfl_id"], errors="coerce")).dropna() \
+        .drop_duplicates("nfl_id").set_index("nfl_id")["gsis_id"]
+    d = d[list(BDB_2027_COLUMNS)].rename(columns={"game_id": "bdb_game"}).merge(games, on="bdb_game", how="inner")
+    d["player"] = pd.to_numeric(d["nfl_id"], errors="coerce").map(gsis)
+    return d.drop(columns=["bdb_game", "nfl_id"])

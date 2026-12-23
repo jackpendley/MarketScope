@@ -1,4 +1,4 @@
-"""MS-113 runner (design_ms113.py): player value 3.0, its validation and report.
+"""MS-113 runner (design_ms113.py, Amendment A in design_ms113a.py): player value 3.0, its validation and report.
 
     cd apps/football && PYTHONPATH=src .venv/bin/python -m marketscope_football.ratings.ms113 [--stage S]
 
@@ -25,6 +25,7 @@ from . import ms106_fit as f6
 from . import ms113_charted as ch
 from . import ms113_fit as f13
 from . import ms113_line as ln
+from .design_ms113a import O2_SEASONS, SOURCES
 from .design_ms106 import (CV_WINDOW, HALF_LIFE_SEASONS, HALF_LIVES, KAPPA_WEEK, KAPPAS, MIN_RANK_PLAYS, MODELS,
                            POINTS_PER_WIN, RELIABILITY_SEASONS, REGULARS, ROOKIE_PLAYS, SEED, SPM_FIT_FROM,
                            TEST_SEASONS, WINDOW)
@@ -149,7 +150,7 @@ def lineup_values(fitv: pd.DataFrame, plays_n: pd.Series, pos: dict, pen_pp: pd.
     return out
 
 
-# ---------- F, H, J6 charted inputs ----------
+# ---------- F, H charted inputs ----------
 
 def penalty_counts(seasons: list[int]) -> pd.DataFrame:
     """Per (player, season): offensive holding and false-start counts (accepted penalties)."""
@@ -378,8 +379,7 @@ def main() -> None:  # noqa: C901 (one pre-registered pipeline, kept in order)
     from ..eval.run_benchmarks import prepare
     from ..pbp import load_season
     from .ms067b import player_game_plays
-    from .player_data import (bdb_2021_blocking, bdb_2022_player_play, depth_slots, pbp_direction,
-                              snap_counts)
+    from .player_data import bdb_2021_blocking, bdb_2027_player_play, depth_slots, pbp_direction, snap_counts
     from .player_value import controls, player_positions
     from .qb import player_names
 
@@ -427,9 +427,11 @@ def main() -> None:  # noqa: C901 (one pre-registered pipeline, kept in order)
     if stage == "penalties":
         return
 
-    # ---------- F charted protection, H routes, J6 coverage ----------
-    b21, b22 = bdb_2021_blocking(), bdb_2022_player_play()
-    rates = ch.split_rates(ch.blocking_labels(b21, b22, pos))
+    # ---------- F charted protection, H routes (Amendment A: 2021 PFF, 2023-25 NGS rookies; J6 dropped) ----------
+    b21, b27 = bdb_2021_blocking(), bdb_2027_player_play()
+    dropbacks = d[d["kind"] == "db"][["game_id", "play_id"]]
+    rates = ch.split_rates(ch.blocking_labels(b21, b27, dropbacks, pos))
+    print("charted player-seasons:", rates.groupby(["edition", "group"]).size().to_dict(), flush=True)
     rows = f6.model_rows(d[d["season"].isin(CV_WINDOW)], "PR").reset_index(drop=True)
     dz = f13.design(rows, "PR", pos)
     y = m6.target_of("PR", rows)
@@ -461,29 +463,27 @@ def main() -> None:  # noqa: C901 (one pre-registered pipeline, kept in order)
     cf = charted_features(ss, role, penalty_counts(seasons), unit, tackle)
     heavy = _cache("heavy_share", lambda: heavy_share(LINEUP_SEASONS, pos))
     tf = te_route_features(ss, feat, role, heavy, players["weight"])
-    dropbacks = d[d["kind"] == "db"][["game_id", "play_id", "target", "epa"]]
-    rl_te = ch.route_labels(b22, dropbacks, pos)
+    rl_te = ch.route_labels(b27, dropbacks, pos)
     rl_te = rl_te[rl_te["snaps"] >= MIN_TE_PASS_SNAPS]
     te_y = rl_te["routes"] / rl_te["snaps"]
-    Xte = tf.reindex(pd.MultiIndex.from_arrays([rl_te.index, np.full(len(rl_te), 2022)]))
-    Xte.index = rl_te.index
+    Xte = tf.reindex(rl_te.index)
     route_model = ch.ridge(Xte, te_y, rl_te["snaps"])
     route_loo = ch.loo_corr(Xte, te_y, rl_te["snaps"])
     te_rows = tf[ss["group"].reindex(tf.index) == "TE"]
     r_hat = ch.route_rate(route_model, te_rows)
 
-    def charted_models(r: pd.DataFrame, with_edition: bool) -> dict:
+    def charted_models(r: pd.DataFrame, with_source: bool) -> dict:
         idx = pd.MultiIndex.from_arrays([r["player"], r["edition"]])
         X = cf.reindex(idx).reset_index(drop=True)
-        if with_edition:
-            X["edition_2022"] = (r["edition"].to_numpy() == 2022).astype(float)
+        if with_source:
+            X["source_ngs"] = r["edition"].isin(SOURCES["ngs"]).to_numpy().astype(float)
         X.index = r.index
         return ch.ridge(X, r["shrunk"], r["n"])
 
     def apply(model: dict, group_rows: pd.Index, mean_rate: float, route=None) -> pd.Series:
         X = cf.reindex(group_rows)
-        if "edition_2022" in model["cols"]:
-            X = X.assign(edition_2022=0.5)
+        if "source_ngs" in model["cols"]:
+            X = X.assign(source_ngs=0.5)
         return charted_deltas(model, X, mean_rate, route)
 
     ol_r = rates[(rates["group"] == "OL") & (rates["n"] >= MIN_BLOCK_SNAPS)]
@@ -495,25 +495,15 @@ def main() -> None:  # noqa: C901 (one pre-registered pipeline, kept in order)
     charted = merge_charted(by_season(apply(charted_models(ol_r, True), ol_rows, mean_ol)),
                             by_season(apply(charted_models(bk_r, True), te_idx, mean_bk, r_hat)) if len(bk_r) else {},
                             by_season(apply(charted_models(bk_r, True), rb_idx, mean_bk)) if len(bk_r) else {})
-    # F4: each edition's season from the other edition's model.
+    # F4 (Amendment A4): each source's seasons from a model fitted on the other source alone.
     charted_x = {}
-    for e in (2021, 2022):
-        m_other = charted_models(ol_r[ol_r["edition"] != e], False)
-        rows_e = ol_rows[ol_rows.get_level_values(1) == e]
-        charted_x[e] = by_season(apply(m_other, rows_e, mean_ol)).get(e, {})
-    cov = ch.coverage_labels(b22, dropbacks).assign(edition=2022)
-    cov["group"] = cov["player"].map(pos)
-    cov_r = ch.split_rates(cov[cov["group"].isin(["LB", "DB"])])
-    cov_rel = f13.eb_penalty(cov_r[["a", "b", "n"]].dropna(), 1.0)[0] if len(cov_r) > 10 else 0.0
-    if cov_rel > 0:
-        shr = ch.shrink(cov_r["rate"], cov_r["n"], cov_rel)
-        cc = pd.Series(shr.to_numpy(), index=pd.MultiIndex.from_arrays([cov_r["player"], cov_r["edition"]]))
-        feat["charted_coverage"] = cc.reindex(feat.index)
-        feat["has_charted_coverage"] = feat["charted_coverage"].notna().astype(float)
-        for g in ("LB", "DB"):
-            kept[g] = kept[g] + ["charted_coverage", "has_charted_coverage"]
-    print(f"route model LOO r {route_loo:.3f}; coverage reliability {cov_rel:.3f}", flush=True)
-    share_pr = ch.ol_pressure_share(b21, b22, pos)
+    for src, src_seasons in SOURCES.items():
+        m_other = charted_models(ol_r[~ol_r["edition"].isin(src_seasons)], False)
+        for e in src_seasons:
+            rows_e = ol_rows[ol_rows.get_level_values(1) == e]
+            charted_x[e] = by_season(apply(m_other, rows_e, mean_ol)).get(e, {})
+    print(f"route model LOO r {route_loo:.3f} on {len(rl_te)} TE-seasons", flush=True)
+    share_pr = ch.ol_pressure_share(b21, pos)
     wsum = {"OL": 0.0, "all": 0.0}
     for w in d.loc[runs_with_dir, "dir"]:
         for p, x in w.items():
@@ -594,7 +584,7 @@ def main() -> None:  # noqa: C901 (one pre-registered pipeline, kept in order)
         with open(CACHE106 / "spm.pkl", "rb") as fh:
             spm6 = pickle.load(fh)
         out = {}
-        for e in (2021, 2022):
+        for e in O2_SEASONS:
             ds = d[d["season"] == e]
             _, f = season_fit(e, ds, merge_charted(charted, {e: charted_x[e]}).get(e))
             f6v = m6.fit_set(d0[d0["season"] == e], pos, pens6, m6.prior_dict(spm6[e], feat, role, kept, e))
@@ -735,10 +725,6 @@ def main() -> None:  # noqa: C901 (one pre-registered pipeline, kept in order)
     cum = pgc.groupby(["player", "season"])[num].cumsum() - pgc[num]
     cum["group"] = pgc["group"]
     cum_feat = md.shrunk_features(cum, rel)
-    if "charted_coverage" in feat:
-        cc_rows = feat["charted_coverage"].reindex(pd.MultiIndex.from_arrays([pgc["player"], pgc["season"]]))
-        cum_feat["charted_coverage"] = cc_rows.to_numpy()
-        cum_feat["has_charted_coverage"] = cc_rows.notna().astype(float).to_numpy()
     role_rows = role.reindex(pd.MultiIndex.from_arrays([pgc["player"], pgc["season"]]))
     role_rows.index = pgc.index
     cur = pd.Series(np.nan, index=pgc.index)
@@ -895,14 +881,14 @@ def main() -> None:  # noqa: C901 (one pre-registered pipeline, kept in order)
     o2 = {}
     for col in ("ms113", "ms106"):
         a, b = [], []
-        for e in (2021, 2022):
+        for e in O2_SEASONS:
             x = xfit[e][col]
             lab_e = lab.xs(e, level="edition")
             j = pd.concat([x.rename("v"), (-lab_e).rename("lab")], axis=1).dropna()
             a.append(j["v"])
             b.append(j["lab"])
         o2[col] = spearman(pd.concat(a, ignore_index=True), pd.concat(b, ignore_index=True))
-    o2_n = sum(len(pd.concat([xfit[e]["ms106"], lab.xs(e, level="edition")], axis=1).dropna()) for e in (2021, 2022))
+    o2_n = sum(len(pd.concat([xfit[e]["ms106"], lab.xs(e, level="edition")], axis=1).dropna()) for e in O2_SEASONS)
     rules = {"R1": r1_delta <= 0, "R4": r4_delta >= 0, "O1": o1_new >= o1_old, "O2": o2["ms113"] > o2["ms106"]}
     line_ship = rules["O1"] and rules["O2"]
     print("rules:", rules, flush=True)
@@ -1003,7 +989,7 @@ def main() -> None:  # noqa: C901 (one pre-registered pipeline, kept in order)
     run = {"code": code, "kappa": {str(k): v for k, v in kappa.items()}, "half_life": half_life,
            "replacement_season": rep_season, "replacement_forecast": rep_fore, "replacement_kp": rep_kp,
            "penalties": {m: pens[m]["lambdas"] for m in MODELS}, "eb": eb, "share_pr": share_pr,
-           "share_ru": share_ru, "route_loo": route_loo, "coverage_reliability": cov_rel, "calibration": calib,
+           "share_ru": share_ru, "route_loo": route_loo, "route_n": len(rl_te), "calibration": calib,
            "r1": [r1_delta, *r1_ci], "r4": [r4_delta, *r4_ci], "o1": [o1_new, o1_old, o1_alloc],
            "o2": [o2["ms113"], o2["ms106"], o2_n], "rules": rules, "line_ship": line_ship, "j5": [j5[0], *j5[1]],
            "st_k": stv.attrs["k"]}
@@ -1080,7 +1066,7 @@ def write_report(*, run, pens, pens_cv, r1, coefs, r3, pair, now, final, lines, 
            f"- **O1, OL stability (rule ≥ MS-106):** year-to-year r {run['o1'][0]:.2f} (individual values) vs "
            f"{run['o1'][1]:.2f}; with the line share {run['o1'][2]:.2f}. {'Passes' if rules['O1'] else 'Fails'}.",
            f"- **O2, held-out charted protection (rule > MS-106):** Spearman {run['o2'][0]:+.3f} vs {run['o2'][1]:+.3f} "
-           f"({run['o2'][2]} lineman-seasons, 2021 and 2022, each scored by a prior fitted on the other). "
+           f"({run['o2'][2]} lineman-seasons, 2021 and 2023–25, each source's seasons scored by a prior fitted on the other source). "
            f"{'Passes' if rules['O2'] else 'Fails'}.",
            f"- **Outcome:** " + ("the site switches to MS-113" if switch else "the site keeps MS-106; MS-113 is a "
                                  "published result") +
@@ -1136,7 +1122,8 @@ def write_report(*, run, pens, pens_cv, r1, coefs, r3, pair, now, final, lines, 
                                 "run unit": show["ru_points"].map(lambda x: f"{x:+.1f}"),
                                 "individual linemen": show["individual"].map(lambda x: f"{x:+.1f}")})), ""]
     out += ["## H, I, J\n",
-            f"- **H2, TE route rate:** leave-one-out r {run['route_loo']:.3f} on BDB 2022 tight ends.",
+            f"- **H2, TE route rate:** leave-one-out r {run['route_loo']:.3f} on {run['route_n']} rookie TE-seasons "
+            "(BDB 2027 edition, 2023–25).",
             "- **I, special teams:** half-reliability attempts k = " + ", ".join(
                 f"{k} {v:.0f}" for k, v in run["st_k"].items()) + "; replacement per attempt " + ", ".join(
                 f"{k} {v:+.3f}" for k, v in run["replacement_kp"].items()) + ".",
@@ -1146,8 +1133,7 @@ def write_report(*, run, pens, pens_cv, r1, coefs, r3, pair, now, final, lines, 
             f"{run['calibration'][1]:.2f}.",
             f"- **J5, garbage-time weights:** R1 Δ {run['j5'][0]:+.5f} ({run['j5'][1]:+.5f} to {run['j5'][2]:+.5f}) "
             f"against MS-113 without them: {'adopted' if run['j5'][0] < 0 else 'not adopted'}.",
-            f"- **J6, charted coverage:** split-half reliability {run['coverage_reliability']:.2f} "
-            f"({'used' if run['coverage_reliability'] > 0 else 'not used'}).", ""]
+            "- **J6, charted coverage:** dropped by Amendment A (no remaining source names a coverage matchup).", ""]
     out += ["### J2: pressure flags by season (points = flag × cost, comparable across the seam)\n", table(j2), ""]
     if len(j7):
         out += ["### J7 (exploratory): sacks and QB hits by defenders listed at a side, 2025–26\n", table(j7), ""]
