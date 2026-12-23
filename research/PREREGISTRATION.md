@@ -2141,3 +2141,65 @@ seeing 99.3%. Nothing else about AK-1 or AK-2 changes.
 **What it means for the audit that suggested the rule.** Its prices came from the late feed, so some "good" ones were
 already gone. In the pilot week the paid feed also showed only 60% of the free feed's good quotes as good (67 quotes, 7
 distinct prices). The audit's +3.0% and +3.1% shouldn't be relied on.
+
+## Addendum AL (2026-12-22): MS-120 player props version 2, on paid 2023–24 prices
+
+Committed before any 2023–25 prop price was compared with a projection or a result.
+
+**What has been seen.** On 2026 weeks 1–9 (Addenda AE, AG): the model adds to the market (b = +0.24), and an exploratory
+blend of the two returned +7.2% per bet (−1.2% to +15.8%, 558 bets). Retail prices 2% better than the sharp books' were
+worth +2.87% at the close but returned −4.7% (−13.0% to +4.0%). Those prices came from a free feed since shown to be often
+late (Addendum AK, Amendment 1). On football results of 2022–24, without prices, expected snaps cut the projection error by
+1–2% (`reports/prop-values-exploration.md`), so the choice of that input has seen these seasons' results. Of the paid prop
+prices, only counts have been looked at: books, times, and how many props each one quotes.
+
+**Data.** The Odds API history (ADR-133): prop prices at 48, 24, 12, 6, 1.5 and 0.25 hours before kickoff. Retail books:
+DraftKings, FanDuel, BetMGM, BetRivers, Caesars, Hard Rock and theScore/ESPN Bet. The sharp book is Pinnacle. A quote
+counts if both sides are posted, it was updated within 20 minutes of the snapshot and its margin is 15% or less. A
+price counts from −200 to +200. A price worth more than 10% at the market's probability is treated as an error and left out.
+A player who took no offensive snap is a void bet and is left out. **2025 stays sealed** for MS-122.
+
+**The projection, version 2.** Addendum AG's model and inputs for receptions, receiving, rushing and passing yards, plus one
+input: expected snaps, the weighted average of the player's offensive snaps in his earlier games that season (2-game
+half-life; blank in his first).
+
+- **Settings** (trees and kernel width) are chosen from AG's grid on 2020–22, rolling, never on 2023 or 2024.
+- **Each test season** is projected by a model fitted on the seasons before it, and so is the library that turns a
+  projection into a chance.
+- **Spread and total** in the test seasons are Pinnacle's main lines 24 hours before kickoff, from the same history.
+
+**The market's probability** at 1.5 hours is Pinnacle's no-vig price (Shin) at the test line, or the average no-vig price of
+at least three retail books where Pinnacle has none. The test line is the one most retail books share (AE-2's rule).
+
+**Three primary tests** on 2023–24, Holm across them:
+
+- **AL-1, betting the blend.** The market's log odds plus a + b × (model log odds − market log odds), with a and b frozen
+  from 2026 weeks 1–9 (−0.036 and +0.238, `props_blend_ms105.json`), so nothing about the blend is fitted here. At 1.5 hours,
+  bet each side worth at least 2% at the best retail price on the test line. Outcome: actual profit per unit. **Passes** if
+  the mean's interval lies above 0.
+- **AL-2, does the model know something?** b, refitted on 2023–24 as in AG-2. **Passes** if its interval lies above 0.
+- **AL-3, prices better than Pinnacle's.** A retail price worth at least 2% at Pinnacle's no-vig price on the same line. The
+  first of the six times it happens counts, once per player, stat and side, at the best such price. Stats: AL-1's four, and
+  rushing attempts, passing attempts, completions and passing touchdowns. Outcome: actual profit per unit. **Passes** if the
+  mean's interval lies above 0.
+
+**Three outcomes, not two.** For AL-1 and AL-3, an interval that contains 0 is reported as **a failure** if it lies below
++3%, and as **inconclusive** if it reaches +3% or more. An interval below 0 is a failure.
+
+**Why actual results.** Prop closing prices may be no sharper than the price being tested. Value at Pinnacle's last price is
+reported beside, never claimed.
+
+**Statistics.** Game bootstrap, 5,000 draws, seed 2026, 95% intervals. A pass makes a rule a finalist for the sealed 2025
+test. It is not a claim and earns no stake.
+
+**Power.** About 2,900 bets are expected for AL-1 (558 came from about 105 games) and 2,000 for AL-3. With a standard
+deviation near 1.0 per bet, that finds edges near 5.5% and 6.5%. A true 2–3% edge would most likely be inconclusive.
+
+**Reported beside them, never claimed:** by season, stat, side and book; AL-1 at 0% and 4%, without expected snaps (AG's
+inputs), and at 24 hours; the projection's error with and without expected snaps; calibration; AL-3 at 1% and 3%, and by how
+long before kickoff; value at Pinnacle's last price.
+
+**Not changed.** Addenda AE, AG and AH still run once on 2026 week 10 onward, after the last game, with version 1.
+
+**What this can't see.** Prop limits, whether a price could be bet, news after the final injury report, and players on
+injured reserve, who don't appear on that report.
