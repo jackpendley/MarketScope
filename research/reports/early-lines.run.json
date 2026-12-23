@@ -1,0 +1,49 @@
+{
+  "AM-1": {
+    "bets": 173,
+    "clusters": 173,
+    "high": 0.013064227873667275,
+    "holm": false,
+    "low": -0.017709303324878894,
+    "n": 173,
+    "p": 0.7856,
+    "value": -0.00223743407770525,
+    "verdict": "fails"
+  },
+  "AM-2": {
+    "bets": 290,
+    "clusters": 290,
+    "high": 0.024370937017328436,
+    "holm": false,
+    "low": 0.00036981957309332845,
+    "n": 290,
+    "p": 0.0464,
+    "value": 0.012583857036776981,
+    "verdict": "fails"
+  },
+  "corrections": [],
+  "generated_at": "2026-12-23T04:04:51+00:00",
+  "git_commit": "fbf72bec118ac436f6e01664ee4dcf59535c3b3d",
+  "git_dirty": false,
+  "inputs": [
+    {
+      "rows": 5947,
+      "table": "nfl_games"
+    },
+    {
+      "rows": 2816,
+      "table": "ms119_early"
+    }
+  ],
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "python": "3.11.6",
+  "study": "ms119-early-lines"
+}

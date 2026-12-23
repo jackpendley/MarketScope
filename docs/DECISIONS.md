@@ -3278,3 +3278,27 @@ So Jack's intuition holds in the data: absences move results, and an untimed mar
 - **AL-3 gets one independent retest,** as a single test with its rule unchanged: 2% at Pinnacle's price, first time seen, actual profit. The data would be seasons it hasn't seen (sealed 2025, and 2026 from the paid history). It is registered in MS-122, after MS-119 and MS-121, so that 2025 is opened once for everything.
 - **How this fits ADR-136.** A rule whose value was negative gets no retry. This one was positive and missed a correction for multiple tests. The retest stands alone: 2023–24 isn't pooled into it.
 - **No stakes and no alerts** come from any of these.
+
+## ADR-138 — Early lines and injury news on exact times: totals narrowly miss, and injury lag is real but rare (MS-119, MS-121) (2026-12-22)
+
+**Context.** Two older leads had weak timing. Lines moved toward our ratings after an opener with no exact time (Addendum AA), and 33 retail prices that lagged injury news in 2026 were worth +5.1% (Addendum I). The paid history has exact times. Addenda AM and AN fixed the rules first, and each test ran once on 2020–24.
+
+**Results** (`research/reports/early-lines.md`, `research/reports/injury-lag.md`). Value is at Pinnacle's close.
+
+| Test                                    | Value (95%)          | Actual profit (95%)    | Bets | Verdict                       |
+| --------------------------------------- | -------------------- | ---------------------- | ---- | ----------------------------- |
+| AM-1, Monday spreads                    | −0.2% (−1.8 to +1.3) | −4.2% (−18.2 to +10.0) | 173  | fails                         |
+| AM-2, Monday totals                     | +1.3% (+0.0 to +2.4) | +0.5% (−10.5 to +11.4) | 290  | fails (p 0.046, needed 0.025) |
+| AN-1, a lagging price after injury news | +2.3% (+0.3 to +4.9) | +9.5% (−28.3 to +48.2) | 31   | passes                        |
+| AN-2, betting at once on the news       | −2.2% (−2.8 to −1.5) | +1.1% (−9.1 to +11.3)  | 325  | fails                         |
+
+**What it means.**
+
+- **The early-spread lead is mostly gone.** The slope was +0.23 with untimed openers and is +0.01 to +0.06 on Monday at 12:00 UTC. This is the timing problem Jack raised in December: much of the older result was probably movement we couldn't have bet.
+- **Our totals carry some information the market lacks on Monday** (slopes +0.15 to +0.30; 1 deal in 100 of the ratings to the wrong games did as well). The size is about the book's cut, so it isn't a system by itself.
+- **AN-1 passes its registered rule,** which makes it a finalist for the sealed test and nothing more. At six bets a season, one more season can't confirm it.
+- **The injury report isn't news by the time it is filed.** The spread moves 0.03 to 0.05 points in the 6 hours after. Inactives move it 0.15 to 0.18 points within an hour, at US books and Pinnacle alike.
+
+**Checked afterward on the same data (exploratory).** The best Monday under was worth +2.3% (+1.0 to +3.6) in the games the rule chose and −2.7% (−3.4 to −2.0) in the rest, so AM-2 isn't only a tilt toward unders. Assuming last week's quarterback adds nothing to Monday estimates.
+
+**Decision.** AN-1 goes to MS-122. AM-1 and AN-2 are closed. AM-2 can return only as an input to a new registered model, never as the same rule on the same seasons. No stakes and no alerts come from any of these.
