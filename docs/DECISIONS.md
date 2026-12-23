@@ -3462,3 +3462,22 @@ no price within six hours of kickoff. It also found three live paper positions p
 
 **Decision.** `monday_totals_rule.json` is frozen and takes the game-line place in Addendum AR's order. MS-129 closes: Monday spreads had nothing of ours to combine. T3 uses market inputs, so it stays in research.
 The roof (T1) uses none and is the one candidate for the site's total. It would need its own model version and the usual 2023–24 check (domain rule 8), at the next ratings version.
+
+## ADR-148 — Our touchdown model adds nothing to Pinnacle's price (MS-139) (2026-12-23)
+
+**Context.** First touchdowns are the best lead so far (ADR-143), and they rest on Pinnacle's anytime price alone. MS-139 built a second opinion from free play-by-play, and Addendum AT asked one question before any price was read: does it know anything the price doesn't?
+
+**Result** (`research/reports/scoring-model.md`, run once, 9,106 player-games, 2023–24). Below zero would mean better.
+
+| Test          | Change in log loss from adding the model | Verdict      |
+| ------------- | ---------------------------------------- | ------------ |
+| AT-1, anytime | −0.00002 (−0.00030 to +0.00026)          | doesn't pass |
+| AT-2, first   | +0.00022 (−0.00003 to +0.00046)          | doesn't pass |
+
+- **The model is sound by itself.** On 2022–24 results, the players it gave 41% scored 43% of the time.
+- **Pinnacle is better.** The model alone is worse than the price for both markets, clear of zero. This matches the yardage models (ADR-137): predictions from public data don't beat a sharp price.
+- **One exploratory difference.** The first-touchdown rule's bets returned +52.5% (+6.6 to +101.7) where the model agreed (358 bets) and +0.3% where it didn't (1,024). One split among several, on long prices and seasons already seen,
+  and it disagrees with AT-2. It changes nothing now.
+
+**Decision.** The model isn't used, the live list keeps Pinnacle alone and MS-139 closes. The final test's first-touchdown rule is unchanged; its report adds the same split on 2025–26, never claimed.
+**The direction this confirms:** the value we find comes from comparing prices, so work goes to more books, faster checks and knowing which prices can really be bet, not to more player models.

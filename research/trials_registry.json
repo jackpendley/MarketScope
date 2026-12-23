@@ -1181,9 +1181,10 @@
       "name": "Our touchdown model adds to Pinnacle's anytime price",
       "kind": "primary",
       "phase": "single",
-      "run": false,
+      "run": true,
       "claim": false,
-      "confirmation": "none"
+      "confirmation": "none",
+      "note": "−0.00002 log loss (−0.00030 to +0.00026): adds nothing (ADR-148)."
     },
     {
       "id": "AT-2",
@@ -1192,9 +1193,10 @@
       "name": "Our touchdown model adds to the first-touchdown estimate",
       "kind": "primary",
       "phase": "single",
-      "run": false,
+      "run": true,
       "claim": false,
-      "confirmation": "none"
+      "confirmation": "none",
+      "note": "+0.00022 log loss (−0.00003 to +0.00046): adds nothing (ADR-148)."
     }
   ],
   "best_of": [
