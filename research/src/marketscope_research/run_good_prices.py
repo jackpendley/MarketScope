@@ -112,6 +112,8 @@ def show(b: evl.Boot | None) -> str:
 
 
 def row(label: str, d: pd.DataFrame) -> list:
+    if d.empty:  # for example, a reference book the history doesn't have
+        return [label, 0, 0, "–", "–", "–"]
     return [label, len(d), int(d["exact"].notna().sum()), show(interval(d, "exact")), show(interval(d, "converted")), show(interval(d, "result"))]
 
 
