@@ -1,5 +1,8 @@
 """MS-131: the live list. Synthetic prices."""
 
+import gzip
+import json
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -21,7 +24,7 @@ def test_it_lists_the_best_price_on_the_registered_books_only():
     s = lp.gaps(event(), NOW)
     assert s[["book", "side", "line"]].values.tolist() == [["draftkings", "over", 4.5]]
     assert s["gap"].iloc[0] == pytest.approx(0.05)
-    text = lp.shown(s)
+    text = lp.shown(s.assign(n=7))
     assert "+110" in text and "over 4.5 receptions" in text and "BetRivers" not in text
 
 
@@ -56,6 +59,52 @@ def test_first_touchdowns_use_the_frozen_formula():
     fair = r["scale"] * lam / every * (1 - np.exp(-every))
     s = lp.first_touchdowns(touchdown_event(1.10 / fair), NOW)
     assert s["fair"].iloc[0] == pytest.approx(fair) and s["gap"].iloc[0] == pytest.approx(0.10, abs=1e-4)
-    assert "first touchdown" in lp.shown(s)
+    assert "first touchdown" in lp.shown(s.assign(n=1))
     assert lp.first_touchdowns(touchdown_event(1.02 / fair), NOW).empty
     assert lp.first_touchdowns(touchdown_event(1.10 / fair, total=False), NOW).empty
+
+
+def test_the_lowest_price_still_fits_the_rule():
+    s = lp.gaps(event(), NOW)  # fair is 50%, so 2.04 is the least that is 2% better
+    assert s["lowest"].iloc[0] == pytest.approx(2.04) and lp.at_least(2.04) == "+104"
+    assert [lp.at_least(x) for x in (2.041, 1.95, 2.0, 1.999)] == ["+105", "-105", "-100", "-100"]
+    for x in np.linspace(1.4, 4, 400):
+        a = int(lp.at_least(x))
+        assert lp.decimal(a) >= x - 1e-9 and (a in (-100, 100, 101) or lp.decimal(a - 1 if a > 0 else a - 1) < x)
+    with pytest.raises(ValueError):
+        lp.decimal(50)
+
+
+def test_it_says_what_moved_when_the_gap_opened():
+    def at(dk, pin=1.9):
+        e = event(dk=dk)
+        e["bookmakers"][0]["markets"][0]["outcomes"][0]["price"] = pin
+        return lp.board(e, NOW)
+    now = lp.gaps(event(), NOW)
+    row = next(now.itertuples())
+    say = lambda *b: lp.why(row, list(b))  # noqa: E731
+    assert say() == "first look" and now["why"].tolist() == ["first look"]
+    assert say(at(2.0)) == "book moved" and say(at(2.1, 2.1)) == "Pinnacle moved" and say(at(2.0, 2.02)) == "both moved"
+    assert say(at(2.1)) == "open since our first look" and say(at(2.0), at(2.1)) == "book moved"
+    assert say(at(2.1), at(2.1).query("book != 'draftkings'")) == "new price or line"
+
+
+def test_betmgm_and_hard_rock_come_first_and_checks_are_kept(tmp_path):
+    s = pd.DataFrame({"book": ["draftkings", "betmgm", "hardrockbet"], "gap": [0.09, 0.02, 0.05]})
+    assert lp.ordered(s)["book"].tolist() == ["hardrockbet", "betmgm", "draftkings"]
+    pd.DataFrame({"n": [1, 2, 3], "book": "betmgm", "price": [2.1, 1.95, 2.0], "lowest": [2.04, 1.92, 1.95]}).to_csv(tmp_path / "list.csv", index=False)
+    lp.record(tmp_path, ["1", "+110", "250"])
+    lp.record(tmp_path, ["2", "-110", "50"])
+    assert lp.record(tmp_path, ["3", "gone"]) == "3 checked: 1 at the listed price or better, 1 still fit the rule, 1 gone. Median largest bet: $150."
+    assert lp.record(tmp_path, ["2", "-105"]).startswith("3 checked: 2 at the listed price")  # a second check replaces the first
+    with pytest.raises(ValueError, match="no price number 9"):
+        lp.record(tmp_path, ["9", "gone"])
+
+
+def test_saved_answers_are_read_back_oldest_first(tmp_path):
+    for name, dk in (("20270103T1159", 2.1), ("20270103T1155", 2.0)):
+        (tmp_path / f"e1_{name}.json.gz").write_bytes(gzip.compress(json.dumps(event(dk=dk, updated="2027-01-03T11:54:00Z")).encode()))
+    (tmp_path / "e1_20270103T1150.json.gz").write_bytes(gzip.compress(json.dumps({**event(), "bookmakers": []}).encode()))
+    (tmp_path / "e2_20270103T1150.json.gz").write_bytes(b"another game")
+    b = lp.looks(tmp_path, "e1")
+    assert len(b) == 2 and lp.gaps(event(), NOW, b)["why"].tolist() == ["book moved"]

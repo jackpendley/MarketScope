@@ -2493,3 +2493,30 @@ turn the problem around: it passes about 3 times in 10 if its 2021–24 value is
 **The cost.** Each follow-up faces a stricter limit than before. AS-1's chance of passing falls from about 3 in 10 to about 2 in 10 if its true value is +1.1%.
 
 If AR-1 doesn't pass, every follow-up is still computed and reported, and none is claimed. AR-1 and AR-2 are unchanged.
+
+## Addendum AV (2026-12-23): MS-143 three follow-up tests, apart from the final test
+
+Committed before any sealed 2025 or 2026 price was compared with a result or a later price. Jack approved separate tests on 2026-12-23. **The final test (Addenda AR, AS and AU) doesn't change,**
+and nothing here can turn its result into a pass. Code: `run_next_tests.py`.
+
+**Where they come from.** Five reviews on 2026-12-23 compared this project with OddsJam and similar tools on opened seasons only. They made about 330 comparisons of fair-price methods, 605 scans of possible factors with about 100 follow-ups, and
+several dozen cuts of the props rule. The best few of that many look better than they are, so the figures below are expected to shrink.
+
+**AV-1, bigger gaps at BetMGM and Hard Rock.** The best price at those two books that is 4% to 10% better than Pinnacle's no-vig price, with the rest as in AR-1 (12, 6, 1.5 and 0.25 hours; once per game, player, stat and side).
+**The price paid is 0.04 worse in decimal odds than the one listed** (−110 becomes −115), because AR-1's rule loses all its value at that price. Passes if mean value at Pinnacle's last price has a lower limit above zero, and mean actual profit is above zero.
+Rehearsed on 2023–24: 946 bets, value +0.6% (−0.1 to +1.2), profit +4.4% (−2.9 to +11.8). It would not have passed. If its true value is +0.6%, it passes about half the time.
+
+**AV-2, wind and totals.** Outdoor and open-roof games, not at neutral sites, from 2026-12-24 through the 2028 season, playoffs included, with a forecast issued the day before (Open-Meteo, 1-day lead, as in R3). Windy is 10 mph or more at the kickoff hour.
+The measure is actual points less the nflverse closing total, windy games less calm games of the same season, seasons weighted by their windy games. Passes if the 95% upper limit is below zero. It needs 30 windy games.
+What was seen: with observed wind, −0.20 points per mph (−0.28 to −0.11) in 2006–24; with a forecast from near kickoff, games at 10 mph or more finished about 2.8 points under in 2021–24. **Against it:** 2024 alone shows nothing (−0.3, −3.9 to +3.2, with
+the 1-day forecast), and R3 already read part of 2025–26 (−0.084 per mph, −0.377 to +0.198), which is why those games aren't used. About 40 to 50 games a season are windy, so even a true 3-point effect passes only about half the time.
+
+**AV-3, anytime touchdowns priced by Pinnacle and the US books together.** Pinnacle's chance is its raw price less 0.5805 of its margin. The US books' chance is the median raw yes price of at least two, to the power 1.1828. The estimate is halfway between them
+in log odds (`touchdown_blend.json`, frozen on 2023–24). Passes if its log loss is lower than Pinnacle's alone, with the upper limit below zero; each player-game counts once, over the looks at 24, 6, 1.5 and 0.25 hours.
+On 2023–24, held out by season: −7.9 per 10,000 (−13.5 to −2.4), but −13.1 in 2023 and only −2.0 (−9.8 to +5.7) in 2024. This is a test of accuracy, not of profit.
+
+**When.** AV-1 and AV-3 run once, together, on 2025 and 2026 through week 18, after the final test has run. Each has 97.5% intervals. AV-2 runs once, after the 2028 season, at 95%. Intervals resample games, 5,000 draws, seed 2026.
+
+**What a pass allows.** AV-1 or AV-3: the live list may use the rule or the estimate in 2027, on paper, and betting on it needs a rule registered for 2027 that then holds up. AV-1's bets overlap AR-1's, so passing both isn't two pieces of evidence. AV-2: a totals rule may be registered.
+
+**Not registered:** blending other books into Pinnacle's price for yardage and catch props (no gain, −0.3 per 10,000), skipping bets the other books disagree with (they did better, not worse), and rest, travel, referee, pace and red-zone factors (none survived a correction for the number tried).

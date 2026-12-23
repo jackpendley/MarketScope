@@ -3491,3 +3491,27 @@ The roof (T1) uses none and is the one candidate for the site's total. It would 
 **Alternatives.** Totals second in one chain at 5%: a likely miss would block the rest. Both branches at 5%: easier to pass, but it doubles the chance of a false one.
 
 **Cost.** Totals pass about 2 times in 10, not 3, if the true value is +1.1%. No sealed price had been read.
+
+## ADR-150 — What OddsJam does that we don't, and what we took from it (MS-141–143) (2026-12-23)
+
+**Context.** Jack asked for a comparison with OddsJam and for the factors we overlook or weigh wrongly. Five reviews ran on opened seasons only, and the main numbers were recalculated with separate code. No sealed price was read. Everything below is exploratory.
+
+**What the comparison found.**
+
+- **The method is the same:** take the margin out of sharp prices and flag softer books that pay more. No audited result for any of these tools' users was found. OddsJam's own site refused automated reads, so some of its details are unconfirmed.
+- **Pinnacle alone is the right fair price for yardage and catch props.** Fitted weights on other books changed log loss by −0.3 per 10,000 (−0.7 to +0.0). Bets the other books disagreed with did better, so their disagreement is no reason to skip one.
+- **The props rule is thin.** +1.0% (+0.8 to +1.3) as listed, 0.0% at a price 0.02 worse in decimal odds, −1.1% at 0.04 worse, −2.3% at the second-best book. Actual profit of +4.9% flatters it.
+- **Books differ.** By Pinnacle's last price the rule's bets at BetMGM and Hard Rock were worth +2.1% each; DraftKings +0.2%, Caesars +0.3%, FanDuel +0.7%.
+- **Why a gap opens matters.** Where Pinnacle moved and the book stood still, gaps were worth 1.0 point more (+0.4 to +1.6) than where the book moved alone.
+- **Faster checks find more prop gaps, not better ones,** and do nothing for spreads and totals.
+- **Of about 700 factor tests, only wind on totals** looked mispriced at the close, and 2024 doesn't show it.
+
+**Decisions.**
+
+1. **The live list (MS-141)** shows the lowest price that still fits the rule and what moved when the gap opened. It puts BetMGM and Hard Rock first, and `--record` keeps what Jack finds in the app. Which prices are listed doesn't change.
+   "What moved" compares looks already saved, so it costs nothing extra but needs a second run of the list.
+2. **The bet log (MS-142)** measures closing value in price, for moneylines too, and takes props.
+3. **Three separate tests are registered (MS-143, Addendum AV):** bigger gaps at BetMGM and Hard Rock at a worse price, wind the day before, and anytime touchdowns priced by both. The final test doesn't change.
+4. **No faster or wider data is bought** unless the props rule passes. If it does, looks every 15 minutes in the last three hours need about 10,000 credits a month, which fits The Odds API's $30 plan.
+
+**Alternatives.** Copying the multi-book fair price and the disagreement filter: tested, no gain. Changing the final test to the better-looking books: refused, because that choice was made after seeing 2023–24. AV-1 on its own is already weaker than the cut that suggested it (+0.6%, not +1.0%, at 0.04 worse).
