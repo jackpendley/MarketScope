@@ -1,0 +1,36 @@
+{
+  "converted": [
+    0.01057800769964306,
+    0.007593937395447728,
+    0.013495966802868724
+  ],
+  "corrections": [],
+  "errors": 1016,
+  "generated_at": "2026-12-23T03:13:01+00:00",
+  "git_commit": "b5f12b8df0c815c317054111fe5052017912c657",
+  "git_dirty": false,
+  "inputs": [
+    {
+      "rows": 5947,
+      "table": "nfl_games"
+    },
+    {
+      "rows": 2480,
+      "table": "the-odds-api history"
+    }
+  ],
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "passed": true,
+  "per_week": 38.15384615384615,
+  "positions": 2480,
+  "python": "3.11.6",
+  "study": "ms116-good-prices-build"
+}
