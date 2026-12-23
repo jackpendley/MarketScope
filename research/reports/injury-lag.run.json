@@ -1,0 +1,53 @@
+{
+  "AN-1": {
+    "bets": 31,
+    "clusters": 29,
+    "high": 0.04944865206399143,
+    "holm": true,
+    "low": 0.0026453404395051353,
+    "n": 31,
+    "p": 0.0216,
+    "value": 0.02312956117113855,
+    "verdict": "passes"
+  },
+  "AN-2": {
+    "bets": 325,
+    "clusters": 302,
+    "high": -0.015286374487680839,
+    "holm": true,
+    "low": -0.028246880527228457,
+    "n": 325,
+    "p": 0.0,
+    "value": -0.021871733807537125,
+    "verdict": "fails"
+  },
+  "corrections": [],
+  "generated_at": "2026-12-23T04:04:34+00:00",
+  "git_commit": "fbf72bec118ac436f6e01664ee4dcf59535c3b3d",
+  "git_dirty": false,
+  "inputs": [
+    {
+      "rows": 5947,
+      "table": "nfl_games"
+    },
+    {
+      "rows": 229286,
+      "table": "value_history"
+    },
+    {
+      "rows": 341,
+      "table": "events"
+    }
+  ],
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "python": "3.11.6",
+  "study": "ms121-injury-lag"
+}

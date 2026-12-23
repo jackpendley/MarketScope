@@ -602,9 +602,9 @@ Jack asked why nothing beats luck and how to fix it (2026-12-22). The audit is `
 - [x] **MS-116 Good prices** (Addendum AK, ADR-136): the first moment a US book beats Pinnacle's fair price by 1%. **Fails:** +1.06% on 2020–22, −0.43% (−0.82 to −0.05) on the 2023–24 check. The model that picks among them fails too.
 - [ ] **MS-117 Live checker and phone alerts** (ADR-134, migration 0035): built and tested on synthetic prices, and switched off. It stays off since MS-116 failed (ADR-136).
 - [ ] **MS-118 Factory version 2:** systems trigger at the first moment they are true; one combined model instead of the best of millions.
-- [ ] **MS-119 Early lines:** our ratings' disagreement, only at the best early price; the quarterback term in the total.
+- [x] **MS-119 Early lines** (Addendum AM, ADR-138): Monday spreads add nothing. Monday totals are worth +1.3% (+0.0 to +2.4), a near miss. The quarterback term doesn't help on Monday.
 - [x] **MS-120 Props version 2** (Addendum AL, ADR-137): expected snaps improve the projections, but the model adds nothing to the market. Prices 2% better than Pinnacle's returned +2.1% (+0.2 to +4.1), a near miss that goes to MS-122.
-- [ ] **MS-121 Slow books after injury news.** The player-value session measures how far an absence moves the line (MS-114); this measures how slowly each book reacts.
+- [x] **MS-121 Slow books after injury news** (Addendum AN, ADR-138): +2.3% (+0.3 to +4.9) on 31 bets in five seasons, a finalist for MS-122. Betting at once on a report loses 2.2%.
 - [ ] **MS-122 Final test on 2025, once,** then `/portfolio` shows the ideas, their status and what limits us.
 
 ## Phase 25 — MarketScope on a phone (MS-123–125, ADR-135)

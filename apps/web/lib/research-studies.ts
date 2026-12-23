@@ -1043,6 +1043,81 @@ export const MARKET_STUDIES: Study[] = [
     sample: { n: 7519, unit: "positions" },
     report: `${REPO}/research/reports/props-v2.md`,
   },
+  {
+    id: "AM-1",
+    title: "Early spreads: our ratings and the best price together",
+    question:
+      "On Monday morning, when our ratings and the best US price together say a spread is worth at least 1%, does it hold up at Pinnacle's close?",
+    window: "2021–24, 982 games with a line on Monday",
+    status: "no claim",
+    primary: {
+      label: "Value at the close (% per unit)",
+      estimate: "−0.2",
+      interval: "−1.8 to +1.3",
+    },
+    finding:
+      "No. With exact times, Monday's spread moves only 0.01 to 0.06 points toward our ratings for each point of disagreement. Earlier studies found about 0.23 using openers with no exact time, so most of that movement was probably over by Monday or came from results the opener hadn't seen.",
+    exploratory: [],
+    sample: { n: 173, unit: "positions" },
+    report: `${REPO}/research/reports/early-lines.md`,
+  },
+  {
+    id: "AM-2",
+    title: "Early totals: our ratings and the best price together",
+    question:
+      "The same question for totals: does Monday's best US price, chosen with our ratings, hold up at Pinnacle's close?",
+    window: "2021–24, 982 games with a line on Monday",
+    status: "no claim",
+    primary: {
+      label: "Value at the close (% per unit)",
+      estimate: "+1.3",
+      interval: "+0.0 to +2.4",
+    },
+    finding:
+      "Close, but not proven. Two tests were run together, and this one isn't strong enough to rule out luck across both. Totals do move toward our ratings, by 0.15 to 0.30 points per point.",
+    exploratory: [
+      "Only 1% of 200 deals of our totals to the wrong games did as well.",
+      "The value was in unders: +2.3% (+1.0% to +3.6%). The best under in the other games was worth −2.7% (−3.4% to −2.0%).",
+    ],
+    sample: { n: 290, unit: "positions" },
+    report: `${REPO}/research/reports/early-lines.md`,
+  },
+  {
+    id: "AN-1",
+    title: "Books slow to react to injury news",
+    question:
+      "In the 6 hours after a valued player is ruled out, does a US price at least 1% better than Pinnacle's hold up at the close?",
+    window: "2020–24, 341 pieces of news",
+    status: "inconclusive",
+    primary: {
+      label: "Value at the close (% per unit)",
+      estimate: "+2.3",
+      interval: "+0.3 to +4.9",
+    },
+    finding:
+      "It met its rule, but on only 31 positions in five seasons, about six a year. It goes to a final test on unseen prices, and it is too rare to matter much alone.",
+    exploratory: [],
+    sample: { n: 31, unit: "positions" },
+    report: `${REPO}/research/reports/injury-lag.md`,
+  },
+  {
+    id: "AN-2",
+    title: "Reacting at once to an injury report",
+    question:
+      "Is the best US spread against the injured team, at the first look after the news, worth taking whatever its price?",
+    window: "2020–24, 341 pieces of news",
+    status: "no claim",
+    primary: {
+      label: "Value at the close (% per unit)",
+      estimate: "−2.2",
+      interval: "−2.8 to −1.5",
+    },
+    finding:
+      "No. The report itself is old news: the spread moved only 0.03 to 0.05 points in the next 6 hours. Inactive lists move it more, about 0.15 to 0.18 points within an hour, and US books keep pace with Pinnacle.",
+    exploratory: [],
+    sample: { n: 325, unit: "positions" },
+    report: `${REPO}/research/reports/injury-lag.md`,
+  },
 ];
 
 const FOOTBALL_REPORTS = `${REPO}/apps/football/reports`;
