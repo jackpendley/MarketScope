@@ -1,4 +1,4 @@
-"""MS-143: the three follow-up tests. All games, players and prices here are synthetic."""
+"""MS-143: the two follow-up tests. All games, players and prices here are synthetic."""
 
 import numpy as np
 import pandas as pd
@@ -55,23 +55,8 @@ def test_the_blend_fit_finds_the_margin_split():
     assert 0.8 <= fit["power"] <= 1.3 and 0.0 <= fit["margin_share"] <= 1.5
 
 
-def wind(shift: float, seasons=(2026, 2027, 2028), seed: int = 1):
-    rng, out = np.random.default_rng(seed), []
-    for i, y in enumerate(seasons):
-        windy = np.arange(200) < 60
-        out.append(pd.DataFrame({"season": y, "windy": windy, "miss": rng.normal(5 * i, 13, 200) + shift * windy}))
-    return pd.concat(out, ignore_index=True)
-
-
-def test_wind_is_compared_within_a_season():
-    assert nt.below(nt.wind_gap(wind(-6.0)))
-    none = nt.wind_gap(wind(0.0))  # totals ran 0, 5 and 10 points over by season: not wind
-    assert none.low < 0 < none.high and none.n == 180
-    assert nt.wind_gap(wind(-6.0).query("season == 2026").iloc[40:]) is None
-
-
 def test_the_frozen_blend_and_the_registered_numbers():
     import json
     assert json.loads(nt.BLEND.read_text()) == {"margin_share": 0.5805, "power": 1.1828, "pinnacle_weight": 0.5, "min_books": 2}
-    assert (nt.BOOKS, nt.LEAST, nt.WORSE, nt.WINDY, nt.WIND_SEASON, nt.LEVEL, nt.WIND_LEVEL) == (("betmgm", "hardrockbet"), 0.04, 0.04, 10.0, 2028, 0.975, 0.95)
-    assert nt.MIN_BOOKS == 2 and nt.WIND_FROM == pd.Timestamp("2026-12-24T00:00Z") and td.SHARP == "pinnacle" and ft.SEALED == (2025, 2026)
+    assert (nt.BOOKS, nt.LEAST, nt.WORSE, nt.LEVEL) == (("betmgm", "hardrockbet"), 0.04, 0.04, 0.975)
+    assert nt.MIN_BOOKS == 2 and td.SHARP == "pinnacle" and ft.SEALED == (2025, 2026)

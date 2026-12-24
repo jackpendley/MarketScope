@@ -1,11 +1,10 @@
-"""MS-143: three follow-up tests, kept apart from the final test (research/PREREGISTRATION.md Addendum AV). Read-only.
+"""MS-143: two follow-up tests, kept apart from the final test (research/PREREGISTRATION.md Addendum AV). Read-only.
 
     STUDY_DATABASE_URL=... python -m marketscope_research.run_next_tests --freeze      # AV-3's three numbers, from opened 2023-24; once
     STUDY_DATABASE_URL=... python -m marketscope_research.run_next_tests --rehearse    # opened seasons, any time
     STUDY_DATABASE_URL=... python -m marketscope_research.run_next_tests --final --out reports/next-tests.md   # AV-1 and AV-3, once
-    STUDY_DATABASE_URL=... python -m marketscope_research.run_next_tests --wind --out reports/wind-totals.md   # AV-2, once, after 2028
 
-`--final` refuses to run before the final test has. Analysis of historical prices, not betting advice; reports never carry prices.
+`--final` refuses to run before the final test has. AV-2, on wind, was withdrawn: run_rain_totals answers it on history (Addendum AW). Analysis of historical prices, not betting advice; reports never carry prices.
 """
 
 from __future__ import annotations
@@ -24,7 +23,7 @@ from . import props_v2 as pv
 from . import provenance
 from . import run_final_test as ft
 from . import touchdown_prices as td
-from .data import _frame, connect
+from .data import connect
 from .evaluation import Boot
 from .run_early_totals import table
 
@@ -34,9 +33,7 @@ BOOKS = ("betmgm", "hardrockbet")
 LEAST = 0.04
 WORSE = 0.04          # the price paid is this much below the one listed, in decimal odds
 MIN_BOOKS = 2
-WINDY = 10.0          # mph, forecast the day before
-WIND_FROM, WIND_SEASON = pd.Timestamp("2026-12-24T00:00Z"), 2028
-LEVEL, WIND_LEVEL = 0.975, 0.95
+LEVEL = 0.975
 
 
 # --- AV-1: bigger gaps at BetMGM and Hard Rock, at a worse price ----------------------------------------------------------
@@ -78,29 +75,6 @@ def weighted(d: pd.DataFrame, col: str, level: float) -> Boot | None:
         return None
     s = g[ft._draws(len(g))].sum(axis=1)
     return ft._boot(g[:, 0].sum() / g[:, 1].sum(), s[:, 0] / s[:, 1], int(round(d["w"].sum())), len(g), level)
-
-
-# --- AV-2: wind the day before, and the closing total --------------------------------------------------------------------
-
-def wind_games(conn, since: pd.Timestamp, last_season: int) -> pd.DataFrame:
-    g = _frame(conn, """SELECT g.game_id, g.season, g.kickoff_utc AS kickoff, (g.home_score + g.away_score)::float AS points, g.nflverse_close_total::float8 AS total, w.wind_mph::float8 AS wind
-                        FROM nfl_games g JOIN nfl_weather_forecasts w ON w.game_id = g.game_id AND w.lead_days = 1
-                        WHERE g.home_score IS NOT NULL AND g.nflverse_close_total IS NOT NULL AND w.wind_mph IS NOT NULL
-                          AND g.roof IN ('outdoors', 'open') AND NOT g.neutral_site AND g.kickoff_utc >= %s AND g.season <= %s""", (since.to_pydatetime(), last_season))
-    return g.assign(miss=g["points"] - g["total"], windy=g["wind"] >= WINDY)
-
-
-def wind_gap(g: pd.DataFrame, level: float = WIND_LEVEL) -> Boot | None:
-    """Points against the closing total: windy games less calm games of the same season, seasons weighted by their windy games."""
-    if g["windy"].sum() < 30:
-        return None
-    parts = [(s.loc[s["windy"], "miss"].to_numpy(float), s.loc[~s["windy"], "miss"].to_numpy(float)) for _, s in g.groupby("season")]
-    parts = [(a, b) for a, b in parts if len(a) and len(b)]
-    n = sum(len(a) for a, _ in parts)
-    rng, draws = np.random.default_rng(ft.SEED), 0.0
-    for a, b in parts:
-        draws = draws + len(a) / n * (rng.choice(a, (ft.RESAMPLES, len(a))).mean(axis=1) - rng.choice(b, (ft.RESAMPLES, len(b))).mean(axis=1))
-    return ft._boot(sum(len(a) / n * (a.mean() - b.mean()) for a, b in parts), draws, n, len(g), level)
 
 
 # --- the run ----------------------------------------------------------------------------------------------------------
@@ -149,35 +123,18 @@ def once(path: Path, out: Path | None, ap: argparse.ArgumentParser) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     mode = ap.add_mutually_exclusive_group(required=True)
-    for m in ("freeze", "rehearse", "final", "wind"):
+    for m in ("freeze", "rehearse", "final"):
         mode.add_argument(f"--{m}", action="store_true")
     ap.add_argument("--out", type=Path)
     args = ap.parse_args()
     now, commit = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), provenance.git_state(ft.REPO)[0]
     with connect(os.environ["STUDY_DATABASE_URL"]) as conn:
-        if args.wind:
-            record = STUDIES / "wind-totals.json"
-            once(record, args.out, ap)
-            left = conn.execute("SELECT count(*) FILTER (WHERE home_score IS NULL), count(*) FROM nfl_games WHERE season = %s", (WIND_SEASON,)).fetchone()
-            if left[1] == 0 or left[0] > 0:
-                ap.error(f"the {WIND_SEASON} season isn't over (Addendum AV)")
-            g = wind_games(conn, WIND_FROM, WIND_SEASON)
-            b = wind_gap(g)
-            text = "\n".join(["# Wind and closing totals (AV-2)", "", f"_Generated {now} · commit `{commit[:7]}`._", "",
-                              f"Windy games less calm ones, in points against the closing total: **{plain(b)}**, {int(g['windy'].sum())} windy games of {len(g)}. {'**Passes.**' if below(b) else '**Not proven.**'}", "",
-                              "_Weather data by Open-Meteo.com (CC BY 4.0); scores and closing totals: nflverse (CC-BY 4.0)._", ""])
-            args.out.write_text(text)
-            record.write_text(json.dumps({"passes": below(b), "gap": b.__dict__ if b else None}, indent=1))
-            print(text)
-            return
         if args.final:
             if not ft.RECORD.exists():
                 ap.error("the final test runs first (Addendum AV)")
             once(STUDIES / "next-tests.json", args.out, ap)
         old = ft.football(conn, ft.OPENED)
         f = ft.football(conn, ft.SEALED) if args.final else old
-        if args.rehearse:
-            opened = wind_games(conn, pd.Timestamp("2024-08-01T00:00Z"), 2024)
     old_q, old_t = ft.load(ft.OPENED, old.kickoff, False)
     if args.freeze:
         if BLEND.exists():
@@ -193,7 +150,7 @@ def main() -> None:
     s = study(f, q, t, pg.ratios(old.actual, pg.last_prices(old_q)), rule)
     out = report(s, "Follow-up tests on 2025–26 (MS-143)" if args.final else "Rehearsal of the follow-up tests on opened seasons, 2023–24 (MS-143)", commit, now)
     if args.rehearse:
-        out += f"\nAV-3 is fitted on these seasons, so its figure here is flattering. AV-2 on 2024 alone: {plain(wind_gap(opened))} points, {int(opened['windy'].sum())} windy games of {len(opened)}.\n"
+        out += "\nAV-3 is fitted on these seasons, so its figure here is flattering.\n"
     if args.out:
         args.out.write_text(out)
     if args.final:
