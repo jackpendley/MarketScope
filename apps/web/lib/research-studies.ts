@@ -1168,9 +1168,9 @@ export const MARKET_STUDIES: Study[] = [
     window: "2000–2026, 5,230 open-air games in the United States",
     status: "discovery claim",
     primary: {
-      label: "Return on the under at the closing total and price",
-      estimate: "+11.2%",
-      interval: "+3.0% to +19.2%",
+      label: "Return on the under at the closing total and price (%)",
+      estimate: "+11.2",
+      interval: "+3.0 to +19.2",
     },
     finding:
       "Yes, on history. Teams scored 2.1 points fewer against the total than in the season's other open-air games (−3.3 to −0.9), and the under won 57.4%. The claim was found on largely these games, so this checks it without confirming it. A forward record began on 2026-12-24 and is read after 40 and 80 games.",
