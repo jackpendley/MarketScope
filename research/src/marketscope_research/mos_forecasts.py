@@ -69,7 +69,7 @@ class Archive:
 
     def get(self, station: str, model: str, start: pd.Timestamp, end: pd.Timestamp) -> bytes:
         q = urllib.parse.urlencode({"station": station, "model": model, "sts": start.strftime("%Y-%m-%dT%H:%MZ"), "ets": end.strftime("%Y-%m-%dT%H:%MZ"), "format": "csv"})
-        for wait in (900, 900, 1800, 3600, 3600, None):
+        for wait in (60, 900, 900, 1800, 3600, None):  # a minute first: a long connection is sometimes just closed
             try:
                 self.link = self.link or http.client.HTTPSConnection(HOST, timeout=240)
                 self.link.request("GET", PATH + q, headers={"User-Agent": "python-client"})
@@ -82,6 +82,8 @@ class Archive:
                     raise SystemExit(f"{station} {model}: {why}")
             except (OSError, http.client.HTTPException) as e:
                 why = repr(e)
+                if wait == 60 and not isinstance(e, http.client.RemoteDisconnected):
+                    wait = 900
             self.link = None
             if wait is None:
                 raise SystemExit(f"{station} {model}: {why}; giving up")
