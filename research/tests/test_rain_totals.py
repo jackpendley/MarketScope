@@ -66,3 +66,12 @@ def test_every_open_air_stadium_in_the_country_has_an_airport():
 def test_best_under_is_the_highest_total_then_the_best_price():
     q = pd.DataFrame({"game_id": "a", "when": "x", "book": ["draftkings", "fanduel", "betmgm", "pinnacle"], "point": [40.5, 41.5, 41.5, 43.0], "price": [2.1, 1.87, 1.95, 1.9]})
     assert rp.best_under(q)["book"].tolist() == ["betmgm"]
+
+
+def test_slim_reads_midnight_and_missing_columns():
+    from marketscope_research.mos_forecasts import COLUMNS, slim
+
+    body = b"station,model,runtime,ftime,tmp,wsp,p06\nKMIA,AVN,2003-12-07 12:00:00,2003-12-08,70,9,40\nKMIA,AVN,2003-12-08,2003-12-08 06:00:00,70,9,40\n"
+    d = slim(body)
+    assert list(d.columns) == COLUMNS and len(d) == 1  # the 00:00 run is dropped, the midnight forecast is kept
+    assert d["ftime"].iloc[0] == pd.Timestamp("2003-12-08T00:00Z")

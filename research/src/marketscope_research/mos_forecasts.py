@@ -8,6 +8,7 @@ Files go to fixtures/mos/local (gitignored) and hold forecasts, never results.
 
 from __future__ import annotations
 
+import gzip
 import http.client
 import io
 import time
@@ -94,7 +95,7 @@ def slim(body: bytes) -> pd.DataFrame:
     d = pd.read_csv(io.BytesIO(body), low_memory=False)
     if not len(d):
         return pd.DataFrame(columns=COLUMNS)
-    run, valid = (pd.to_datetime(d[c], utc=True) for c in ("runtime", "ftime"))
+    run, valid = (pd.to_datetime(d[c], utc=True, format="ISO8601") for c in ("runtime", "ftime"))  # midnight comes without a time
     keep = run.dt.hour.isin([6, 12]) & (valid - run <= pd.Timedelta(hours=48))
     return d.assign(runtime=run, ftime=valid).reindex(columns=COLUMNS)[keep].drop_duplicates(["station", "runtime", "ftime"])
 
@@ -113,10 +114,13 @@ def main() -> None:
     for path, station, model, start, end in jobs:
         if path.exists():
             continue
-        d = slim(archive.get(station, model, start, end))
+        raw = path.with_suffix(".csv.gz")  # kept first, so a parsing error never costs a second request
+        if not raw.exists():
+            raw.write_bytes(gzip.compress(archive.get(station, model, start, end)))
+            time.sleep(PAUSE)
+        d = slim(gzip.decompress(raw.read_bytes()))
         d.to_parquet(path, index=False)
         print(path.stem, len(d), flush=True)
-        time.sleep(PAUSE)
     print("done", flush=True)
 
 
