@@ -25,7 +25,7 @@ SCHEDULE_URL = "https://github.com/nflverse/nfldata/raw/master/data/games.csv"
 HOST, PATH = "mesonet.agron.iastate.edu", "/cgi-bin/request/mos.py?"
 GFS_FROM = pd.Timestamp("2003-12-16T12:00Z")
 FIRST_SEASON = 2000
-PAUSE = 4  # seconds; the connection closes if it is idle for long
+PAUSE = 2  # seconds; the connection closes if it is idle for long
 STRETCHES = (("AVN", "2000-08-30", "2003-12-16T11:00"), ("GFS", "2003-12-16T12:00", "2011-02-10"), ("GFS", "2011-08-30", "2019-02-10"), ("GFS", "2019-08-30", "2026-12-24"))
 COLUMNS = ["station", "model", "runtime", "ftime", "tmp", "wsp", "p06", "p12"]
 # nflverse stadium_id -> the nearest airport with a forecast for the whole period.
@@ -113,16 +113,16 @@ def main() -> None:
             jobs.append((FOLDER / f"{station}-{i}.parquet", station, model, max(a, k.min().floor("D") - pd.Timedelta(days=2)), min(b, k.max().ceil("D"))))
     print(f"{len(g)} games, {len(jobs)} requests", flush=True)
     archive = Archive()
-    for path, station, model, start, end in jobs:
-        if path.exists():
+    for path, station, model, start, end in jobs:  # download first: unpacking between requests leaves the connection idle and it closes
+        raw = path.with_suffix(".csv.gz")
+        if path.exists() or raw.exists():
             continue
-        raw = path.with_suffix(".csv.gz")  # kept first, so a parsing error never costs a second request
-        if not raw.exists():
-            raw.write_bytes(gzip.compress(archive.get(station, model, start, end)))
-            time.sleep(PAUSE)
-        d = slim(gzip.decompress(raw.read_bytes()))
-        d.to_parquet(path, index=False)
-        print(path.stem, len(d), flush=True)
+        raw.write_bytes(gzip.compress(archive.get(station, model, start, end), 1))
+        print(raw.name, raw.stat().st_size, flush=True)
+        time.sleep(PAUSE)
+    for path, *_ in jobs:
+        if not path.exists():
+            slim(gzip.decompress(path.with_suffix(".csv.gz").read_bytes())).to_parquet(path, index=False)
     print("done", flush=True)
 
 
