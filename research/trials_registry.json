@@ -1245,9 +1245,10 @@
       "name": "Rain forecast the day before is underpriced in closing totals",
       "kind": "primary",
       "phase": "single",
-      "run": false,
-      "claim": false,
-      "confirmation": "none"
+      "run": true,
+      "claim": true,
+      "confirmation": "pending",
+      "note": "+11.2% (+1.8 to +20.1) on 503 games, 2000–2026: passes, on largely the games the claim came from. The forward record decides (ADR-151)."
     },
     {
       "id": "AW-2",
@@ -1256,9 +1257,10 @@
       "name": "Wind forecast the day before is underpriced in closing totals, 2000–2026",
       "kind": "primary",
       "phase": "single",
-      "run": false,
+      "run": true,
       "claim": false,
-      "confirmation": "none"
+      "confirmation": "none",
+      "note": "+4.2% (−0.3 to +8.9) on 2,057 games: scoring is lower than the total expects, but the profit isn't proven (ADR-151)."
     }
   ],
   "best_of": [

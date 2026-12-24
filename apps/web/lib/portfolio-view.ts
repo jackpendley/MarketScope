@@ -10,7 +10,7 @@ import catalog from "./generated/systems-catalog.json";
 import wong from "./generated/wong-teasers.json";
 import { DEFAULT_TEASER_PRICE, ticketRecord, ticketResult, ticketUnits } from "./teasers";
 
-export type Group = "Wong teasers" | "System catalog" | "Model edge at the opener";
+export type Group = "Wong teasers" | "System catalog" | "Model edge at the opener" | "Weather";
 export interface StrategyInfo {
   id: string;
   label: string;
@@ -59,6 +59,14 @@ export const STRATEGIES: readonly StrategyInfo[] = [
     backtest: "descriptive (+3.4% per unit staked)",
     evidence: 1,
   },
+  // MS-144 (Addendum AW, ADR-151): passed on 26 seasons, and its forward test has just begun.
+  {
+    id: "rain-under",
+    label: "Under when rain is forecast",
+    group: "Weather" as const,
+    backtest: "supported on history, not yet confirmed (503 games, 2000–2026: +11.2%)",
+    evidence: 2,
+  },
   ...catalog.systems.map((s) => ({
     id: s.id,
     label: `${s.id} ${s.label}`,
@@ -67,6 +75,11 @@ export const STRATEGIES: readonly StrategyInfo[] = [
     evidence: (s.supported ? 2 : 1) as 1 | 2,
   })),
 ];
+/** Systems that passed on history and are now on a paper trial: the owner's "This week" lists only these. */
+const ON_TRIAL = new Set(["rain-under"]);
+export const onTrial = <T extends { strategy: string }>(picks: readonly T[]): T[] =>
+  picks.filter((p) => ON_TRIAL.has(p.strategy));
+
 const INFO = new Map(STRATEGIES.map((s) => [s.id, s]));
 export const strategyInfo = (id: string): StrategyInfo =>
   INFO.get(id) ?? { id, label: id, group: "System catalog", backtest: "–", evidence: 1 };

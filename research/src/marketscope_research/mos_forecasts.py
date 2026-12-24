@@ -62,14 +62,15 @@ def run_time(kickoff: pd.Series, lead: str) -> pd.Series:
 
 
 class Archive:
-    """One connection for every request, because the service ignores a computer that keeps opening new ones. Any refusal means a long wait."""
+    """One connection for every request, because the service ignores a computer that keeps opening new ones. A refusal means a long wait."""
 
-    def __init__(self) -> None:
+    def __init__(self, waits: tuple[int, ...] = (60, 900, 900, 1800, 3600)) -> None:  # a minute first: a long connection is sometimes just closed
         self.link: http.client.HTTPSConnection | None = None
+        self.waits = waits
 
     def get(self, station: str, model: str, start: pd.Timestamp, end: pd.Timestamp) -> bytes:
         q = urllib.parse.urlencode({"station": station, "model": model, "sts": start.strftime("%Y-%m-%dT%H:%MZ"), "ets": end.strftime("%Y-%m-%dT%H:%MZ"), "format": "csv"})
-        for wait in (60, 900, 900, 1800, 3600, None):  # a minute first: a long connection is sometimes just closed
+        for wait in (*self.waits, None):
             try:
                 self.link = self.link or http.client.HTTPSConnection(HOST, timeout=240)
                 self.link.request("GET", PATH + q, headers={"User-Agent": "python-client"})

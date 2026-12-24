@@ -134,5 +134,15 @@ async function seedPicks(db: Database, rows: readonly Row[]) {
       bookmakerKey,
       quoteObservedAt,
     }));
+  // One made-up rain game, so the owner's "This week" has something to show (MS-144).
+  if (picks[0])
+    picks.push({
+      ...picks[0],
+      strategy: "rain-under",
+      market: "total",
+      side: "under",
+      line: 44.5,
+      teasedLine: null,
+    });
   if (picks.length) await db.insert(systemPicks).values(picks);
 }

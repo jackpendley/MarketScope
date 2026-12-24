@@ -81,6 +81,18 @@ export const SYSTEM_GUIDES: readonly SystemGuide[] = [
     evidence: "+3.4% per unit staked in the backtest, within luck. Tracked for information.",
   },
   {
+    id: "rain-under",
+    rule: "Take the under in open-air US games when the National Weather Service's forecast from the day before gives a 50% or greater chance of rain during the game, at 35°F or warmer.",
+    idea: "Rain lowers scoring by more than the total moves. In these games the total closed 0.6 points lower than in other outdoor games, but teams scored 2.7 points fewer.",
+    evidence:
+      "57.4% of 493 decided games won in 2000–2026, a return of +11.2% (97.5% range +1.8% to +20.1%). These are mostly the games the idea came from, so this supports it without confirming it.",
+    more: [
+      "The last three seasons were weaker: 36 wins and 31 losses, a return of +2.8%.",
+      "Unders at totals of 37 or lower only broke even (35 wins, 33 losses). We looked at that split after the test, so the rule doesn't use it.",
+      "A second copy of the forecasts, built with slightly different definitions, gave +5.6% for 2008–26 instead of our +10.2%. Expect less than the headline number.",
+    ],
+  },
+  {
     id: "F1",
     rule: "Bet the home team whenever it is an underdog.",
     idea: "Bettors like favorites and road favorites look safe, so home underdogs might get a point too many.",

@@ -2549,3 +2549,10 @@ AV-2 is withdrawn either way, because its games come after this test's.
 
 **Amendment 1 (2026-12-23, before any forecast was joined to a score).** The archive writes some missing values as 99 or 999. A chance of rain outside 0–100, a temperature outside −60 to 130°F or a wind above 80 knots is missing. A second copy of the same archive exists for 2008–26, built by the public hike2vec project
 with its own definitions (rain chances over the game combined, the newest run at least 24 hours old). Its results are read after AW-1 and AW-2 and reported beside them as a cross-check of our data handling.
+
+**Amendment 2 (2026-12-24, after AW-1 passed and before its first paper position).** How the forward record is kept, as strategy `rain-under`:
+
+- **Which games:** AW-1's rule unchanged, on every US open-air game from Houston at Philadelphia on 2026-12-24.
+- **The bet:** one unit on the under, once per game, at the first odds collection within about six hours of kickoff. It takes the highest total among DraftKings, FanDuel, BetMGM, Caesars and Hard Rock, ties by price, from quotes at most 6.5 hours old.
+- **The reading, after 40 and after 80 graded bets:** confirmed at 80 if the profit's 95% lower limit is above zero. With so few bets that needs a much larger edge than we expect, so the closing-line value against Pinnacle's total and the points against that total are read beside it. The rule is dropped at 80 if profit is below zero. Anything else is "still unproven".
+- A game that fits but was missed because the forecast archive or a collection was down is counted and listed, never filled in as a live bet.
