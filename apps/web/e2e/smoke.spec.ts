@@ -263,12 +263,12 @@ test.describe("research", () => {
   test("lists the pre-registered studies with their status", async ({ page }) => {
     await openSection(page, "Research");
     await expect(page.getByRole("heading", { name: "Research", level: 1 })).toBeVisible();
-    await expect(page.locator("article[aria-labelledby^='study-']")).toHaveCount(55);
+    await expect(page.locator("article[aria-labelledby^='study-']")).toHaveCount(56);
     // MS-073 (Addendum Y): a slope card judged against 1, not 0.
     await expect(
       page.getByRole("article", { name: /Y1 Favorite–longshot bias at the close/ }),
     ).toContainText("0.947 to 1.118");
-    await expect(page.getByText(/^55 pre-registered studies/)).toBeVisible();
+    await expect(page.getByText(/^56 pre-registered studies/)).toBeVisible();
     // MS-077 (Addendum AB): the champion lens, descriptive.
     await expect(
       page.getByRole("article", { name: /MS-077 Do the ratings find the champion/ }),
@@ -314,9 +314,12 @@ test.describe("system factory", () => {
     await expect(page.getByRole("table", { name: /From rules to candidates/ })).toContainText(
       "Control group",
     );
-    // The owner sees what qualifies this week: nothing, until a system is promoted.
+    // The owner sees the games that fit the one system on a paper trial (MS-144).
     await expect(page.getByRole("heading", { name: "This week", level: 2 })).toBeVisible();
-    await expect(page.getByText("Nothing qualifies this week.")).toBeVisible();
+    const week = page.locator("section[aria-labelledby='this-week']");
+    await expect(week.getByRole("listitem")).toHaveCount(1);
+    await expect(week).toContainText("under 44.5");
+    await expect(week).toContainText("not yet confirmed");
 
     const systems = page.getByRole("table", { name: /Best systems/ });
     await expect(systems.getByRole("row")).toHaveCount(51); // a page of 50, and the header

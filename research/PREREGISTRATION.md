@@ -2520,3 +2520,39 @@ On 2023–24, held out by season: −7.9 per 10,000 (−13.5 to −2.4), but −
 **What a pass allows.** AV-1 or AV-3: the live list may use the rule or the estimate in 2027, on paper, and betting on it needs a rule registered for 2027 that then holds up. AV-1's bets overlap AR-1's, so passing both isn't two pieces of evidence. AV-2: a totals rule may be registered.
 
 **Not registered:** blending other books into Pinnacle's price for yardage and catch props (no gain, −0.3 per 10,000), skipping bets the other books disagree with (they did better, not worse), and rest, travel, referee, pace and red-zone factors (none survived a correction for the number tried).
+
+## Addendum AW (2026-12-23): MS-144 rain and wind forecasts against closing totals, 2000–2026
+
+Committed before any archived forecast was joined to a score or a total. It answers AV-2's question on history instead of waiting for 2028, because Jack asked for it and because forecasts issued before each game turn out to be archived since 2000.
+
+**What was seen first.** Scott Barrett (Fantasy Points) posted in December 2026 that betting the under whenever the pregame forecast gave a 50% or greater chance of rain won 59.7% and returned +15.7% since 2001, about 480 bets. His article is behind a paywall, so his forecast source,
+lead time and totals are unknown. Our own scans saw observed wind on 2006–24 and near-kickoff forecast wind on 2021–24 (Addendum AV). **So these are the same games his rule was found on: this checks whether the result is real with forecasts and totals we can verify. It is not fresh evidence.**
+
+**Games.** US open-air stadiums (nflverse roof "outdoors"), regular season and playoffs, 2000 through the games final on 2026-12-23. Retractable roofs and games abroad are left out. No paid price from 2025 or 2026 is read; totals and scores are nflverse's.
+
+**Forecast.** The National Weather Service's MOS station forecast from the 12:00 UTC run on the day before (AVN model to 2003-12-16, then GFS), 25 to 40 hours before kickoff, at the nearest airport.
+
+- _Rain:_ the highest 6-hour chance of precipitation over the periods that overlap kickoff to three hours after it by at least an hour is 50% or more, and the mean forecast temperature then is 35°F or more.
+- _Wind:_ the mean forecast wind from an hour before kickoff to four hours after it is 10 mph or more.
+
+**AW-1, rain, and AW-2, wind.** Each passes if all three hold, with 97.5% intervals (games resampled within season, 5,000 draws, seed 2026):
+
+1. Points less the closing total are lower in flagged games than in the season's other outdoor games, with the upper limit below zero.
+2. Betting the under at the closing total has a lower limit above zero. The price is nflverse's closing under price, or −110 where it has none (before 2006).
+3. That profit is also above zero in 2018–2026 alone, as a point estimate.
+
+**Reported beside them, never claimed:** by era and season; rain at 30% and 70%; wind at 15 mph; rain without wind and wind without rain; snow; cold; the game-morning run; weather measured at the game, to show how much hindsight adds; the best under on Jack's five books at the last look and 24 hours out, 2020–24;
+how far the total moves from the day before to the close; teams' passing and receiving unders in flagged games, 2023–24.
+
+**What follows.** A pass: the rule is frozen, and paper positions start with the next game it fits, at real prices on Jack's books. It is shown on the owner's page as supported on history and not yet confirmed. The forward record is read after 40 and 80 bets. A miss: no rule, and wind stays closed.
+AV-2 is withdrawn either way, because its games come after this test's.
+
+**Amendment 1 (2026-12-23, before any forecast was joined to a score).** The archive writes some missing values as 99 or 999. A chance of rain outside 0–100, a temperature outside −60 to 130°F or a wind above 80 knots is missing. A second copy of the same archive exists for 2008–26, built by the public hike2vec project
+with its own definitions (rain chances over the game combined, the newest run at least 24 hours old). Its results are read after AW-1 and AW-2 and reported beside them as a cross-check of our data handling.
+
+**Amendment 2 (2026-12-24, after AW-1 passed and before its first paper position).** How the forward record is kept, as strategy `rain-under`:
+
+- **Which games:** AW-1's rule unchanged, on every US open-air game from Houston at Philadelphia on 2026-12-24.
+- **The bet:** one unit on the under, once per game, at the first odds collection within about six hours of kickoff. It takes the highest total among DraftKings, FanDuel, BetMGM, Caesars and Hard Rock, ties by price, from quotes at most 6.5 hours old.
+- **The reading, after 40 and after 80 graded bets:** confirmed at 80 if the profit's 95% lower limit is above zero. With so few bets that needs a much larger edge than we expect, so the closing-line value against Pinnacle's total and the points against that total are read beside it. The rule is dropped at 80 if profit is below zero. Anything else is "still unproven".
+- A game that fits but was missed because the forecast archive or a collection was down is counted and listed, never filled in as a live bet.

@@ -1,6 +1,6 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-23, after the OddsJam comparison (MS-141–143, ADR-150). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-150, with 113–119 free; ADR-104 was never used)._
+_Rewrite this file at the end of every session. Last updated: 2026-12-24, after the rain and wind tests (MS-144, ADR-151). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-151, with 113–119 free; ADR-104 was never used)._
 
 ## Sessions and ownership (2026-12-21)
 
@@ -16,7 +16,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 ## Current milestone
 
-**Phase 26: player-prop price gaps to a yes or no (MS-126–133, ADR-139), started 2026-12-22.** Worktree `MarketScope-ev`; next free: MS-144, ADR-151, Addendum AW.
+**Phase 26: player-prop price gaps to a yes or no (MS-126–133, ADR-139), started 2026-12-22.** Worktree `MarketScope-ev`; next free: MS-145, ADR-152, Addendum AX.
 
 - **Lead:** prop prices 2% better than Pinnacle's, on Jack's five books: +4.0% (+1.8 to +6.2) on 2023–24, exploratory. The final test is MS-132, on sealed 2025 and 2026.
 - **Paid data:** cap 7.0M credits in total; `lake.theoddsapi plan` lists what isn't bought yet. Credits reset 2027-01-01 (check the balance first). **Cancel before 2027-01-22.**
@@ -28,7 +28,8 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 - **The boost finder is done** (ADR-142): `/portfolio/bonuses` values an offer hedged and not hedged.
 - **First touchdowns are a new lead** (MS-134, ADR-143): +8.9% at the last look, +18.0% (−1.0 to +36.8) in profit, 2023–24. The rule is frozen in `touchdown_rule.json`. 2+ touchdowns are dropped.
 - **Review of 2026-12-23:** findings and order of work are in ROADMAP Phase 26 (MS-135–140). MS-135 is done: Addendum AR and `run_final_test` replace the old design (ADR-144).
-- **The OddsJam comparison (ADR-150):** the method is the same, Pinnacle alone is right for props, and the props rule loses its value at a price 0.02 worse. Three separate tests are registered (Addendum AV, `run_next_tests`); the final test is unchanged.
+- **Rain unders passed on 26 seasons (MS-144, ADR-151):** +11.2% (+1.8 to +20.1) on 503 games; wind isn't proven. The forward test `rain-under` starts with Houston at Philadelphia on 2026-12-24: `paper place-rain` runs after each odds collection and depends on the Iowa State forecast archive. Check that night's run placed one position, and count any game it misses.
+- **The OddsJam comparison (ADR-150):** the method is the same, Pinnacle alone is right for props, and the props rule loses its value at a price 0.02 worse. Two separate tests remain registered (Addendum AV, `run_next_tests`); the final test is unchanged.
 - **The bet log takes props and shows closing value (MS-142):** `collect:props` saves Pinnacle's last price for logged props within 40 minutes of kickoff. Check after the first logged prop that a `props:close:…` run completed.
 - **The live list is ready** (`live_props`, 11 credits a game, first touchdowns included; `--record` keeps what the app showed; run it twice to see what moved): run it about 6 hours before kickoff, when books and Pinnacle have props up, and have Jack check about 20 prices in the apps.
 - **Next:** that check on the week 17 games, then the code for the final test's follow-ups (the short list, anytime touchdowns, Monday totals and AN-1), rehearsed on 2023–24. Confirm that the watcher's first `live:kickoff:…` collections ran on December 24 and 25 (ADR-145). After the last regular-season game: refresh the 2026 nflverse files, `run_final_test --names`, fix names, `--final`.

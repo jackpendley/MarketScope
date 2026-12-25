@@ -6,6 +6,7 @@ import {
   straightBook,
   straightUnits,
   evaluable,
+  onTrial,
   STRATEGIES,
   strategyInfo,
   summarize,
@@ -168,6 +169,7 @@ describe("portfolio view", () => {
       "model-edge-open-3",
       "model-edge-open-5",
       "model-edge-open-prop",
+      "rain-under",
       "F1",
       "F2",
       "F3",
@@ -180,6 +182,10 @@ describe("portfolio view", () => {
       "F10",
     ]);
     expect(strategyInfo("unknown").label).toBe("unknown");
+    // Only systems that passed on history reach the owner's "This week".
+    const trial = onTrial(STRATEGIES.map((s) => ({ strategy: s.id })));
+    expect(trial).toEqual([{ strategy: "rain-under" }]);
+    expect(strategyInfo("rain-under").evidence).toBe(2);
   });
 
   it("counts live positions placed within 12 hours of their quote, and every reconstructed one (ADR-089)", () => {

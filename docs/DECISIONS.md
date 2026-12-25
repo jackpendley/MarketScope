@@ -3517,3 +3517,29 @@ The roof (T1) uses none and is the one candidate for the site's total. It would 
 4. **No faster or wider data is bought** unless the props rule passes. If it does, looks every 15 minutes in the last three hours need about 10,000 credits a month, which fits The Odds API's $30 plan.
 
 **Alternatives.** Copying the multi-book fair price and the disagreement filter: tested, no gain. Changing the final test to the better-looking books: refused, because that choice was made after seeing 2023–24. AV-1 on its own is already weaker than the cut that suggested it (+0.6%, not +1.0%, at 0.04 worse).
+
+## ADR-151 — Rain unders pass on 26 seasons and start a forward test; wind doesn't (MS-144) (2026-12-24)
+
+**Context.** The wind test (AV-2) would have waited until after the 2028 season. Jack pointed out that the history already exists, and to a public claim that unders won 59.7% when rain was forecast. Forecasts issued before each game are archived since 2000, so Addendum AW registered both tests on them.
+
+**Results** (`research/reports/rain-totals.md`, 5,230 open-air US games, forecast from the day before).
+
+- **Rain (AW-1) passes:** 503 games, +11.2% (+1.8 to +20.1) on the under at the closing total, and 2.1 points fewer than other games against the total. The total closed only 0.6 points lower than in other games, and scoring was 2.7 points lower.
+- **Wind (AW-2) isn't proven:** scoring is 1.2 points lower against the total (−2.0 to −0.4), but profit is +4.2% (−0.3 to +8.9).
+
+**Reasons for caution**, seen after the run and never claimed:
+
+- These are largely the games the idea came from, and 105 tests have been registered, so some would pass by luck.
+- 2024–26 returned +2.8% on 68 bets. 2023 alone supplied 15 of the 56 units.
+- A second copy of the forecasts with other definitions gives +5.6% (−3.2 to +14.6) on 2008–26, against +10.2% from ours. Games only that copy flags lost 7.2%.
+- Forecasts of 60–69% did nothing (+0.2% on 101 bets), so profit doesn't rise smoothly with the chance of rain.
+- At a total half a point worse the profit is +7.9%, one point worse +5.0%. Totals of 37 or lower broke even.
+
+**Decisions.**
+
+1. **Forward test `rain-under`** (Addendum AW, Amendment 2): the paper job places one unit on the highest total at Jack's five books before each game that fits, starting 2026-12-24. It is read after 40 and 80 bets; about 20 games fit in a season, so that takes two to four seasons.
+2. **It is evidence level 2,** so no page suggests a stake. The owner's "This week" lists coming games that fit; the rule and its caveats are on `/systems`.
+3. **The live rule runs the study's own code** (`rain_under.py` calls `run_rain_totals`), on the same forecast archive: one small request per airport and run after each collection. If the archive is down, nothing is placed and the step shows as failed.
+4. **AV-2 and its code are withdrawn.**
+
+**Alternatives.** Cutting low totals or requiring wind as well: refused, because both were chosen after seeing the results. Open-Meteo's forecasts, already stored: rejected, because the rule was tested on the National Weather Service's.

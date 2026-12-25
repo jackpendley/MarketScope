@@ -64,6 +64,7 @@ describe("research studies", () => {
       "AN-2",
       "AO-1",
       "AT-1",
+      "AW-1",
     ]);
   });
 

@@ -3,9 +3,12 @@ import { connection } from "next/server";
 import {
   latestFactoryRuns,
   listFactorySystems,
+  listSystemPicks,
   type FactoryRunRow,
   type FactorySystemRow,
+  type SystemPickRow,
 } from "@marketscope/db";
+import { formatAge, getBookmakerInfo } from "@marketscope/shared";
 import { PhoneFilters } from "@/components/phone-filters";
 import { AppLink as Link } from "@/components/app-link";
 import { DataUnavailable, Notice } from "@/components/data-states";
@@ -23,10 +26,11 @@ import {
   whenLabel,
   type FactoryParams,
 } from "@/lib/factory-view";
+import { onTrial, strategyInfo } from "@/lib/portfolio-view";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
 import { currentOwnerId } from "@/lib/server/owner";
-import { formatTimestamp } from "@/lib/time";
+import { formatKickoff, formatTimestamp } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Portfolio" };
 
@@ -40,6 +44,8 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
   let runs: FactoryRunRow[];
   let found: { rows: FactorySystemRow[]; total: number };
   let owner: string | null;
+  let picks: SystemPickRow[] = [];
+  const now = new Date();
   try {
     const db = getDb();
     [runs, found, owner] = await Promise.all([
@@ -51,6 +57,7 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
       }),
       currentOwnerId(),
     ]);
+    if (owner) picks = onTrial(await listSystemPicks(db, now.toISOString()));
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
       return <DataUnavailable />;
@@ -86,17 +93,7 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
           <h2 id="this-week" className="text-sm font-medium uppercase tracking-wide text-muted">
             This week
           </h2>
-          <div className="rounded-lg border border-line bg-surface px-4 py-3 text-sm">
-            <p className="font-medium">Nothing qualifies this week.</p>
-            <p className="mt-1 text-muted">
-              Positions appear here only from systems on a paper trial or confirmed, and none has
-              got that far. The older systems&apos; picks are under{" "}
-              <Link href="/portfolio/benchmarks" className="text-accent underline">
-                Benchmarks
-              </Link>
-              .
-            </p>
-          </div>
+          <ThisWeek picks={picks} now={now} />
         </section>
       )}
 
@@ -110,6 +107,56 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
           <Systems params={params} rows={found.rows} total={found.total} />
         </>
       )}
+    </div>
+  );
+}
+
+/** Games that fit a system on a paper trial. Owner only (ADR-108): the page checks before it asks. */
+function ThisWeek({ picks, now }: { picks: SystemPickRow[]; now: Date }) {
+  const benchmarks = (
+    <Link href="/portfolio/benchmarks" className="text-accent underline">
+      Benchmarks
+    </Link>
+  );
+  if (picks.length === 0)
+    return (
+      <div className="rounded-lg border border-line bg-surface px-4 py-3 text-sm">
+        <p className="font-medium">Nothing qualifies this week.</p>
+        <p className="mt-1 text-muted">
+          Games appear here only from systems on a paper trial or confirmed. The one on trial,{" "}
+          <Link href="/systems#guide-rain-under" className="text-accent underline">
+            the under when rain is forecast
+          </Link>
+          , needs the forecast from the day before a game. The older systems&apos; picks are under{" "}
+          {benchmarks}.
+        </p>
+      </div>
+    );
+  return (
+    <div className="space-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm">
+      <ul className="space-y-2">
+        {picks.map((p) => (
+          <li key={`${p.strategy}-${p.gameId}`}>
+            <p className="font-medium">
+              {p.awayTeam} @ {p.homeTeam}: {p.side} <span className="tabular-nums">{p.line}</span>
+            </p>
+            <p className="text-muted">
+              {formatKickoff(p.kickoffUtc)}. Highest total at your books:{" "}
+              {getBookmakerInfo(p.bookmakerKey)?.displayName ?? p.bookmakerKey}, seen{" "}
+              {formatAge((now.getTime() - Date.parse(p.quoteObservedAt)) / 60_000)} ago.{" "}
+              <Link href={`/systems#guide-${p.strategy}`} className="text-accent underline">
+                {strategyInfo(p.strategy).label}
+              </Link>
+              .
+            </p>
+          </li>
+        ))}
+      </ul>
+      <p className="text-muted">
+        On a paper trial: {strategyInfo(picks[0]!.strategy).backtest}. Check the total in the app
+        first, because it moves with the forecast. The older systems&apos; picks are under{" "}
+        {benchmarks}.
+      </p>
     </div>
   );
 }

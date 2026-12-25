@@ -1160,6 +1160,29 @@ export const MARKET_STUDIES: Study[] = [
     sample: { n: 9106, unit: "player-games" },
     report: `${REPO}/research/reports/scoring-model.md`,
   },
+  {
+    id: "AW-1",
+    title: "Rain forecasts and closing totals",
+    question:
+      "When the National Weather Service gave a 50% or greater chance of rain the day before a game, did the closing total expect too many points?",
+    window: "2000–2026, 5,230 open-air games in the United States",
+    status: "discovery claim",
+    primary: {
+      label: "Return on the under at the closing total and price (%)",
+      estimate: "+11.2",
+      interval: "+3.0 to +19.2",
+    },
+    finding:
+      "Yes, on history. Teams scored 2.1 points fewer against the total than in the season's other open-air games (−3.3 to −0.9), and the under won 57.4%. The claim was found on largely these games, so this checks it without confirming it. A forward record began on 2026-12-24 and is read after 40 and 80 games.",
+    exploratory: [
+      "Wind of 10 mph or more, registered beside it, isn't proven: +4.2% (−0.3% to +8.9%, a 97.5% interval) on 2,057 games.",
+      "The last three seasons were weaker: 36 wins and 31 losses, +2.8%.",
+      "A second copy of the forecasts with slightly different definitions gave +5.6% (−3.2% to +14.6%) for 2008–26, against +10.2% from ours.",
+      "Totals of 37 or lower only broke even: 35 wins, 33 losses.",
+    ],
+    sample: { n: 503, unit: "games" },
+    report: `${REPO}/research/reports/rain-totals.md`,
+  },
 ];
 
 const FOOTBALL_REPORTS = `${REPO}/apps/football/reports`;

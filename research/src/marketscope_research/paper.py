@@ -9,6 +9,7 @@ This is the one research module that writes, and it writes only `paper_positions
     PAPER_DATABASE_URL=... python -m marketscope_research.paper place-openers  # MS-068's forward test
     PAPER_DATABASE_URL=... python -m marketscope_research.paper place-teasers  # two-leg tickets (MS-102)
     PAPER_DATABASE_URL=... python -m marketscope_research.paper reconstruct-teasers  # finished weeks
+    PAPER_DATABASE_URL=... python -m marketscope_research.paper place-rain      # the rain rule's forward test (MS-144)
     PAPER_DATABASE_URL=... python -m marketscope_research.paper picks          # the week's preview (MS-104)
 
 Rules are the pre-registered systems (Addenda E and F) from systems.py, applied to a real book's
@@ -26,6 +27,7 @@ import pandas as pd
 import psycopg
 
 from . import fair_value as fv
+from . import rain_under as ru
 from . import systems as sy
 from . import teaser_tickets as tt
 from . import teasers_model as tm
@@ -321,11 +323,46 @@ def preview_picks(conn, season: int, now: datetime) -> int:
                      None if pd.isna(r["estimate"]) else float(r["estimate"]), now)
                     for r in sel.merge(lines[["game_id", "book", "observed_at"]], on="game_id").to_dict("records")]
     with conn.cursor() as cur:
-        cur.execute("DELETE FROM system_picks")
+        cur.execute("DELETE FROM system_picks WHERE strategy <> %s", (ru.STRATEGY,))  # place_rain keeps its own
         cur.executemany(f"""INSERT INTO system_picks ({", ".join(PICK_COLUMNS)})
                             VALUES ({", ".join(["%s"] * len(PICK_COLUMNS))})""", rows)
     conn.commit()
     return len(rows)
+
+
+def place_rain(conn, season: int, now: datetime, archive=None) -> tuple[int, int, list[str]]:
+    """The rain rule: previews every coming game it fits, and places the ones kicking off soon.
+    Returns games that fit, positions placed and games without a forecast. A failed download changes nothing."""
+    games = _frame(conn, """
+        SELECT g.game_id, g.season, g.week, g.roof, g.stadium_id,
+               least(g.kickoff_utc, (SELECT e.commence_time_utc FROM events e WHERE e.id = g.event_id)) AS kickoff
+        FROM nfl_games g WHERE g.season = %s AND g.home_score IS NULL AND g.event_id IS NOT NULL
+          AND g.kickoff_utc > %s AND g.kickoff_utc < %s""", (season, now, now + timedelta(days=2)))
+    games["kickoff"] = pd.to_datetime(games["kickoff"], utc=True)
+    fits, unknown = ru.wet(ru.ready(games, pd.Timestamp(now)), archive)
+    q = _frame(conn, """
+        SELECT g.game_id, o.bookmaker_key AS book, o.point::float8 AS point, o.american_price AS price, o.observed_at
+        FROM odds_observations o JOIN nfl_games g ON g.event_id = o.event_id
+        WHERE g.game_id = ANY(%s) AND NOT o.is_live AND o.market_type = 'totals' AND o.selection = 'UNDER'
+          AND o.bookmaker_key = ANY(%s) AND o.observed_at > %s AND o.observed_at <= %s""",
+        (sorted(fits), list(ru.BOOKS), now - tt.MAX_QUOTE_AGE, now))
+    q["observed_at"] = pd.to_datetime(q["observed_at"], utc=True)
+    bets = ru.best_under(q).merge(games, on="game_id").to_dict("records") if len(q) else []
+    soon = [b for b in bets if now + MIN_LEAD < b["kickoff"] <= now + LIVE_WINDOW]
+    with conn.cursor() as cur:
+        cur.execute("DELETE FROM system_picks WHERE strategy = %s", (ru.STRATEGY,))
+        cur.executemany(f"""INSERT INTO system_picks ({", ".join(PICK_COLUMNS)}) VALUES ({", ".join(["%s"] * len(PICK_COLUMNS))})""",
+                        [(ru.STRATEGY, b["game_id"], "total", "under", b["point"], None, b["book"], b["observed_at"], None, now) for b in bets])
+        cur.executemany("""
+            INSERT INTO paper_positions (strategy, mode, game_id, season, week, kickoff_utc, market, side, line,
+                                         price, bookmaker_key, quote_observed_at, placed_at)
+            VALUES (%s, 'live', %s, %s, %s, %s, 'total', 'under', %s, %s, %s, %s, %s)
+            ON CONFLICT (strategy, game_id, mode) DO NOTHING""",
+                        [(ru.STRATEGY, b["game_id"], b["season"], b["week"], b["kickoff"].to_pydatetime(), b["point"], int(b["price"]),
+                          b["book"], b["observed_at"].to_pydatetime(), now) for b in soon])
+        placed = cur.rowcount if soon else 0
+    conn.commit()
+    return len(fits), placed, unknown
 
 
 def grade_one(market: str, side: str, line: float, teased: float | None, home: str, margin: float,
@@ -405,7 +442,7 @@ def grade(conn, season: int) -> int:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("command", choices=["place", "reconstruct", "grade", "place-openers", "place-teasers",
-                                       "reconstruct-teasers", "picks"])
+                                       "reconstruct-teasers", "place-rain", "picks"])
     ap.add_argument("--season", type=int, default=2026)
     args = ap.parse_args()
     dsn = os.environ.get("PAPER_DATABASE_URL")
@@ -420,6 +457,9 @@ def main() -> None:
         elif args.command.endswith("teasers"):
             mode = "live" if args.command == "place-teasers" else "reconstructed"
             print(f"placed {place_teasers(conn, args.season, mode, now)} {mode} teasers")
+        elif args.command == "place-rain":
+            fits, placed, unknown = place_rain(conn, args.season, now)
+            print(f"rain rule: fits {fits} coming games, placed {placed}" + (f"; no forecast for {', '.join(unknown)}" if unknown else ""))
         elif args.command == "picks":
             print(f"stored {preview_picks(conn, args.season, now)} picks")
         else:
