@@ -3,6 +3,7 @@ name: Paper portfolio
 # Hypothetical positions from the pre-registered systems (MS-045b, ADR-056). Nothing is wagered.
 # - After every odds collection: place live positions for games kicking off within ~6 hours, from the
 #   snapshot just collected (each position at most once; placement is immutable in the database).
+#   Scheduled collections start this through workflow_run; the watcher's start it from collect-odds.yml.
 # - 11:30 UTC daily, after the line-move import: grade finished games (result, Pinnacle close, CLV).
 on:
   workflow_run:

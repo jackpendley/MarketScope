@@ -3429,6 +3429,7 @@ no price within six hours of kickoff. It also found three live paper positions p
   or the database passes 400 of its 500 MB.
 - **Paper positions use the earlier of the schedule's and the odds feed's start times, and a quote at most 6.5 hours old.** In `2026_11_PIT_PHI` the schedule said 21:25 and the game began at 18:00, so F1, F4 and F10 were placed at 19:29 on a 13-hour-old quote.
   The table keeps them, because placement is immutable. The site never counted them: a position placed over 12 hours after its quote is listed as "not counted".
+- **The paper job also follows the watcher's collections (added 2026-12-26).** GitHub sends no `workflow_run` event for a run its own token started, so nothing was placed after the watcher's collections on December 24 and 25. `collect-odds.yml` now starts `paper-portfolio.yml` itself when it was given a job key.
 
 ## ADR-146 — Record corrections from the review: home field, inactive lists, ESPN's limit and MS-068 (MS-137) (2026-12-23)
 
@@ -3541,5 +3542,9 @@ The roof (T1) uses none and is the one candidate for the site's total. It would 
 2. **It is evidence level 2,** so no page suggests a stake. The owner's "This week" lists coming games that fit; the rule and its caveats are on `/systems`.
 3. **The live rule runs the study's own code** (`rain_under.py` calls `run_rain_totals`), on the same forecast archive: one small request per airport and run after each collection. If the archive is down, nothing is placed and the step shows as failed.
 4. **AV-2 and its code are withdrawn.**
+
+**Missed games** (counted, never filled in as live bets):
+
+- Houston at Philadelphia, 2026-12-24: the rule fit, but its code was merged the next day. The game had 30 points and the under 35.5 won.
 
 **Alternatives.** Cutting low totals or requiring wind as well: refused, because both were chosen after seeing the results. Open-Meteo's forecasts, already stored: rejected, because the rule was tested on the National Weather Service's.
