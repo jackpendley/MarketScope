@@ -1116,7 +1116,7 @@
       "run": true,
       "claim": false,
       "confirmation": "none",
-      "note": "+2.3% (+0.3% to +4.9%), 31 positions: passes its rule, so it is a finalist for MS-122. Not a claim: about six positions a season."
+      "note": "+2.3% (+0.3% to +4.9%), 31 positions: passes its rule, but the final test drops it: 2025 and 2026 injury reports carry no time (Addendum AX). Not a claim: about six positions a season."
     },
     {
       "id": "AN-2",
@@ -1261,6 +1261,30 @@
       "claim": false,
       "confirmation": "none",
       "note": "+4.2% (−0.3 to +8.9) on 2,057 games: scoring is lower than the total expects, but the profit isn't proven (ADR-151)."
+    },
+    {
+      "id": "AX-1",
+      "addendum": "AX",
+      "milestone": "MS-132",
+      "name": "Player props, the short list, in the final test",
+      "kind": "secondary",
+      "phase": "single",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Rehearsed on 2023–24 at +2.4% (+1.4 to +3.4), 589 bets. Claimed only if AR-1 passes."
+    },
+    {
+      "id": "AX-2",
+      "addendum": "AX",
+      "milestone": "MS-132",
+      "name": "Anytime touchdowns better than Pinnacle's price, in the final test",
+      "kind": "secondary",
+      "phase": "single",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Rehearsed on 2023–24 at +1.7% (+1.2 to +2.3), 1,439 bets. Claimed only if AR-1 and the short list pass."
     }
   ],
   "best_of": [

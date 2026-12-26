@@ -43,9 +43,9 @@ TABLES = (*THRESHOLDS, *OTHER_REFERENCES)
 READ = ["game_id", "at", "commence", "book", "market", "side", "point", "price", "updated"]
 
 
-def load_games(conn, first: int, last: int) -> pd.DataFrame:
-    """Closes and results. 2025 can't be asked for."""
-    if last >= api.SEALED_SEASON:
+def load_games(conn, first: int, last: int, final_test: bool = False) -> pd.DataFrame:
+    """Closes and results. Only the final test can ask for 2025 and later."""
+    if last >= api.SEALED_SEASON and not final_test:
         raise api.HistoryError(f"{api.SEALED_SEASON} is sealed for the final test (Addendum AK)")
     g = _frame(conn, """SELECT game_id, season, week, kickoff_utc AS kickoff, nflverse_close_home_spread::float8 AS home_line,
                                nflverse_close_total::float8 AS total, (home_score - away_score)::float8 AS margin,

@@ -626,7 +626,7 @@ Approved by Jack 2026-12-22. Worktree `MarketScope-ev`. Compare prices first and
 - [x] **MS-129 One combined model for game lines,** trained on 2020–22 and checked on 2023–24 at the real best price. **Closed 2026-12-23:** replaced by MS-138 (ADR-147).
 - [ ] **MS-130 Kalshi, research only** (waits: the API's developer agreement and the fee schedule couldn't be read): does posting our own price profit after fees? Free public trade history; Jack decides what follows.
 - [ ] **MS-131 Reality check:** how long prop gaps last, from 5-minute paid history (no recorder needed), and a short live list Jack checks in the apps: still there, and the largest bet allowed. First half done (`reports/gap-life.md`): 54% of new gaps are still there after 10 minutes, 26% after 30 and 11% after an hour; FanDuel's last longest.
-- [ ] **MS-132 Final test, after the last regular-season game** (design: MS-135, Addendum AR): `run_final_test --names`, then `--final` once.
+- [ ] **MS-132 Final test, after the last regular-season game** (design: MS-135, Addenda AR, AU and AX; the follow-ups are written and rehearsed, ADR-152). In order: refresh the 2026 nflverse files and paid prices; `export_monday_totals --through 2026`; `run_final_test --names` and `run_follow_ups --names`; fix names; `run_final_test --final` once; `run_follow_ups --final` once; `run_next_tests --final` once.
 - [ ] **MS-133 A page to act on** if it passes; a boost finder either way. The boost finder is done (ADR-142).
 - [x] **MS-134 First and 2+ touchdown prices** (Addendum AQ, ADR-143): first touchdown is a lead, +8.9% at the last look and +18.0% (−1.0 to +36.8) in profit on 1,456 bets; it goes to MS-132. 2+ is dropped.
 

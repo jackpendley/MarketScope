@@ -37,9 +37,9 @@ SEASONS, TEST = range(2016, 2025), (2023, 2024)
 NAMES = {"AT-1": ("any", "Anytime"), "AT-2": ("first", "First")}
 
 
-def read_plays() -> pd.DataFrame:
+def read_plays(seasons=SEASONS) -> pd.DataFrame:
     out = []
-    for y in SEASONS:
+    for y in seasons:
         f = data.directory() / f"play_by_play_{y}.parquet"
         if not f.exists():
             urllib.request.urlretrieve(f"{data.BASE}/pbp/play_by_play_{y}.parquet", f)
@@ -47,13 +47,13 @@ def read_plays() -> pd.DataFrame:
     return pd.concat(out, ignore_index=True)
 
 
-def model(conn) -> tuple[pd.DataFrame, dict[str, float]]:
+def model(conn, seasons=SEASONS) -> tuple[pd.DataFrame, dict[str, float]]:
     """One row per player and game from 2020: p_any, p_first, any, first, key."""
     games = _frame(conn, """SELECT game_id, season, home_team, away_team, nflverse_close_home_spread::float AS spread, nflverse_close_total::float AS total
-                            FROM nfl_games WHERE season = ANY(%s) AND home_score IS NOT NULL""", (list(SEASONS),))
-    plays, snaps = read_plays(), data.read("snaps", SEASONS)
+                            FROM nfl_games WHERE season = ANY(%s) AND home_score IS NOT NULL""", (list(seasons),))
+    plays, snaps = read_plays(seasons), data.read("snaps", seasons)
     snaps["player"] = snaps["player"].map(player_key)
-    d = sc.past(sc.player_games(pf.played(data.read("stats", SEASONS), snaps), plays))
+    d = sc.past(sc.player_games(pf.played(data.read("stats", seasons), snaps), plays))
     t = sc.expected_team(sc.team_games(games, plays))
     other = t[["game_id", "team", "mu_all"]].rename(columns={"team": "opponent", "mu_all": "other_all"})
     d = d.merge(t[["game_id", "team", "opponent", "mu", "mu_all"]].merge(other, on=["game_id", "opponent"]), on=["game_id", "team"])

@@ -3548,3 +3548,25 @@ The roof (T1) uses none and is the one candidate for the site's total. It would 
 - Houston at Philadelphia, 2026-12-24: the rule fit, but its code was merged the next day. The game had 30 points and the under 35.5 won.
 
 **Alternatives.** Cutting low totals or requiring wind as well: refused, because both were chosen after seeing the results. Open-Meteo's forecasts, already stored: rejected, because the rule was tested on the National Weather Service's.
+
+## ADR-152 — The final test's follow-ups are written and rehearsed; the injury-news test is dropped (MS-132) (2026-12-26)
+
+**Context.** Addenda AR and AU named four follow-ups to the main props test, and none had code. Writing it in January, with the sealed prices open, would invite choices made after seeing results.
+
+**Decision.** Addendum AX settles the details that were open (which looks the short list uses, names, order), committed before the code ran on any season. `run_follow_ups` runs once, after `run_final_test --final`.
+
+**Rehearsal** (`research/reports/follow-ups-rehearsal.md`). The rules were chosen on these seasons, so the figures flatter them, and nothing is claimed.
+
+| Branch    | Test                           | Value at Pinnacle's last price (97.5%) | Bets  |
+| --------- | ------------------------------ | -------------------------------------- | ----- |
+| 1         | Monday totals, 2021–24         | +1.9% (+0.5 to +3.2)                   | 257   |
+| 2, first  | Props, the short list, 2023–24 | +2.4% (+1.4 to +3.4)                   | 589   |
+| 2, second | Anytime touchdowns, 2023–24    | +1.7% (+1.2 to +2.3)                   | 1,439 |
+
+- **Monday totals are the most flattered:** fitted on earlier seasons only, the same rule was worth +1.1% on 321 bets (ADR-147). On two seasons alone (2023–24, 148 bets) it misses its bar even here.
+- The whole January procedure was also run with 2023–24 standing in for the sealed seasons, once with the main test passing and once failing. No 2025 or 2026 price was read.
+
+**Slow books after injury news (AN-1) is dropped.** nflverse's injury reports from 2025 on carry no publication time, and the rule starts at that time. Our own times begin in week 6 of 2026, when the paid prices are hourly, too coarse for a rule that looks 20 minutes ahead.
+It was last in its branch, so no other test's level changes.
+
+**Alternatives.** Assuming a usual release hour for injury reports: refused, because a guessed time could come before the news. Buying 15-minute 2026 prices for it in January: not worth it, at about three bets a season.

@@ -2556,3 +2556,24 @@ with its own definitions (rain chances over the game combined, the newest run at
 - **The bet:** one unit on the under, once per game, at the first odds collection within about six hours of kickoff. It takes the highest total among DraftKings, FanDuel, BetMGM, Caesars and Hard Rock, ties by price, from quotes at most 6.5 hours old.
 - **The reading, after 40 and after 80 graded bets:** confirmed at 80 if the profit's 95% lower limit is above zero. With so few bets that needs a much larger edge than we expect, so the closing-line value against Pinnacle's total and the points against that total are read beside it. The rule is dropped at 80 if profit is below zero. Anything else is "still unproven".
 - A game that fits but was missed because the forecast archive or a collection was down is counted and listed, never filled in as a live bet.
+
+## Addendum AX (2026-12-26): the final test's follow-ups, in detail
+
+Committed before the follow-ups' code was run on any season, and before any sealed 2025 or 2026 price was compared with a result or a later price. It fills gaps that Addenda AR and AU left open, and drops one test that can't be run.
+
+**The short list (branch 2, first).** Everything as in AR-1, with two changes: the gap is 5.54% to 10%, and at most two bets a game, the earliest look first and then the biggest gap. Addendum AP counted it on six looks; here it uses
+AR-1's four (12, 6, 1.5 and 0.25 hours). Passes if mean value at Pinnacle's last price has a lower 97.5% limit above +0.5% and mean actual profit is above zero.
+
+**Anytime touchdowns (branch 2, second).** Addendum AO's rule for that market, unchanged, with its six looks (48 to 0.25 hours) and prices up to +400. Value is measured on bets before the last look. Passes if its lower 97.5% limit is above zero and mean
+actual profit is above zero.
+
+**Monday totals (branch 1).** AS-1 with the frozen blend in `monday_totals_rule.json`. The paid 2026 prices are hourly instead of every 15 minutes; Monday at 12:00 UTC and one minute before each kickoff are both among them, so the rule doesn't change.
+
+**AN-1, slow books after injury news, is withdrawn.** From 2025 on, nflverse's injury reports have no time of publication, and the rule starts at that time. Our own feed has times only from week 6 of 2026, when the paid prices are hourly, while the rule needs a price
+that is still there 20 minutes later. It made 31 bets in five seasons, three a season in 2023 and 2024, so nothing we could buy would answer it. It was last in its branch, so no other test's level changes.
+
+**Names.** The rule in Addendum AR (more than 1% of bets on names that are on no roster stops the test) covers both prop follow-ups. Their names are checked together with AR-1's and AR-2's, before the final test runs.
+
+**Order.** `run_final_test --names` and `run_follow_ups --names`; `run_final_test --final`; `run_follow_ups --final`, once. If AR-1 doesn't pass, all of them are computed and reported, and none is claimed.
+
+**Reported beside them, never claimed:** each by season and book; and AR-2's bets split by whether the touchdown model of Addendum AT also finds the price good, as ADR-148 promised.
