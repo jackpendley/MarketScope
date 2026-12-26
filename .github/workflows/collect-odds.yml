@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: read
+  actions: write # to start paper-portfolio.yml after the watcher's collections
 
 concurrency:
   group: collect-odds
@@ -67,3 +68,11 @@ jobs:
         if: always()
         continue-on-error: true
         run: pnpm --filter @marketscope/collector collect:props
+
+      # GitHub sends no workflow_run event for a run its own token started, so the paper job never followed the
+      # watcher's collections (ADR-145). Only the watcher sets a job key. Placement is at most once per position.
+      - name: Place paper positions after a watcher's collection
+        if: inputs.job_key != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run paper-portfolio.yml --ref main -f command=place
