@@ -38,9 +38,9 @@ NAMES = {"spreads": "Spreads", "totals": "Totals"}
 
 
 def load_season(job: tuple) -> dict:
-    """One season's quotes at each moment, and Pinnacle's closes."""
-    season, kickoff, moments = job
-    d = api.load("main", [season], columns=READ)
+    """One season's quotes at each moment, and Pinnacle's closes. A fourth item in `job` says whether this is the final test."""
+    season, kickoff, moments, *sealed = job
+    d = api.load("main", [season], columns=READ, final_test=any(sealed))
     ids = d["game_id"].astype(str)
     lead = ids.map(kickoff) - d["at"]
     near = np.zeros(len(d), bool)
