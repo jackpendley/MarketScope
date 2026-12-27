@@ -1,6 +1,6 @@
 # Rehearsal of the final test on opened seasons, 2023–24 (MS-135)
 
-_Generated 2026-12-27 02:10 UTC · commit `b1b21f5` · reproduce with `marketscope_research.run_final_test`._
+_Generated 2026-12-27 02:33 UTC · commit `733f6ac` · reproduce with `marketscope_research.run_final_test`._
 
 Rules and measures: `research/PREREGISTRATION.md`, Addenda AR and AZ. Intervals in the tables of tests: 97.5%, elsewhere 95%, resampling games. **Analysis, not betting advice.**
 
@@ -13,13 +13,20 @@ Players Pinnacle lists scored first 1.03 times as often as its price said; AR-2'
 
 Void bets: 25 and 11, of which names on no roster: 0 and 0.
 
-## Would the player props survive a slightly worse price? (Addendum AZ)
+## Do the player props hold up if you take the listed price or pass? (Addendum AZ)
 
 This changes neither test above.
 
-| Test                                             | Value at Pinnacle's last price | Needed                           | Actual profit per unit | Result            |
-| ------------------------------------------------ | ------------------------------ | -------------------------------- | ---------------------- | ----------------- |
-| AZ-1 AR-1's bets, paid 0.02 less in decimal odds | -0.0% (-0.3 to +0.3)           | AR-1 passes, lower limit above 0 | +3.8% (+1.0 to +6.7)   | **does not hold** |
+| Test                                                       | Value at Pinnacle's last price | Needed                           | Actual profit per unit | Result    |
+| ---------------------------------------------------------- | ------------------------------ | -------------------------------- | ---------------------- | --------- |
+| AZ-1 AR-1's bets whose price was still up at the next look | +0.4% (+0.1 to +0.8)           | AR-1 passes, lower limit above 0 | +3.3% (-1.5 to +7.9)   | **holds** |
+
+| At the next look, 1 to 6 hours later | Bets  | Share | Value at the last look (95%) | Profit per unit (95%) |
+| ------------------------------------ | ----- | ----- | ---------------------------- | --------------------- |
+| The same price or better             | 2,221 | 58%   | +0.4% (+0.2 to +0.7)         | +3.3% (-0.8 to +7.3)  |
+| Worse, or the line is gone           | 1,603 | 42%   | +1.9% (+1.4 to +2.3)         | +6.1% (+1.7 to +10.7) |
+
+Every bet of AR-1, if the price paid were worse than listed (never claimed):
 
 | Price paid | Value at the last look (95%) | Profit per unit (95%) |
 | ---------- | ---------------------------- | --------------------- |
