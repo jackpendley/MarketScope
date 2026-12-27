@@ -37,6 +37,8 @@ export type Study = {
   /** The primary estimate with its 95% interval, as reported. Null until the study has run. */
   primary: { label: string; estimate: string; interval: string; threshold?: number } | null;
   finding: string;
+  /** A known weakness found after the result, shown above the finding until it is settled. */
+  caveat?: string;
   /** Exploratory results: labeled as such on the page. */
   exploratory: string[];
   report: string | null;
@@ -299,6 +301,8 @@ export const MARKET_STUDIES: Study[] = [
     },
     finding:
       "Pinnacle changed its number first about three times in four. Circa led about as often (0.735). Retail books seldom followed quickly: 4–15% of Pinnacle's changes were matched within an hour, and 43–83% never before kickoff.",
+    caveat:
+      "The retail prices came from a free feed later found to be often late: it matched 82% of DraftKings' quotes and 93% of FanDuel's in our own snapshots. A late retail quote makes Pinnacle look first, and the held-out weeks used the same feed. A retest on another provider's 2020–24 prices is registered (Addendum BA) and has not run.",
     exploratory: [
       "Pinnacle led more often more than 48 hours before kickoff (83%) than in the final 6 hours (63%).",
       "Bookmaker.eu led retail in 0.637 of its matched changes (0.525 to 0.744).",
@@ -330,6 +334,8 @@ export const MARKET_STUDIES: Study[] = [
     },
     finding:
       "Confirmed in points, and only in points. The old number starts half a point ahead of Pinnacle's new one, so its closing-line value in points is positive by construction; counted at the price the book charged, it is worth about nothing (S2c). The books keep the old number up and charge for it.",
+    caveat:
+      "The retail prices came from a free feed later found to be often late: it matched 82% of DraftKings' quotes and 93% of FanDuel's in our own snapshots. Some old numbers counted here may already have been gone, so how often and how long they stayed up is probably overstated. A retest on another provider's 2020–24 prices is registered (Addendum BA) and has not run.",
     exploratory: [
       "Hypothetical cover rate 53.7% against a 52.9% break-even at the posted prices: not distinguishable from break-even over one season.",
       "Counting the price (MS-046): −2.0% per unit against Pinnacle's no-vig close (−2.7% to −1.3%). The books keep the old number but charge for it, so the points overstate it.",

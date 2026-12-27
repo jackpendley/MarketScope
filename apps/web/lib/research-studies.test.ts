@@ -116,6 +116,13 @@ describe("research studies", () => {
     }
   });
 
+  it("warns that S1 and S2 rest on a late feed until the retest has run (ADR-157)", () => {
+    for (const id of ["S1", "S2"]) {
+      const card = MARKET_STUDIES.find((s) => s.id === id);
+      expect(card?.caveat, id).toMatch(/often late.*Addendum BA/);
+    }
+  });
+
   it("never uses wagering language", () => {
     // The words on the cards (report links are file paths, e.g. ms068-model-edge.md).
     const text = JSON.stringify(
