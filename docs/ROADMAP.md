@@ -576,6 +576,15 @@ He chose to use the Big Data Bowl's charted data in the model (ADR-129).
 - [x] **ratings-v4** (ADR-132): fails gate 1. 2023–24 −0.003 MAE, but 2026 +0.030 MAE against v3. The value term (−0.26, SE 0.42) adds little beyond v3's memory terms, so v4 is a published null.
 - [x] **Matchup "if he plays / if he's out"** (ADR-132): under each absence the estimate counts, the same model estimate with his term at zero or at full, as win and cover chances against the consensus spread, from the version's own margin distribution. His MS-106 value and the market's typical move after the opener (MS-114) are shown beside it, labeled separately.
 
+## Phase 24b — Starting quarterbacks, values relative to team, the timed price of a player (MS-156–158)
+
+Jack (2026-12-27): look for free lineman data; make sure team performance isn't inflating linemen's values; run the timed version of MS-114; check that starting QBs are valued properly in matchups (Will Howard's first start, four interceptions).
+
+- **Free lineman data, checked:** no free source charts every lineman. The 2026 Big Data Bowl tracks only passers, receivers and coverage players. The 2019 tracking was withdrawn. SIS DataHub's free tier is view-only. Paid charting (PFF or SIS) is Jack's decision.
+- [ ] **MS-156 Values relative to team:** exploratory `research_only/ol_team_check.py`. Linemen's values are 0.61 explained by team-season against 0.21 by chance, from on-field team features in the box-score prior. DBs and LBs show the same. Pre-register and test the fix.
+- [ ] **MS-157 Starting QBs** (`ratings/design_ms157.py`): is the QB term the right size when the starter changes, and are first starts over-rated? Rules for v1.1 and v3, Holm over four.
+- [ ] **MS-158 The timed price of a player:** MS-114's market price on the paid 2020–24 history, at a fixed line (ADR-157).
+
 ## Phase 23 — The system factory (MS-108–112)
 
 Jack's request (2026-12-22): find edges with our models and data, not teasers, by testing hundreds of thousands of systems instead of 10–17, and check leads before relying on them. Approved 2026-12-22, without the $59 purchase of prop history.
