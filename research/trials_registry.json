@@ -1303,6 +1303,30 @@
       "note": "Counts only if AR-1 passes. Rehearsed on 2023–24 at +0.4% (+0.1 to +0.8); it replaced a draft that failed there."
     },
     {
+      "id": "BA-1",
+      "addendum": "BA",
+      "milestone": "MS-149",
+      "name": "Pinnacle moves first, on paid 2020–24 snapshots",
+      "kind": "primary",
+      "phase": "single",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Retest of S1, which read a feed later found to be often late. Changes seen in the same snapshot are ties and left out."
+    },
+    {
+      "id": "BA-2",
+      "addendum": "BA",
+      "milestone": "MS-149",
+      "name": "Old retail numbers have value at their price, on paid 2020–24 snapshots",
+      "kind": "primary",
+      "phase": "single",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Retest of S2 and S2c. A null is expected."
+    },
+    {
       "id": "BB-1",
       "addendum": "BB",
       "milestone": "MS-150",

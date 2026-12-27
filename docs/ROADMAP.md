@@ -646,6 +646,7 @@ Approved by Jack 2026-12-22. Worktree `MarketScope-ev`. Compare prices first and
 - [ ] **MS-146 The two missing data checks** (Addendum AY, ADR-154): the code is written and tested on made-up prices. `prop_check` runs once 30 games with a stored prop response are final (early January). `own_prices --final` runs once after the Super Bowl.
 - [x] **MS-147 What a data plan costs beside what the rules return** (ADR-155): `plan_costs`, fixed before the final test. The test's four looks a game fit the $30 plan. Run `--final` after the follow-ups.
 - [x] **MS-148 Does the props edge hold if you take the listed price or pass?** (Addendum AZ, ADR-156): AZ-1 is part of `run_final_test`, and MS-133's page and MS-140 need it to pass as well as AR-1. No new command.
+- [ ] **MS-149 Are S1 and S2 real, or is the free feed late?** (Addendum BA, ADR-157): the cards carry a caution, and the retest on paid 2020–24 prices is registered. Next: write the code, test it on made-up prices, then run it once.
 - [x] **MS-150 Situations on player props, against luck** (Addendum BB, ADR-158): `prop_situations`, 3,027 rules on 2023–24. None beat luck, and three ideas from a public NBA search lose in the NFL.
 
 ### Dated work, January and February 2027
@@ -656,6 +657,7 @@ The one list of what is due and when. Commands are in CLAUDE.md. Week 17 ends Ja
 
 - [ ] **January 1:** check that the credits reset. If they didn't, the 17,883 left don't cover everything: about 9,300 is due already and each further week adds about 7,000. Then buy `props` and `touchdowns` first, `main` next, `extra` last, and stop at 1,000 left.
 - [ ] **After each week:** `lake.theoddsapi fetch`, then `build`, for those four pulls with `--seasons 2026`; then `scripts/history-backup.sh`.
+- [ ] **By January 11:** run MS-149 once, so there is time to buy anything it turns out to lack.
 - [ ] **January 5, once 30 games are ready** (`prop_check --counts`): `lake build`, `lake.props --snapshotted`, `prop_check --out` once. If a few snapshots were missed, after week 18.
 - [ ] **January 11, after the last week is bought:** the final test in MS-132's order, then its follow-ups. Then `plan_costs --final`, for the decision on a data plan.
 - [ ] **Then:** MS-133's page and MS-140 if AR-1 and AZ-1 both pass; "What limits us" on `/portfolio` either way.

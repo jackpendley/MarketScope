@@ -117,6 +117,12 @@ describe("research studies", () => {
     }
   });
 
+  it("warns that S1, S2 and S3 rest on a late feed (ADR-157)", () => {
+    const caveat = (id: string) => MARKET_STUDIES.find((s) => s.id === id)?.caveat;
+    for (const id of ["S1", "S2"]) expect(caveat(id), id).toMatch(/often late.*Addendum BA/);
+    expect(caveat("S3")).toMatch(/often late.*no retest is registered/);
+  });
+
   it("never uses wagering language", () => {
     // The words on the cards (report links are file paths, e.g. ms068-model-edge.md).
     const text = JSON.stringify(

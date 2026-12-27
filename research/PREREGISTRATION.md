@@ -2640,6 +2640,41 @@ If the whole interval lies above zero, the report says the value figures are too
 
 Intervals resample games, 5,000 draws, seed 2026, as in Addendum AR.
 
+## Addendum BA (2026-12-27): MS-149 are S1 and S2 real, or is the free feed late? 2020–2024
+
+Committed before any code for it was written, and before any line change, lead or stale number was counted in the paid history.
+
+**Why.** S1 (Pinnacle moves first) and S2 (retail books leave old numbers up) are marked confirmed. Both read retail prices from the free feed (`line_moves`). That feed matches only 82% of DraftKings' and 93% of FanDuel's quotes in our own snapshots, usually because it is late (Addendum AK, Amendment 1). A late retail quote
+makes Pinnacle look first and makes an old number look available. The confirmation on weeks 7–14 used the same feed, so it can't rule this out. How late the feed is for Pinnacle was never recorded.
+
+**What was seen.** S1 and S2's results on 2026: Pinnacle first in 74% of matched changes; old numbers worth +0.47 points, which is the +0.51 head start they begin with less 0.04 of later movement; no value at their price (S2c). On the paid 2020–24 history: Addendum AK's good prices failed, and the best US
+spread at the first look after injury news was worth −2.2% (Addendum AN). For this addendum, only games, snapshot times and quote ages were read.
+
+**Data.** The paid history's main spreads, regular seasons 2020–24, from 7 days before kickoff. Snapshots are 10 to 20 minutes apart (every 15 from 2022). DraftKings, FanDuel, Caesars and Hard Rock (from 2023), as in S1 and S2. A quote counts if it was updated within 20 minutes of its snapshot. 2025 and 2026 stay sealed, except the
+2026 week 5 pilot, which Addendum AK already opened.
+
+**BA-1, who moves first.** S1's rule on snapshots: a change is dated by the first snapshot that shows it, and the same change (a to b) at Pinnacle and a retail book within 60 minutes is a pair. **Both in the same snapshot is a tie: counted, reported and left out.** Primary: the share of the other pairs in which Pinnacle was first.
+It holds if the interval lies above 0.5.
+
+**BA-2, the old number at its price.** Pinnacle's home spread goes from a to b between two snapshots. At the **next** snapshot, at most 20 minutes after b first shows, a retail book still has a, at −110 or better on the side Pinnacle moved toward. The price is the one shown then. Waiting a snapshot means the old number was
+really seen after Pinnacle moved. One case per Pinnacle change and book; none within 15 minutes of kickoff. Primary: mean value per unit at Pinnacle's last main line before kickoff, with Addendum AK's fair price and conversion. It holds if the interval lies above 0. **A null is expected.**
+
+**Statistics.** Intervals are 97.5% for each of the two, resampling games (5,000 draws, seed 2026). With fewer than 200 pairs or 100 cases, a miss is inconclusive.
+
+**What each outcome means, fixed now:**
+
+- **BA-1 holds:** S1 stays confirmed, with the paid result beside it. **It doesn't:** S1's card becomes "no claim", with both results shown, and nothing may cite S1 as established.
+- **BA-2 doesn't hold:** S2 stays "in points only", and the card says the points are the head start. **It holds:** that contradicts S2c, so it is a lead to test on new games. No stake.
+- **Either way,** the card's figures for how often and how long old numbers stay up are replaced by the paid ones.
+
+**Reported beside them, never claimed:** by season, book and time to kickoff; the share of ties; BA-2 at the first snapshot, and at −125 or better; value in points, split into head start and later movement. Two checks of the feed itself:
+
+- Week 5 of 2026 in both feeds, with the free one read at the paid one's snapshot times: S1's share, and how often an old number is still up.
+- S1's own 2026 games from the free feed, read every 15 minutes, to show how much the coarser times alone change the share.
+
+**What it can't see.** Leads shorter than a snapshot: most retail books that followed within an hour in S1 did so within 15 minutes, so ties will be common and BA-1 speaks only for slower follows. Whether the provider reads some books later than others: in 2020–22 Pinnacle's quotes are up to a minute older than most retail
+books', which works against BA-1. Why a book moved, or who bet.
+
 ## Addendum BB (2026-12-27): MS-150 situations on player props, against luck, 2023–2024
 
 Committed before the code was written and before any result below was computed. **The final test doesn't change,** and no 2025 or 2026 price is read.

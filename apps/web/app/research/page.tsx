@@ -120,6 +120,14 @@ function StudyCard({ s }: { s: Study }) {
           )}
         </div>
       )}
+      {s.caveat && (
+        <p
+          className="rounded border border-warn/40 bg-warn/10 px-3 py-2 text-sm"
+          data-testid={`caveat-${s.id}`}
+        >
+          <span className="font-medium text-warn">Caution:</span> {s.caveat}
+        </p>
+      )}
       <p className="text-sm text-fg/90">{s.finding}</p>
       {s.exploratory.length > 0 && (
         <PhoneMore label="exploratory results">
