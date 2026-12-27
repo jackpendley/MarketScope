@@ -1294,13 +1294,13 @@
       "id": "AZ-1",
       "addendum": "AZ",
       "milestone": "MS-148",
-      "name": "Player props at a price 0.02 worse, in the final test",
+      "name": "Player props whose price was still up at the next look, in the final test",
       "kind": "secondary",
       "phase": "single",
       "run": false,
       "claim": false,
       "confirmation": "none",
-      "note": "Counts only if AR-1 passes. On 2023–24 it would have failed: 0.0% (−0.3 to +0.3)."
+      "note": "Counts only if AR-1 passes. Rehearsed on 2023–24 at +0.4% (+0.1 to +0.8); it replaced a draft that failed there."
     }
   ],
   "best_of": [

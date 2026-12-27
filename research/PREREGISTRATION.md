@@ -2601,36 +2601,41 @@ MS-094's comparison with our snapshots used exact American odds. Redone this way
 
 **Order.** The final test (Addendum AR) runs after the regular season and reads 2026 prop prices from the paid feed. AC, AD-1, AE, AG and AH run after the Super Bowl, so the final test will have opened 2026 from week 10 on before AE, AG and AH do, from another feed. They were frozen before that and run unchanged, and their reports say so.
 
-## Addendum AZ (2026-12-26): would the props result survive a slightly worse price?
+## Addendum AZ (2026-12-26): does the props result hold if you take the listed price or pass?
 
 Committed before any sealed 2025 price, or any 2026 prop price from the paid history, was compared with a result or a later price. **AR-1 and AR-2 don't change,** and nothing here can turn a miss into a pass.
 
-**Why.** AR-1 assumes every bet gets the best listed price. A pass would show that the prices were good, not that they could be had. AR-2 also checks its yardstick against results, and AR-1 doesn't.
+**Why.** AR-1 bets every price the moment it is seen. Jack looks later, bets only if the listed price is still there, and passes if it isn't. That costs nothing on price, but the prices that last may be the worse ones. AR-2 also checks its yardstick against results, and AR-1 doesn't.
 
-**What was seen, all on 2023–24.** The value of AR-1's bets at Pinnacle's last price, by the price paid in decimal odds (97.5% intervals): as listed +1.0% (+0.7 to +1.3); 0.01 worse +0.5% (+0.2 to +0.8); 0.02 worse 0.0% (−0.3 to +0.3). **So AZ-1 would
-have failed on the seasons the rule was chosen on.** The size, 0.02, was picked after seeing this and after ADR-150 had reported it. It is about one step in American odds: −110 becomes −112.
+**This replaces a first draft that failed on 2023–24.** The draft paid every bet 0.02 less in decimal odds: 0.0% (−0.3 to +0.3). Jack then said he would pass instead of paying a worse price, which made it the wrong question. The new rule was chosen after that, and after seeing the
+figures below, on which it passes. The draft never left its pull request.
 
-**AZ-1, the worse price.** AR-1's bets, unchanged, each paid 0.02 less in decimal odds than the listed price. It passes if all three hold:
+**What was seen, all on 2023–24.** Of AR-1's bets made before the last look:
+
+- _An hour later_ (hourly history): 79% were still up at the same price or better, worth +0.9% (+0.6 to +1.2) at Pinnacle's last price.
+- _At the next look, 1 to 6 hours later:_ 58% were still up, worth +0.4% (+0.2 to +0.7). The rest were worth +1.9% (+1.4 to +2.3), so the better prices do go first.
+
+**AZ-1, take it or pass.** AR-1's bets made at 12, 6 and 1.5 hours whose price is still up at the next look (6, 1.5 and 0.25 hours): the same book and line, at the bet's price or better. A price that can't be seen then counts as gone. It passes if all three hold:
 
 1. AR-1 passes.
-2. Mean value at Pinnacle's last price has a lower 97.5% limit above zero, over the bets AR-1 measures (those made before the last look).
-3. Mean actual profit over all bets is above zero, at the worse price.
+2. Mean value of these bets at Pinnacle's last price, at the price listed first, has a lower 97.5% limit above zero.
+3. Their mean actual profit is above zero.
 
-It needs no share of the error rate: it can only pass after AR-1 has, and it asks for more.
+It can only pass after AR-1 has, so it needs no share of the error rate. **It is harsher than real use:** Jack would look within minutes, not hours. The next look is used because both sealed seasons have it, and hourly prices exist only for part of 2026.
 
 **What each outcome means, fixed now:**
 
-- **AR-1 and AZ-1 pass:** the edge survives a normal miss on price. MS-133's page and MS-140 can go ahead.
-- **AR-1 passes and AZ-1 doesn't:** the listed prices were good, but the edge is too thin to count on getting. No page suggests a stake on it. The rule may be followed on paper in 2027.
+- **AR-1 and AZ-1 pass:** the edge doesn't depend on being first. MS-133's page and MS-140 can go ahead, and the page says to pass when the price is gone.
+- **AR-1 passes and AZ-1 doesn't:** the prices were good, but not shown to be good for someone who looks later. No page suggests a stake on the rule. It may be followed on paper in 2027.
 - **AR-1 doesn't pass:** AZ-1 is not decided, whatever its figures.
 
-**The yardstick, reported and never deciding.** For the same bets, without voids and pushes: how often they won, less how often Pinnacle's last price said they would, with a 95% interval. On 2023–24 they won 54.0% where it said 52.5%, a difference of +1.6 points (0.0 to +3.1).
+**The yardstick, reported and never deciding.** For AR-1's bets before the last look, without voids and pushes: how often they won, less how often Pinnacle's last price said they would, with a 95% interval. On 2023–24 they won 54.0% where it said 52.5%, a difference of +1.6 points (0.0 to +3.1).
 If the whole interval lies above zero, the report says the value figures are too low; if below, too high. Neither changes a verdict.
 
-**Beside it, never claimed:** value and profit at 0.01, 0.03 and 0.04 worse. The app check (MS-131) is reported with the results, as counts of prices still there and how much worse the others were. It can't change the 0.02.
+**Beside it, never claimed:** the bets whose price didn't last; and all of AR-1's bets at 0.01 to 0.04 worse. The app check (MS-131) is reported with the results.
 
-**Power.** If 2025–26 give as many bets as 2023–24, AZ-1 needs a listed value near +1.35% to pass half the time. It passes about 9 times in 10 at +1.5% and almost never at +1.0%, the 2023–24 figure. A miss is therefore the likely result.
+**Power.** On as many bets as 2023–24 (2,138 with a value), AZ-1 passes about 8 times in 10 if the true value is +0.45%, the 2023–24 figure, and 2 in 10 at +0.2%. The rule was chosen on those seasons, so the true value is probably lower.
 
-**What it can't see.** Prices that were gone, stake limits, and accounts restricted for winning. First touchdowns, the short list and the other follow-ups get no such test, so a pass there says nothing about whether the prices could be had.
+**What it can't see.** Whether the price was really in the app, stake limits, and accounts restricted for winning. First touchdowns and the follow-ups get no such test.
 
 Intervals resample games, 5,000 draws, seed 2026, as in Addendum AR.

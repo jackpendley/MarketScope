@@ -3622,16 +3622,18 @@ It was last in its branch, so no other test's level changes.
 
 **What it can't show.** It assumes every listed price can be bet, at any stake. Limits, prices gone before the bet, and accounts restricted for winning all lower the real figure. The rehearsal numbers flatter the rules.
 
-## ADR-156 — The final test also asks whether the props edge survives a slightly worse price (MS-148) (2026-12-26)
+## ADR-156 — The final test also asks whether the props edge holds if you take the listed price or pass (MS-148) (2026-12-26)
 
-**Context.** AR-1 judges player props at the best listed price. On 2023–24 the rule was worth +1.0% at that price, +0.5% at 0.01 worse in decimal odds and nothing at 0.02 worse. So AR-1 could pass on an edge too thin to get in practice, and what to do then would be decided after seeing the result.
+**Context.** AR-1 bets each price the moment it is seen. Jack looks later and bets only if the listed price is still there. If the good prices vanish first, AR-1 could pass on an edge he wouldn't get, and what to do then would be decided after seeing the result.
 
 **Decision** (Addendum AZ; `run_final_test`).
 
-- **AZ-1:** the same bets, paid 0.02 less. It counts only if AR-1 passes, and AR-1 and AR-2 are unchanged.
+- **AZ-1:** AR-1's bets whose price is still up at the next look, 1 to 6 hours later. It counts only if AR-1 passes, and AR-1 and AR-2 are unchanged.
 - **The consequences are fixed now.** MS-133's page and MS-140 go ahead only if both pass. If only AR-1 does, no page suggests a stake on the rule.
-- **A check on the yardstick:** how often the bets won against what Pinnacle's last price said. On 2023–24 it was +1.6 points (0.0 to +3.1), so that price may understate these bets. It is reported and decides nothing.
+- **A check on the yardstick:** how often the bets won against what Pinnacle's last price said. On 2023–24 it was +1.6 points (0.0 to +3.1), within chance. It is reported and decides nothing.
 
-**Trade-off.** AZ-1 would have failed on 2023–24, and it needs a listed value near +1.35% to pass half the time. A miss is likely, and that is the honest reading of a thin edge.
+**What 2023–24 shows.** An hour later 79% of the prices were still up, worth +0.9% (+0.6 to +1.2). At the next look 58% were, worth +0.4% (+0.2 to +0.7), and those that had gone were worth +1.9%. So waiting costs value but doesn't erase it.
 
-**Alternatives.** Moving AR-1's own bar: refused, because it is registered and its rehearsal has been seen. Using the second-best book's price: too harsh, because it is another book's price rather than a small move at the same one. Setting the size from the app check: refused, because about 20 prices are too few and the check isn't finished.
+**Trade-off.** The next look is hours away and Jack would look within minutes, so a miss could be too harsh. It needs no new data, and it is the stricter question.
+
+**Alternatives.** Paying 0.02 less on every bet: the first draft, dropped because Jack passes instead of paying a worse price. It failed on 2023–24 and this rule doesn't, which Addendum AZ states. Buying prices from an hour later for both seasons: closer to real use, but ADR-141 stopped buying hourly history.
