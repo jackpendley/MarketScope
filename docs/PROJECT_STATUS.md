@@ -1,6 +1,6 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-26, after the two missing data checks were written (MS-146, ADR-154) and the winter's dated work was put in one list. **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-156, with 113–119 free; ADR-104 was never used)._
+_Rewrite this file at the end of every session. Last updated: 2026-12-26, after the two missing data checks were written (MS-146, ADR-154) and the winter's dated work was put in one list. **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-157, with 113–119 free; ADR-104 was never used)._
 
 ## Sessions and ownership (2026-12-21)
 
@@ -16,7 +16,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 ## Current milestone
 
-**Phase 26: player-prop price gaps to a yes or no (MS-126–133, ADR-139), started 2026-12-22.** Worktree `MarketScope-ev`; next free: MS-149, ADR-157, Addendum BA.
+**Phase 26: player-prop price gaps to a yes or no (MS-126–133, ADR-139), started 2026-12-22.** Worktree `MarketScope-ev`; next free: MS-150, ADR-158, Addendum BB.
 
 - **Lead:** prop prices 2% better than Pinnacle's, on Jack's five books: +4.0% (+1.8 to +6.2) on 2023–24, exploratory. The final test is MS-132, on sealed 2025 and 2026.
 - **Paid data:** cap 7.0M credits in total; `lake.theoddsapi plan` lists what isn't bought yet. Credits reset 2027-01-01 (check the balance first). **Cancel before 2027-01-22.**
@@ -34,6 +34,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 - **The live list is ready** (`live_props`, 11 credits a game, first touchdowns included; `--record` keeps what the app showed; run it twice to see what moved): run it about 6 hours before kickoff, when books and Pinnacle have props up, and have Jack check about 20 prices in the apps.
 - **The final test's follow-ups are written and rehearsed** (`run_follow_ups`, Addendum AX, ADR-152): Monday totals; the short list, then anytime touchdowns. AN-1 is dropped, because recent injury reports carry no time.
 - **The final test also asks if the edge lasts** (MS-148, Addendum AZ, ADR-156): AZ-1 keeps AR-1's bets whose price is still up at the next look, because Jack takes the listed price or passes. MS-133's page and MS-140 need both to pass.
+- **S1 and S2 may come from a late feed** (MS-149, Addendum BA, ADR-157): their cards now say so. The retest on paid 2020–24 prices is registered; its code isn't written and nothing has been counted. It needs no credits.
 - **The pick log is ready** (`pick_log`, MS-145, ADR-153): log each first-touchdown pick from the account Jack follows, from 2026-12-27 on (31 credits, 30 at the close). Any pick can be added late, but only until the paid plan ends. The study's files are in the gitignored `live/nflfirsttds/`.
 - **The two missing data checks are written** (MS-146, Addendum AY, ADR-154): `prop_check` (is the free prop history real?) and `own_prices` (AD-1). Neither has compared anything yet.
 - **Next:** the app price check (about 20 prices; it began on December 25). The watcher's `live:kickoff:…` collections ran on December 24 and 25; check that a paper run now follows each one (ADR-145). After the last regular-season game, follow the order in ROADMAP MS-132.
