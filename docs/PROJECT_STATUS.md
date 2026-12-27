@@ -1,6 +1,6 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-27, after situations on player props were tested against luck (MS-149, ADR-157). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-157, with 113–119 free; ADR-104 was never used)._
+_Rewrite this file at the end of every session. Last updated: 2026-12-27, after situations on player props were tested against luck (MS-150, ADR-158). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-158, with 113–119 free; ADR-104 was never used)._
 
 ## Sessions and ownership (2026-12-21)
 
@@ -35,7 +35,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 - **The final test's follow-ups are written and rehearsed** (`run_follow_ups`, Addendum AX, ADR-152): Monday totals; the short list, then anytime touchdowns. AN-1 is dropped, because recent injury reports carry no time.
 - **The final test also asks if the edge lasts** (MS-148, Addendum AZ, ADR-156): AZ-1 keeps AR-1's bets whose price is still up at the next look, because Jack takes the listed price or passes. MS-133's page and MS-140 need both to pass.
 - **The pick log is ready** (`pick_log`, MS-145, ADR-153): log each first-touchdown pick from the account Jack follows, from 2026-12-27 on (31 credits, 30 at the close). Any pick can be added late, but only until the paid plan ends. The study's files are in the gitignored `live/nflfirsttds/`.
-- **Situations on player props are closed** (MS-149, Addendum BA, ADR-157): 3,027 rules on 2023–24, none better than luck.
+- **Situations on player props are closed** (MS-150, Addendum BB, ADR-158): 3,027 rules on 2023–24, none better than luck.
 - **The two missing data checks are written** (MS-146, Addendum AY, ADR-154): `prop_check` (is the free prop history real?) and `own_prices` (AD-1). Neither has compared anything yet.
 - **Next:** the app price check (about 20 prices; it began on December 25). The watcher's `live:kickoff:…` collections ran on December 24 and 25; check that a paper run now follows each one (ADR-145). After the last regular-season game, follow the order in ROADMAP MS-132.
 - **Monday totals (MS-138, ADR-147):** the estimate's error fell from 10.61 to 10.45. The rule was worth +1.1% (+0.1 to +2.2) on 2021–24, just over its bar, so `monday_totals_rule.json` enters the final test, right after AR-1 on its own branch at 2.5% (Addendum AU, ADR-149). The evidence is thin.

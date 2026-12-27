@@ -1,12 +1,12 @@
-# Situations on player props, against luck: 2023–24 (MS-149)
+# Situations on player props, against luck: 2023–24 (MS-150)
 
 _Generated 2026-12-27 22:54 UTC · commit `6826b43` · reproduce with `marketscope_research.prop_situations`._
 
-Registered in `research/PREREGISTRATION.md`, Addendum BA. Best price on five books at the line most books share. **Analysis, not betting advice; leads, never claims.**
+Registered in `research/PREREGISTRATION.md`, Addendum BB. Best price on five books at the line most books share. **Analysis, not betting advice; leads, never claims.**
 
-**BA-1: 10,494 rules made, 3,027 distinct with enough games; 0 beat luck in 2023 after merging, 0 held in 2024. BA-2: 0 of his three hold.**
+**BB-1: 10,494 rules made, 3,027 distinct with enough games; 0 beat luck in 2023 after merging, 0 held in 2024. BB-2: 0 of his three hold.**
 
-## BA-1: the search
+## BB-1: the search
 
 | Measure                           | Real | Luck                         |
 | --------------------------------- | ---- | ---------------------------- |
@@ -30,7 +30,7 @@ None beat luck in 2023. The ten strongest then, for the record:
 | 24 h: rushing attempts + week 13 on + -130 or shorter  | +13.2% (65)  | -10.6% (81)  | –      | -5.2%           | no   |
 | 24 h: under + 1-2 books + -130 or shorter              | +14.3% (81)  | -14.8% (71)  | –      | -4.9%           | no   |
 
-## BA-2: his three survivors, in the NFL
+## BB-2: his three survivors, in the NFL
 
 Intervals for the whole period are 98.3%; the others are 95%.
 

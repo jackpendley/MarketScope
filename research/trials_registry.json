@@ -1303,9 +1303,9 @@
       "note": "Counts only if AR-1 passes. Rehearsed on 2023–24 at +0.4% (+0.1 to +0.8); it replaced a draft that failed there."
     },
     {
-      "id": "BA-1",
-      "addendum": "BA",
-      "milestone": "MS-149",
+      "id": "BB-1",
+      "addendum": "BB",
+      "milestone": "MS-150",
       "name": "Player-prop situations that beat luck in 2023 and hold in 2024",
       "kind": "primary",
       "phase": "discovery",
@@ -1315,9 +1315,9 @@
       "note": "10,494 rules made, 3,027 with enough games: none beat luck. 6 had t of 2 or more in 2023; luck alone gives about 65."
     },
     {
-      "id": "BA-2",
-      "addendum": "BA",
-      "milestone": "MS-149",
+      "id": "BB-2",
+      "addendum": "BB",
+      "milestone": "MS-150",
       "name": "Three NBA prop unders from a public post, carried to the NFL, 2023–24",
       "kind": "primary",
       "phase": "discovery",

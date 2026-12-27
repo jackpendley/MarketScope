@@ -3638,11 +3638,11 @@ It was last in its branch, so no other test's level changes.
 
 **Alternatives.** Paying 0.02 less on every bet: the first draft, dropped because Jack passes instead of paying a worse price. It failed on 2023–24 and this rule doesn't, which Addendum AZ states. Buying prices from an hour later for both seasons: closer to real use, but ADR-141 stopped buying hourly history.
 
-## ADR-157 — Situations on player props don't beat luck (MS-149) (2026-12-27)
+## ADR-158 — Situations on player props don't beat luck (MS-150) (2026-12-27)
 
 **Context.** Jack shared two posts by Carson Szeder (@carsonszeder), who runs a betting product. One searches 4,592 situations on a season of NBA props and compares the survivors with seasons where no edge exists. We did that for game lines (ADR-128), but for props only on nine weeks of free prices. The other outlines an AI betting tool and has no results.
 
-**Decision** (Addendum BA; `prop_situations`). His search was run on the paid 2023–24 prices with the factory's engine, and his three published survivors were tested directly.
+**Decision** (Addendum BB; `prop_situations`). His search was run on the paid 2023–24 prices with the factory's engine, and his three published survivors were tested directly.
 
 - **Nothing passed.** 3,027 rules had enough games. In 2023, 6 had a t of 2 or more, against about 65 from luck alone. The best 1% made +11.5% then and −2.9% in 2024.
 - **His three survivors lose in the NFL:** −9.0%, −6.4% and −2.8%.

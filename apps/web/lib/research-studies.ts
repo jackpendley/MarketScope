@@ -1184,7 +1184,7 @@ export const MARKET_STUDIES: Study[] = [
     report: `${REPO}/research/reports/rain-totals.md`,
   },
   {
-    id: "BA-1",
+    id: "BB-1",
     title: "Situations on player props",
     question:
       "Does any mix of role, rest, form, opponent, price or number of books make a player prop profitable at the best price?",

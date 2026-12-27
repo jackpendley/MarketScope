@@ -2640,7 +2640,7 @@ If the whole interval lies above zero, the report says the value figures are too
 
 Intervals resample games, 5,000 draws, seed 2026, as in Addendum AR.
 
-## Addendum BA (2026-12-27): MS-149 situations on player props, against luck, 2023–2024
+## Addendum BB (2026-12-27): MS-150 situations on player props, against luck, 2023–2024
 
 Committed before the code was written and before any result below was computed. **The final test doesn't change,** and no 2025 or 2026 price is read.
 
@@ -2670,9 +2670,9 @@ A player who didn't play is void. The measure is actual profit per unit.
 - price: +100 or longer; −130 or shorter
 - teammates listed out who had 15% or more of the team's recent targets
 
-**BA-1, the search.** Addendum AJ's engine and steps 1–5: 2023 is the early period and 2024 the later one, at least 60 games in each, 200 luck worlds, a 10% false discovery rate in both steps. Two systems overlap if they share more than half of their bets, counting a player, stat and side in a game as one bet at either time.
+**BB-1, the search.** Addendum AJ's engine and steps 1–5: 2023 is the early period and 2024 the later one, at least 60 games in each, 200 luck worlds, a 10% false discovery rate in both steps. Two systems overlap if they share more than half of their bets, counting a player, stat and side in a game as one bet at either time.
 
-**BA-2, his three survivors, carried to the NFL as he wrote them.** Both seasons together, 1.5 hours before kickoff, with 98.3% intervals because there are three. Each holds if the lower limit is above zero.
+**BB-2, his three survivors, carried to the NFL as he wrote them.** Both seasons together, 1.5 hours before kickoff, with 98.3% intervals because there are three. Each holds if the lower limit is above zero.
 
 1. Unders on receptions (the nearest thing to rebounds) for home favorites by 7 or more.
 2. Unders at home priced by one or two books. His was rebounds only; ours is all eight stats, because so few props have so few books.

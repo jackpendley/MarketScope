@@ -1,4 +1,4 @@
-"""MS-149: does any situation make a player prop worth betting? Every one- to three-condition rule against luck (Addendum BA). Read-only.
+"""MS-150: does any situation make a player prop worth betting? Every one- to three-condition rule against luck (Addendum BB). Read-only.
 
     STUDY_DATABASE_URL=... .venv/bin/python -m marketscope_research.prop_situations --out reports/prop-situations.md
 
@@ -71,7 +71,7 @@ def candidates(q: pd.DataFrame, looks: tuple[float, ...] = LOOKS) -> pd.DataFram
 
 
 def conditions(d: pd.DataFrame) -> dict[str, dict[str, pd.Series]]:
-    """Addendum BA's groups. A blank never meets a condition."""
+    """Addendum BB's groups. A blank never meets a condition."""
     last = d[[f"last{i}" for i in range(1, RECENT + 1)]]
     overs = last.gt(d["line"], axis=0).sum(axis=1).where(last.notna().all(axis=1))
     known, faced = d["games"] >= PLAYED, d["faced"] >= PLAYED
@@ -185,10 +185,10 @@ def report(d: pd.DataFrame, s: en.Slate, systems: pd.DataFrame, info: dict, comm
     held = [k for k, x in ci.items() if x is not None and x[1] > 0]
     kept = systems[systems["kept"]].sort_values(["validated", "estimate"], ascending=False).head(15)
     best = systems.sort_values("t_early", ascending=False)
-    L = ["# Situations on player props, against luck: 2023–24 (MS-149)", "", f"_Generated {now} · commit `{commit[:7]}` · reproduce with `marketscope_research.prop_situations`._", "",
-         "Registered in `research/PREREGISTRATION.md`, Addendum BA. Best price on five books at the line most books share. **Analysis, not betting advice; leads, never claims.**", "",
-         f"**BA-1: {info['generated']:,} rules made, {info['systems']:,} distinct with enough games; {int(systems['kept'].sum())} beat luck in 2023 after merging, {int(systems['validated'].sum())} held in 2024. "
-         f"BA-2: {len(held)} of his three hold.**", "", "## BA-1: the search", "",
+    L = ["# Situations on player props, against luck: 2023–24 (MS-150)", "", f"_Generated {now} · commit `{commit[:7]}` · reproduce with `marketscope_research.prop_situations`._", "",
+         "Registered in `research/PREREGISTRATION.md`, Addendum BB. Best price on five books at the line most books share. **Analysis, not betting advice; leads, never claims.**", "",
+         f"**BB-1: {info['generated']:,} rules made, {info['systems']:,} distinct with enough games; {int(systems['kept'].sum())} beat luck in 2023 after merging, {int(systems['validated'].sum())} held in 2024. "
+         f"BB-2: {len(held)} of his three hold.**", "", "## BB-1: the search", "",
          table(["Measure", "Real", "Luck"], [["Rules with t of 2 or more in 2023", f"{info['above_2']:,}", f"{info['luck_above_2']:,.0f} (95% of worlds below {info['luck_above_2_high']:,.0f})"],
                                              ["Best t in 2023", f"{info['best_t']:.1f}", f"95% of worlds below {info['luck_best']:.1f}"]]), "",
          f"The average rule lost {pct(-info['average']).lstrip('+')}. The best 1% of 2023 made {pct(info['top_early'])} then and {pct(info['top_later'])} in 2024. Of {info['good']:,} rules that made 5% or more in 2023, {info['good_later']:,} made anything in 2024 and "
@@ -198,7 +198,7 @@ def report(d: pd.DataFrame, s: en.Slate, systems: pd.DataFrame, info: dict, comm
           table(["Rule", "2023 (games)", "2024 (games)", "p 2024", "Shrunk estimate", "Held"],
                 [[r.name, f"{pct(r.early)} ({r.games_early})", f"{pct(r.later)} ({r.games_later})", "–" if pd.isna(r.p_later) else f"{r.p_later:.3f}", pct(r.estimate), "yes" if r.validated else "no"] for r in
                  (x._replace(name=x.name) for x in show.itertuples(name="R"))]), "",
-          "## BA-2: his three survivors, in the NFL", "", f"Intervals for the whole period are {100 * level:.1f}%; the others are 95%.", "",
+          "## BB-2: his three survivors, in the NFL", "", f"Intervals for the whole period are {100 * level:.1f}%; the others are 95%.", "",
           table([*head, "Holds"], [[*line(k, x, level), "yes" if k in held else "no"] for k, x in his.items()]), "", "## Every bet, 1.5 hours out", "",
           table(head, [line("Every over", late[late["side"] == "over"]), line("Every under", late[late["side"] == "under"]),
                        *(line(f"{NAMES[k]}, under", late[(late["side"] == "under") & (late["stat"] == k)]) for k in pv.MARKETS.values())]), "",
@@ -237,7 +237,7 @@ def main() -> None:
     systems, info = search(s, bets)
     commit, _ = provenance.git_state(REPO)
     args.out.write_text(report(d, s, systems, info, commit, datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")))
-    provenance.write_run_record(args.out, provenance.run_record("ms149-prop-situations", inputs=[{"table": "the-odds-api props", "rows": len(d)}], extra=info))
+    provenance.write_run_record(args.out, provenance.run_record("ms150-prop-situations", inputs=[{"table": "the-odds-api props", "rows": len(d)}], extra=info))
     print(args.out.read_text())
 
 
