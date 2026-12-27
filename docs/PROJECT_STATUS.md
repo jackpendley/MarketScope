@@ -24,7 +24,11 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 - **MS-128 is done** (ADR-141): the plain rule at six looks is frozen in `prop_rule.json`. Its true edge is probably 1–2%, so the final test may well end "not proven".
 - **MS-131, first half done:** half of new prop gaps are still there after 10 minutes (20 games, 5-minute history). No recorder or paid GitHub key is needed.
 - **Credits:** about 18,000 left in December, kept as a reserve. 2026 is bought through the games played so far; rerun `fetch` for `main`, `props` and `extra` after each week.
-- **MS-130 (Kalshi) waits:** using its API means accepting a developer agreement that couldn't be read, and the fee schedule failed to load. Nothing was downloaded beyond a list of markets.
+- **MS-130 (Kalshi) is closed** (ADR-159): Jack downloaded the developer agreement, and it doesn't allow this research through the API. MS-151 used prices we already hold instead.
+- **Limit orders on exchanges lose** (MS-151, ADR-159): −2.4% once filled. Prices worth +2% are gone within about 30 seconds, so no automatic watcher is built.
+- **Coaches' words** (MS-152, ADR-160): QUOTES
+- **Rain unders for passing and rushing wait for the sealed seasons** (MS-153, ADR-161): `run_rain_unders --final` once, after the final test.
+- **Recent shortfall against the spread is closed** (MS-154, ADR-162): nothing in 26 seasons.
 - **The boost finder is done** (ADR-142): `/portfolio/bonuses` values an offer hedged and not hedged.
 - **First touchdowns are a new lead** (MS-134, ADR-143): +8.9% at the last look, +18.0% (−1.0 to +36.8) in profit, 2023–24. The rule is frozen in `touchdown_rule.json`. 2+ touchdowns are dropped.
 - **Review of 2026-12-23:** findings and order of work are in ROADMAP Phase 26 (MS-135–140). MS-135 is done: Addendum AR and `run_final_test` replace the old design (ADR-144).

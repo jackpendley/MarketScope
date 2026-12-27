@@ -624,9 +624,9 @@ Approved by Jack 2026-12-22. Worktree `MarketScope-ev`. Compare prices first and
 - [x] **MS-127 Smaller markets** (Addendum AO, ADR-140): inconclusive, −0.2% (−5.7 to +5.5) on 2,410 bets. Only touchdowns go to the final test.
 - [x] **MS-128 Which prop gaps are real** (Addendum AP, ADR-141): no model and no extra looks beat the plain rule, so it is frozen: +3.9% (+1.6 to +6.1) on 2023–24, worth +0.6% at Pinnacle's last price.
 - [x] **MS-129 One combined model for game lines,** trained on 2020–22 and checked on 2023–24 at the real best price. **Closed 2026-12-23:** replaced by MS-138 (ADR-147).
-- [ ] **MS-130 Kalshi, research only** (waits: the API's developer agreement and the fee schedule couldn't be read): does posting our own price profit after fees? Free public trade history; Jack decides what follows.
+- [x] **MS-130 Kalshi, research only: closed 2026-12-27** (ADR-159). Its developer agreement limits the API to a member's own trading and forbids storing or benchmarking its data. MS-151 answered the question with prices we already hold.
 - [ ] **MS-131 Reality check:** how long prop gaps last, from 5-minute paid history (no recorder needed), and a short live list Jack checks in the apps: still there, and the largest bet allowed. First half done (`reports/gap-life.md`): 54% of new gaps are still there after 10 minutes, 26% after 30 and 11% after an hour; FanDuel's last longest.
-- [ ] **MS-132 Final test, after the last regular-season game** (design: MS-135, Addenda AR, AU and AX; the follow-ups are written and rehearsed, ADR-152). In order: refresh the 2026 nflverse files and paid prices; `export_monday_totals --through 2026`; `run_final_test --names` and `run_follow_ups --names`; fix names; `run_final_test --final` once; `run_follow_ups --final` once; `run_next_tests --final` once.
+- [ ] **MS-132 Final test, after the last regular-season game** (design: MS-135, Addenda AR, AU and AX; the follow-ups are written and rehearsed, ADR-152). In order: refresh the 2026 nflverse files and paid prices; `export_monday_totals --through 2026`; `run_final_test --names` and `run_follow_ups --names`; fix names; `run_final_test --final` once; `run_follow_ups --final` once; `run_next_tests --final` once; `mos_forecasts` for the latest forecasts, then `run_rain_unders --final` once.
 - [ ] **MS-133 A page to act on** if it passes; a boost finder either way. The boost finder is done (ADR-142).
 - [x] **MS-134 First and 2+ touchdown prices** (Addendum AQ, ADR-143): first touchdown is a lead, +8.9% at the last look and +18.0% (−1.0 to +36.8) in profit on 1,456 bets; it goes to MS-132. 2+ is dropped.
 
@@ -648,6 +648,10 @@ Approved by Jack 2026-12-22. Worktree `MarketScope-ev`. Compare prices first and
 - [x] **MS-148 Does the props edge hold if you take the listed price or pass?** (Addendum AZ, ADR-156): AZ-1 is part of `run_final_test`, and MS-133's page and MS-140 need it to pass as well as AR-1. No new command.
 - [ ] **MS-149 Are S1 and S2 real, or is the free feed late?** (Addendum BA, ADR-157): the cards carry a caution, and the retest on paid 2020–24 prices is registered. Next: write the code, test it on made-up prices, then run it once.
 - [x] **MS-150 Situations on player props, against luck** (Addendum BB, ADR-158): `prop_situations`, 3,027 rules on 2023–24. None beat luck, and three ideas from a public NBA search lose in the NFL.
+- [x] **MS-151 Limit orders and automatic watching on exchanges** (Addendum BC, ADR-159): `exchange_orders`. Limit orders lose 2.4% once filled. Watching is worth +0.7% within five seconds and nothing after 30, so no watcher is built.
+- [@@] **MS-152 Coaches' words about a player's role** (Addendum BD, ADR-160): QUOTES
+- [ ] **MS-153 Passing and rushing unders in rain** (Addendum BE, ADR-161): coded and rehearsed. `run_rain_unders --final` runs once, after the final test.
+- [x] **MS-154 Teams that recently fell short of expectations** (Addendum BF, ADR-162): `run_shortfall`, −0.3% (−4.4 to +4.1) on 2,522 bets, 1999–2024. Closed.
 
 ### Dated work, January and February 2027
 

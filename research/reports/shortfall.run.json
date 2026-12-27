@@ -1,0 +1,23 @@
+{
+  "corrections": [],
+  "generated_at": "2026-12-27T23:36:05+00:00",
+  "git_commit": "65d59a388164171581247da3e29bc501549e9374",
+  "git_dirty": false,
+  "inputs": [
+    {
+      "rows": 6991,
+      "table": "nflverse games"
+    }
+  ],
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "python": "3.11.6",
+  "study": "ms154-shortfall"
+}

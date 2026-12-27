@@ -1385,6 +1385,18 @@
       "claim": false,
       "confirmation": "none",
       "note": "Runs once, after the final test. The idea came from 2023–24."
+    },
+    {
+      "id": "BF-1",
+      "addendum": "BF",
+      "milestone": "MS-154",
+      "name": "Teams that recently fell short of the closing spread, taken at the close, 1999–2024",
+      "kind": "primary",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none",
+      "note": "−0.3% (−4.4 to +4.1) on 2,522 bets, 97.5% interval."
     }
   ],
   "best_of": [

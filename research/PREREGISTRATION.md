@@ -2780,6 +2780,8 @@ Intervals resample games, 5,000 draws, seed 2026.
 **Amendment 1 (2026-12-27), before any quote was joined to a snap, a result or a price.** The matched quotes from the first 55 days were read. The word lists took "limit the mistakes", "a huge part of" and "it's going to start on the practice field" for words about his role, and missed "no more pitch count". Those are corrected.
 Even so, by eye only about half to two thirds of the up and down quotes really are about the player's role, so any real effect will look smaller than it is.
 
+**The count, before any outcome was joined (2026-12-27).** 144 days, 23,404 quotes about a player: 162 player-weeks up, 35 down, 1,912 neutral. That is 197 with a direction, under the 200 fixed above, so **a miss will be inconclusive**. Few quotes say anything about a role, which is itself a finding.
+
 ## Addendum BE (2026-12-27): MS-153 passing and rushing unders in rain, on the sealed seasons
 
 Committed before any 2025 price, or any 2026 prop price from the paid history, was compared with a result. Jack asked for it on 2026-12-27. **The final test runs first and doesn't change.**

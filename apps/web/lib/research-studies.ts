@@ -1236,6 +1236,28 @@ export const MARKET_STUDIES: Study[] = [
     sample: { n: 1062, unit: "fills" },
     report: `${REPO}/research/reports/exchange-orders.md`,
   },
+  {
+    id: "BF-1",
+    title: "Teams that recently fell short of expectations",
+    question:
+      "Does the market underrate a team that has done worse against the spread than its opponent over its last eight games?",
+    window: "1999–2024, nflverse closing spreads",
+    status: "no claim",
+    primary: {
+      label:
+        "Return on the team that fell shorter, when the averages differ by 5 points or more (%)",
+      estimate: "−0.3",
+      interval: "−3.9 to +3.4",
+    },
+    finding:
+      "No. A study of 20 soccer leagues found such teams underpriced. In the NFL they finished 0.2 points behind the closing spread on average.",
+    exploratory: [
+      "The same idea on totals was positive but inside noise at every gap tried.",
+      "Closing prices only: an early-week price could differ.",
+    ],
+    sample: { n: 2522, unit: "games" },
+    report: `${REPO}/research/reports/shortfall.md`,
+  },
 ];
 
 const FOOTBALL_REPORTS = `${REPO}/apps/football/reports`;

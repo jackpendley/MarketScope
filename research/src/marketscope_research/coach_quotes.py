@@ -11,13 +11,13 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import http.client
 import json
 import os
 import re
+import threading
 import time
 import unicodedata
-import urllib.error
-import urllib.request
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -39,7 +39,8 @@ from .run_early_totals import table
 
 REPO = Path(__file__).resolve().parents[3]
 STAFF = REPO / "apps/football/data/coaching_staff.csv"
-URL = "https://data.gdeltproject.org/gdeltv3/gqg/{}.gqg.json.gz"
+HOST, FILE = "data.gdeltproject.org", "/gdeltv3/gqg/{}.gqg.json.gz"
+LOCAL = threading.local()
 SEASONS = (2023, 2024)
 FROM, TO = 12, 28              # hours UTC after the day begins
 LOOKS = (48.0, 24.0, 12.0, 6.0, 1.5)
@@ -92,18 +93,24 @@ def about_football(a: dict) -> bool:
 
 
 def minute(stamp: str) -> tuple[int, list[dict]]:
-    """One minute's file, football articles in English only: bytes read (0: no file, -1: failed) and articles."""
-    for wait in (1, 3, 9):
-        try:
-            with urllib.request.urlopen(urllib.request.Request(URL.format(stamp), headers={"User-Agent": "python-client"}), timeout=40) as r:
-                raw = r.read()
-            return len(raw), [a for line in gzip.decompress(raw).splitlines() if b'"ENGLISH"' in line and about_football(a := json.loads(line))]
-        except urllib.error.HTTPError as e:
-            if e.code == 404:
-                return 0, []
-        except Exception:  # a dropped connection or a broken file
-            pass
+    """One minute's file, football articles in English only: bytes read (0: no file, -1: failed) and articles. Each thread keeps one connection."""
+    for wait in (0, 1, 5):
         time.sleep(wait)
+        try:
+            if getattr(LOCAL, "conn", None) is None:
+                LOCAL.conn = http.client.HTTPSConnection(HOST, timeout=20)
+            LOCAL.conn.request("GET", FILE.format(stamp), headers={"User-Agent": "python-client"})
+            r = LOCAL.conn.getresponse()
+            raw = r.read()
+            if r.status == 404:
+                return 0, []
+            if r.status == 200:
+                return len(raw), [a for line in gzip.decompress(raw).splitlines() if b'"ENGLISH"' in line and about_football(a := json.loads(line))]
+        except (OSError, http.client.HTTPException, EOFError, ValueError):  # a dropped connection or a broken file
+            pass
+        if LOCAL.conn is not None:
+            LOCAL.conn.close()
+        LOCAL.conn = None
     return -1, []
 
 
@@ -293,7 +300,7 @@ def context(conn) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
 def quotes(games: pd.DataFrame, listed: pd.DataFrame) -> tuple[pd.DataFrame, int]:
     staff = pd.read_csv(STAFF)
     weeks = upcoming(games, listed, staff[staff["role"].isin(["HC", "OC"])])
-    files = sorted(p for p in folder().glob("*.jsonl.gz") if int(p.name[:4]) in SEASONS)
+    files = sorted(p for p in folder().glob("*.jsonl.gz") if int(p.name[:4]) - (p.name[4:6] < "03") in SEASONS)  # January belongs to the season before
     jobs = []
     for p in files:
         day = pd.Timestamp(p.name[:8], tz="UTC")
