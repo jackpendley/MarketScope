@@ -3676,3 +3676,56 @@ It was last in its branch, so no other test's level changes.
 - _Still open:_ coaches' words turned into data. We have no archive of them with times, so it can't be tested on past seasons.
 
 **Trade-off.** With one season on each side, an edge under about 5% would usually be missed. The sealed seasons aren't spent on this, because nothing earned a second look.
+
+## ADR-159 — Limit orders on exchanges lose, and automatic watching isn't built (MS-151) (2026-12-27)
+
+**Context.** Jack asked about leaving limit orders on exchanges, accepting partial fills, and automatic watching and betting. Until now only taking a shown price had been tested (ADR-060). He also downloaded Kalshi's developer agreement and shared a list of 20 prediction-market rules (@jasperbellx).
+
+**Decision** (Addendum BC; `exchange_orders`). Tested on every 2026 price change at Novig, ProphetX and Kalshi, after fees, against Pinnacle's last price.
+
+- **Limit orders fail:** −2.4% (−3.0 to −1.9) on 1,062 fills. An order asking for 2% more fills when the market falls to it, and then the 2% is gone. The history has no trades, so better fills can't be seen: this is a floor. If every order had filled it would be +2.3%, and the truth lies between.
+- **Partial fills aren't the problem.** The median size shown was $213, and $86 at ProphetX.
+- **Automatic watching passes its rule but earns nothing here:** +0.7% (+0.3 to +1.0) if taken within five seconds, inside noise after 30 and nothing after five minutes. The gain comes only right after Pinnacle moves, which a feed a few seconds late would also produce. No watcher is built.
+- **No automatic betting.** Sportsbooks forbid it, and an exchange account, an API key and every order are Jack's to decide.
+
+**Kalshi's API stays unused.** Its developer agreement (v1.1) limits the API to a member's own trading, forbids storing its data for other purposes and forbids monitoring or benchmarking. Research like MS-130 doesn't fit, so MS-130 is closed. We hold Kalshi prices from another source.
+
+**The 20 rules.** Most are habits this project already has: count costs, blend with the market, score by the close, shrink small samples, treat bets in one game as one. Three could be checked here:
+
+- _Trade against a price moved by size, not news:_ when the exchange moved and Pinnacle didn't, +0.2% (−0.3 to +0.7).
+- _Ladder logic and baskets:_ contradictory prices on one exchange were worth about half a percent on $8 to $47, for seconds. Kalshi had none.
+
+**What would change this.** Trade records, or our own live snapshots seconds apart. Papers agree that posting is close to break-even: Whelan (2025) finds makers on Betfair near zero on match results.
+
+## ADR-160 — Coaches' words are free to collect and too thin to use (MS-152) (2026-12-27)
+
+**Context.** ADR-158 left one idea open: turning coaches' words into data. It needed an archive with times. Team and league transcript pages forbid systematic copying, so they aren't used.
+
+**Source.** The GDELT Project's Global Quotation Graph holds quotes from online news with the minute each article was seen, since 2020. It is free for any use with a citation, and it keeps growing, so no collector of our own is needed. Quote texts stay in a gitignored folder.
+
+**Decision** (Addendum BD; `coach_quotes`). Fixed word lists, no language model: one may already know how the games ended.
+
+- **Few quotes say anything about a role.** 23,404 quotes over two seasons gave 197 player-weeks with a direction, under the 200 set as the minimum for a meaningful miss.
+- **Playing time: inconclusive,** +2.7 points of snap share (−8.5 to +14.5).
+- **Prices: nothing to use.** −0.1% (−12.1 to +11.4) per unit on 552 bets, and −5.2% (−6.3 to −4.1) at Pinnacle's last price. Pinnacle didn't move toward what the coach said.
+- **No rule, no page and no regular pull.** The archive can be read back at any time.
+
+**Trade-off.** By eye, a third to a half of the matched quotes aren't really about the player's role. Better reading could sharpen the first result, but prices give no sign that it would pay.
+
+**What would change this.** Quotes tagged by hand or by a model as they appear, before the games, for a season.
+
+## ADR-161 — Rain unders for passing and rushing get one test on the sealed seasons (MS-153) (2026-12-27)
+
+**Context.** Beside the rain test on game totals (ADR-151), passing and rushing unders in rain made +16% on 2023–24. They were the best two of nine cuts.
+
+**Decision** (Addendum BE; `run_rain_unders`). One test on 2025–26, run once after the final test: both groups together, the same forecast rule and the same prices. The rehearsal reproduces the earlier counts exactly (415 bets, 45 games).
+
+**A warning, written down first.** Pinnacle's last price values the same bets at −3.0% (−3.7 to −2.2). Either Pinnacle ignores rain in player props, or 2023–24 was luck. With about 50 rain games, a miss will say little.
+
+## ADR-162 — Recent shortfall against the spread isn't underpriced in the NFL (MS-154) (2026-12-27)
+
+**Context.** Jack asked for a wider look at betting papers, any sport. The search found one idea that could be tested at once on data we hold: in 20 soccer leagues, teams that had recently done worse than their odds were underpriced (Wheatcroft 2020).
+
+**Decision** (Addendum BF; `run_shortfall`). Tested on 26 seasons of closing spreads: −0.3% (−4.4 to +4.1) on 2,522 bets. Closed.
+
+**What the papers say about our plan.** Judge a model by what it adds to the market price (Benter 1994), which our tests do. Recheck the largest wins by hand before believing a result: one wrong price created most of a published tennis profit (Clegg and Cartlidge). Beating the close is what gets accounts limited (a 2025 Massachusetts regulator memo), so the largest stake each book accepts is worth recording.

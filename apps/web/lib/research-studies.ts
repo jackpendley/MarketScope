@@ -1249,6 +1249,27 @@ export const MARKET_STUDIES: Study[] = [
     report: `${REPO}/research/reports/exchange-orders.md`,
   },
   {
+    id: "BD-2",
+    title: "What coaches say about a player's role",
+    question:
+      "When a coach says a player will do more or less, do player props lag behind his words?",
+    window: "2023–24, five sportsbooks",
+    status: "no claim",
+    primary: {
+      label: "Return on overs after words of a bigger role, and unders after a smaller one (%)",
+      estimate: "−0.1",
+      interval: "−10.6 to +10.2",
+    },
+    finding:
+      "Nothing to use. Of 23,404 quotes by coaches about a player, few said anything about his role: 197 player-weeks, too few for a firm answer. Prices never moved toward the words: the same props were worth −5.2% at Pinnacle's last price.",
+    exploratory: [
+      "Players promised more took 3.7 points more of the snaps than usual, and players promised less 1.0 more; both could be chance.",
+      "Quotes come from the GDELT Project's open archive of online news.",
+    ],
+    sample: { n: 552, unit: "props" },
+    report: `${REPO}/research/reports/coach-quotes.md`,
+  },
+  {
     id: "BF-1",
     title: "Teams that recently fell short of expectations",
     question:
