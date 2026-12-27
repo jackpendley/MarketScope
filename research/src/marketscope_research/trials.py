@@ -49,7 +49,8 @@ def summarize(reg: dict) -> dict:
     tests = reg["tests"]
     run = [t for t in tests if t["run"]]
     claims = [t for t in run if t["claim"]]
-    by_conf = {k: [t["id"] for t in claims if t["confirmation"] == k] for k in ("met", "not met", "pending", "none")}
+    withdrawn = [t["id"] for t in claims if t.get("withdrawn_by")]  # a later registered retest overturned it
+    by_conf = {k: [t["id"] for t in claims if t["confirmation"] == k and t["id"] not in withdrawn] for k in ("met", "not met", "pending", "none")}
     gates = reg["model_gates"]
     return {
         "registered": len(tests),
@@ -58,6 +59,7 @@ def summarize(reg: dict) -> dict:
         "claim_ids": [t["id"] for t in claims],
         "confirmed": by_conf["met"],
         "not_confirmed": by_conf["not met"],
+        "withdrawn": withdrawn,
         "awaiting_confirmation": by_conf["pending"] + by_conf["none"],
         "expected_by_chance": round(len(run) * ALPHA_ONE_SIDED, 1),
         "alpha_one_sided": ALPHA_ONE_SIDED,

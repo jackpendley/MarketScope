@@ -179,7 +179,9 @@ The goal shifted from "can a model beat the book?" (it can't, and R4/R6 show why
 | X1: stale exchange prices, after fees                              | −1.2%; only the no-fee exchange was near break-even (registered for confirmation)     |
 | Systems: Wong teasers and ten public situational systems (2016–25) | None beat the price it would need; a walk-forward ML system did no better             |
 
-**What they say together:** information flows from the market makers to everyone else, and everyone else charges for the lag, retail books through juice and exchange traders through price and fees. That is the honest answer to "where is the edge?" in a public, liquid market. The forward paper portfolio keeps tracking every system so the record isn't chosen by these results.
+**A correction (2026-12-27):** S1 held again on weeks 7–14, then failed a retest on another provider's 2020–24 prices: Pinnacle was first in 27%, not 74%. The two feeds name different main lines, and the answer flips with that choice, so S1 is withdrawn (ADR-157). Held-out weeks from the same feed couldn't have caught it.
+
+**What they say together:** old numbers are easy to find, and everyone charges for them, retail books through juice and exchange traders through price and fees. That is the honest answer to "where is the edge?" in a public, liquid market. The forward paper portfolio keeps tracking every system so the record isn't chosen by these results.
 
 **A correction worth noting.** Building the portfolio exposed a join bug: neutral-site games were duplicated in one backtest. After the fix, an earlier claim ("the ML system is significantly worse than chance") no longer held, so it was withdrawn in writing (ADR-055). The same pattern was then searched for across the codebase.
 

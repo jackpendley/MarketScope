@@ -44,7 +44,7 @@ _All screenshots show the synthetic demo database used by the end-to-end tests (
   - **Market studies:** who moves first, stale numbers, steam, ML on market state, injury timing, openers, totals and exchanges. All are scored by price-aware closing-line value against Pinnacle's no-vig close, with discovery and confirmation splits.
   - **Systems** (`/systems`): Wong teasers and ten more public systems, backtested 2016–25.
   - **Paper portfolio** (`/portfolio`): every system tracked live with immutable pre-kickoff positions.
-  - **Headline:** Pinnacle moves first, but the books and exchange traders charge for the lag. No pattern was worth taking at its price in discovery.
+  - **Headline:** old retail numbers beat Pinnacle's close in points, but the books and exchange traders charge for them. No pattern was worth taking at its price. "Pinnacle moves first" was withdrawn after a retest on a second provider's prices.
 
 | Ratings and team pages                                 | Matchups (FanMatch-style)                          | Research                                                 |
 | ------------------------------------------------------ | -------------------------------------------------- | -------------------------------------------------------- |
