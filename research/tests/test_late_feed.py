@@ -148,3 +148,17 @@ def test_the_whole_report(conv):
     assert s["tests"]["BA-1"]["count"] == s["tests"]["BA-2"]["count"] == 30
     text = lf.report(s, [{"name": "x", "pairs": s["pairs"], "moves": s["moves"], "games": 30}, {"name": "y", "pairs": s["pairs"], "moves": None, "games": 30}], "abcdefgh", "now")
     assert "**inconclusive**" in text and "| **All** | 30 | 50% | 100.0% (100.0 to 100.0) |" in text and "nan" not in text
+
+
+def test_the_line_check_tells_a_different_label_from_a_late_price(conv):
+    """The paid feed keeps -3 and moves its price; the free feed moves to -3.5 near even. The prices agree, the lines don't."""
+    win, push = conv.side1("spreads", np.array([-3.5]), np.array([0.5]), np.array([-3.0]))
+    p = win[0] / (1 - push[0])
+    q, _, _ = look(prices("pinnacle", [-3], home=1 / (p + 0.01), away=1 / (1 - p + 0.01)))
+    row = {"event_id": "g", "bookmaker_key": "pinnacle", "changed_at": START - Q, "point": -3.5, "price1": -104, "price2": -104, "limit1": np.nan}
+    m = lf.line_check(q, sm.timelines(pd.DataFrame([row])), conv)
+    assert not m["same"].iloc[0] and m["gap"].iloc[0] == pytest.approx(0, abs=0.01)
+    late = lf.line_check(q, sm.timelines(pd.DataFrame([{**row, "point": -6.0}])), conv)
+    assert late["gap"].iloc[0] > 3
+    text = lf.line_report(m, m, "abcdefgh", "now")
+    assert "| Pinnacle | 1 | 0% | – | 0.00 | 0.00 | 0.00 |" in text and "nan" not in text.replace("Finance", "")

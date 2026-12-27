@@ -2,6 +2,8 @@
 
     STUDY_DATABASE_URL=... python -m marketscope_research.run_late_feed --out reports/late-feed.md
 
+    ... --lines --out reports/late-feed-lines.md      # made after the result: do the feeds name the same main line?
+
 BA-1: of the spread changes Pinnacle and a retail book both make within an hour, how often is Pinnacle first?
 BA-2: is a retail book's old number, still up at the next snapshot after Pinnacle moved, worth anything at its price?
 Paid prices for the regular seasons 2020-24, seen every 10 to 20 minutes. Lines are home spreads; reports never carry prices.
@@ -189,6 +191,38 @@ def feed_checks(conn) -> list[dict]:
              "games": len(coarse)}]
 
 
+def line_check(q: pd.DataFrame, free: dict, conv: gp.Converter, hours: float = 0) -> pd.DataFrame:
+    """Each paid quote beside the free feed's at the same moment (or `hours` earlier): the lines, and the gap between their prices.
+
+    `gap`: points of probability that the home side covers the paid line, after moving the free feed's price to it."""
+    back = pd.Timedelta(hours=hours)
+    f = free_at(free, {g: [t - back for t in sorted(d.unique())] for g, d in q.groupby("game_id")["at"]})
+    f["at"] = f["at"] + back
+    m = q[["game_id", "at", "book", "point", "d1", "d2"]].merge(f, on=["game_id", "at", "book"], suffixes=("", "_free"))
+    m = m.assign(p=gp.fair(m["d1"], m["d2"]), p_free=gp.fair(m["d1_free"], m["d2_free"])).dropna(subset=["p", "p_free"])
+    win, push = conv.side1("spreads", m["point_free"], m["p_free"], m["point"])
+    return m.assign(same=m["point"] == m["point_free"], gap=100 * (m["p"] - win / (1 - push)).abs())
+
+
+def line_report(m: pd.DataFrame, earlier: pd.DataFrame, commit: str, now: str) -> str:
+    names = {PIN: "Pinnacle", **NAMES}
+    size = lambda x: f"{x.mean():.2f}" if len(x) else "–"  # noqa: E731
+    x = m[(m["book"] == PIN) & ~m["same"]]
+    lean = (np.sign(x["p"] - 0.5) == np.sign(x["point"] - x["point_free"])).mean()
+    return "\n".join([
+        "# Do the two feeds name the same main line? (MS-149)", "",
+        f"_Generated {now} · commit `{commit[:7]}` · reproduce with `marketscope_research.run_late_feed --lines`._", "",
+        f"**Made after BA-1's result was seen, to explain it. It decides nothing.** Week {api.PILOT_WEEK[1]} of {api.PILOT_WEEK[0]}, {m['game_id'].nunique()} games, spreads: each paid quote beside the free feed's at the same moment. "
+        "A gap is the difference in the home side's chance to cover the paid line, in points of probability, after the free feed's price is moved to that line.", "",
+        table(["Book", "Quotes", "Same line", "Gap, same line", "Gap, different lines", "Gap, all", "Gap to the free feed 4 hours earlier"],
+              [[names[k], f"{len(d):,}", f"{100 * d['same'].mean():.0f}%", size(d.loc[d["same"], "gap"]), size(d.loc[~d["same"], "gap"]), size(d["gap"]),
+                size(earlier.loc[earlier["book"] == k, "gap"])] for k in names for d in [m[m["book"] == k]]]), "",
+        f"Where the Pinnacle lines differ, the paid price leans toward the free feed's line {100 * lean:.0f}% of the time: a favored −3 in one is a near-even −3.5 in the other.", "",
+        "**Reading it.** Pinnacle's paid prices are current: they agree with the free feed at the same moment, and less well with its earlier prices. What differs is the line. The free feed's main line is the one closest to even, by our own rule; "
+        "the paid history keeps the line it names as the main one and lets the price move. So a \"line change\" at Pinnacle happens at different times in each.", "",
+        "**What this can't see.** One week of 2026. Which definition matches what a reader would call the line, and whether 2020–24 behaves the same.", ""])
+
+
 # --- the report ----------------------------------------------------------------------------------------------------------
 
 def show(b, scale: float = 100, digits: int = 1, unit: str = "%", sign: str = "+") -> str:
@@ -212,7 +246,7 @@ def up_row(name: str, m: pd.DataFrame) -> list:
         return [name, 0, "–", "–", "–"]
     seen = h[h["at_next"].notna()]
     up = h[h["first"].astype(bool)]
-    return [name, f"{len(h):,}", f"{100 * h['first'].mean():.0f}%", f"{100 * seen['next'].astype(float).mean():.0f}%",
+    return [name, f"{len(h):,}", f"{100 * h['first'].mean():.0f}%", f"{100 * seen['next'].astype(float).mean():.0f}%" if len(seen) >= 10 else "–",
             f"{up['stayed'].median():.0f} min" if len(up) else "–"]
 
 
@@ -252,6 +286,7 @@ def report(s: dict, checks: list[dict], commit: str, now: str) -> str:
         table(["Prices", "Games", "Pairs", "Ties, share of all", "Pinnacle first (95%)", "Old number up when the change shows", "At the next snapshot"],
               [[x["name"], x["games"], *pair_row("", x["pairs"])[1:], *(up_row("", x["moves"])[2:4] if x["moves"] is not None else ("–", "–"))]
                for x in checks]), "",
+        "Why the two feeds disagree about who is first was checked afterward: `late-feed-lines.md`.", "",
         "## What this can't see", "",
         "Leads shorter than a snapshot, whether the provider reads some books later than others, why a book moved, and who bet.", ""])
 
@@ -259,7 +294,16 @@ def report(s: dict, checks: list[dict], commit: str, now: str) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--lines", action="store_true", help="the check made after the result")
     args = ap.parse_args()
+    commit, now = provenance.git_state()[0], datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    if args.lines:
+        with connect(os.environ["STUDY_DATABASE_URL"]) as conn:
+            conv = gp.Converter(history_before(load_games(conn, 2003, SEASONS[-1]), api.PILOT_WEEK[0]))
+            free, kickoff = free_feed(conn, "g.season = %s AND g.week = %s", api.PILOT_WEEK)
+        q = spreads(api.load("pilot", [api.PILOT_WEEK[0]], columns=READ), kickoff)
+        args.out.write_text(line_report(line_check(q, free, conv), line_check(q, free, conv, 4), commit, now))
+        return print(args.out.read_text())
     if args.out.exists():
         raise SystemExit(f"{args.out} exists: Addendum BA runs once.")
     with connect(os.environ["STUDY_DATABASE_URL"]) as conn:
@@ -272,8 +316,7 @@ def main() -> None:
     s = {k: pd.concat([g[k] for g in got], ignore_index=True) for k in ("pairs", "moves", "next", "first")}
     s |= {"games": sum(g["games"] for g in got), "kickoff": pd.concat(kick.values())}
     s["tests"] = tests(s)
-    commit, _ = provenance.git_state()
-    args.out.write_text(report(s, checks, commit, datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")))
+    args.out.write_text(report(s, checks, commit, now))
     extra = {k: {"count": t["count"], "verdict": t["verdict"], **(asdict(t["boot"]) if t["boot"] else {})}
              for k, t in s["tests"].items()}
     provenance.write_run_record(args.out, provenance.run_record("ms149-late-feed", inputs=[{"table": "the-odds-api main", "seasons": list(SEASONS)}],
