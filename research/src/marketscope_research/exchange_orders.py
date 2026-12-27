@@ -33,6 +33,7 @@ GAPS, GAP, MOST = (0.01, 0.02, 0.03), 0.02, 0.10
 WATCH_FROM, STOP = 72 * HOUR, HOUR // 4
 CLOSE = HOUR
 WAITS = {"computer": 5 * SECOND, "person": 300 * SECOND}
+LATER = {f"{n} s": n * SECOND for n in (15, 30, 60, 120)}  # looked at after the result: how fast is fast enough
 SPLIT, LEVEL, RESAMPLES, SEED = 9, 0.975, 5000, 2026
 BIG = 100.0
 
@@ -133,7 +134,8 @@ def watch(x: Side, p: Side, flip: bool, book: str, kickoff: int, gap: float, wai
         return None
     k = hit[0]
     ends = np.flatnonzero(~good[k:])
-    return {"gap": gap, "worth": float(worth[k]), "claimed": float(v[k]), "lead": (kickoff - t[k]) / HOUR, "size": float(x.at(t[k], x.size)),
+    since = [t[k] - s[np.searchsorted(s, t[k], side="right") - 1] for s in (p.t, x.t)]
+    return {"gap": gap, "why": "Pinnacle moved" if since[0] < since[1] else "the exchange moved", "worth": float(worth[k]), "claimed": float(v[k]), "lead": (kickoff - t[k]) / HOUR, "size": float(x.at(t[k], x.size)),
             "stood": ((t[k + ends[0]] if len(ends) else t[-1]) - t[k]) / SECOND}
 
 
@@ -163,7 +165,7 @@ def study(ladder: pd.DataFrame, kickoff: int) -> tuple[list[dict], list[dict]]:
                             if r := rest(x, p, flip, book, kickoff, hour, gap):
                                 orders.append(at | r)
                     for gap in GAPS:
-                        for who, wait in WAITS.items():
+                        for who, wait in (WAITS | (LATER if gap == GAP else {})).items():
                             if r := watch(x, p, flip, book, kickoff, gap, wait):
                                 seen.append(at | {"who": who} | r)
     return orders, seen
@@ -231,7 +233,11 @@ def report(o: pd.DataFrame, s: pd.DataFrame, commit: str, now: str) -> str:
         x = posted[posted["gap"] == g]
         e = x.assign(value=np.where(x["filled"], x["value"], 0.0)).where(x["value"].notna())
         gaps.append([f"+{g:.0%}", f"{len(x):,}", f"{x['filled'].mean():.0%}", pct(interval(real(f[f["gap"] == g]))), pct(interval(x)), pct(interval(e.dropna(subset=["game_id"])))])
-    watching = [[f"+{g:.0%}", who, f"{len(x):,}", pct(interval(x)), f"{x['stood'].median():,.0f} s", f"{x['lead'].median():.0f} h"] for g in GAPS for who in WAITS for x in [real(s[(s["gap"] == g) & (s["who"] == who)])]]
+    watching = [[f"+{g:.0%}", who, f"{x['value'].notna().sum():,}", pct(interval(x)), f"{x['stood'].median():,.0f} s", f"{x['lead'].median():.0f} h"] for g in GAPS for who in WAITS for x in [real(s[(s["gap"] == g) & (s["who"] == who)])]]
+    at = lambda who: real(s[(s["gap"] == GAP) & (s["who"] == who)])  # noqa: E731
+    count = lambda x: f"{x['value'].notna().sum():,}"  # noqa: E731
+    speed = [[label, count(at(who)), pct(interval(at(who)))] for who, label in [("computer", "5 s"), *((w, w) for w in LATER), ("person", "300 s")]]
+    cause = [[w, count(x), pct(interval(x))] for w, x in at("computer").groupby("why")]
     return "\n".join(["# Limit orders and automatic watching on exchanges, 2026 (MS-151)", "", f"_Generated {now} · commit `{commit[:7]}` · reproduce with `marketscope_research.exchange_orders`._", "",
         f"Rules: `research/PREREGISTRATION.md`, Addendum BC. {o['game_id'].nunique()} games. Value is at Pinnacle's last price, after fees; 97.5% intervals, resampling games. **Analysis, not betting advice; no order was placed.**", "",
         f"- **BC-1, orders left at +2%:** {pct(interval(real(base)))}. It {say(base)}.", f"- **BC-2, a computer taking +2% within seconds:** {pct(interval(real(fast)))}. It {say(fast)}.",
@@ -242,7 +248,9 @@ def report(o: pd.DataFrame, s: pd.DataFrame, commit: str, now: str) -> str:
         f"Orders that could be filled at once are prices taken and are left out: {o[mine & (o['gap'] == GAP)]['once'].mean():.1%} of those at +2%.", "",
         "## BC-2: watching for a price worth +2%", "", "Taken by a computer five seconds after it appears:", "", table(head, rows(fast)), "",
         table(["Asked", "Taken by", "Bets", "Value after fees", "Median time it stayed good", "Median time to kickoff"], watching), "",
-        "The feed may show some exchange prices late (Addendum BA), which flatters both tests.", ""])
+        "## How fast is fast enough? (looked at after the result, never claimed)", "", "The same +2% prices, taken later:", "", table(["Taken after", "Bets", "Value after fees"], speed), "",
+        "What made the price good, at five seconds:", "", table(["Cause", "Bets", "Value after fees"], cause), "",
+        "A feed that shows the exchange a few seconds late would produce exactly this: value only right after Pinnacle moves, gone within half a minute. This history can't tell the two apart.", ""])
 
 
 def main() -> None:
