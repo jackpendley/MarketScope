@@ -216,7 +216,7 @@ def line_report(m: pd.DataFrame, earlier: pd.DataFrame, commit: str, now: str) -
         "A gap is the difference in the home side's chance to cover the paid line, in points of probability, after the free feed's price is moved to that line.", "",
         table(["Book", "Quotes", "Same line", "Gap, same line", "Gap, different lines", "Gap, all", "Gap to the free feed 4 hours earlier"],
               [[names[k], f"{len(d):,}", f"{100 * d['same'].mean():.0f}%", size(d.loc[d["same"], "gap"]), size(d.loc[~d["same"], "gap"]), size(d["gap"]),
-                size(earlier.loc[earlier["book"] == k, "gap"])] for k in names for d in [m[m["book"] == k]]]), "",
+                size(earlier.loc[earlier["book"] == k, "gap"])] for k in names for d in [m[m["book"] == k]] if len(d)]), "",
         f"Where the Pinnacle lines differ, the paid price leans toward the free feed's line {100 * lean:.0f}% of the time: a favored −3 in one is a near-even −3.5 in the other.", "",
         "**Reading it.** Pinnacle's paid prices are current: they agree with the free feed at the same moment, and less well with its earlier prices. What differs is the line. The free feed's main line is the one closest to even, by our own rule; "
         "the paid history keeps the line it names as the main one and lets the price move. So a \"line change\" at Pinnacle happens at different times in each.", "",
