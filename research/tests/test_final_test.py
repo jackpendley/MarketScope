@@ -151,3 +151,9 @@ def test_the_report_says_when_the_worse_price_test_is_undecided():
     b = settled(0.03)
     say = lambda ar1: "\n".join(ft.realistic({"props": b, "worse": ft.worse_test(b, ar1), "yardstick": ft.yardstick(b), "tests": {"AR-1": {"passes": ar1}}}))  # noqa: E731
     assert "**holds**" in say(True) and "not decided" in say(False) and "**holds**" not in say(False)
+
+
+def test_the_report_calls_the_last_price_wrong_only_outside_chance():
+    for real, words in ((0.03, "within chance"), (0.20, "too low"), (-0.20, "too high")):  # the last price says +3%
+        b = settled(0.03, real).sample(frac=1, random_state=1).assign(game_id=lambda d: [f"2025_01_{i // 10}" for i in range(len(d))])
+        assert words in "\n".join(ft.realistic({"props": b, "worse": ft.worse_test(b, False), "yardstick": ft.yardstick(b), "tests": {"AR-1": {"passes": False}}}))

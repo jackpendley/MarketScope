@@ -247,8 +247,9 @@ def realistic(s: dict) -> list[str]:
          table(["Price paid", "Value at the last look (95%)", "Profit per unit (95%)"], [row(by) for by in (0.0, 0.01, 0.02, 0.03, 0.04)]), ""]
     if y:
         g = y["gap"]
+        means = "So the value figures are too low." if g.low > 0 else "So the value figures are too high." if g.high < 0 else "That is within chance."
         L += [f"**Is Pinnacle's last price right about these bets?** It said they win {100 * y['said']:.1f}% of the time, and they won {100 * y['won']:.1f}%: a difference of {100 * g.value:+.1f} points "
-              f"({100 * g.low:+.1f} to {100 * g.high:+.1f}) on {g.n:,} bets. Above zero, the value figures are too low; below zero, too high. It decides nothing.", ""]
+              f"({100 * g.low:+.1f} to {100 * g.high:+.1f}) on {g.n:,} bets. {means} This decides nothing.", ""]
     return L
 
 
