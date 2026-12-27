@@ -3637,3 +3637,21 @@ It was last in its branch, so no other test's level changes.
 **Trade-off.** The next look is hours away and Jack would look within minutes, so a miss could be too harsh. It needs no new data, and it is the stricter question.
 
 **Alternatives.** Paying 0.02 less on every bet: the first draft, dropped because Jack passes instead of paying a worse price. It failed on 2023–24 and this rule doesn't, which Addendum AZ states. Buying prices from an hour later for both seasons: closer to real use, but ADR-141 stopped buying hourly history.
+
+## ADR-157 — Situations on player props don't beat luck (MS-149) (2026-12-27)
+
+**Context.** Jack shared two posts by Carson Szeder (@carsonszeder), who runs a betting product. One searches 4,592 situations on a season of NBA props and compares the survivors with seasons where no edge exists. We did that for game lines (ADR-128), but for props only on nine weeks of free prices. The other outlines an AI betting tool and has no results.
+
+**Decision** (Addendum BA; `prop_situations`). His search was run on the paid 2023–24 prices with the factory's engine, and his three published survivors were tested directly.
+
+- **Nothing passed.** 3,027 rules had enough games. In 2023, 6 had a t of 2 or more, against about 65 from luck alone. The best 1% made +11.5% then and −2.9% in 2024.
+- **His three survivors lose in the NFL:** −9.0%, −6.4% and −2.8%.
+- Situational rules on props are closed. The live leads stay the price gaps against Pinnacle, and the final test doesn't change.
+
+**The rest of the posts.**
+
+- _Already done:_ sealed seasons, luck worlds, real prices, blending the model with the market, and slow books after news.
+- _Not adopted:_ letting a language model set probabilities, which the author also advises against, or place orders.
+- _Still open:_ coaches' words turned into data. We have no archive of them with times, so it can't be tested on past seasons.
+
+**Trade-off.** With one season on each side, an edge under about 5% would usually be missed. The sealed seasons aren't spent on this, because nothing earned a second look.

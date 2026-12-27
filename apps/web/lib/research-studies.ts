@@ -1183,6 +1183,29 @@ export const MARKET_STUDIES: Study[] = [
     sample: { n: 503, unit: "games" },
     report: `${REPO}/research/reports/rain-totals.md`,
   },
+  {
+    id: "BA-1",
+    title: "Situations on player props",
+    question:
+      "Does any mix of role, rest, form, opponent, price or number of books make a player prop profitable at the best price?",
+    window: "2023–24, eight stats, five sportsbooks",
+    status: "no claim",
+    primary: {
+      label:
+        "Return on unders with a line 15% above the player's average, when he had cleared it at most once in five games (%)",
+      estimate: "−2.8",
+      interval: "−8.7 to +3.1",
+    },
+    finding:
+      "No. Of 3,027 rules with enough games, 6 looked strong in 2023, fewer than the 65 that luck alone would give, and none passed. The figure shown is the best of three ideas from a public search of NBA props. One season on each side can miss an advantage under about 5%.",
+    exploratory: [
+      "The other two ideas lost 9.0% and 6.4%.",
+      "The best 1% of rules made +11.5% in 2023 and −2.9% in 2024.",
+      "Every over lost 7.4% and every under lost 1.9%, 1.5 hours before kickoff.",
+    ],
+    sample: { n: 83152, unit: "prices" },
+    report: `${REPO}/research/reports/prop-situations.md`,
+  },
 ];
 
 const FOOTBALL_REPORTS = `${REPO}/apps/football/reports`;
