@@ -62,11 +62,6 @@ jobs:
       - name: Preview the week's picks
         if: github.event_name == 'workflow_run' || inputs.command == 'place'
         run: PYTHONPATH=src python -m marketscope_research.paper picks
-      # The rain rule's forward test (MS-144, Addendum AW). The forecast archive is a free outside service, so its failure can't stop grading.
-      - name: Rain rule
-        if: github.event_name == 'workflow_run' || inputs.command == 'place'
-        continue-on-error: true
-        run: PYTHONPATH=src python -m marketscope_research.paper place-rain
       - name: Reconstruct teaser tickets
         if: inputs.command == 'reconstruct-teasers'
         run: PYTHONPATH=src python -m marketscope_research.paper reconstruct-teasers
@@ -75,3 +70,10 @@ jobs:
         run: PYTHONPATH=src python -m marketscope_research.paper reconstruct
       - name: Grade
         run: PYTHONPATH=src python -m marketscope_research.paper grade
+      # The rain rule's forward test (MS-144, Addendum AW). The forecast archive is a free outside service, so this comes last, with its own
+      # time limit: neither its failure nor its silence can stop the steps above.
+      - name: Rain rule
+        if: ${{ !cancelled() && (github.event_name == 'workflow_run' || inputs.command == 'place') }}
+        continue-on-error: true
+        timeout-minutes: 5
+        run: PYTHONPATH=src python -m marketscope_research.paper place-rain

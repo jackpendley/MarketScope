@@ -3547,6 +3547,12 @@ The roof (T1) uses none and is the one candidate for the site's total. It would 
 
 - Houston at Philadelphia, 2026-12-24: the rule fit, but its code was merged the next day. The game had 30 points and the under 35.5 won.
 
+**Addition, 2026-12-26: the forecast step has a time limit.** Three paper runs that evening waited on the archive until their 15-minute job limit, so grading was skipped. Nothing was lost: grading caught up in its daily run, and no game fit the rule.
+
+- A connection that hung was retried after 15 minutes, a wait meant for the one-time download. Live requests now get 20 seconds each and two minutes together; the download is unchanged.
+- An airport that can't be reached leaves only its own games without a forecast, and the step still shows as failed. If an earlier look the same day got that forecast, its answer stands.
+- Grading now runs before the rain rule, which has its own five-minute limit.
+
 **Alternatives.** Cutting low totals or requiring wind as well: refused, because both were chosen after seeing the results. Open-Meteo's forecasts, already stored: rejected, because the rule was tested on the National Weather Service's.
 
 ## ADR-152 — The final test's follow-ups are written and rehearsed; the injury-news test is dropped (MS-132) (2026-12-26)

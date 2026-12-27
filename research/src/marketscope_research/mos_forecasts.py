@@ -61,18 +61,29 @@ def run_time(kickoff: pd.Series, lead: str) -> pd.Series:
     return late.dt.floor("6h").where(late.dt.floor("6h").dt.hour.isin([6, 12]), late.dt.floor("D") + pd.Timedelta(hours=12))
 
 
-class Archive:
-    """One connection for every request, because the service ignores a computer that keeps opening new ones. A refusal means a long wait."""
+class Unavailable(SystemExit):
+    """The archive gave no answer in the tries or time allowed."""
 
-    def __init__(self, waits: tuple[int, ...] = (60, 900, 900, 1800, 3600)) -> None:  # a minute first: a long connection is sometimes just closed
+
+class Archive:
+    """One connection for every request, because the service ignores a computer that keeps opening new ones. A refusal means a long wait.
+    Those waits suit the one-time download. A live job passes `within`: the most seconds all its requests may take together, waits included."""
+
+    def __init__(self, waits: tuple[int, ...] = (60, 900, 900, 1800, 3600), timeout: float = 240, within: float | None = None) -> None:  # a minute first: a long connection is sometimes just closed
         self.link: http.client.HTTPSConnection | None = None
-        self.waits = waits
+        self.waits, self.timeout = waits, timeout
+        self.ends = None if within is None else time.monotonic() + within
+
+    def left(self) -> float:
+        return float("inf") if self.ends is None else self.ends - time.monotonic()
 
     def get(self, station: str, model: str, start: pd.Timestamp, end: pd.Timestamp) -> bytes:
         q = urllib.parse.urlencode({"station": station, "model": model, "sts": start.strftime("%Y-%m-%dT%H:%MZ"), "ets": end.strftime("%Y-%m-%dT%H:%MZ"), "format": "csv"})
         for wait in (*self.waits, None):
+            if self.left() <= 0:
+                raise Unavailable(f"{station} {model}: out of time")
             try:
-                self.link = self.link or http.client.HTTPSConnection(HOST, timeout=240)
+                self.link = self.link or http.client.HTTPSConnection(HOST, timeout=min(self.timeout, self.left()))
                 self.link.request("GET", PATH + q, headers={"User-Agent": "python-client"})
                 r = self.link.getresponse()
                 body = r.read()
@@ -83,11 +94,11 @@ class Archive:
                     raise SystemExit(f"{station} {model}: {why}")
             except (OSError, http.client.HTTPException) as e:
                 why = repr(e)
-                if wait == 60 and not isinstance(e, http.client.RemoteDisconnected):
+                if self.ends is None and wait == 60 and not isinstance(e, http.client.RemoteDisconnected):
                     wait = 900
             self.link = None
-            if wait is None:
-                raise SystemExit(f"{station} {model}: {why}; giving up")
+            if wait is None or wait >= self.left():
+                raise Unavailable(f"{station} {model}: {why}; giving up")
             print(f"{station} {model}: {why}; waiting {wait}s", flush=True)
             time.sleep(wait)
         raise AssertionError
