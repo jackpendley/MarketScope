@@ -279,7 +279,12 @@ test.describe("research", () => {
     ).toContainText("+0.16 to +0.58");
     const s1 = page.getByRole("article", { name: /S1 Who moves first/ });
     await expect(s1).toContainText("Confirmation · weeks 7–14, held out");
-    await expect(s1).toContainText("Confirmed: Pinnacle led retail again.");
+    await expect(s1).toContainText("no claim");
+    await expect(s1).toContainText("then withdrawn after the retest");
+    await expect(s1.getByRole("link", { name: "Retest report" })).toHaveAttribute(
+      "href",
+      /late-feed\.md$/,
+    );
     await expect(page.getByRole("link", { name: "pre-registered" }).first()).toHaveAttribute(
       "href",
       /PREREGISTRATION\.md$/,
