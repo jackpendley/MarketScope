@@ -18,6 +18,7 @@ import {
 } from "@marketscope/db";
 import { formatAmericanOdds, getBookmakerInfo } from "@marketscope/shared";
 import { DataUnavailable, Notice } from "@/components/data-states";
+import { FilterForm } from "@/components/filter-form";
 import { PortfolioCharts } from "@/components/portfolio-charts";
 import { PriceComparisonTable } from "@/components/price-comparison";
 import { RiskFan } from "@/components/risk-fan";
@@ -219,7 +220,10 @@ export default async function PortfolioPage(props: PageProps<"/portfolio/benchma
       </nav>
 
       {comparison.length > 0 && (
-        <form method="get" className="flex flex-wrap items-center gap-2 text-sm">
+        <FilterForm
+          action="/portfolio/benchmarks"
+          className="flex flex-wrap items-center gap-2 text-sm"
+        >
           {mode !== "all" && <input type="hidden" name="mode" value={mode} />}
           {strategy && <input type="hidden" name="strategy" value={strategy} />}
           {teaserPrice !== DEFAULT_TEASER_PRICE && (
@@ -247,7 +251,7 @@ export default async function PortfolioPage(props: PageProps<"/portfolio/benchma
           >
             Apply
           </button>
-        </form>
+        </FilterForm>
       )}
       {price !== "recorded" && (
         <Notice title={`Showing: ${priceLabel(price)}.`}>
@@ -408,7 +412,7 @@ export default async function PortfolioPage(props: PageProps<"/portfolio/benchma
             <TeaserSection
               tickets={teasers.filter((t) => t.strategy === (strategy ?? "wong-V0"))}
               price={teaserPrice}
-              hrefFor={(p) => `${href({ teaser: String(p) })}#teasers`}
+              hrefFor={(p) => href({ teaser: String(p) })}
             />
           )}
 

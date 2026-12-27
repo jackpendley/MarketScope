@@ -196,6 +196,7 @@ The developer (Jack) is building it to move into a backend/full-stack software e
 
 - `apps/web`: Next.js 16 App Router, React 19, Tailwind 4, TS strict. Pages call `lib/server/*` (server-only) → `@marketscope/db` queries; `/api/*` wraps the same functions (`docs/API.md`). Needs `apps/web/.env.local` with `DATABASE_URL` (and `BETTER_AUTH_SECRET` for `next start`; dev uses a default with a warning). Read `apps/web/AGENTS.md`: Next 16 differs from older versions, so check the bundled docs in `node_modules/next/dist/docs/` before using unfamiliar APIs.
   - **Phones (ADR-135):** same pages, with styles under 640 px only (`max-sm:` and `app/phone.css`). Give every new table one of its patterns: `phone-books`, `phone-cards` (with `data-label` on cells) or `phone-sticky`. Desktop must not change.
+  - **Keep the reader's place (ADR-163):** use `AppLink` for links, `FilterForm` for GET filter forms (give each field a `key` with its value) and `SaveForm` or `revalidatePath` for saves. A redirect after a save jumps to the top.
 - `apps/collector`: Node worker run via `tsx`. Config (Zod env), The Odds API client (retries, quota headers, redaction), `collect.ts` (claim → budget guard → fetch → one transaction), and scripts.
 - `packages/shared`: domain types, odds math, formatting, exact-line comparison, provider Zod schemas, normalizer. Synthetic fixture at `@marketscope/shared/fixtures`.
 - `apps/football` (Phase 8+, Python): nflverse ingest, team-game stats, coaching staff, weather, ratings, evaluation, predictions.

@@ -1,17 +1,19 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { deletePushSubscriptions, replaceUserBooks, savePushSubscription } from "@marketscope/db";
+import type { SaveResult } from "@/components/save-form";
 import { parseBookForm } from "@/lib/my-books";
 import { pushSubscriptionSchema } from "@/lib/push-form";
 import { getDb } from "@/lib/server/db";
 import { currentOwnerId } from "@/lib/server/owner";
 
-export async function saveMyBooks(form: FormData): Promise<void> {
+export async function saveMyBooks(form: FormData): Promise<SaveResult> {
   const owner = await currentOwnerId();
   if (!owner) throw new Error("Not allowed.");
   await replaceUserBooks(getDb(), owner, parseBookForm(form));
-  redirect("/account?saved=books#my-books"); // both pages render per request, so nothing to revalidate
+  revalidatePath("/account");
+  return {};
 }
 
 /** Called by the browser component, so the argument is untrusted. */

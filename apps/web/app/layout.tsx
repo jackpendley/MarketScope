@@ -60,6 +60,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3 max-sm:h-(--phone-header) max-sm:px-3 max-sm:py-0">
               <Link
                 href="/nfl"
+                scroll
                 className="font-semibold tracking-tight max-sm:flex max-sm:h-full max-sm:items-center"
               >
                 Market<span className="text-accent">Scope</span>
@@ -106,6 +107,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 <Link
                   key={l.href}
                   href={l.href}
+                  scroll
                   className="underline hover:text-muted max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
                 >
                   {l.label}

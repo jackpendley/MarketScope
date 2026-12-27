@@ -198,7 +198,7 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
             {MARKETS.map((m) => (
               <Link
                 key={m}
-                href={`/data?market=${m}#books`}
+                href={`/data?market=${m}`}
                 aria-current={m === market ? "page" : undefined}
                 className={`max-sm:inline-flex max-sm:min-h-11 max-sm:items-center ${m === market ? "font-medium text-fg" : "text-accent hover:underline"}`}
               >

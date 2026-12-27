@@ -9,6 +9,7 @@ import {
   seasonOutcomes,
 } from "@marketscope/db";
 import { DataUnavailable, Notice } from "@/components/data-states";
+import { FilterForm } from "@/components/filter-form";
 import { PhoneIntro } from "@/components/phone-intro";
 import { PhoneAutoSelect } from "@/components/phone-auto-select";
 import { PhoneShort } from "@/components/phone-short";
@@ -123,8 +124,7 @@ export default async function ProjectionsPage(props: PageProps<"/projections">) 
         </Notice>
       )}
 
-      <form
-        method="get"
+      <FilterForm
         action="/projections"
         className="flex flex-wrap items-end gap-x-5 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-2 max-sm:gap-y-2 max-sm:p-3"
       >
@@ -137,6 +137,7 @@ export default async function ProjectionsPage(props: PageProps<"/projections">) 
         <label className="flex flex-col gap-1">
           <span className="text-xs text-muted">Conference</span>
           <PhoneAutoSelect
+            key={q.conference ?? ""}
             name="conf"
             defaultValue={q.conference ?? ""}
             className="rounded border border-line bg-canvas px-2 py-1"
@@ -159,7 +160,7 @@ export default async function ProjectionsPage(props: PageProps<"/projections">) 
             <> · {freshnessText(fresh.projectionsAt, fresh.through)}</>
           )}
         </span>
-      </form>
+      </FilterForm>
 
       {outcomes.size > 0 && (
         <PlayoffLegend season={at.season} asOf={weekLabel(at.season, at.week)} />

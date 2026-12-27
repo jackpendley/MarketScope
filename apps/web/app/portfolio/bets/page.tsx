@@ -12,12 +12,11 @@ import {
   propStat,
 } from "@marketscope/shared";
 import { DataUnavailable } from "@/components/data-states";
+import { SaveForm } from "@/components/save-form";
 import {
-  BET_ERRORS,
   BET_TYPES,
   gradeBet,
   groupTotals,
-  isBetError,
   PROP_RESULTS,
   totals,
   type BetTotals,
@@ -53,9 +52,8 @@ function describe(b: GradedBet): string {
   return b.market === "moneyline" ? `${team} to win` : `${team} ${formatPoint(b.line, "spreads")}`;
 }
 
-export default async function BetsPage(props: PageProps<"/portfolio/bets">) {
+export default async function BetsPage() {
   await connection();
-  const sp = await props.searchParams;
   let owner: string | null;
   let bets: GradedBet[] = [];
   let games: Awaited<ReturnType<typeof listGamesBetween>> = [];
@@ -88,7 +86,6 @@ export default async function BetsPage(props: PageProps<"/portfolio/bets">) {
   const books = [...MY_BOOK_OPTIONS].sort(
     (a, b) => Number(mine.has(b.id)) - Number(mine.has(a.id)),
   );
-  const error = isBetError(sp.error) ? sp.error : null;
   const overall = totals("All bets", bets);
 
   return (
@@ -116,7 +113,7 @@ export default async function BetsPage(props: PageProps<"/portfolio/bets">) {
         <h2 id="add" className={HEADING}>
           Add a bet
         </h2>
-        <form action={addBet} className="max-w-3xl space-y-3 text-sm">
+        <SaveForm action={addBet} className="max-w-3xl space-y-3 text-sm">
           <div className="grid gap-3 max-sm:grid-cols-2 max-sm:items-end sm:grid-cols-3">
             <label className="max-sm:col-span-2 sm:col-span-2">
               Game
@@ -223,17 +220,7 @@ export default async function BetsPage(props: PageProps<"/portfolio/bets">) {
           >
             Save bet
           </button>
-          {error && (
-            <span role="alert" className="ml-3 text-warn max-sm:ml-0">
-              Not saved. {BET_ERRORS[error]}
-            </span>
-          )}
-          {!error && sp.saved === "1" && (
-            <span role="status" className="ml-3 text-best max-sm:ml-0">
-              ✓ Saved
-            </span>
-          )}
-        </form>
+        </SaveForm>
       </section>
 
       {bets.length > 0 && (
@@ -342,6 +329,7 @@ function PropResultForm({ bet }: { bet: GradedBet }) {
     <form action={savePropResult} className="flex items-center gap-2">
       <input type="hidden" name="id" value={bet.id} />
       <select
+        key={bet.result ?? ""}
         name="result"
         defaultValue={bet.result ?? ""}
         aria-label={`Result of ${describe(bet)}`}

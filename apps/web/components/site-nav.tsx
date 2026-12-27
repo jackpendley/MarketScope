@@ -26,6 +26,7 @@ export function PrimaryNav() {
           <AppLink
             key={tab.label}
             href={tab.href}
+            scroll
             aria-current={current}
             className={`max-sm:flex max-sm:h-(--phone-tabs) max-sm:flex-col max-sm:items-center max-sm:justify-center max-sm:gap-0.5 max-sm:text-[0.6875rem] ${
               current ? "font-medium text-accent" : "text-fg hover:text-accent max-sm:text-muted"
@@ -67,6 +68,7 @@ export function SectionTabs({ owner = false }: { owner?: boolean }) {
             <AppLink
               key={s.label}
               href={sectionHref(s, tab.sections[section], params)}
+              scroll
               aria-current={i === section ? current : undefined}
               className={`-mb-px border-b-2 py-2 max-sm:mb-0 max-sm:flex-none max-sm:py-3 ${
                 i === section
