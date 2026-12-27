@@ -3621,3 +3621,17 @@ It was last in its branch, so no other test's level changes.
 **Found on the way.** The test's four looks a game cost about 3,500 credits in the busiest month, which fits the **$30** plan (20,000), about $150 a season. Only looking every 15 minutes needs the $59 plan. Our notes had assumed $59. Prices were read from the provider's page on 2026-12-26.
 
 **What it can't show.** It assumes every listed price can be bet, at any stake. Limits, prices gone before the bet, and accounts restricted for winning all lower the real figure. The rehearsal numbers flatter the rules.
+
+## ADR-156 — The final test also asks whether the props edge survives a slightly worse price (MS-148) (2026-12-26)
+
+**Context.** AR-1 judges player props at the best listed price. On 2023–24 the rule was worth +1.0% at that price, +0.5% at 0.01 worse in decimal odds and nothing at 0.02 worse. So AR-1 could pass on an edge too thin to get in practice, and what to do then would be decided after seeing the result.
+
+**Decision** (Addendum AZ; `run_final_test`).
+
+- **AZ-1:** the same bets, paid 0.02 less. It counts only if AR-1 passes, and AR-1 and AR-2 are unchanged.
+- **The consequences are fixed now.** MS-133's page and MS-140 go ahead only if both pass. If only AR-1 does, no page suggests a stake on the rule.
+- **A check on the yardstick:** how often the bets won against what Pinnacle's last price said. On 2023–24 it was +1.6 points (0.0 to +3.1), so that price may understate these bets. It is reported and decides nothing.
+
+**Trade-off.** AZ-1 would have failed on 2023–24, and it needs a listed value near +1.35% to pass half the time. A miss is likely, and that is the honest reading of a thin edge.
+
+**Alternatives.** Moving AR-1's own bar: refused, because it is registered and its rehearsal has been seen. Using the second-best book's price: too harsh, because it is another book's price rather than a small move at the same one. Setting the size from the app check: refused, because about 20 prices are too few and the check isn't finished.

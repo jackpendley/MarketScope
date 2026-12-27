@@ -1289,6 +1289,18 @@
       "claim": false,
       "confirmation": "none",
       "note": "Rehearsed on 2023–24 at +1.7% (+1.2 to +2.3), 1,439 bets. Claimed only if AR-1 and the short list pass."
+    },
+    {
+      "id": "AZ-1",
+      "addendum": "AZ",
+      "milestone": "MS-148",
+      "name": "Player props at a price 0.02 worse, in the final test",
+      "kind": "secondary",
+      "phase": "single",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Counts only if AR-1 passes. On 2023–24 it would have failed: 0.0% (−0.3 to +0.3)."
     }
   ],
   "best_of": [
