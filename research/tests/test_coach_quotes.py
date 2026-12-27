@@ -21,6 +21,9 @@ def article(quote, pre="", post=" Campbell said.", title="Lions notes", at="2023
     ("There's no pitch count. He's ready to go.", "up"), ("We'll ease him back in and see where it goes.", "down"),
     ("He'll be on a pitch count this week.", "down"), ("It'll be running back by committee again.", "down"),
     ("He's a great young man and works hard every day.", "neutral"), ("I don't know if he'll start on Sunday.", "neutral"),
+    ("You have to limit the mistakes and the bad plays.", "neutral"), ("It's going to start on the practice field.", "neutral"),
+    ("There is no more pitch count.", "up"), ("Bagent will start on Sunday.", "up"), ("He's going to start feeling better.", "neutral"),
+    ("He's a huge part of what we do.", "neutral"), ("We're going to manage his workload.", "down"),
     ("He'll get more carries but we will limit his snaps early.", None)])
 def test_what_he_says(quote, said):
     assert cq.says(quote) == said

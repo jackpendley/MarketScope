@@ -58,20 +58,20 @@ COACH = re.compile(r"\b(coach|coordinator|hc|oc)\b", re.I)
 # Written from one day of quotes (2023-11-03) and football usage, before any quote was joined to a snap, a result or a price.
 WORK = r"(touches|carries|snaps|targets|reps|opportunities|looks|playing time|work)"
 UP = re.compile("|".join([
-    r"\b(bigger|larger|expanded|increased|greater|significant|more of a|big|huge) (role|workload|part of)\b",
+    r"\b(bigger|larger|expanded|increased|greater|significant|more of a|big|huge) (role|workload)\b",
     r"\brole (will|is going to|should|could|can|continues to) (grow|increase|expand)", r"\b(increase|expand) (his|the) (role|workload|" + WORK + ")",
     r"\bmore " + WORK, r"\bmore involved\b", r"\b(get|getting|feed|feeding) him (the (ball|football|rock)|involved|going|more|in space)\b", r"\bfeed him\b",
     r"\bget the (ball|football) (to him|in(to)? his hands)\b", r"\bball in his hands\b",
-    r"\bno (restrictions?|limitations?|limits|pitch count|snap count)\b", r"\b(full go|full workload|full load|not on a (pitch|snap) count)\b", r"\bcut him loose\b",
+    r"\bno (more )?(restrictions?|limitations?|limits|pitch count|snap count)\b", r"\b(full go|full workload|full load|not on a (pitch|snap) count)\b", r"\bcut him loose\b",
     r"\bevery[- ]down\b", r"\b(bell[- ]?cow|workhorse|lead back|number one (back|receiver|running back))\b",
-    r"\b(he'?s|he is|he'?ll be|he will be|is|be) (the|our|a) (starter|starting (quarterback|running back|receiver|tight end)|guy)\b", r"\b(he'?ll|he will|going to|will) start\b",
+    r"\b(he'?s|he is|he'?ll be|he will be|is|be) (the|our|a) (starter|starting (quarterback|running back|receiver|tight end)|guy)\b", r"\b(he'?s|he is|he'?ll|he will|(?-i:(?!It|That|This|There|What|Which|Practice|Game)[A-Z][a-z]+)('s| is| will)) (be |going to )*start(ing)?\b(?! to\b| \w+ing\b| off\b)",
     r"\bearned (more|the right|an opportunity|a (bigger|larger) role|it)\b", r"\bhave to get him\b", r"\bneed to get him\b"]), re.I)
 DOWN = re.compile("|".join([
-    r"\b(pitch|snap) count\b", r"\beas(e|ing) (him|his way) (back|in|along)", r"\blimit(ed|ing)? (his|him|the) ?(role|workload|" + WORK + "|number)?", r"\blimited (role|" + WORK + ")",
-    r"\bmanag(e|ing) (his|him|the) ?(role|workload|" + WORK + ")?", r"\b(by committee|committee)\b", r"\b(rotate|rotating|rotation)\b", r"\bhot hand\b",
+    r"\b(pitch|snap) count\b", r"\beas(e|ing) (him|his way) (back|in|along)", r"\blimit(ed|ing)? (him\b|(his|the) (role|workload|number|" + WORK + "))", r"\blimited (role|" + WORK + ")",
+    r"\bmanag(e|ing) (him\b|(his|the) (role|workload|" + WORK + "))", r"\b(by committee|committee)\b", r"\b(rotate|rotating|rotation)\b", r"\bhot hand\b",
     r"\b(smaller|reduced|lesser|diminished) (role|workload)\b", r"\b(fewer|less) " + WORK, r"\b(overload|overdo|overwork) (him|it)\b", r"\bsmart (with|about) (him|his|how)\b",
     r"\bnot (going to )?(play|give him) (a lot|much|every)\b", r"\bsplit(ting)? (the )?" + WORK]), re.I)
-NOT_DOWN = re.compile(r"\b(no|not on a|isn'?t on a|without a) (pitch|snap) count\b|\bno limit\w*\b|\bnot (going to )?limit\w*\b", re.I)
+NOT_DOWN = re.compile(r"\b(no|no more|no longer (on )?a|not on a|isn'?t on a|without a) (pitch|snap) count\b|\bno limit\w*\b|\bnot (going to )?limit\w*\b", re.I)
 NOT_UP = re.compile(r"\b(not|isn'?t|won'?t|don'?t know if he'?ll|if he'?ll) (going to )?(be the |our )?(start|starter)\b", re.I)
 
 

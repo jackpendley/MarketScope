@@ -1349,6 +1349,42 @@
       "claim": false,
       "confirmation": "none",
       "note": "None holds: −9.0% (−17.4 to −0.1), −6.4% (−13.7 to +1.1) and −2.8% (−9.8 to +4.4), 98.3% intervals."
+    },
+    {
+      "id": "BC-1",
+      "addendum": "BC",
+      "milestone": "MS-151",
+      "name": "Limit orders left on exchanges at +2%, valued at Pinnacle's last price, 2026",
+      "kind": "primary",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Fails: −2.4% (−3.0 to −1.9) on 1,062 fills the history can show. Orders fill as the market moves against them."
+    },
+    {
+      "id": "BC-2",
+      "addendum": "BC",
+      "milestone": "MS-151",
+      "name": "Exchange prices worth +2%, taken by a computer five seconds later, 2026",
+      "kind": "primary",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Above zero in both halves: +0.7% (+0.3 to +1.0). No claim: gone after 30 seconds, and a feed a few seconds late would look the same."
+    },
+    {
+      "id": "BE-1",
+      "addendum": "BE",
+      "milestone": "MS-153",
+      "name": "Passing and rushing unders when the day-before forecast gives 50% or more rain, 2025–26",
+      "kind": "primary",
+      "phase": "confirmation",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Runs once, after the final test. The idea came from 2023–24."
     }
   ],
   "best_of": [
