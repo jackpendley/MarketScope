@@ -1375,6 +1375,30 @@
       "note": "Above zero in both halves: +0.7% (+0.3 to +1.0). No claim: gone after 30 seconds, and a feed a few seconds late would look the same."
     },
     {
+      "id": "BD-1",
+      "addendum": "BD",
+      "milestone": "MS-152",
+      "name": "Coaches' words about a player's role and his share of snaps, 2023–24",
+      "kind": "primary",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Inconclusive: +2.7 points (−8.5 to +14.5) on 134 player-weeks."
+    },
+    {
+      "id": "BD-2",
+      "addendum": "BD",
+      "milestone": "MS-152",
+      "name": "Player props in the direction of the coach's words, 2023–24",
+      "kind": "primary",
+      "phase": "single",
+      "run": true,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Inconclusive: −0.1% (−12.1 to +11.4) on 552 bets; −5.2% at Pinnacle's last price."
+    },
+    {
       "id": "BE-1",
       "addendum": "BE",
       "milestone": "MS-153",

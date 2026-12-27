@@ -649,7 +649,7 @@ Approved by Jack 2026-12-22. Worktree `MarketScope-ev`. Compare prices first and
 - [ ] **MS-149 Are S1 and S2 real, or is the free feed late?** (Addendum BA, ADR-157): the cards carry a caution, and the retest on paid 2020–24 prices is registered. Next: write the code, test it on made-up prices, then run it once.
 - [x] **MS-150 Situations on player props, against luck** (Addendum BB, ADR-158): `prop_situations`, 3,027 rules on 2023–24. None beat luck, and three ideas from a public NBA search lose in the NFL.
 - [x] **MS-151 Limit orders and automatic watching on exchanges** (Addendum BC, ADR-159): `exchange_orders`. Limit orders lose 2.4% once filled. Watching is worth +0.7% within five seconds and nothing after 30, so no watcher is built.
-- [@@] **MS-152 Coaches' words about a player's role** (Addendum BD, ADR-160): QUOTES
+- [x] **MS-152 Coaches' words about a player's role** (Addendum BD, ADR-160): GDELT's open archive, 2023–24. Only 197 player-weeks say anything about a role; playing time is inconclusive and prices show nothing to use. No regular pull.
 - [ ] **MS-153 Passing and rushing unders in rain** (Addendum BE, ADR-161): coded and rehearsed. `run_rain_unders --final` runs once, after the final test.
 - [x] **MS-154 Teams that recently fell short of expectations** (Addendum BF, ADR-162): `run_shortfall`, −0.3% (−4.4 to +4.1) on 2,522 bets, 1999–2024. Closed.
 

@@ -1,0 +1,25 @@
+{
+  "bets": 552,
+  "corrections": [],
+  "generated_at": "2026-12-27T23:49:57+00:00",
+  "git_commit": "a9d3889035c21cb70a722da4ce88347f7adfb292",
+  "git_dirty": false,
+  "inputs": [
+    {
+      "rows": 23404,
+      "table": "gdelt quotes"
+    }
+  ],
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "player_weeks": 2109,
+  "python": "3.11.6",
+  "study": "ms152-coach-quotes"
+}
