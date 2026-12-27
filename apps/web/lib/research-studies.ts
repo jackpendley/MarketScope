@@ -1214,6 +1214,28 @@ export const MARKET_STUDIES: Study[] = [
     sample: { n: 83152, unit: "prices" },
     report: `${REPO}/research/reports/prop-situations.md`,
   },
+  {
+    id: "BC-1",
+    title: "Limit orders and automatic watching on exchanges",
+    question:
+      "Would leaving an order at a better price on Novig, ProphetX or Kalshi, or having a computer watch them, beat Pinnacle's last price after fees?",
+    window: "2026, spreads, totals and moneylines",
+    status: "no claim",
+    primary: {
+      label: "Value of an order left at a price worth +2%, once filled (%)",
+      estimate: "−2.4",
+      interval: "−2.9 to −2.0",
+    },
+    finding:
+      "Not with limit orders. The history shows only fills where the market came to the order, and by then the price was no longer good. Fills it can't show would be better, so this is a floor.",
+    exploratory: [
+      "Taken within five seconds of appearing, +2% prices were worth +0.7% (+0.3 to +1.0). After 30 seconds the range includes zero, and after five minutes nothing was left.",
+      "That gain appears only right after Pinnacle moves. A feed that runs a few seconds late would look the same, so it isn't a result to act on.",
+      "Prices that contradict each other on one exchange were worth about half a percent on $8 to $47, for a few seconds.",
+    ],
+    sample: { n: 1062, unit: "fills" },
+    report: `${REPO}/research/reports/exchange-orders.md`,
+  },
 ];
 
 const FOOTBALL_REPORTS = `${REPO}/apps/football/reports`;

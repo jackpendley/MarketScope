@@ -2795,3 +2795,17 @@ These are the best two of nine cuts, so they will shrink. Rain unders on game to
 **Power.** About 50 rain games, so perhaps 400 bets and a range of ±10 to 12 points. It passes most of the time only if the true profit is near +15%; at +5% it passes about 1 time in 7. A miss says little.
 
 **What a pass allows.** A paper rule for 2027. Nothing else.
+
+## Addendum BF (2026-12-27): MS-154 teams that recently fell short of the market's expectations, 1999–2024
+
+Committed before the measure was computed. From the second paper search: in 20 soccer leagues, teams that had done worse than their odds were underpriced afterward (Wheatcroft 2020). Only the last-game version has been tried here, among the factory's rules, on fewer seasons.
+
+**Data.** nflverse closing spreads and results, regular seasons 1999–2024 and their playoffs. A labeled closing benchmark: no time stamps, and no opening prices.
+
+**The measure.** For each team before each game: the average of its margin against the closing spread over its last 8 games that season, with at least 4 played.
+
+**BF-1.** In every game where the two averages differ by **5 points or more**, take the team with the lower average at the closing spread, at the listed price, or −110 where none is listed. It holds if the lower 97.5% limit of profit per unit is above zero, resampling games.
+
+**Beside it, never claimed:** gaps of 3 and 7 points; 1999–2011 against 2012–2024; points against the spread; the same games by over and under with totals in place of spreads.
+
+**Power.** Perhaps 2,000 bets, so a range of about ±5 points: only an effect of 5% or more would be found. A null is expected, because a close is hard to beat.
