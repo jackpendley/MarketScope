@@ -3644,7 +3644,7 @@ It was last in its branch, so no other test's level changes.
 
 **Decision.**
 
-- **Both cards say so now.** The status and evidence level don't change on suspicion alone.
+- **Both cards say so now, and so does S3 (steam),** which times moves on the same feed. Statuses and evidence levels don't change on suspicion alone. S3 has no retest: its ten-minute window is shorter than the paid snapshots.
 - **One retest, on paid prices for 2020–24** (Addendum BA): who moves first (BA-1), and whether an old number is worth anything at its price (BA-2). What each outcome does to the cards is fixed before any count is made.
 
 **Trade-off.** The paid snapshots are 10 to 20 minutes apart, so quick follows show as ties. BA-1 can confirm slow follows, not fast ones.

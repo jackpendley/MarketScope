@@ -380,6 +380,8 @@ export const MARKET_STUDIES: Study[] = [
     },
     finding:
       "A little, and only just: the interval barely clears zero. A reference book was among the first three movers in 92% of episodes.",
+    caveat:
+      "Four of the seven books' prices came from a free feed later found to be often late: it matched 82% of DraftKings' quotes and 93% of FanDuel's in our own snapshots. Which episodes count, and when they start, depend on that timing. How much this changes the result isn't known, and no retest is registered.",
     exploratory: [
       "Retail books that had not yet moved were +0.82 points (+0.56 to +1.07) better than Pinnacle's close, at −125 or better.",
       "Totals: +0.24 points (+0.12 to +0.37).",
