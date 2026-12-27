@@ -364,7 +364,7 @@ def discovery(args) -> None:
         "three tests. **Analysis, not betting advice.**", "",
         f"**Sample:** {man['fixture_id'].nunique()} games. {len(day):,} props at 24 hours (of {offered.get(24, 0):,} with a "
         f"market price) and {len(hour):,} at 1 hour (of {offered.get(1, 0):,}) belong to a player who played and had enough "
-        "recent opportunities to project.", "",
+        "recent opportunities to project.", "", *evl.seen_first(args.phase, "props"),
         "| Test | Result (95%) | Verdict |", "| --- | --- | --- |",
         f"| AG-1: does the price move toward the model? (slope) | {num(one)} | {verdicts['AG-1']} |",
         f"| AG-2: does the model add to the market on results? (b) | {num(two)} | {verdicts['AG-2']} |",

@@ -1,6 +1,6 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-26, after the final test's follow-ups were written (MS-132, ADR-152). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-153, with 113–119 free; ADR-104 was never used)._
+_Rewrite this file at the end of every session. Last updated: 2026-12-26, after the two missing data checks were written (MS-146, ADR-154). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-154, with 113–119 free; ADR-104 was never used)._
 
 ## Sessions and ownership (2026-12-21)
 
@@ -16,7 +16,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 ## Current milestone
 
-**Phase 26: player-prop price gaps to a yes or no (MS-126–133, ADR-139), started 2026-12-22.** Worktree `MarketScope-ev`; next free: MS-146, ADR-154, Addendum AY.
+**Phase 26: player-prop price gaps to a yes or no (MS-126–133, ADR-139), started 2026-12-22.** Worktree `MarketScope-ev`; next free: MS-147, ADR-155, Addendum AZ.
 
 - **Lead:** prop prices 2% better than Pinnacle's, on Jack's five books: +4.0% (+1.8 to +6.2) on 2023–24, exploratory. The final test is MS-132, on sealed 2025 and 2026.
 - **Paid data:** cap 7.0M credits in total; `lake.theoddsapi plan` lists what isn't bought yet. Credits reset 2027-01-01 (check the balance first). **Cancel before 2027-01-22.**
@@ -34,6 +34,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 - **The live list is ready** (`live_props`, 11 credits a game, first touchdowns included; `--record` keeps what the app showed; run it twice to see what moved): run it about 6 hours before kickoff, when books and Pinnacle have props up, and have Jack check about 20 prices in the apps.
 - **The final test's follow-ups are written and rehearsed** (`run_follow_ups`, Addendum AX, ADR-152): Monday totals; the short list, then anytime touchdowns. AN-1 is dropped, because recent injury reports carry no time.
 - **The pick log is ready** (`pick_log`, MS-145, ADR-153): log each first-touchdown pick from the account Jack follows, from 2026-12-27 on (31 credits, 30 at the close). Any pick can be added late, but only until the paid plan ends. The study's files are in the gitignored `live/nflfirsttds/`.
+- **The two missing data checks are written** (MS-146, Addendum AY, ADR-154): `prop_check` (is the free prop history real?) and `own_prices` (AD-1). Neither has compared anything yet.
 - **Next:** the app price check (about 20 prices; it began on December 25). The watcher's `live:kickoff:…` collections ran on December 24 and 25; check that a paper run now follows each one (ADR-145). After the last regular-season game, follow the order in ROADMAP MS-132.
 - **Monday totals (MS-138, ADR-147):** the estimate's error fell from 10.61 to 10.45. The rule was worth +1.1% (+0.1 to +2.2) on 2021–24, just over its bar, so `monday_totals_rule.json` enters the final test, right after AR-1 on its own branch at 2.5% (Addendum AU, ADR-149). The evidence is thin.
 - **The touchdown model (MS-139, ADR-148) adds nothing to Pinnacle's price.** A null; it isn't used.
@@ -83,7 +84,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 - **MS-109 (#189):** `research/src/marketscope_research/factory/` makes every one- to three-condition system and tests it against luck. 3,651,898 rules, 36,390 distinct systems with enough games, none passed; the control group fails as it should, and a planted 5% edge is found.
 - **MS-110 (#191):** `/portfolio` shows the funnel, a searchable list and a page per system. The hand-picked systems and teasers moved to `/portfolio/benchmarks`. Migration 0034 adds `factory_runs` and `factory_systems`; `system-factory.yml` refreshes `prices` and `closing` at 11:45 UTC. The `openers` slate needs a local spreadsheet, so it is stored by hand (`factory.run --slates openers --store`).
 - **Next:** more slates, each under its own addendum: the twelve Arizona books in the lake, moneylines, related markets and weather. Player value 2.0 is finished, and every live page already reads it. For props, expected snaps help and player quality does not (`research/reports/prop-values-exploration.md`); register a version 2 before any week 10+ prop price is read. Then the quarterback term in the model total. Injury weights add nothing with the old values; retest with the new ones.
-- **Disclose at confirmation:** the exploratory scan read 2026 weeks 10–15, which overlap AC-1's confirmation weeks. AC-1's rule was already frozen; its report must say so.
+- **Disclose at confirmation:** the exploratory scan read 2026 weeks 10–15, which overlap AC-1's confirmation weeks. AC-1's rule was already frozen; its report must say so (the code now prints it).
 
 **Phase 22: player value 2.0 (MS-106–107, ADR-127), 2026-12-22.** Plan and results: `docs/PLAYER_VALUE.md`.
 
@@ -111,7 +112,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 - **MS-103:** every system is described on `/systems#guide` and when chosen on `/portfolio` (`lib/systems-guide.ts`, `run_f10_model.py`).
 - **MS-104:** the owner's "This week" board values every system's pick against live Pinnacle.
 - **MS-105 discovery (Addendum AG, weeks 1–9):** AG-1 slope +0.018 (+0.009 to +0.028) and AG-2 weight +0.24 (+0.05 to +0.44) pass; AG-3 fails (−3.8% at the close). Mixing model and market at the right weight returned +7.2% (−1.2% to +15.8%, 558 bets) at a 2% cutoff, one of three tried. Addendum AH registers that rule for week 10 onward.
-- **After the last game:** download the later prop weeks, then run `run_props_model --phase confirmation` once (AG and AH). It needs `fixtures/oddspapi/local/props_model_ms105.pkl` (SHA-256 in the fit report); don't delete it. AC, AE and AD-1 confirm at the same time.
+- **After the last game:** download the later prop weeks, then run `run_props_model --phase confirmation` once (AG and AH). It needs `fixtures/oddspapi/local/props_model_ms105.pkl` (SHA-256 in the fit report); don't delete it. AC, AE and AD-1 (`own_prices --final`) run at the same time. "The last game" is the Super Bowl: the code refuses earlier.
 
 **Phase 20: stability, speed, five tabs (MS-097–101), done 2026-12-21.**
 
@@ -509,13 +510,13 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 - **After Christmas (2026-12-25/26):** check every game got one `post_inactives` estimate per live version between its inactives and kickoff, and that ratings refreshed after each window.
 - **After week 18 (about 2027-01-11):** the ROADMAP's Phase 17 checklist: refresh the lake (`lake build`, `lake addon-build --venue polymarket`, `lake verify`); MS-074's second run (update ADR-100); MS-073's Y5 venues with Polymarket (exploratory); MS-056's confirmation; MS-035's gates (R3 wind, live R2).
-- **After the last 2026 game:** AC-1 and AC-2 confirmation, and AD-1's scoring at the sharp close (its scoring code isn't written; the snapshots are stored). AD-1 expects about 20 positions and needs 29, so it probably carries into 2027.
+- **After the last 2026 game:** AC-1 and AC-2 confirmation, and AD-1's scoring at the sharp close (`own_prices --final`, after building the lake and its `arizona` add-on). AD-1 had 13 positions after its first five days and needs 29 (`own_prices --counts`).
 - **After Super Bowl LXI (mid-February 2027):** add 2026 to MS-077: rerun `ratings.champion_study` with 2026 in `SEASONS`, labeled as an extension of Addendum AB.
 
 **Ongoing:**
 
 1. **Forward evaluation:** ratings-v1.2's and ratings-v3's gate 2 at 40 forward games each; the model-edge paper strategies (positions placed within 12 h only; sized only if confirmed); each news feed's lead over nflverse and its starter accuracy (MS-062).
-2. **Phase 19:** confirm the first collection with Pinnacle stored its quotes at 3 credits and made no signals from them; confirm the first `props:receptions:*` runs around the Christmas Eve game; then, once 30 games with a snapshot are final (about 2027-01-05), write and run Addendum AF's comparison (match rates only). **The $59 gate is not met:** no strategy is confirmed, and props can be studied free.
+2. **Phase 19:** confirm the first collection with Pinnacle stored its quotes at 3 credits and made no signals from them; confirm the first `props:receptions:*` runs around the Christmas Eve game; then, once 30 games with a snapshot are final (about 2027-01-05), run Addendum AF's comparison (match rates only): `lake build`, `lake.props --snapshotted`, then `prop_check --out` once; `prop_check --counts` says when it is ready. **The $59 gate is not met:** no strategy is confirmed, and props can be studied free.
 3. **Model cards** as forward-test games accumulate.
 
 **Player value:** rebuild `ratings/player_values_ms106.json` and the season file after an MS-106 rerun and before the 2027 season (the frozen file serves one season). A unit-level line value (the model's team columns) could be shown later, labeled descriptive.

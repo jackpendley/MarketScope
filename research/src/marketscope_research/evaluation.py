@@ -171,6 +171,17 @@ def sensitivity_lines(label: str, s: Sensitivity, digits: int = 3) -> list[str]:
                 s.frozen, None), ""]
 
 
+# Printed in the 2026 confirmation reports (Addendum AY).
+SEEN_FIRST = {
+    "props": "**Seen before this ran:** the final test (Addendum AR) had already opened 2026 prop prices from week 10 on, from another feed. This rule was frozen before that.",
+    "main": "**Seen before this ran:** an exploratory scan (`reports/mass-scan-exploration.md`) had read these markets' prices through week 15. AC-1's and AC-2's rules were frozen before that.",
+}
+
+
+def seen_first(phase: str, what: str) -> list[str]:
+    return [SEEN_FIRST[what], ""] if phase == "confirmation" else []
+
+
 def record_family(key: str, *, study: str, primary: str, addendum: str, p: float, value: float, low: float,
                   high: float, claimed: bool, report: str, games: int | None = None, weeks: int | None = None,
                   direct: Boot | None = None, path: Path = FAMILY) -> dict:

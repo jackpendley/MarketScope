@@ -150,3 +150,8 @@ def test_a_two_interval_primary_shows_both_intervals(tmp_path):
     row = next(r for r in rows if r[1].startswith("alternates"))
     assert row[3].startswith("engine +0.0360") and "direct −0.0620".replace("−", "-") in row[3]
     assert row[5] == "no claim" and row[6] == "–"
+
+
+def test_only_confirmation_reports_say_what_was_seen_first():
+    assert ev.seen_first("discovery", "props") == []
+    assert "Addendum AR" in ev.seen_first("confirmation", "props")[0] and "week 15" in ev.seen_first("confirmation", "main")[0]

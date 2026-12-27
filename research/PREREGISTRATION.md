@@ -2577,3 +2577,26 @@ that is still there 20 minutes later. It made 31 bets in five seasons, three a s
 **Order.** `run_final_test --names` and `run_follow_ups --names`; `run_final_test --final`; `run_follow_ups --final`, once. If AR-1 doesn't pass, all of them are computed and reported, and none is claimed.
 
 **Reported beside them, never claimed:** each by season and book; and AR-2's bets split by whether the touchdown model of Addendum AT also finds the price good, as ADR-148 promised.
+
+## Addendum AY (2026-12-26): details for AD-1 and Addendum AF
+
+Committed before either was computed. Known so far: 6 games have a stored prop response, and AD-1 has 13 positions in 9 games after five days. No price was compared between the feeds, and no closing price or result of a position was read.
+Only player names were compared across the feeds. The rules of Addenda AD and AF don't change; these are the points they left open.
+
+**Rounding, for both.** The history keeps FanDuel, BetRivers, BetMGM and Bally Bet at two decimals (−190 becomes 1.53, which reads back as −189), and other books at three. Two prices are the same if the decimal odds differ by at most 0.0051 at those four books and 0.0011 elsewhere.
+MS-094's comparison with our snapshots used exact American odds. Redone this way it says the same: 1 of 6 for AC-1, and 13 of 16 instead of 12 for AC-2.
+
+**Addendum AF (`prop_check`).**
+
+- **Books:** DraftKings, FanDuel, BetMGM, Hard Rock, theScore, BetRivers and Pinnacle, where a book is in our response for that game.
+- **Set 2** applies AE-1's rule at the moment of our response instead of 24, 6 and 1 hours before kickoff, for receptions, among those books except Pinnacle: the best counted price per player and side, worth 2% to 10%.
+  It matches only if our response shows that price at that line for that book. A line our response doesn't show is a miss.
+- **Left out and counted:** players missing from the other feed, names two players in a game share, and, in set 1, prices at a line the history lacks.
+
+**AD-1 (`own_prices`).**
+
+- Pinnacle's price needs both sides at that line in the same snapshot. If two books tie, the first in alphabetical order is used.
+- "In the next snapshot" means the book's next snapshot of the same game. "In the history feed" means that price was active within five minutes of ours.
+- The rule goes on through 2027 if it has fewer than 29 positions scored at the close. Only a verdict of claim or no claim joins the confirmation family.
+
+**Order.** The final test (Addendum AR) runs after the regular season and reads 2026 prop prices from the paid feed. AC, AD-1, AE, AG and AH run after the Super Bowl, so the final test will have opened 2026 from week 10 on before AE, AG and AH do, from another feed. They were frozen before that and run unchanged, and their reports say so.

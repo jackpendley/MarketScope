@@ -270,7 +270,8 @@ def main() -> None:
             "decided, against the mean Shin no-vig price of Pinnacle, Circa and Bookmaker at the same exact line just "
             "before kickoff. Intervals: 5,000 game bootstrap resamples, seed 2026. **Analysis, not betting advice.**", "",
             f"**Sample:** {len(man)} games, {man['kickoff'].min():%Y-%m-%d} to {man['kickoff'].max():%Y-%m-%d}"
-            + (f"; {unlinked} lake games without a schedule link left out" if unlinked else "") + ".", ""]
+            + (f"; {unlinked} lake games without a schedule link left out" if unlinked else "") + ".", "",
+            *evl.seen_first(args.phase, "main")]
     tail = ["## Descriptive (no claim possible)", "",
             f"**AC-D1, the published soccer rule:** {len(kau)} bets from {checked} moneyline sides checked.", "",
             "**AC-D2, Wong teasers:** the leg win rate a two-leg, 6-point teaser needs at each price. The backtest's "

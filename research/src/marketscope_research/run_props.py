@@ -190,7 +190,8 @@ def main() -> None:
             f"{args.phase}`._", "",
             "Pre-registered in `research/PREREGISTRATION.md`, Addendum AE, merged before any of these prices were "
             "downloaded. Intervals: 5,000 game bootstrap resamples, seed 2026. **Analysis, not betting advice.**", "",
-            f"**Sample:** {len(man)} games, {sum(x['props'] for x in runs)} player-stat pairs.", ""]
+            f"**Sample:** {len(man)} games, {sum(x['props'] for x in runs)} player-stat pairs.", "",
+            *evl.seen_first(args.phase, "props")]
     tail = ["## Coverage", "", table([[NAMES.get(k, {"circasports": "Circa", "bookmaker.eu": "Bookmaker"}.get(k, k.capitalize())), n]
                                       for k, n in cover.most_common()], ["Book", "Games with props"]), "",
             "## What this can't see", "",
