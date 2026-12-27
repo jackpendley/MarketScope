@@ -44,7 +44,12 @@ def export(version: str) -> None:
     preds = walk_forward(games, model, list(SEASONS), allow_test=True)  # 2025 labeled seen by the runner
     X = pd.DataFrame(model.rows).drop_duplicates("game_id", keep="last").set_index("game_id")
     out = frames(X, preds, float(params["model"]["game"]["w"]["qb"]), games)
-    st = starters[[c for c in STARTER_COLUMNS if c in starters.columns]]
+    from .qb import player_names
+
+    st = starters[[c for c in STARTER_COLUMNS if c in starters.columns]].copy()
+    names = player_names()
+    for c in ("exp_qb", "actual_qb", "prev_qb"):
+        st[f"{c}_name"] = st[c].map(names)
     tag = version.removeprefix("ratings-").replace(".", "_")
     out.to_parquet(LOCAL / f"ms157_{tag}_games.parquet")
     st.to_parquet(LOCAL / f"ms157_{tag}_starters.parquet")
