@@ -526,7 +526,7 @@ Jack's decisions:
 - [ ] **Paid-data gate:** buy only for a confirmed strategy that needs fresher quotes, live Caesars and Fanatics if OddsPapi declines polling, or props.
 - [ ] **MS-096 Core props** (Addendum AE), on OddsPapi's free history. Weeks 1–9 are done (`research/reports/props-discovery.md`):
   - Prop prices above the sharp books met the rule (+2.9%), but other books' closes say about +1% and the bets themselves lost, within a wide interval. Unders broke even.
-  - Collecting now (Addendum AF, ADR-123): one live receptions snapshot per game, 1 credit each, to check whether the history feed's prop prices are real. Compared once 30 games are final.
+  - Collecting now (Addendum AF, ADR-123): one live receptions snapshot per game, 1 credit each, to check whether the history feed's prop prices are real. Compared once 30 games are final (`prop_check`, MS-146).
 
 ## Phase 20 — Stability, speed and fewer tabs (MS-097–101, ADR-110+)
 
@@ -643,6 +643,7 @@ Approved by Jack 2026-12-22. Worktree `MarketScope-ev`. Compare prices first and
 - [ ] **MS-143 Two follow-up tests** (Addendum AV, ADR-150), apart from the final test: registered, coded and rehearsed. AV-1 and AV-3 run once after the final test (`run_next_tests --final`). AV-2, on wind, was withdrawn for MS-144.
 - [x] **MS-144 Rain and wind on 26 seasons of forecasts** (Addendum AW, ADR-151): unders in rain pass, +11.2% (+1.8 to +20.1) on 503 games; wind isn't proven. The rain rule is on a paper trial from 2026-12-24, read after 40 and 80 bets.
 - [ ] **MS-145 A log of a public bettor's first-touchdown picks** (ADR-153): `pick_log` is built; no repeatable edge was found in 382 past picks. Log each new pick, run `close` after its game, and read it after the Super Bowl.
+- [ ] **MS-146 The two missing data checks** (Addendum AY, ADR-154): the code is written and tested on made-up prices. `prop_check` runs once 30 games with a stored prop response are final (early January). `own_prices --final` runs once after the Super Bowl.
 
 ## Out of scope until the core works
 

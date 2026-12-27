@@ -3598,3 +3598,16 @@ It was last in its branch, so no other test's level changes.
 **Limits.** The history needs the paid plan, so picks must be logged before it ends on 2027-01-22. Later ones need another source.
 
 **Alternatives.** Copying his picks or building a system on his rules: refused on the figures above. Looking up his 2026 picks so far in the paid history: refused, because those prices are sealed and the results are known.
+
+## ADR-154 — The two missing data checks are written before their data is complete (MS-146) (2026-12-26)
+
+**Context.** Two registered checks had no code: whether the free feed's prop prices are real (Addendum AF, due in early January) and AD-1, prices better than Pinnacle's in our own snapshots (due after the Super Bowl). Code written later could be shaped by what the data shows.
+
+**Decision.** `prop_check` and `own_prices` are written now, tested on made-up prices with known answers, and refuse to run early or twice. `--counts` says how far along each is without comparing anything. Addendum AY settles the points the rules left open.
+
+**Found on the way.**
+
+- The free history rounds four books' prices to two decimals, so an exact comparison of American odds would call real prices false. Both checks allow for it. The earlier AC-1 comparison gives the same answer either way (1 of 6).
+- AC, AE, AG and AH wait for the Super Bowl, while the final test runs a month earlier, after the regular season.
+
+**Trade-off.** `prop_check` looks only at receptions and at books both feeds have. If it fails, AE-1 is unusable; if it passes, that says nothing about the other three stats.

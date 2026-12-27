@@ -1,7 +1,7 @@
 """Player-prop price histories (MS-096, Addendum AE), stored beside the lake, never inside it:
 the lake reads every file under its addons folder as main-market prices.
 
-    ODDSPAPI_API_KEY=... python -m marketscope_research.lake.props [--limit N] [--confirmation]
+    ODDSPAPI_API_KEY=... python -m marketscope_research.lake.props [--limit N] [--confirmation | --snapshotted]
 
 Layout: props/fixture=<id>.parquet next to the lake directory, one row per change of price or active
 flag of a player's over or under, from 25 hours before kickoff (plus the state standing then) to kickoff.
@@ -91,13 +91,13 @@ def directory() -> Path:
     return store.lake_dir().parent / "props"
 
 
-def build(client: Client, before: pd.Timestamp, limit: int | None = None) -> int:
+def build(client: Client, before: pd.Timestamp, limit: int | None = None, only: set[str] | None = None) -> int:
     d = directory()
     raw = d / "raw"
     raw.mkdir(parents=True, exist_ok=True)
     m = store.read_manifest(store.lake_dir())
     m["kickoff"] = pd.to_datetime(m["kickoff"], utc=True)
-    m = m[m["kickoff"] < before].sort_values("kickoff")
+    m = m[(m["kickoff"] < before) & (only is None or m["event_id"].isin(only or ()))].sort_values("kickoff")
     todo = [f for f in m.itertuples() if not (d / f"fixture={f.fixture_id}.parquet").exists()][:limit]
     print(json.dumps({"event": "props.fixtures", "todo": len(todo), "of": len(m)}), flush=True)
     failed = 0
@@ -133,6 +133,17 @@ if __name__ == "__main__":
     ap.add_argument("--limit", type=int)
     # Addendum AE: later weeks are downloaded once, after the last game of the season.
     ap.add_argument("--confirmation", action="store_true")
+    # Addendum AF's exception: final games with one of our own snapshots, for prop_check only.
+    ap.add_argument("--snapshotted", action="store_true")
     a = ap.parse_args()
-    end = pd.Timestamp.now(tz="UTC") if a.confirmation else DISCOVERY_END
-    raise SystemExit(1 if build(Client(os.environ["ODDSPAPI_API_KEY"]), end, a.limit) else 0)
+    if a.confirmation and a.snapshotted:
+        ap.error("choose one of --confirmation and --snapshotted")
+    only = None
+    if a.snapshotted:
+        from ..data import connect
+        from ..prop_check import stored
+
+        with connect(os.environ["STUDY_DATABASE_URL"]) as conn:
+            only = set(stored(conn)["event_id"])
+    end = pd.Timestamp.now(tz="UTC") if a.confirmation or a.snapshotted else DISCOVERY_END
+    raise SystemExit(1 if build(Client(os.environ["ODDSPAPI_API_KEY"]), end, a.limit, only) else 0)
