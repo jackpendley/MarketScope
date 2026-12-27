@@ -645,6 +645,27 @@ Approved by Jack 2026-12-22. Worktree `MarketScope-ev`. Compare prices first and
 - [ ] **MS-145 A log of a public bettor's first-touchdown picks** (ADR-153): `pick_log` is built; no repeatable edge was found in 382 past picks. Log each new pick, run `close` after its game, and read it after the Super Bowl.
 - [ ] **MS-146 The two missing data checks** (Addendum AY, ADR-154): the code is written and tested on made-up prices. `prop_check` runs once 30 games with a stored prop response are final (early January). `own_prices --final` runs once after the Super Bowl.
 
+### Dated work, January and February 2027
+
+The one list of what is due and when. Commands are in CLAUDE.md. Week 17 ends January 4, week 18 is January 10 and the Super Bowl is February 14 (all in US time).
+
+**While the paid plan lasts (it ends 2027-01-22; Jack cancels before then):**
+
+- [ ] **January 1:** check that the credits reset. If they didn't, the 17,883 left don't cover everything: about 9,300 is due already and each further week adds about 7,000. Then buy `props` and `touchdowns` first, `main` next, `extra` last, and stop at 1,000 left.
+- [ ] **After each week:** `lake.theoddsapi fetch`, then `build`, for those four pulls with `--seasons 2026`; then `scripts/history-backup.sh`.
+- [ ] **January 5, once 30 games are ready** (`prop_check --counts`): `lake build`, `lake.props --snapshotted`, `prop_check --out` once. If a few snapshots were missed, after week 18.
+- [ ] **January 11, after the last week is bought:** the final test in MS-132's order, then its follow-ups. Its report comes with the cost of each data plan beside what the rules would have returned.
+- [ ] **Then:** MS-133's page and MS-140 if it passes; "What limits us" on `/portfolio` either way.
+- [ ] **By January 21:** last purchases, last backup, and the last `pick_log add` and `close`. Later picks can't be priced, because `pick_log` reads the paid history.
+
+**After week 18, free:** Phase 17's checklist (lake refresh, middles, longshot venues, weather timing, football studies).
+
+**After the Super Bowl, each once:**
+
+- [ ] `lake build` and `lake addon-build --venue arizona`; `lake.props --confirmation`.
+- [ ] `run_arizona_value --phase confirmation` (AC), `own_prices --final` (AD-1), `run_props --phase confirmation` (AE), `run_props_model --phase confirmation` (AG, AH).
+- [ ] `pick_log report`; the champion lens with 2026 added (MS-077); archive the season's odds snapshots, since the database is over 60% full.
+
 ## Out of scope until the core works
 
 Props, alternate lines, live betting, bet placement, other leagues, betting splits, CLV tracking, and alerts. (Sharp-book references are done: Pinnacle is a reference book since MS-022.) See spec §5 "Future releases".

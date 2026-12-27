@@ -1,6 +1,6 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-26, after the two missing data checks were written (MS-146, ADR-154). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-154, with 113–119 free; ADR-104 was never used)._
+_Rewrite this file at the end of every session. Last updated: 2026-12-26, after the two missing data checks were written (MS-146, ADR-154) and the winter's dated work was put in one list. **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-154, with 113–119 free; ADR-104 was never used)._
 
 ## Sessions and ownership (2026-12-21)
 
@@ -508,7 +508,8 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 **Dated (owner: whichever session is open then; commands in CLAUDE.md):**
 
-- **After Christmas (2026-12-25/26):** check every game got one `post_inactives` estimate per live version between its inactives and kickoff, and that ratings refreshed after each window.
+- **The full list for January and February is in ROADMAP, "Dated work, January and February 2027".**
+- **Christmas check, done 2026-12-26:** all six games from December 24 to 26 got exactly one `post_inactives` estimate per live version, 56 to 81 minutes before kickoff. From December 25 on, ratings refreshed after every nflverse release: 13 to 55 minutes later twice and 3 hours 24 minutes later once, overnight, when no watcher was running. On December 25 and 26 nflverse published only overnight, not between games, so ratings waited for the next morning.
 - **After week 18 (about 2027-01-11):** the ROADMAP's Phase 17 checklist: refresh the lake (`lake build`, `lake addon-build --venue polymarket`, `lake verify`); MS-074's second run (update ADR-100); MS-073's Y5 venues with Polymarket (exploratory); MS-056's confirmation; MS-035's gates (R3 wind, live R2).
 - **After the last 2026 game:** AC-1 and AC-2 confirmation, and AD-1's scoring at the sharp close (`own_prices --final`, after building the lake and its `arizona` add-on). AD-1 had 13 positions after its first five days and needs 29 (`own_prices --counts`).
 - **After Super Bowl LXI (mid-February 2027):** add 2026 to MS-077: rerun `ratings.champion_study` with 2026 in `SEASONS`, labeled as an extension of Addendum AB.
