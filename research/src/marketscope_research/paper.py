@@ -332,7 +332,8 @@ def preview_picks(conn, season: int, now: datetime) -> int:
 
 def place_rain(conn, season: int, now: datetime, archive=None) -> tuple[int, int, list[str]]:
     """The rain rule: previews every coming game it fits, and places the ones kicking off soon.
-    Returns games that fit, positions placed and games without a forecast. A failed download changes nothing."""
+    Returns games that fit, positions placed and games without a forecast. A game whose forecast can't be reached now keeps the
+    answer an earlier look saved: both read the same run, issued the day before."""
     games = _frame(conn, """
         SELECT g.game_id, g.season, g.week, g.roof, g.stadium_id,
                least(g.kickoff_utc, (SELECT e.commence_time_utc FROM events e WHERE e.id = g.event_id)) AS kickoff
@@ -340,6 +341,8 @@ def place_rain(conn, season: int, now: datetime, archive=None) -> tuple[int, int
           AND g.kickoff_utc > %s AND g.kickoff_utc < %s""", (season, now, now + timedelta(days=2)))
     games["kickoff"] = pd.to_datetime(games["kickoff"], utc=True)
     fits, unknown = ru.wet(ru.ready(games, pd.Timestamp(now)), archive)
+    saved = _frame(conn, "SELECT game_id FROM system_picks WHERE strategy = %s AND game_id = ANY(%s)", (ru.STRATEGY, unknown))
+    fits, unknown = fits | set(saved["game_id"]), [g for g in unknown if g not in set(saved["game_id"])]
     q = _frame(conn, """
         SELECT g.game_id, o.bookmaker_key AS book, o.point::float8 AS point, o.american_price AS price, o.observed_at
         FROM odds_observations o JOIN nfl_games g ON g.event_id = o.event_id
@@ -460,6 +463,8 @@ def main() -> None:
         elif args.command == "place-rain":
             fits, placed, unknown = place_rain(conn, args.season, now)
             print(f"rain rule: fits {fits} coming games, placed {placed}" + (f"; no forecast for {', '.join(unknown)}" if unknown else ""))
+            if unknown:
+                raise SystemExit(1)  # what could be placed is; the step still shows as failed
         elif args.command == "picks":
             print(f"stored {preview_picks(conn, args.season, now)} picks")
         else:

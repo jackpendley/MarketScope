@@ -6,6 +6,7 @@ Nothing is wagered: positions are hypothetical.
 
 from __future__ import annotations
 
+import time
 from datetime import timedelta
 
 import pandas as pd
@@ -17,6 +18,7 @@ STRATEGY = "rain-under"
 BOOKS = ("draftkings", "fanduel", "betmgm", "williamhill_us", "hardrockbet")
 STARTS = pd.Timestamp("2026-12-24T00:00Z")
 ISSUED_AFTER = timedelta(hours=4)  # the 12:00 UTC run is archived a few hours later
+WITHIN = 120  # seconds for every forecast together: the job that runs this has 15 minutes and other work to do
 
 
 def ready(games: pd.DataFrame, now: pd.Timestamp) -> pd.DataFrame:
@@ -26,14 +28,23 @@ def ready(games: pd.DataFrame, now: pd.Timestamp) -> pd.DataFrame:
 
 
 def wet(games: pd.DataFrame, archive: mos.Archive | None = None) -> tuple[set[str], list[str]]:
-    """Games the rule fits, and games whose forecast is missing. One small request per airport and run, on one connection."""
+    """Games the rule fits, and games whose forecast is missing. One small request per airport and run, on one connection.
+    An airport that can't be reached leaves its own games unknown and the others as they are."""
     if games.empty:
         return set(), []
-    archive = archive or mos.Archive(waits=(5, 60))
+    pause = mos.PAUSE if archive is None else 0  # the service refuses requests less than about a second apart
+    archive = archive or mos.Archive(waits=(5, 20), timeout=20, within=WITHIN)
     runs = games.assign(run=mos.run_time(games["kickoff"], "day"))[["station", "run"]].drop_duplicates()
-    hour = pd.Timedelta(hours=1)
-    m = pd.concat([mos.slim(archive.get(r.station, "GFS", r.run - hour, r.run + hour)) for r in runs.itertuples()], ignore_index=True)
-    f = rt.flags(rt.forecast(games, m, "day"))
+    hour, got = pd.Timedelta(hours=1), []
+    for r in runs.itertuples():
+        try:
+            got.append(mos.slim(archive.get(r.station, "GFS", r.run - hour, r.run + hour)))
+        except mos.Unavailable as e:
+            print(f"no forecast: {e}", flush=True)
+        time.sleep(pause)
+    if not got:
+        return set(), sorted(games["game_id"])
+    f = rt.flags(rt.forecast(games, pd.concat(got, ignore_index=True), "day"))
     return set(f.loc[f["wet"] == True, "game_id"]), sorted(f.loc[f["wet"].isna(), "game_id"])  # noqa: E712
 
 

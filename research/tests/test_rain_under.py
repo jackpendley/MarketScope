@@ -1,6 +1,10 @@
 """MS-144: the rain rule on upcoming games. All forecasts and prices here are synthetic."""
 
+import http.client
+from pathlib import Path
+
 import pandas as pd
+import pytest
 
 from marketscope_research import mos_forecasts as mos
 from marketscope_research import rain_under as ru
@@ -50,3 +54,71 @@ def test_the_bet_is_the_highest_total_from_the_latest_look_at_the_five_books():
     b = ru.best_under(q).iloc[0]
     assert (b["book"], b["point"], b["price"]) == ("fanduel", 42.0, 100)
     assert ru.best_under(q[q["book"] != "fanduel"]).iloc[0]["book"] == "hardrockbet"
+
+
+class Clock:
+    """Time that moves only when the code waits or a connection hangs."""
+
+    def __init__(self, monkeypatch, answer):
+        self.now, self.tries, self.waits = 0.0, 0, []
+        clock = self
+
+        class Link:
+            def __init__(self, host, timeout):
+                self.timeout = timeout
+
+            def request(self, *a, **k):
+                clock.tries += 1
+
+            def getresponse(self):
+                return answer(clock, self.timeout)
+
+        def sleep(s):
+            self.waits.append(s)
+            self.now += s
+        monkeypatch.setattr(http.client, "HTTPSConnection", Link)
+        monkeypatch.setattr(mos.time, "monotonic", lambda: self.now)
+        monkeypatch.setattr(mos.time, "sleep", sleep)
+
+
+def hang(clock, timeout):
+    clock.now += timeout
+    raise TimeoutError("The handshake operation timed out")
+
+
+def busy(clock, timeout):
+    return type("R", (), {"status": 429, "read": lambda self: b""})()
+
+
+SUNDAY = [{**NIGHT, "game_id": s, "stadium_id": s} for s in ("PHI00", "BOS00", "BUF00", "BAL00", "CHI98", "CLE00", "KAN00", "GNB00")]
+
+
+@pytest.mark.parametrize("answer", [hang, busy])
+def test_a_dead_archive_ends_in_time_and_leaves_every_game_unknown(monkeypatch, answer):
+    c = Clock(monkeypatch, answer)
+    g = ru.ready(games(*SUNDAY), T("2026-12-24T12:00Z"))
+    assert ru.wet(g) == (set(), sorted(x["game_id"] for x in SUNDAY))
+    assert c.now <= ru.WITHIN + len(SUNDAY) * mos.PAUSE and max(c.waits) <= 20
+
+
+def test_one_unreachable_airport_leaves_the_others_alone():
+    class Partly(Fake):
+        def get(self, station, *a):
+            if station == "KBUF":
+                raise mos.Unavailable("KBUF")
+            return super().get(station, *a)
+    g = ru.ready(games(NIGHT, {**NIGHT, "game_id": "b", "stadium_id": "BUF00"}), T("2026-12-24T12:00Z"))
+    assert ru.wet(g, Partly()) == ({"g"}, ["b"])
+
+
+def test_the_one_time_download_still_waits_long(monkeypatch):
+    c = Clock(monkeypatch, hang)
+    with pytest.raises(SystemExit):
+        mos.Archive().get("KPHL", "GFS", T("2026-12-23T11:00Z"), T("2026-12-23T13:00Z"))
+    assert c.waits == [900, 900, 900, 1800, 3600] and c.tries == 6
+
+
+def test_grading_runs_before_the_rain_rule():
+    steps = (Path(__file__).parents[2] / ".github/workflows/paper-portfolio.yml").read_text()
+    assert steps.index("paper grade") < steps.index("paper place-rain")
+    assert "timeout-minutes: 5" in steps[steps.index("- name: Rain rule"):]
