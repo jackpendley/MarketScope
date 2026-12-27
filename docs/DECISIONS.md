@@ -3570,3 +3570,25 @@ The roof (T1) uses none and is the one candidate for the site's total. It would 
 It was last in its branch, so no other test's level changes.
 
 **Alternatives.** Assuming a usual release hour for injury reports: refused, because a guessed time could come before the news. Buying 15-minute 2026 prices for it in January: not worth it, at about three bets a season.
+
+## ADR-153 — A public first-touchdown bettor's picks: no repeatable edge found; his next picks are logged against fair prices (MS-145) (2026-12-26)
+
+**Context.** Jack follows a public account that posts first-touchdown picks and claims a very good season. All 382 finished picks since 2022 were graded against play-by-play.
+
+**Findings** (exploratory; 2025 and 2026 used only the prices he posted and public results)
+
+- **2026 is real:** 24 wins in 102 picks, where the same odds on 2023–24 won about 10 times.
+- **2022–25 shows no skill:** 21 wins in 280 picks, about 23 expected. All five seasons together would happen by luck about once in 50 tries, and many people post picks.
+- His 2023–24 prices averaged 9% worse than the fair price from Pinnacle.
+- **His stated rules don't work by themselves** at the best price on Jack's five books, 2023–24: soft matchups −16%, a player after a quiet game −36%, a backup whose teammate is out −57%, a backup at twice a similar teammate's price −2%. Eleven such rules were tried and none is claimed.
+
+**Decision.** `pick_log` records each new pick with the fair price at the moment of the post, taken from the paid history, and again 15 minutes before kickoff. Good prices show up in far fewer bets than profit does.
+
+- **How it is read, set before the first pick:** the average value of the posted prices, after the Super Bowl. Above zero with its whole 95% range, the prices are good; below zero, they aren't; otherwise it isn't settled. With 15 to 20 picks the range will be about ±7 points.
+- **Fair price:** Pinnacle's through the frozen formula of `touchdown_rule.json`. Where Pinnacle has none, the middle of the other books' chances with their margins removed; on 2023–24 that was as accurate (log loss 0.1887 against 0.1886).
+- Picks posted before 2026-12-27 are refused, because their results are known.
+- It looks up only the games he picks, and the final test's first-touchdown rule (AR-2) stays unchanged.
+
+**Limits.** The history needs the paid plan, so picks must be logged before it ends on 2027-01-22. Later ones need another source.
+
+**Alternatives.** Copying his picks or building a system on his rules: refused on the figures above. Looking up his 2026 picks so far in the paid history: refused, because those prices are sealed and the results are known.

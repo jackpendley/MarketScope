@@ -642,6 +642,7 @@ Approved by Jack 2026-12-22. Worktree `MarketScope-ev`. Compare prices first and
 - [x] **MS-142 Closing value in the bet log** (ADR-150): each bet's value at Pinnacle's last price before kickoff, moneylines included, and player props with a typed-in result. Their last price is collected near kickoff, one credit per game and stat.
 - [ ] **MS-143 Two follow-up tests** (Addendum AV, ADR-150), apart from the final test: registered, coded and rehearsed. AV-1 and AV-3 run once after the final test (`run_next_tests --final`). AV-2, on wind, was withdrawn for MS-144.
 - [x] **MS-144 Rain and wind on 26 seasons of forecasts** (Addendum AW, ADR-151): unders in rain pass, +11.2% (+1.8 to +20.1) on 503 games; wind isn't proven. The rain rule is on a paper trial from 2026-12-24, read after 40 and 80 bets.
+- [ ] **MS-145 A log of a public bettor's first-touchdown picks** (ADR-153): `pick_log` is built; no repeatable edge was found in 382 past picks. Log each new pick, run `close` after its game, and read it after the Super Bowl.
 
 ## Out of scope until the core works
 
