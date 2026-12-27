@@ -2674,3 +2674,47 @@ really seen after Pinnacle moved. One case per Pinnacle change and book; none wi
 
 **What it can't see.** Leads shorter than a snapshot: most retail books that followed within an hour in S1 did so within 15 minutes, so ties will be common and BA-1 speaks only for slower follows. Whether the provider reads some books later than others: in 2020–22 Pinnacle's quotes are up to a minute older than most retail
 books', which works against BA-1. Why a book moved, or who bet.
+
+## Addendum BB (2026-12-27): MS-150 situations on player props, against luck, 2023–2024
+
+Committed before the code was written and before any result below was computed. **The final test doesn't change,** and no 2025 or 2026 price is read.
+
+**Why.** On 2026-12-27 Carson Szeder (@carsonszeder) posted a search of 4,592 situations on 42,535 NBA props from one season: 93 looked good in October and November, 10 were left after his checks, and a season with no edge leaves about 4. All 10 were unders.
+Our factory (Addendum AJ) does this for game lines. For props it was tried only on nine weeks of free 2026 prices (4,176 systems, nothing beyond luck). The paid 2023–24 prices allow a proper version.
+
+**What was seen.** These seasons' props have been read many times (Addenda AL, AO, AP, AV): at the best price every over lost 6.7% and every under 1.4%, and rest, travel, referee, pace and red-zone factors didn't survive as additions to Pinnacle's price.
+The situations below were not tried as betting rules at these prices. A result here is a lead, never a claim.
+
+**Bets.** The eight stats of Addendum AL, at 24 and 1.5 hours before kickoff, on the line most US books share, both sides, at the best price on Jack's five books, from −200 to +200. Prices worth more than 10% at the market's fair price are left out as errors.
+A player who didn't play is void. The measure is actual profit per unit.
+
+**Conditions, at most one from each group and one to three together:**
+
+- side: over; under
+- stat: one of the eight
+- role, by Pinnacle's spread a day out: favorite by 7 or more; favorite; underdog; underdog by 7 or more
+- total a day out: 41.5 or less; 47.5 or more
+- place: home; away
+- rest: 6 days or fewer; 9 days or more
+- kickoff: 7 pm Eastern or later
+- season: weeks 1–6; week 13 on
+- line against his average this season (at least three games): 15% or more above; 15% or more below
+- last five games this season against today's line: over in at most one; over in at least four
+- opponent, by what it allowed his position in this stat this season (at least three games) against the league: 10% or more above; 10% or more below
+- books with a price at that line, of the seven US books: one or two; six or seven
+- price: +100 or longer; −130 or shorter
+- teammates listed out who had 15% or more of the team's recent targets
+
+**BB-1, the search.** Addendum AJ's engine and steps 1–5: 2023 is the early period and 2024 the later one, at least 60 games in each, 200 luck worlds, a 10% false discovery rate in both steps. Two systems overlap if they share more than half of their bets, counting a player, stat and side in a game as one bet at either time.
+
+**BB-2, his three survivors, carried to the NFL as he wrote them.** Both seasons together, 1.5 hours before kickoff, with 98.3% intervals because there are three. Each holds if the lower limit is above zero.
+
+1. Unders on receptions (the nearest thing to rebounds) for home favorites by 7 or more.
+2. Unders at home priced by one or two books. His was rebounds only; ours is all eight stats, because so few props have so few books.
+3. Any under with the line 15% or more above the player's average and over in at most one of his last five games. He doesn't define "cold", so this is our reading.
+
+**Beside them, never deciding:** value at Pinnacle's last price for each system shown, and the same rules by season.
+
+**What a pass allows.** Only a rule registered for the sealed seasons, run after the final test. With one season on each side, an edge under about 5% will usually be missed, so nothing passing means no large situational edge, not that none exists.
+
+Intervals resample games, 5,000 draws, seed 2026.
