@@ -3650,3 +3650,11 @@ It was last in its branch, so no other test's level changes.
 **Trade-off.** The paid snapshots are 10 to 20 minutes apart, so quick follows show as ties. BA-1 can confirm slow follows, not fast ones.
 
 **Alternatives.** Downgrading both cards now: the cause is plausible, not shown. Retesting S2 in points: an old number starts half a point ahead, so it would pass on any feed. Buying 5-minute history: more credits, for a study that supports no rule.
+
+**Outcome, 2026-12-27.** The retest ran once.
+
+- **S1 is withdrawn.** On paid prices Pinnacle was first in 26.9% (24.1 to 30.1) of 1,579 matched changes, where S1 found 74%. The card says "no claim", and the trials ledger lists it as withdrawn.
+- **S2 stays in points only.** Old numbers were worth +0.50 points, less than the +0.62 they begin with, and −2.0% (−2.6 to −1.3) at their price.
+- **The cause is mostly a definition, not lateness.** The free feed's main line is the one closest to even (our `pickMain` rule). The paid history keeps the line it names and moves the price. In week 5 of 2026 the two showed the same Pinnacle line 62% of the time, yet their prices agreed to within 0.2 points of probability on average.
+- **Consequence for other studies:** anything that counts or times line _changes_ depends on that choice, S3 (steam) included. Anything that compares prices at the same line doesn't, so the final props test isn't affected by this.
+- **A rule for new studies:** measure movement as the change in the fair price at a fixed line, not as a change of main line.
