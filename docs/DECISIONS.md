@@ -3621,3 +3621,19 @@ It was last in its branch, so no other test's level changes.
 **Found on the way.** The test's four looks a game cost about 3,500 credits in the busiest month, which fits the **$30** plan (20,000), about $150 a season. Only looking every 15 minutes needs the $59 plan. Our notes had assumed $59. Prices were read from the provider's page on 2026-12-26.
 
 **What it can't show.** It assumes every listed price can be bet, at any stake. Limits, prices gone before the bet, and accounts restricted for winning all lower the real figure. The rehearsal numbers flatter the rules.
+
+## ADR-156 — The final test also asks whether the props edge holds if you take the listed price or pass (MS-148) (2026-12-26)
+
+**Context.** AR-1 bets each price the moment it is seen. Jack looks later and bets only if the listed price is still there. If the good prices vanish first, AR-1 could pass on an edge he wouldn't get, and what to do then would be decided after seeing the result.
+
+**Decision** (Addendum AZ; `run_final_test`).
+
+- **AZ-1:** AR-1's bets whose price is still up at the next look, 1 to 6 hours later. It counts only if AR-1 passes, and AR-1 and AR-2 are unchanged.
+- **The consequences are fixed now.** MS-133's page and MS-140 go ahead only if both pass. If only AR-1 does, no page suggests a stake on the rule.
+- **A check on the yardstick:** how often the bets won against what Pinnacle's last price said. On 2023–24 it was +1.6 points (0.0 to +3.1), within chance. It is reported and decides nothing.
+
+**What 2023–24 shows.** An hour later 79% of the prices were still up, worth +0.9% (+0.6 to +1.2). At the next look 58% were, worth +0.4% (+0.2 to +0.7), and those that had gone were worth +1.9%. So waiting costs value but doesn't erase it.
+
+**Trade-off.** The next look is hours away and Jack would look within minutes, so a miss could be too harsh. It needs no new data, and it is the stricter question.
+
+**Alternatives.** Paying 0.02 less on every bet: the first draft, dropped because Jack passes instead of paying a worse price. It failed on 2023–24 and this rule doesn't, which Addendum AZ states. Buying prices from an hour later for both seasons: closer to real use, but ADR-141 stopped buying hourly history.

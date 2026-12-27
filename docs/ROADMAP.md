@@ -645,6 +645,7 @@ Approved by Jack 2026-12-22. Worktree `MarketScope-ev`. Compare prices first and
 - [ ] **MS-145 A log of a public bettor's first-touchdown picks** (ADR-153): `pick_log` is built; no repeatable edge was found in 382 past picks. Log each new pick, run `close` after its game, and read it after the Super Bowl.
 - [ ] **MS-146 The two missing data checks** (Addendum AY, ADR-154): the code is written and tested on made-up prices. `prop_check` runs once 30 games with a stored prop response are final (early January). `own_prices --final` runs once after the Super Bowl.
 - [x] **MS-147 What a data plan costs beside what the rules return** (ADR-155): `plan_costs`, fixed before the final test. The test's four looks a game fit the $30 plan. Run `--final` after the follow-ups.
+- [x] **MS-148 Does the props edge hold if you take the listed price or pass?** (Addendum AZ, ADR-156): AZ-1 is part of `run_final_test`, and MS-133's page and MS-140 need it to pass as well as AR-1. No new command.
 
 ### Dated work, January and February 2027
 
@@ -656,7 +657,7 @@ The one list of what is due and when. Commands are in CLAUDE.md. Week 17 ends Ja
 - [ ] **After each week:** `lake.theoddsapi fetch`, then `build`, for those four pulls with `--seasons 2026`; then `scripts/history-backup.sh`.
 - [ ] **January 5, once 30 games are ready** (`prop_check --counts`): `lake build`, `lake.props --snapshotted`, `prop_check --out` once. If a few snapshots were missed, after week 18.
 - [ ] **January 11, after the last week is bought:** the final test in MS-132's order, then its follow-ups. Then `plan_costs --final`, for the decision on a data plan.
-- [ ] **Then:** MS-133's page and MS-140 if it passes; "What limits us" on `/portfolio` either way.
+- [ ] **Then:** MS-133's page and MS-140 if AR-1 and AZ-1 both pass; "What limits us" on `/portfolio` either way.
 - [ ] **By January 21:** last purchases, last backup, and the last `pick_log add` and `close`. Later picks can't be priced, because `pick_log` reads the paid history.
 
 **After week 18, free:** Phase 17's checklist (lake refresh, middles, longshot venues, weather timing, football studies).
