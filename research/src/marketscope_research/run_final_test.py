@@ -43,7 +43,7 @@ LEAST, WORTH = 0.02, 0.005
 LEVEL = 0.975
 FIRST_SHARE = 0.39  # of Pinnacle's first-touchdown margin on "yes", fitted on 2023-24
 MOST_UNMATCHED = 0.01
-WORSE = 0.02  # AZ-1: the price paid is this much below the one listed, in decimal odds
+NEXT = dict(zip(LOOKS, LOOKS[1:]))  # AZ-1: the look at which a price must still be up
 TD_RULE = json.loads(rt.RULE.read_text())
 TAG = re.compile(r"\s*\([^)]*\)\s*")
 
@@ -171,7 +171,7 @@ def checked_value(b: pd.DataFrame, pin: pd.DataFrame, touchdowns: pd.DataFrame, 
     return _boot(value(g.sum(axis=0)), value(g[_draws(len(g))].sum(axis=1)), len(x), len(g), level), float(every["first"].sum() / every["pin"].sum())
 
 
-def at_worse(b: pd.DataFrame, by: float = WORSE) -> pd.DataFrame:
+def at_worse(b: pd.DataFrame, by: float) -> pd.DataFrame:
     """The same settled bets, each paid `by` less in decimal odds than the listed price."""
     price = b["price"] - by
     return b.assign(price=price, value=(b["value"] + 1) * price / b["price"] - 1, real=b["real"].mask(b["real"] > 0, price - 1))
@@ -190,9 +190,17 @@ def passes(value: Boot | None, real: Boot | None, above: float) -> bool:
     return value is not None and real is not None and value.low > above and real.value > 0
 
 
-def worse_test(props: pd.DataFrame, ar1: bool) -> dict:
-    """AZ-1: AR-1's settled bets at the worse price. It can pass only if AR-1 did."""
-    b = at_worse(props)
+def still_there(b: pd.DataFrame, q: pd.DataFrame) -> np.ndarray:
+    """Whether the same book still shows the bet's line at its price or better at the next look. A price that can't be seen isn't there."""
+    on = [*pg.PROP, "line", "book", "side", "h"]
+    now = pd.concat([q[[*on[:-2], "h"]].assign(side=k, now=q[k]) for k in ("over", "under")]).drop_duplicates(on)
+    x = b[[*on, "price"]].assign(h=b["h"].map(NEXT)).merge(now, on=on, how="left")
+    return (x["now"] >= x["price"] - 1e-6).to_numpy(bool)
+
+
+def still_test(props: pd.DataFrame, still: np.ndarray, ar1: bool) -> dict:
+    """AZ-1: AR-1's settled bets whose price was still up at the next look. It can pass only if AR-1 did."""
+    b = props[still]
     value, real = mean(b.dropna(subset=["real"]), "value", LEVEL), mean(b, "real", LEVEL)
     return {"value": value, "real": real, "passes": ar1 and passes(value, real, 0.0)}
 
@@ -229,21 +237,26 @@ def study(f: Football, q: pd.DataFrame, t: pd.DataFrame, total: pd.DataFrame, ra
     value, real = mean(props.dropna(subset=["real"]), "value", LEVEL), mean(props, "real", LEVEL)
     checked, calibration = checked_value(first, pinnacle_first(t), f.touchdowns)
     first_real = mean(first, "real", LEVEL)
-    ar1 = passes(value, real, WORTH)
+    ar1, still = passes(value, real, WORTH), still_there(props, q)
     return {"props": props, "first": first, "second": {"AR-1": second_props(props, q), "AR-2": second_first(first, t)}, "six": settle_props(prop_bets(q, pg.SIX), q, f.actual, ratios), "calibration": calibration,
-            "worse": worse_test(props, ar1), "yardstick": yardstick(props),
+            "still": still, "patient": still_test(props, still, ar1), "yardstick": yardstick(props),
             "unmatched": {k: int(x.sum()) for k, x in lost.items()}, "void": {"AR-1": int(props["real"].isna().sum()), "AR-2": int(first["real"].isna().sum())},
             "tests": {"AR-1": {"value": value, "real": real, "passes": ar1}, "AR-2": {"value": checked, "real": first_real, "passes": passes(checked, first_real, 0.0)}}}
 
 
 def realistic(s: dict) -> list[str]:
-    """Addendum AZ: AR-1's bets at a price a little worse than listed, and a check of the price that judges them."""
-    w, y, p = s["worse"], s["yardstick"], s["props"]
+    """Addendum AZ: AR-1's bets whose price lasted, and a check of the price that judges them."""
+    w, y, p, up = s["patient"], s["yardstick"], s["props"], s["still"]
+    early = p["h"].isin(list(NEXT)).to_numpy() & p["real"].notna().to_numpy()
     result = "**holds**" if w["passes"] else "**does not hold**" if s["tests"]["AR-1"]["passes"] else "**not decided: AR-1 is not proven**"
+    split = lambda n, d: [n, f"{len(d):,}", f"{100 * len(d) / max(early.sum(), 1):.0f}%", text(mean(d, "value")), text(mean(d, "real"))]  # noqa: E731
     row = lambda by: [f"{by:.2f} worse" if by else "As listed", *(text(mean(d, c)) for d, c in ((at_worse(p, by).dropna(subset=["real"]), "value"), (at_worse(p, by), "real")))]  # noqa: E731
-    L = ["## Would the player props survive a slightly worse price? (Addendum AZ)", "", "This changes neither test above.", "",
+    L = ["## Do the player props hold up if you take the listed price or pass? (Addendum AZ)", "", "This changes neither test above.", "",
          table(["Test", "Value at Pinnacle's last price", "Needed", "Actual profit per unit", "Result"],
-               [[f"AZ-1 AR-1's bets, paid {WORSE:.2f} less in decimal odds", text(w["value"]), "AR-1 passes, lower limit above 0", text(w["real"]), result]]), "",
+               [["AZ-1 AR-1's bets whose price was still up at the next look", text(w["value"]), "AR-1 passes, lower limit above 0", text(w["real"]), result]]), "",
+         table(["At the next look, 1 to 6 hours later", "Bets", "Share", "Value at the last look (95%)", "Profit per unit (95%)"],
+               [split("The same price or better", p[early & up]), split("Worse, or the line is gone", p[early & ~up])]), "",
+         "Every bet of AR-1, if the price paid were worse than listed (never claimed):", "",
          table(["Price paid", "Value at the last look (95%)", "Profit per unit (95%)"], [row(by) for by in (0.0, 0.01, 0.02, 0.03, 0.04)]), ""]
     if y:
         g = y["gap"]
@@ -313,7 +326,7 @@ def main() -> None:
     if args.out:
         args.out.write_text(out)
     if args.final:
-        record = {k: {"passes": v["passes"], "value": v["value"].__dict__, "real": v["real"].__dict__} for k, v in [*s["tests"].items(), ("AZ-1", s["worse"])]}
+        record = {k: {"passes": v["passes"], "value": v["value"].__dict__, "real": v["real"].__dict__} for k, v in [*s["tests"].items(), ("AZ-1", s["patient"])]}
         record["yardstick"] = s["yardstick"] and {**s["yardstick"], "gap": s["yardstick"]["gap"].__dict__}
         RECORD.write_text(json.dumps(record, indent=1))
         provenance.write_run_record(args.out, provenance.run_record("ms132-final-test", inputs=[

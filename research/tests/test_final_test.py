@@ -95,7 +95,7 @@ def test_old_player_files_stop_the_run():
 
 def test_the_rule_matches_what_is_registered():
     assert ft.LOOKS == (12.0, 6.0, 1.5, 0.25) and set(ft.LOOKS) <= set(pg.SIX)
-    assert (ft.LEAST, ft.WORTH, ft.LEVEL, ft.FIRST_SHARE, ft.WORSE) == (0.02, 0.005, 0.975, 0.39, 0.02)
+    assert (ft.LEAST, ft.WORTH, ft.LEVEL, ft.FIRST_SHARE) == (0.02, 0.005, 0.975, 0.39) and ft.NEXT == {12.0: 6.0, 6.0: 1.5, 1.5: 0.25}
 
 
 def test_second_best_price_is_another_books_for_the_same_bet():
@@ -138,22 +138,43 @@ def test_the_yardstick_finds_a_last_price_that_is_wrong():
 def settled(value: float, real: float = 0.03) -> pd.DataFrame:
     """Even-money bets, each worth `value` at the last price and returning `real` on average."""
     win = np.arange(4000) % 1000 < 500 * (1 + real)
-    return pd.DataFrame({"game_id": [f"2025_01_{i // 10}" for i in range(4000)], "price": 2.0, "value": value, "real": np.where(win, 1.0, -1.0)})
+    return pd.DataFrame({"game_id": [f"2025_01_{i // 10}" for i in range(4000)], "h": 6.0, "price": 2.0, "value": value, "real": np.where(win, 1.0, -1.0)})
 
 
-def test_the_worse_price_test_needs_ar1_value_and_profit():
-    assert ft.worse_test(settled(0.03), True)["passes"] and not ft.worse_test(settled(0.03), False)["passes"]
-    assert not ft.worse_test(settled(0.008), True)["passes"]  # 0.02 off a price of 2 costs 1%
-    assert not ft.worse_test(settled(0.03, real=0.005), True)["passes"]
+ALL = np.ones(4000, bool)
 
 
-def test_the_report_says_when_the_worse_price_test_is_undecided():
+def test_a_price_is_still_there_only_at_the_same_book_line_and_price():
+    bet = {**quote("g", 12.0, "fanduel", 0.5), "over": 2.10}
+    b = ft.prop_bets(pd.DataFrame([quote("g", 12.0, "pinnacle", 0.5), bet]))
+    later = {**bet, "h": 6.0}
+    for change, up in (({}, True), ({"over": 2.15}, True), ({"over": 2.09}, False), ({"line": 5.5}, False), ({"book": "betmgm"}, False), ({"h": 1.5}, False)):
+        assert ft.still_there(b, pd.DataFrame([bet, {**later, **change}])).tolist() == [up]
+    last = ft.prop_bets(pd.DataFrame([quote("g", 0.25, "pinnacle", 0.5), {**bet, "h": 0.25}]))
+    assert ft.still_there(last, pd.DataFrame([{**bet, "h": 0.25}])).tolist() == [False]  # there is no next look
+
+
+def test_the_patient_test_needs_ar1_value_and_profit():
+    assert ft.still_test(settled(0.01), ALL, True)["passes"] and not ft.still_test(settled(0.01), ALL, False)["passes"]
+    assert not ft.still_test(settled(-0.01), ALL, True)["passes"] and not ft.still_test(settled(0.01, real=-0.01), ALL, True)["passes"]
+
+
+def test_the_patient_test_counts_only_prices_that_lasted():
+    b, up = settled(0.05), np.arange(4000) % 2 == 0
+    b.loc[up, "value"] = -0.01  # the good prices are the ones that vanish
+    assert ft.still_test(b, up, True)["value"].value == pytest.approx(-0.01) and not ft.still_test(b, up, True)["passes"]
+
+
+def say(b: pd.DataFrame, ar1: bool) -> str:
+    return "\n".join(ft.realistic({"props": b, "still": ALL, "patient": ft.still_test(b, ALL, ar1), "yardstick": ft.yardstick(b), "tests": {"AR-1": {"passes": ar1}}}))
+
+
+def test_the_report_says_when_the_patient_test_is_undecided():
     b = settled(0.03)
-    say = lambda ar1: "\n".join(ft.realistic({"props": b, "worse": ft.worse_test(b, ar1), "yardstick": ft.yardstick(b), "tests": {"AR-1": {"passes": ar1}}}))  # noqa: E731
-    assert "**holds**" in say(True) and "not decided" in say(False) and "**holds**" not in say(False)
+    assert "**holds**" in say(b, True) and "not decided" in say(b, False) and "**holds**" not in say(b, False)
 
 
 def test_the_report_calls_the_last_price_wrong_only_outside_chance():
     for real, words in ((0.03, "within chance"), (0.20, "too low"), (-0.20, "too high")):  # the last price says +3%
         b = settled(0.03, real).sample(frac=1, random_state=1).assign(game_id=lambda d: [f"2025_01_{i // 10}" for i in range(len(d))])
-        assert words in "\n".join(ft.realistic({"props": b, "worse": ft.worse_test(b, False), "yardstick": ft.yardstick(b), "tests": {"AR-1": {"passes": False}}}))
+        assert words in say(b, False)
