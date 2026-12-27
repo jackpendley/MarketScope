@@ -25,13 +25,7 @@
   "git_dirty": false,
   "inputs": [
     {
-      "seasons": [
-        2020,
-        2021,
-        2022,
-        2023,
-        2024
-      ],
+      "seasons": [2020, 2021, 2022, 2023, 2024],
       "table": "the-odds-api main"
     }
   ],
