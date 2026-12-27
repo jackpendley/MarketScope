@@ -3611,3 +3611,13 @@ It was last in its branch, so no other test's level changes.
 - AC, AE, AG and AH wait for the Super Bowl, while the final test runs a month earlier, after the regular season.
 
 **Trade-off.** `prop_check` looks only at receptions and at books both feeds have. If it fails, AE-1 is unusable; if it passes, that says nothing about the other three stats.
+
+## ADR-155 — How a data plan's cost is weighed against the rules, fixed before the final test (MS-147) (2026-12-26)
+
+**Context.** Jack decides on a paid plan for next season after the final test. Working out what counts as "worth it" once the results are in would invite a flattering method.
+
+**Decision.** `plan_costs` compares each plan with each rule on flat stakes. It uses the value at Pinnacle's last price, not profit, because profit is far noisier. It shows the smallest flat stake that pays for the plan, and what one season in six is worse than.
+
+**Found on the way.** The test's four looks a game cost about 3,500 credits in the busiest month, which fits the **$30** plan (20,000), about $150 a season. Only looking every 15 minutes needs the $59 plan. Our notes had assumed $59. Prices were read from the provider's page on 2026-12-26.
+
+**What it can't show.** It assumes every listed price can be bet, at any stake. Limits, prices gone before the bet, and accounts restricted for winning all lower the real figure. The rehearsal numbers flatter the rules.
