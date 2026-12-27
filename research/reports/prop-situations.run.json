@@ -1,0 +1,39 @@
+{
+  "above_2": 6,
+  "average": -0.047462888062000275,
+  "best_t": 3.1929737733671772,
+  "corrections": [],
+  "generated": 10494,
+  "generated_at": "2026-12-27T22:54:37+00:00",
+  "git_commit": "6826b4394b0c47123e2a2cf2c5fd1d37b0c8e83c",
+  "git_dirty": false,
+  "good": 91,
+  "good_both": 15,
+  "good_later": 30,
+  "inputs": [
+    {
+      "rows": 83152,
+      "table": "the-odds-api props"
+    }
+  ],
+  "luck_above_2": 64.69,
+  "luck_above_2_high": 107.19999999999993,
+  "luck_best": 3.7732417177946664,
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "passed": 0,
+  "python": "3.11.6",
+  "spread": 0.001750149709328838,
+  "study": "ms150-prop-situations",
+  "systems": 3027,
+  "threshold": null,
+  "top_early": 0.11540968716144562,
+  "top_later": -0.02905554138123989
+}

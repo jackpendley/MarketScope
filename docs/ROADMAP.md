@@ -647,6 +647,7 @@ Approved by Jack 2026-12-22. Worktree `MarketScope-ev`. Compare prices first and
 - [x] **MS-147 What a data plan costs beside what the rules return** (ADR-155): `plan_costs`, fixed before the final test. The test's four looks a game fit the $30 plan. Run `--final` after the follow-ups.
 - [x] **MS-148 Does the props edge hold if you take the listed price or pass?** (Addendum AZ, ADR-156): AZ-1 is part of `run_final_test`, and MS-133's page and MS-140 need it to pass as well as AR-1. No new command.
 - [x] **MS-149 Are S1 and S2 real, or is the free feed late?** (Addendum BA, ADR-157): S1 is withdrawn (26.9% on paid prices, 74% on the free feed) and S2 stays in points only. The feeds name different main lines (`late-feed-lines.md`).
+- [x] **MS-150 Situations on player props, against luck** (Addendum BB, ADR-158): `prop_situations`, 3,027 rules on 2023–24. None beat luck, and three ideas from a public NBA search lose in the NFL.
 
 ### Dated work, January and February 2027
 
