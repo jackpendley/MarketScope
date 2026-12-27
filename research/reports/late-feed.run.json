@@ -1,0 +1,50 @@
+{
+  "BA-1": {
+    "clusters": 665,
+    "count": 1579,
+    "high": 0.3010121961881448,
+    "low": 0.24068830570902394,
+    "n": 1579,
+    "p": 0.0,
+    "value": 0.26915769474350854,
+    "verdict": "does not hold"
+  },
+  "BA-2": {
+    "clusters": 475,
+    "count": 1115,
+    "high": -0.012642768000837296,
+    "low": -0.026259923157186,
+    "n": 1115,
+    "p": 0.0,
+    "value": -0.019785856379447814,
+    "verdict": "does not hold"
+  },
+  "corrections": [],
+  "generated_at": "2026-12-27T23:09:37+00:00",
+  "git_commit": "d95de32abf37fa42f83d3b29772a99fb16c414e3",
+  "git_dirty": false,
+  "inputs": [
+    {
+      "seasons": [
+        2020,
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "table": "the-odds-api main"
+    }
+  ],
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "python": "3.11.6",
+  "study": "ms149-late-feed",
+  "variants_tested": 2
+}
