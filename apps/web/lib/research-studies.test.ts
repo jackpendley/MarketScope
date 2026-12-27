@@ -116,10 +116,12 @@ describe("research studies", () => {
     }
   });
 
-  it("warns that S1, S2 and S3 rest on a late feed (ADR-157)", () => {
-    const caveat = (id: string) => MARKET_STUDIES.find((s) => s.id === id)?.caveat;
-    for (const id of ["S1", "S2"]) expect(caveat(id), id).toMatch(/often late.*Addendum BA/);
-    expect(caveat("S3")).toMatch(/often late.*no retest is registered/);
+  it("shows what the retest did to S1 and S2, and the caution on S3 (ADR-157)", () => {
+    const card = (id: string) => MARKET_STUDIES.find((s) => s.id === id)!;
+    expect(card("S1").status).toBe("no claim");
+    expect(card("S1").retest).toMatchObject({ overturned: true });
+    expect(card("S2").retest).toMatchObject({ overturned: false });
+    expect(card("S3").caveat).toMatch(/often late.*no retest is registered/);
   });
 
   it("never uses wagering language", () => {

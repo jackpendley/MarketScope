@@ -10,6 +10,8 @@ export interface TrialsLedger {
   claim_ids: string[];
   confirmed: string[];
   not_confirmed: string[];
+  /** Held on held-out weeks, then overturned by a later registered retest. */
+  withdrawn: string[];
   awaiting_confirmation: string[];
   expected_by_chance: number;
   alpha_one_sided: number;
@@ -36,7 +38,8 @@ export function ledgerSentence(l: TrialsLedger = TRIALS): string {
   return (
     `${l.run} pre-registered tests run since October 2026; ${l.claims} met their claim rule, ` +
     `against about ${l.expected_by_chance.toFixed(1)} expected by chance if nothing were real; ` +
-    `${l.confirmed.length} held on held-out weeks, ${l.not_confirmed.length} did not, and ` +
+    `${l.confirmed.length} held on held-out weeks, ${l.not_confirmed.length} did not, ` +
+    `${l.withdrawn.length} held there but failed a later retest, and ` +
     `${l.awaiting_confirmation.length} are waiting.`
   );
 }

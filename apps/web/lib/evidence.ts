@@ -108,7 +108,7 @@ export function evidenceFor(s: Study): Evidence {
 
   const claimed = s.status === "claim" || s.status === "discovery claim";
   const confirmations = s.confirmations ?? [];
-  const confirmedOutOfSample = confirmations.some((c) => c.holm === true);
+  const confirmedOutOfSample = !s.retest?.overturned && confirmations.some((c) => c.holm === true);
   const notConfirmed = claimed && confirmations.length > 0 && !confirmedOutOfSample;
 
   let level: EvidenceLevel = 1;
