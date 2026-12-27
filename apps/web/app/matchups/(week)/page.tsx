@@ -12,6 +12,7 @@ import {
 } from "@marketscope/db";
 import type { ConsensusResult } from "@marketscope/shared";
 import { DataUnavailable, Notice } from "@/components/data-states";
+import { FilterForm } from "@/components/filter-form";
 import { PhoneIntro } from "@/components/phone-intro";
 import { SeasonWeekPicker } from "@/components/season-week-picker";
 import { ConsensusValue, ContributionBars, ExpectedQbs } from "@/components/model-estimate";
@@ -289,8 +290,7 @@ export default async function MatchupsPage(props: PageProps<"/matchups">) {
         </Notice>
       )}
 
-      <form
-        method="get"
+      <FilterForm
         action="/matchups"
         className="flex flex-wrap items-end gap-x-5 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-2 max-sm:gap-y-2 max-sm:p-3"
       >
@@ -311,7 +311,7 @@ export default async function MatchupsPage(props: PageProps<"/matchups">) {
         <span className="text-xs text-subtle max-sm:col-span-2">
           {at.season} · {weekLabel(at.season, at.week)} · {games.length} games · model {version}
         </span>
-      </form>
+      </FilterForm>
 
       {top && top.estimate && (
         <p className="text-sm text-muted">

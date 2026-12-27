@@ -228,7 +228,11 @@ test.describe("phone layout", () => {
     const apply = page.getByRole("button", { name: "Apply" });
     await expect(apply).toBeHidden();
     await page.getByRole("button", { name: /7 days/ }).click();
-    await expect(apply).toBeVisible();
+    await page.getByRole("combobox", { name: "Kickoff within" }).selectOption("14");
+    await apply.click();
+    await expect(page).toHaveURL(/days=14/);
+    await expect(apply).toBeHidden(); // applied, so the results show instead of the form
+    await expect(page.getByRole("button", { name: /14 days/ })).toBeInViewport();
     await page.goto("/ratings");
     await page.getByRole("button", { name: "More" }).click();
     await expect(page.getByRole("button", { name: "Less" })).toBeVisible();

@@ -1,18 +1,26 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { PhoneIcon } from "@/components/nav-icons";
 
 /**
  * A filter form. Phones show one line with the filters in use, which opens the form; wider screens show
- * the form itself, as before.
+ * the form itself, as before. Applying or resetting closes it, so the results are what shows.
  */
 export function PhoneFilters({ summary, children }: { summary: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const id = useId();
+  const line = useRef<HTMLButtonElement>(null);
+  const close = () => {
+    if (!open) return;
+    setOpen(false);
+    // The form was tall: without it the page would show some spot far down the results.
+    line.current?.scrollIntoView({ block: "nearest" });
+  };
   return (
     <div>
       <button
+        ref={line}
         type="button"
         aria-expanded={open}
         aria-controls={id}
@@ -28,7 +36,12 @@ export function PhoneFilters({ summary, children }: { summary: string; children:
           {open ? "Close" : "Change"}
         </span>
       </button>
-      <div id={id} className={open ? "max-sm:mt-2" : "max-sm:hidden"}>
+      <div
+        id={id}
+        onSubmit={close}
+        onReset={close}
+        className={open ? "max-sm:mt-2" : "max-sm:hidden"}
+      >
         {children}
       </div>
     </div>

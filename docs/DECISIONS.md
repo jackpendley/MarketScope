@@ -3676,3 +3676,22 @@ It was last in its branch, so no other test's level changes.
 - _Still open:_ coaches' words turned into data. We have no archive of them with times, so it can't be tested on past seasons.
 
 **Trade-off.** With one season on each side, an edge under about 5% would usually be missed. The sealed seasons aren't spent on this, because nothing earned a second look.
+
+## ADR-163 — Changing a page's settings keeps the reader's place (MS-155) (2026-12-27)
+
+**Context.** Jack sorted the ratings by another column while scrolled down, and the page went back to the top. Every filter on the site did it, for one of three reasons:
+
+- **Links** (sorts, positions, model versions): the Next.js router scrolls to the top after a link unless told not to.
+- **Filter forms:** plain GET forms, so the browser loaded the whole page again.
+- **Saves** (My Bets, My books): each ended in a redirect, and the router scrolls after a redirect.
+
+**Decision.** One rule in shared components, so new pages follow it without thinking about it:
+
+- **`AppLink`** keeps the place when only the search params change. A link to another page, or to a `#section`, scrolls as before. `scroll` overrides it: the tabs, the logo and the footer always open at the top, and so does one game's signals, because the page becomes about that game.
+- **`FilterForm`** (`components/filter-form.tsx`) replaces `<form method="get">`. It asks for the same address through the router and dims while it waits. Without JavaScript it's still a GET form.
+- **`SaveForm`** (`components/save-form.tsx`) shows the server's answer beside the button. Actions return a result and call `revalidatePath` instead of redirecting.
+- **Next page** in the systems list goes to the top of the list, not of the page.
+
+**Trade-off.** A form no longer resets itself by reloading. Each field needs a `key` with its current value, or it won't follow the back button or a Reset link. `e2e/scroll.spec.ts` checks both, along with the control's place on the screen.
+
+**Limit.** If the new results are shorter than the place you were at, the browser stops at the bottom of the page.

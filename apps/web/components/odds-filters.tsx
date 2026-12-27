@@ -1,5 +1,6 @@
 import { MARKET_LABELS, MARKETS } from "@marketscope/shared";
 import { AppLink as Link } from "@/components/app-link";
+import { FilterForm, FilterReset } from "@/components/filter-form";
 import { PhoneFilters } from "@/components/phone-filters";
 import {
   DAY_OPTIONS,
@@ -10,8 +11,8 @@ import {
 } from "@/lib/odds-filters";
 
 /**
- * The filters of every odds view. A plain GET form: filters live in the URL (shareable, back-button
- * friendly) and the page re-renders on the server. No client-side JavaScript required.
+ * The filters of every odds view. Filters live in the URL (shareable, back-button friendly) and the
+ * page re-renders on the server. Without JavaScript it is a plain GET form.
  */
 export function OddsFilters({ filters, hasMine }: { filters: Filters; hasMine: boolean }) {
   const field = "rounded border border-line bg-canvas px-2 py-1 text-fg";
@@ -31,8 +32,7 @@ export function OddsFilters({ filters, hasMine }: { filters: Filters; hasMine: b
     .join(" · ");
   return (
     <PhoneFilters summary={summary}>
-      <form
-        method="get"
+      <FilterForm
         action="/nfl"
         className="flex flex-wrap items-end gap-x-5 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-3 max-sm:p-3"
       >
@@ -41,6 +41,7 @@ export function OddsFilters({ filters, hasMine }: { filters: Filters; hasMine: b
           <span className="text-xs text-muted">Team</span>
           <input
             type="search"
+            key={filters.q}
             name="q"
             defaultValue={filters.q}
             placeholder="e.g. Bills"
@@ -49,7 +50,12 @@ export function OddsFilters({ filters, hasMine }: { filters: Filters; hasMine: b
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-xs text-muted">Market</span>
-          <select name="market" defaultValue={filters.market ?? ""} className={field}>
+          <select
+            key={filters.market ?? ""}
+            name="market"
+            defaultValue={filters.market ?? ""}
+            className={field}
+          >
             <option value="">All markets</option>
             {MARKETS.map((m) => (
               <option key={m} value={m}>
@@ -60,7 +66,12 @@ export function OddsFilters({ filters, hasMine }: { filters: Filters; hasMine: b
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-xs text-muted">Kickoff within</span>
-          <select name="days" defaultValue={String(filters.days)} className={field}>
+          <select
+            key={filters.days}
+            name="days"
+            defaultValue={String(filters.days)}
+            className={field}
+          >
             {DAY_OPTIONS.map((d) => (
               <option key={d} value={d}>
                 {d === 1 ? "24 hours" : `${d} days`}
@@ -116,14 +127,14 @@ export function OddsFilters({ filters, hasMine }: { filters: Filters; hasMine: b
           >
             Apply
           </button>
-          <a
+          <FilterReset
             href={oddsHref({ view: filters.view })}
             className="rounded border border-line px-3 py-1 text-muted hover:text-fg phone-button"
           >
             Reset
-          </a>
+          </FilterReset>
         </div>
-      </form>
+      </FilterForm>
     </PhoneFilters>
   );
 }

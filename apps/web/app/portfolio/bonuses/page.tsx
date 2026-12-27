@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { AppLink as Link } from "@/components/app-link";
 import { DataUnavailable, Notice } from "@/components/data-states";
+import { FilterForm } from "@/components/filter-form";
 import {
   alonePlans,
   bonusForm,
@@ -195,15 +196,19 @@ export default async function BonusesPage(props: PageProps<"/portfolio/bonuses">
 
 function OfferForm({ form }: { form: BonusForm }) {
   return (
-    <form
-      method="get"
+    <FilterForm
       action="/portfolio/bonuses"
       className="space-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm max-sm:p-3"
     >
       <div className="flex flex-wrap items-end gap-x-5 gap-y-3 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-3">
         <label className="text-xs text-muted max-sm:col-span-2">
           Offer
-          <select name="type" defaultValue={form.type} className={`${FIELD} text-sm max-sm:w-full`}>
+          <select
+            key={form.type}
+            name="type"
+            defaultValue={form.type}
+            className={`${FIELD} text-sm max-sm:w-full`}
+          >
             {Object.entries(OFFER_TYPES).map(([id, label]) => (
               <option key={id} value={id}>
                 {label}
@@ -213,7 +218,12 @@ function OfferForm({ form }: { form: BonusForm }) {
         </label>
         <label className="text-xs text-muted">
           Offer&apos;s book
-          <select name="book" defaultValue={form.book} className={`${FIELD} text-sm max-sm:w-full`}>
+          <select
+            key={form.book}
+            name="book"
+            defaultValue={form.book}
+            className={`${FIELD} text-sm max-sm:w-full`}
+          >
             {SHOP_BOOKS.map((b) => (
               <option key={b.id} value={b.id}>
                 {b.displayName}
@@ -242,7 +252,7 @@ function OfferForm({ form }: { form: BonusForm }) {
         &ldquo;Refund worth&rdquo;, &ldquo;Boost&rdquo; and &ldquo;Price before the boost&rdquo;
         apply only to those offer types.
       </p>
-    </form>
+    </FilterForm>
   );
 }
 
@@ -251,6 +261,7 @@ function NumberField({ name, label, value }: { name: string; label: string; valu
     <label className="text-xs text-muted">
       {label}
       <input
+        key={value}
         name={name}
         defaultValue={value}
         autoComplete="off"

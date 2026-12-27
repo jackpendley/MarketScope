@@ -539,6 +539,7 @@ Jack's decisions: five tabs (Odds, Matchups, Ratings, Portfolio, Research) with 
 - [x] **MS-099 Five tabs** (ADR-111): Odds Board and Line Shop are two views of `/nfl`; old addresses keep working.
 - [x] **MS-100 Lighter pages:** the bundle report showed the chart library already loads only on the pages with charts, so nothing was split further. The validation library no longer reaches the browser (31 KB less on game history).
 - [x] **MS-101 Lighter jobs** (ADR-112): the ratings and projections jobs write only seasons whose rows changed, compared by content.
+- [x] **MS-155 The page stays where you are** (ADR-163): sorting, filtering, switching a view and saving no longer jump to the top. Another page still opens at its top.
 
 ## Phase 21 — A portfolio you can follow (MS-102–105, ADR-124+)
 

@@ -6,6 +6,7 @@ import { connection } from "next/server";
 import { databaseHasSyntheticData, getGame, listSignals, type SignalRow } from "@marketscope/db";
 import { SIGNAL_DEFINITIONS, SIGNAL_TYPES, type SignalType } from "@marketscope/shared";
 import { DataUnavailable, Notice } from "@/components/data-states";
+import { FilterForm, FilterReset } from "@/components/filter-form";
 import { SIGNAL_WINDOWS, type SignalWindow } from "@/lib/params";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
@@ -89,13 +90,14 @@ export default async function SignalLabPage(props: PageProps<"/signals">) {
       <PhoneFilters
         summary={`${type ? SIGNAL_DEFINITIONS[type].title : "All types"} · ${WINDOW_LABELS[window]}`}
       >
-        <form
-          method="get"
+        <FilterForm
+          action="/signals"
           className="flex flex-wrap items-end gap-x-5 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm max-sm:grid max-sm:gap-3 max-sm:p-3"
         >
           <label className="flex flex-col gap-1">
             <span className="text-xs text-muted">Signal type</span>
             <select
+              key={type ?? ""}
               name="type"
               defaultValue={type ?? ""}
               className="rounded border border-line bg-canvas px-2 py-1 text-fg"
@@ -111,6 +113,7 @@ export default async function SignalLabPage(props: PageProps<"/signals">) {
           <label className="flex flex-col gap-1">
             <span className="text-xs text-muted">Detected within</span>
             <select
+              key={window}
               name="window"
               defaultValue={window}
               className="rounded border border-line bg-canvas px-2 py-1 text-fg"
@@ -130,14 +133,14 @@ export default async function SignalLabPage(props: PageProps<"/signals">) {
             Apply
           </button>
           {(type || eventId || window !== "7d") && (
-            <a
+            <FilterReset
               href="/signals"
               className="rounded border border-line px-3 py-1 text-muted hover:text-fg phone-button"
             >
               Reset
-            </a>
+            </FilterReset>
           )}
-        </form>
+        </FilterForm>
       </PhoneFilters>
 
       {eventId && (
@@ -216,7 +219,7 @@ export default async function SignalLabPage(props: PageProps<"/signals">) {
                     <span className="ml-1 text-xs text-subtle">v{s.version}</span>
                   </td>
                   <td className="whitespace-nowrap px-3 py-2">
-                    <Link href={`/signals?event=${s.eventId}`} className="hover:text-accent">
+                    <Link href={`/signals?event=${s.eventId}`} scroll className="hover:text-accent">
                       {s.awayTeam.split(" ").at(-1)} @ {s.homeTeam.split(" ").at(-1)}
                     </Link>
                   </td>

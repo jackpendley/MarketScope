@@ -4,6 +4,7 @@ import { listUserBooks } from "@marketscope/db";
 import { MY_BOOK_OPTIONS } from "@marketscope/shared";
 import { ChangePasswordForm } from "@/components/change-password-form";
 import { PhoneAlerts } from "@/components/phone-alerts";
+import { SaveForm } from "@/components/save-form";
 import { SignOutButton } from "@/components/sign-out-button";
 import { SESSION_DAYS } from "@/lib/auth-config";
 import { formStatuses, STATUS_LABELS } from "@/lib/my-books";
@@ -14,8 +15,7 @@ import { saveMyBooks } from "./actions";
 
 export const metadata: Metadata = { title: "Account" };
 
-export default async function AccountPage(props: PageProps<"/account">) {
-  const { saved } = await props.searchParams;
+export default async function AccountPage() {
   const session = await currentSession();
   if (!session) redirect("/login?next=/account");
   const user = session.user as typeof session.user & {
@@ -53,7 +53,7 @@ export default async function AccountPage(props: PageProps<"/account">) {
             Books marked Registered make up the My books filter on Best price and the Portfolio.
             Only you can see this.
           </p>
-          <form action={saveMyBooks} className="space-y-3">
+          <SaveForm action={saveMyBooks} className="space-y-3">
             <div className="grid max-w-3xl gap-x-8 gap-y-2 sm:grid-cols-2">
               {MY_BOOK_OPTIONS.map((b) => (
                 <label key={b.id} className="flex items-center justify-between gap-3 text-sm">
@@ -83,12 +83,7 @@ export default async function AccountPage(props: PageProps<"/account">) {
             >
               Save my books
             </button>
-            {saved === "books" && (
-              <span role="status" className="ml-3 text-sm text-best">
-                ✓ Saved
-              </span>
-            )}
-          </form>
+          </SaveForm>
         </section>
       )}
       {owner && (
