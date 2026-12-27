@@ -95,7 +95,7 @@ def test_old_player_files_stop_the_run():
 
 def test_the_rule_matches_what_is_registered():
     assert ft.LOOKS == (12.0, 6.0, 1.5, 0.25) and set(ft.LOOKS) <= set(pg.SIX)
-    assert (ft.LEAST, ft.WORTH, ft.LEVEL, ft.FIRST_SHARE) == (0.02, 0.005, 0.975, 0.39)
+    assert (ft.LEAST, ft.WORTH, ft.LEVEL, ft.FIRST_SHARE, ft.WORSE) == (0.02, 0.005, 0.975, 0.39, 0.02)
 
 
 def test_second_best_price_is_another_books_for_the_same_bet():
@@ -116,3 +116,38 @@ def test_second_best_first_touchdown_price():
     b = pd.DataFrame([{**row, "book": "fanduel", "price": 13.0, "value": 0.3, "real": 12.0}])
     s = ft.second_first(b, t)
     assert s["price"].tolist() == [11.0] and s["real"].tolist() == [10.0] and s["value"].iloc[0] == pytest.approx(0.1)
+
+
+def test_a_worse_price_costs_winners_only():
+    b = pd.DataFrame({"game_id": list("abcd"), "price": [2.0] * 4, "value": [0.03, 0.03, 0.03, np.nan], "real": [1.0, -1.0, 0.0, np.nan]})
+    w = ft.at_worse(b, 0.02)
+    assert w["price"].tolist() == [1.98] * 4 and w["value"].iloc[0] == pytest.approx(1.03 * 1.98 / 2 - 1) and pd.isna(w["value"].iloc[3])
+    assert w["real"].iloc[:3].tolist() == pytest.approx([0.98, -1.0, 0.0]) and pd.isna(w["real"].iloc[3])
+    pd.testing.assert_frame_equal(ft.at_worse(b, 0.0), b)
+
+
+def test_the_yardstick_finds_a_last_price_that_is_wrong():
+    rng, n = np.random.default_rng(6), 6000
+    b = pd.DataFrame({"game_id": [f"g{i // 10}" for i in range(n)], "price": 2.0, "value": 0.02})  # the last price says 51%
+    for truth, right in ((0.51, True), (0.56, False)):
+        y = ft.yardstick(b.assign(real=np.where(rng.random(n) < truth, 1.0, -1.0)))
+        assert y["said"] == pytest.approx(0.51) and (y["gap"].low <= 0 <= y["gap"].high) == right
+    assert ft.yardstick(b.assign(real=0.0)) is None  # pushes say nothing
+
+
+def settled(value: float, real: float = 0.03) -> pd.DataFrame:
+    """Even-money bets, each worth `value` at the last price and returning `real` on average."""
+    win = np.arange(4000) % 1000 < 500 * (1 + real)
+    return pd.DataFrame({"game_id": [f"2025_01_{i // 10}" for i in range(4000)], "price": 2.0, "value": value, "real": np.where(win, 1.0, -1.0)})
+
+
+def test_the_worse_price_test_needs_ar1_value_and_profit():
+    assert ft.worse_test(settled(0.03), True)["passes"] and not ft.worse_test(settled(0.03), False)["passes"]
+    assert not ft.worse_test(settled(0.008), True)["passes"]  # 0.02 off a price of 2 costs 1%
+    assert not ft.worse_test(settled(0.03, real=0.005), True)["passes"]
+
+
+def test_the_report_says_when_the_worse_price_test_is_undecided():
+    b = settled(0.03)
+    say = lambda ar1: "\n".join(ft.realistic({"props": b, "worse": ft.worse_test(b, ar1), "yardstick": ft.yardstick(b), "tests": {"AR-1": {"passes": ar1}}}))  # noqa: E731
+    assert "**holds**" in say(True) and "not decided" in say(False) and "**holds**" not in say(False)
