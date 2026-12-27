@@ -5,7 +5,12 @@ describe("trials ledger", () => {
   it("adds up", () => {
     expect(TRIALS.run).toBeLessThanOrEqual(TRIALS.registered);
     expect(TRIALS.claim_ids).toHaveLength(TRIALS.claims);
-    const split = [...TRIALS.confirmed, ...TRIALS.not_confirmed, ...TRIALS.awaiting_confirmation];
+    const split = [
+      ...TRIALS.confirmed,
+      ...TRIALS.not_confirmed,
+      ...TRIALS.withdrawn,
+      ...TRIALS.awaiting_confirmation,
+    ];
     expect(split.sort()).toEqual([...TRIALS.claim_ids].sort());
     expect(TRIALS.expected_by_chance).toBeCloseTo(TRIALS.run * TRIALS.alpha_one_sided, 1);
   });

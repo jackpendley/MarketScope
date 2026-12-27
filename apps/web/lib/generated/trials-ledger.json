@@ -1,6 +1,6 @@
 {
   "registered": 112,
-  "run": 98,
+  "run": 100,
   "claims": 22,
   "claim_ids": [
     "R2w",
@@ -26,8 +26,9 @@
     "AG-2",
     "AW-1"
   ],
-  "confirmed": ["S1", "S2", "S3", "S2b", "E2", "D3-0.5", "D3-1.0", "D3-1.5"],
+  "confirmed": ["S2", "S3", "S2b", "E2", "D3-0.5", "D3-1.0", "D3-1.5"],
   "not_confirmed": ["MS-057", "C2", "A1", "E2-5"],
+  "withdrawn": ["S1"],
   "awaiting_confirmation": [
     "AC-1",
     "AE-1",
@@ -44,7 +45,7 @@
   "alpha_one_sided": 0.025,
   "best_of_all_run": {
     "median": 2.46,
-    "p95": 3.28
+    "p95": 3.29
   },
   "addenda": [
     "A",

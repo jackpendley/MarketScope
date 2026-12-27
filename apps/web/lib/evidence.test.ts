@@ -47,7 +47,8 @@ describe("evidence levels", () => {
   });
 
   it("scores the known cards as their reports read", () => {
-    expect(evidenceFor(card("S1")).level).toBe(4); // confirmed, survives Holm
+    expect(evidenceFor(card("S2")).level).toBe(4); // confirmed, survives Holm
+    expect(evidenceFor(card("S1")).level).toBe(1); // confirmed, then overturned by a retest
     const r2w = evidenceFor(card("R2w"));
     expect(r2w.level).toBe(2); // one 2026 sample, t ≈ 2.7
     expect(r2w.t!).toBeCloseTo(0.4 / (0.59 / (2 * 1.959964)), 6);

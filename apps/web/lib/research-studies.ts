@@ -39,6 +39,8 @@ export type Study = {
   finding: string;
   /** A known weakness found after the result, shown above the finding until it is settled. */
   caveat?: string;
+  /** A later registered retest on other data. `overturned`: it takes back what the held-out weeks confirmed. */
+  retest?: { label: string; result: string; report: string; overturned: boolean };
   /** Exploratory results: labeled as such on the page. */
   exploratory: string[];
   report: string | null;
@@ -291,7 +293,7 @@ export const MARKET_STUDIES: Study[] = [
     question:
       "When Pinnacle and a US retail book make the same spread change within an hour, which one changes first?",
     window: "2026 weeks 1–6, 91 games, 216 matched Pinnacle–retail changes",
-    status: "claim",
+    status: "no claim",
     sample: { n: 91, unit: "games" },
     primary: {
       label: "Share of matched changes where Pinnacle moved first (claim if above 0.5)",
@@ -300,9 +302,14 @@ export const MARKET_STUDIES: Study[] = [
       threshold: 0.5,
     },
     finding:
-      "Pinnacle changed its number first about three times in four. Circa led about as often (0.735). Retail books seldom followed quickly: 4–15% of Pinnacle's changes were matched within an hour, and 43–83% never before kickoff.",
-    caveat:
-      "The retail prices came from a free feed later found to be often late: it matched 82% of DraftKings' quotes and 93% of FanDuel's in our own snapshots. A late retail quote makes Pinnacle look first, and the held-out weeks used the same feed. A retest on another provider's 2020–24 prices is registered (Addendum BA) and has not run.",
+      "On the free feed, Pinnacle changed its number first about three times in four. Circa led about as often (0.735). Retail books seldom followed quickly: 4–15% of Pinnacle's changes were matched within an hour, and 43–83% never before kickoff.",
+    retest: {
+      label: "Paid prices, 2020–24 (Addendum BA)",
+      result:
+        "Not confirmed. Among 1,579 matched changes in 1,343 games, Pinnacle was first in 26.9% (97.5% CI 24.1 to 30.1). The two feeds name Pinnacle's main line differently: one uses the line closest to even, the other keeps a line and lets its price move. The answer flips with that choice, so neither result shows who leads.",
+      report: `${REPO}/research/reports/late-feed.md`,
+      overturned: true,
+    },
     exploratory: [
       "Pinnacle led more often more than 48 hours before kickoff (83%) than in the final 6 hours (63%).",
       "Bookmaker.eu led retail in 0.637 of its matched changes (0.525 to 0.744).",
@@ -313,7 +320,7 @@ export const MARKET_STUDIES: Study[] = [
         "S1-confirmation",
         "MS-043 S1",
         "Share where Pinnacle moved first (claim if above 0.5)",
-        "Confirmed: Pinnacle led retail again.",
+        "Held again on the same feed, then withdrawn after the retest.",
         true,
       ),
     ],
@@ -334,8 +341,13 @@ export const MARKET_STUDIES: Study[] = [
     },
     finding:
       "Confirmed in points, and only in points. The old number starts half a point ahead of Pinnacle's new one, so its closing-line value in points is positive by construction; counted at the price the book charged, it is worth about nothing (S2c). The books keep the old number up and charge for it.",
-    caveat:
-      "The retail prices came from a free feed later found to be often late: it matched 82% of DraftKings' quotes and 93% of FanDuel's in our own snapshots. Some old numbers counted here may already have been gone, so how often and how long they stayed up is probably overstated. A retest on another provider's 2020–24 prices is registered (Addendum BA) and has not run.",
+    retest: {
+      label: "Paid prices, 2020–24 (Addendum BA)",
+      result:
+        "Still true in points only. An old number at −110 or better, one snapshot after Pinnacle moved, was worth +0.50 points, all of it the +0.62 head start it begins with. At its price it was worth −2.0% per unit (97.5% CI −2.6 to −1.3; 1,115 cases). Retail books still showed the old number at the next snapshot 66% of the time.",
+      report: `${REPO}/research/reports/late-feed.md`,
+      overturned: false,
+    },
     exploratory: [
       "Hypothetical cover rate 53.7% against a 52.9% break-even at the posted prices: not distinguishable from break-even over one season.",
       "Counting the price (MS-046): −2.0% per unit against Pinnacle's no-vig close (−2.7% to −1.3%). The books keep the old number but charge for it, so the points overstate it.",
@@ -381,7 +393,7 @@ export const MARKET_STUDIES: Study[] = [
     finding:
       "A little, and only just: the interval barely clears zero. A reference book was among the first three movers in 92% of episodes.",
     caveat:
-      "Four of the seven books' prices came from a free feed later found to be often late: it matched 82% of DraftKings' quotes and 93% of FanDuel's in our own snapshots. Which episodes count, and when they start, depend on that timing. How much this changes the result isn't known, and no retest is registered.",
+      "Four of the seven books' prices came from a free feed later found to be often late: it matched 82% of DraftKings' quotes and 93% of FanDuel's in our own snapshots. Which episodes count, and when they start, depend on that timing. They also depend on which line each feed calls the main one, which reversed S1. How much this changes the result isn't known, and no retest is registered.",
     exploratory: [
       "Retail books that had not yet moved were +0.82 points (+0.56 to +1.07) better than Pinnacle's close, at −125 or better.",
       "Totals: +0.24 points (+0.12 to +0.37).",

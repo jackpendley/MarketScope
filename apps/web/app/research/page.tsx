@@ -120,6 +120,20 @@ function StudyCard({ s }: { s: Study }) {
           )}
         </div>
       )}
+      {s.retest && (
+        <div
+          className={`space-y-1 rounded border px-3 py-2 text-sm ${s.retest.overturned ? "border-warn/40 bg-warn/10" : "border-line/60 bg-canvas/40"}`}
+          data-testid={`retest-${s.id}`}
+        >
+          <span className="block text-xs font-medium uppercase tracking-wide text-muted">
+            Retest · {s.retest.label}
+          </span>
+          <p>{s.retest.result}</p>
+          <a href={s.retest.report} className="inline-block text-xs text-accent hover:underline">
+            Retest report
+          </a>
+        </div>
+      )}
       {s.caveat && (
         <p
           className="rounded border border-warn/40 bg-warn/10 px-3 py-2 text-sm"
@@ -196,9 +210,10 @@ function TrialsLedger() {
       <p className="text-sm">{ledgerSentence()}</p>
       <p className="text-sm text-muted">
         Confirmed: {TRIALS.confirmed.join(", ")}. Not confirmed: {TRIALS.not_confirmed.join(", ")}.
-        Waiting: {TRIALS.awaiting_confirmation.join(", ")}. The best of {TRIALS.run} tests with no
-        real effect would typically reach t ≈ {all.median.toFixed(1)}, and t ≈ {all.p95.toFixed(1)}{" "}
-        one time in twenty: that is why a single result needs t ≥ 3 before it counts as a strong
+        Withdrawn after a retest: {TRIALS.withdrawn.join(", ")}. Waiting:{" "}
+        {TRIALS.awaiting_confirmation.join(", ")}. The best of {TRIALS.run} tests with no real
+        effect would typically reach t ≈ {all.median.toFixed(1)}, and t ≈ {all.p95.toFixed(1)} one
+        time in twenty: that is why a single result needs t ≥ 3 before it counts as a strong
         discovery.
       </p>
       <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
@@ -286,17 +301,18 @@ export default function ResearchPage() {
           ))}
         </div>
         <p className="max-w-3xl text-sm text-muted">
-          What the market studies say together, now checked on the held-out weeks: information flows
-          from the market makers to the retail books (S1, S3), and retail numbers left behind beat
-          Pinnacle&apos;s close in points (S2), but the retail books charge for the lag. Counted at
-          the price, those numbers are worth no more than the close (S2c), for spreads and totals
-          (T1) alike. Neither a model of Pinnacle&apos;s next move (M1) nor a model of which retail
-          numbers to take (M2) found value; exchanges, where traders set the price, behave the same
-          way after fees (X1); and the apparent value in cross-market and alternate prices
-          disappears when scored against the sharp books&apos; own numbers (C2, A1). Injury news is
-          priced days before the official report (I1). The one lead pointing the other way, the
-          market moving toward MarketScope&apos;s own ratings early in the week (M3), was the same
-          size on the held-out weeks but its interval reached zero, so it is not confirmed.
+          What the market studies say together, now checked on the held-out weeks: retail numbers
+          left behind beat Pinnacle&apos;s close in points (S2), but the retail books charge for
+          them. Whether Pinnacle moves first isn&apos;t known: a retest on other prices reversed
+          that result (S1). Counted at the price, those numbers are worth no more than the close
+          (S2c), for spreads and totals (T1) alike. Neither a model of Pinnacle&apos;s next move
+          (M1) nor a model of which retail numbers to take (M2) found value; exchanges, where
+          traders set the price, behave the same way after fees (X1); and the apparent value in
+          cross-market and alternate prices disappears when scored against the sharp books&apos; own
+          numbers (C2, A1). Injury news is priced days before the official report (I1). The one lead
+          pointing the other way, the market moving toward MarketScope&apos;s own ratings early in
+          the week (M3), was the same size on the held-out weeks but its interval reached zero, so
+          it is not confirmed.
         </p>
       </section>
       <section className="space-y-3" aria-labelledby="model-studies">

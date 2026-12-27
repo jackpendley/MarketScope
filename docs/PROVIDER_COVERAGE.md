@@ -129,6 +129,7 @@ Candidate free source for **historical** data (`https://api.oddspapi.io`, free p
   - Totals are "Total (incl. overtime)" with Over/Under outcomes.
   - `participant1` is the home team.
 - **No main-line flag.** Inferring the main line as the one priced closest to even matched our collector's line in **30 of 32** cases.
+  - **Not for Pinnacle** (MS-149): The Odds API keeps the line it names and moves the price, so the two showed the same Pinnacle spread only 62% of the time in week 5 of 2026. The prices agree. Never time or count main-line changes across providers.
 
 ## Validation against our own observations (CHI @ ATL, 192 observations, ±2¢)
 

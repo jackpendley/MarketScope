@@ -2675,6 +2675,15 @@ really seen after Pinnacle moved. One case per Pinnacle change and book; none wi
 **What it can't see.** Leads shorter than a snapshot: most retail books that followed within an hour in S1 did so within 15 minutes, so ties will be common and BA-1 speaks only for slower follows. Whether the provider reads some books later than others: in 2020–22 Pinnacle's quotes are up to a minute older than most retail
 books', which works against BA-1. Why a book moved, or who bet.
 
+### Result, and a check made afterward (2026-12-27)
+
+Run once, from code committed before it (`research/reports/late-feed.md`). **BA-1 doesn't hold:** Pinnacle was first in 26.9% (24.1 to 30.1) of 1,579 pairs, the reverse of S1. **BA-2 doesn't hold:** −2.0% per unit (−2.6 to −1.3) on 1,115 old numbers. The outcomes fixed above apply: S1 becomes "no claim", and S2 stays in points only.
+
+**Afterward, to explain the reversal** (`research/reports/late-feed-lines.md`, week 5 of 2026, decides nothing): the paid history's Pinnacle prices are current, but the two feeds name different main lines. The free feed's is the line closest to even; the paid history keeps the line it names and moves the price. A "line change" therefore comes at different
+times in each. So BA-1 doesn't show that retail books lead, and S1 didn't show that Pinnacle does. A test of who leads should compare fair prices at one fixed line. None is registered.
+
+The report was generated twice from the same data: the second time only hides shares based on fewer than 10 looks and links the check.
+
 ## Addendum BB (2026-12-27): MS-150 situations on player props, against luck, 2023–2024
 
 Committed before the code was written and before any result below was computed. **The final test doesn't change,** and no 2025 or 2026 price is read.
