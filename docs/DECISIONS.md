@@ -3637,3 +3637,16 @@ It was last in its branch, so no other test's level changes.
 **Trade-off.** The next look is hours away and Jack would look within minutes, so a miss could be too harsh. It needs no new data, and it is the stricter question.
 
 **Alternatives.** Paying 0.02 less on every bet: the first draft, dropped because Jack passes instead of paying a worse price. It failed on 2023–24 and this rule doesn't, which Addendum AZ states. Buying prices from an hour later for both seasons: closer to real use, but ADR-141 stopped buying hourly history.
+
+## ADR-157 — S1 and S2 carry a late-feed caveat until they are retested on the paid history (MS-149) (2026-12-27)
+
+**Context.** "Pinnacle moves first" (S1) and "stale retail numbers" (S2) are shown as confirmed. Both read retail prices from the free feed, which was later found to be often late (Addendum AK, Amendment 1). A late feed could produce both results, and the held-out weeks used the same feed. ADR-133 said such conclusions carry that error, but the cards didn't.
+
+**Decision.**
+
+- **Both cards say so now, and so does S3 (steam),** which times moves on the same feed. Statuses and evidence levels don't change on suspicion alone. S3 has no retest: its ten-minute window is shorter than the paid snapshots.
+- **One retest, on paid prices for 2020–24** (Addendum BA): who moves first (BA-1), and whether an old number is worth anything at its price (BA-2). What each outcome does to the cards is fixed before any count is made.
+
+**Trade-off.** The paid snapshots are 10 to 20 minutes apart, so quick follows show as ties. BA-1 can confirm slow follows, not fast ones.
+
+**Alternatives.** Downgrading both cards now: the cause is plausible, not shown. Retesting S2 in points: an old number starts half a point ahead, so it would pass on any feed. Buying 5-minute history: more credits, for a study that supports no rule.
