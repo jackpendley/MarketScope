@@ -78,8 +78,11 @@ def load(tag: str) -> tuple[pd.DataFrame, pd.DataFrame]:
     g["resid"] = g["actual_margin"] - g["margin"]
     g["close_minus_model"] = g["close_margin"] - g["margin"]
     g["resid_close"] = g["actual_margin"] - g["close_margin"]
-    order = g.set_index("game_id")["season"] * 100 + g.set_index("game_id")["week"]
-    return g, flags(st[st["game_id"].isin(g["game_id"])], order)
+    # First starts need every start since FIRST_START_FROM, so the flags are set on the whole starter table (the
+    # filter's burn-in, 2012 on) before it is cut to the scored games.
+    order = (st["season"] * 100 + st["week"]).groupby(st["game_id"]).first()
+    f = flags(st[st["season"] >= D.FIRST_START_FROM], order)
+    return g, f[f["game_id"].isin(g["game_id"])]
 
 
 def team_rows(g: pd.DataFrame, st: pd.DataFrame) -> pd.DataFrame:
@@ -181,6 +184,9 @@ def q5(g: pd.DataFrame, st: pd.DataFrame) -> list[str]:
     ch = st[st["anticipated"]].merge(g[["game_id", "season", "home", "away", "qb_contrib", "resid", "close_margin"]],
                                      on="game_id", suffixes=("_st", ""))
     ch["team_qb"] = np.where(ch["team"] == ch["home"], 1.0, -1.0) * ch["qb_contrib"]
+    # The contribution is the game's (home minus away): name a team's swing only when the other team didn't change.
+    both = st[st["change"]].groupby("game_id").size()
+    ch = ch[ch["game_id"].map(both).fillna(0) < 2]
     try:
         margins = pd.read_parquet(LOCAL / "ms068_margins.parquet")
         aus = mh.aus_load(margins.rename(columns={"home": "home_team", "away": "away_team"})) \
@@ -196,7 +202,8 @@ def q5(g: pd.DataFrame, st: pd.DataFrame) -> list[str]:
             for r in top.itertuples(index=False)]
     return ["## Q5: the largest anticipated QB swings (ratings-v3)\n",
             "Points of the team's margin the model gave the change; the line's open-to-close move from that team's "
-            "side, where an opener exists (news before the open isn't in it).\n", M_table(pd.DataFrame(rows)), ""]
+            "side, where an opener exists (news before the open isn't in it). Games where both teams changed "
+            "starters are left out, since the model's QB term is the net of the two.\n", M_table(pd.DataFrame(rows)), ""]
 
 
 def M_table(df: pd.DataFrame) -> str:
