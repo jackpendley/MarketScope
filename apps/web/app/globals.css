@@ -34,3 +34,11 @@ li a {
   text-decoration-line: underline;
   text-underline-offset: 2px;
 }
+
+/*
+ * Chrome keeps the row at the top of the window in view when the page changes, so a sort would scroll the
+ * page to wherever that row went (ADR-163). Everything outside the rows still holds its place.
+ */
+tbody {
+  overflow-anchor: none;
+}

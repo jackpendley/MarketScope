@@ -16,6 +16,7 @@ import {
   type RatingRow,
 } from "@marketscope/db";
 import { DataUnavailable, Notice } from "@/components/data-states";
+import { FilterForm } from "@/components/filter-form";
 import { RatingTrend } from "@/components/rating-trend";
 import { SeasonOutlook } from "@/components/season-outlook";
 import { PhoneShort } from "@/components/phone-short";
@@ -244,8 +245,7 @@ export default async function TeamPage(props: PageProps<"/teams/[abbr]">) {
         <Notice tone="warn" title="Synthetic ratings: demo data, not real model output." />
       )}
 
-      <form
-        method="get"
+      <FilterForm
         action={`/teams/${team}`}
         className="flex flex-wrap items-end gap-3 text-sm max-sm:grid max-sm:grid-cols-2 max-sm:gap-2"
       >
@@ -261,7 +261,7 @@ export default async function TeamPage(props: PageProps<"/teams/[abbr]">) {
         >
           Show
         </button>
-      </form>
+      </FilterForm>
 
       <section
         aria-label="Ratings"

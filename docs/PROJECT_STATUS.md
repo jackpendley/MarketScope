@@ -1,6 +1,6 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-27, after limit orders, coaches' words and recent shortfall were tested (MS-151 to 154). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-162, with ADR-163 taken by MS-155; 113–119 are free; ADR-104 was never used)._
+_Rewrite this file at the end of every session. Last updated: 2026-12-27, after limit orders, coaches' words and recent shortfall were tested (MS-151 to 154). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-164; 113–119 are free; ADR-104 was never used)._
 
 ## Sessions and ownership (2026-12-21)
 
@@ -10,13 +10,13 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 | ------------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | Ratings, live pipeline and forward tests (Phase 16)                 | continues                             | ratings-v1.2 gate 2 (40 forward games); MS-068 forward test; MS-062 source leads; the Christmas multi-window check |
 | Phase 19: every Arizona book, line shopping, +EV tests (MS-090–096) | continues (worktree `MarketScope-ev`) | MS-091 onward (ROADMAP Phase 19)                                                                                   |
-| Phase 20: stability, speed, five tabs (MS-097–101)                  | done and closed                       | the play-by-play revision (Known issues)                                                                           |
+| Phase 20: stability, speed, five tabs (MS-097–101, MS-155)          | done and closed                       | the play-by-play revision (Known issues)                                                                           |
 | Phase 17: quant method layer (MS-069–075)                           | done and closed                       | dated follow-ups below                                                                                             |
 | Phase 18: champion lens (MS-076–078)                                | done and closed                       | 2026 added to MS-077 after the Super Bowl                                                                          |
 
 ## Current milestone
 
-**Phase 26: player-prop price gaps to a yes or no (MS-126–133, ADR-139), started 2026-12-22.** Worktree `MarketScope-ev`; next free: MS-159, ADR-164 (156–158 are the player-value session's), Addendum BG.
+**Phase 26: player-prop price gaps to a yes or no (MS-126–133, ADR-139), started 2026-12-22.** Worktree `MarketScope-ev`; next free: MS-159, ADR-165, Addendum BG.
 
 - **Lead:** prop prices 2% better than Pinnacle's, on Jack's five books: +4.0% (+1.8 to +6.2) on 2023–24, exploratory. The final test is MS-132, on sealed 2025 and 2026.
 - **Paid data:** cap 7.0M credits in total; `lake.theoddsapi plan` lists what isn't bought yet. Credits reset 2027-01-01 (check the balance first). **Cancel before 2027-01-22.**

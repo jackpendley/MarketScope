@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { staysPut } from "./stays-put";
 
 test("Board and Best price are one page: switching keeps the team, market and dates", async ({
   page,
@@ -35,8 +36,12 @@ test("best prices by exact line, then only my books", async ({ page }) => {
   await page.getByRole("link", { name: "Edit my books" }).click();
   await expect(page.getByRole("heading", { name: "My books" })).toBeVisible();
   await page.getByLabel(/^FanDuel/).selectOption("not_interested");
-  await page.getByRole("button", { name: "Save my books" }).click();
+  await page.setViewportSize({ width: 1400, height: 420 });
+  const save = page.getByRole("button", { name: "Save my books" });
+  await staysPut(page, save, () => save.click(), /\/account/);
+  await page.setViewportSize({ width: 1400, height: 1000 });
   await expect(page.getByText("✓ Saved")).toBeVisible();
+  await expect(page.getByLabel(/^FanDuel/)).toHaveValue("not_interested");
   await page.goto("/account");
   await expect(page.getByLabel(/^FanDuel/)).toHaveValue("not_interested");
   await expect(page.getByLabel(/^DraftKings/)).toHaveValue("registered");

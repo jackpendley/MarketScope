@@ -15,6 +15,7 @@ import {
   type Selection,
 } from "@marketscope/shared";
 import { DataUnavailable, Notice } from "@/components/data-states";
+import { FilterForm } from "@/components/filter-form";
 import { LineMovesPanel, type LineMoveBook } from "@/components/line-moves-panel";
 import { MarketReplay } from "@/components/market-replay";
 import { PhoneFilters } from "@/components/phone-filters";
@@ -179,13 +180,14 @@ export default async function MarketReplayPage(props: PageProps<"/nfl/games/[id]
       )}
 
       <PhoneFilters summary={`${MARKET_LABELS[market]} · ${side} · ${RANGE_LABELS[range]}`}>
-        <form
-          method="get"
+        <FilterForm
+          action={`/nfl/games/${game.id}/history`}
           className="flex flex-wrap items-end gap-x-5 gap-y-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm max-sm:grid max-sm:gap-3 max-sm:p-3"
         >
           <label className="flex flex-col gap-1">
             <span className="text-xs text-muted">Market</span>
             <select
+              key={market}
               name="market"
               defaultValue={market}
               className="rounded border border-line bg-canvas px-2 py-1 text-fg"
@@ -200,6 +202,7 @@ export default async function MarketReplayPage(props: PageProps<"/nfl/games/[id]
           <label className="flex flex-col gap-1">
             <span className="text-xs text-muted">Charted side</span>
             <select
+              key={`${market}|${selection}`}
               name="selection"
               defaultValue={selection}
               className="rounded border border-line bg-canvas px-2 py-1 text-fg"
@@ -214,6 +217,7 @@ export default async function MarketReplayPage(props: PageProps<"/nfl/games/[id]
           <label className="flex flex-col gap-1">
             <span className="text-xs text-muted">Range</span>
             <select
+              key={range}
               name="range"
               defaultValue={range}
               className="rounded border border-line bg-canvas px-2 py-1 text-fg"
@@ -231,7 +235,7 @@ export default async function MarketReplayPage(props: PageProps<"/nfl/games/[id]
           >
             Apply
           </button>
-        </form>
+        </FilterForm>
       </PhoneFilters>
 
       {observations === 0 ? (

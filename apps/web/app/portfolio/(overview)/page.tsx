@@ -12,6 +12,7 @@ import { formatAge, getBookmakerInfo } from "@marketscope/shared";
 import { PhoneFilters } from "@/components/phone-filters";
 import { AppLink as Link } from "@/components/app-link";
 import { DataUnavailable, Notice } from "@/components/data-states";
+import { FilterForm, FilterReset } from "@/components/filter-form";
 import {
   FAMILIES,
   factoryHref,
@@ -321,8 +322,7 @@ function Systems({
         </p>
       </div>
       <PhoneFilters summary={summary}>
-        <form
-          method="get"
+        <FilterForm
           action="/portfolio"
           className="flex flex-wrap items-end gap-3 text-sm max-sm:grid max-sm:grid-cols-2 max-sm:rounded-lg max-sm:border max-sm:border-line max-sm:bg-surface max-sm:p-3"
         >
@@ -359,13 +359,13 @@ function Systems({
           >
             Apply
           </button>
-          <Link
+          <FilterReset
             href="/portfolio"
             className="py-1 text-accent underline max-sm:flex max-sm:min-h-11 max-sm:items-center max-sm:justify-center"
           >
             Clear
-          </Link>
-        </form>
+          </FilterReset>
+        </FilterForm>
       </PhoneFilters>
       {rows.length === 0 ? (
         <Notice title="No systems match." />
@@ -455,7 +455,7 @@ function Systems({
       >
         {params.page > 1 && (
           <Link
-            href={factoryHref({ ...params, page: params.page - 1 })}
+            href={`${factoryHref({ ...params, page: params.page - 1 })}#systems`}
             className="text-accent underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
           >
             Previous page
@@ -466,7 +466,7 @@ function Systems({
         </span>
         {params.page < pages && (
           <Link
-            href={factoryHref({ ...params, page: params.page + 1 })}
+            href={`${factoryHref({ ...params, page: params.page + 1 })}#systems`}
             className="text-accent underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
           >
             Next page

@@ -44,7 +44,8 @@ export function SeasonWeekPicker({
         params.set(k, v);
     params.set("season", String(next.season));
     if (next.week !== null) params.set("week", String(next.week));
-    router.push(`${form.getAttribute("action") ?? window.location.pathname}?${params.toString()}`);
+    const page = form.getAttribute("action") ?? window.location.pathname;
+    router.push(`${page}?${params.toString()}`, { scroll: false });
   };
 
   const onSeason = (e: ChangeEvent<HTMLSelectElement>) => {

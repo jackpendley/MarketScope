@@ -38,8 +38,6 @@ export const BET_ERRORS = {
   stake: "Enter a stake above zero, in dollars.",
 } as const;
 export type BetError = keyof typeof BET_ERRORS;
-export const isBetError = (v: unknown): v is BetError =>
-  typeof v === "string" && Object.hasOwn(BET_ERRORS, v);
 
 /** Plain decimal only: "", "1e3" and "0x10" are not numbers anyone types into a bet slip. */
 function number(form: FormData, name: string): number | null {

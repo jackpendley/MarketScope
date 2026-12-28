@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { staysPut } from "./stays-put";
 
 // Both tests write to the one account's bet log.
 test.describe.configure({ mode: "serial" });
@@ -54,7 +55,9 @@ test("log a player prop and type in how it ended", async ({ page }) => {
   const bets = page.getByRole("table", { name: /Every logged bet/ });
   await expect(bets).toContainText("Synthetic Player over 4.5 receptions");
   await bets.getByRole("combobox", { name: /^Result of Synthetic Player/ }).selectOption("win");
-  await bets.getByRole("button", { name: "Save" }).click();
+  await page.setViewportSize({ width: 1400, height: 420 });
+  const save = bets.getByRole("button", { name: "Save" });
+  await staysPut(page, save, () => save.click(), /\/portfolio\/bets$/);
   await expect(bets).toContainText("+$10.50");
   await bets.locator("summary").click();
   await bets.getByRole("button", { name: "Remove for good" }).click();
