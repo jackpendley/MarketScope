@@ -3825,3 +3825,33 @@ MS-156 was pre-registered in `ratings/design_ms156.py` (14ac50b) before any MS-1
 - **The site keeps MS-106.** U2 fails, and the rule switches all four groups or none.
 - **Linemen's values are inflated by their team, but not purely.** Removing the shared part also removes real skill (T1, U2). The site's caveat stays: linemen are the least well measured.
 - **Defensive backs** look like a case where the shared part is the team's. A DB-only version would be a new pre-registration, fixed now that this result is known, if Jack wants it. These groups can't be chosen after the fact under this one.
+
+## ADR-166 — Timed on the paid history, the line moves about a quarter of a point per point of player value after the open, mostly before Friday's report (MS-158) (2026-12-27)
+
+**Context.** MS-114 (ADR-131) measured the line's move after the open at about ⅓ point per point of our player value, using AusSportsBetting openers that have no time. MS-158 was pre-registered in `ratings/design_ms158.py` (0a07bbf) and amended (Amendment A, `design_ms158a.py`, 4c055d1) before any move was computed.
+
+- **Why the amendment.** The paid history has one line per book per snapshot. Pinnacle keeps its opening line to the close in only 14–25% of games, so the registered fixed-line rule would have dropped about 80% of games, mostly the ones with news.
+- **Fair margin under the amendment:** each snapshot's own line and no-vig price, through v1.1's margin distribution. A main-line change is never counted as movement by itself (ADR-157).
+
+**Report:** `research/reports/ms158-timed-player-price.md`, from the code it names. It shows slopes and counts only, no prices.
+
+**Results (Pinnacle; discovery 2020–22, confirmation 2023–24; game bootstrap; Holm over two).**
+
+- **M1 claims.** The open-to-close move against MS-114's news gives b = −0.32 (−0.45 to −0.22) in discovery and −0.18 (−0.26 to −0.11) in confirmation. Pooled 2020–24 it's −0.27 at Pinnacle and −0.35 at DraftKings. Our full value, 1, is outside every interval.
+- **M2 doesn't claim.** The last 100 minutes against the inactive list's surprise gives −0.10 in discovery and −0.01 in confirmation. By kickoff, the market has mostly priced which questionable players sit.
+- **Where the week's news is priced:**
+  - 71% between the Sunday-evening open and the Friday injury report;
+  - 6% around the report itself;
+  - 27% over the weekend;
+  - 9% in the last 100 minutes.
+- **Robustness:** without QBs −0.35, news capped −0.36, and both snapshot spacings −0.25 to −0.28.
+- **The registered fixed-line version** keeps only 318 games, the ones whose line didn't move, and gives −0.01. That's the bias the amendment was written to avoid.
+
+**What it means.** With the opener's time known, the market moves about a quarter of a point per point of our player value, most of it before Friday. Two explanations remain, and this study can't separate them:
+
+- our values (MS-106) overstate how much a player's absence moves a game;
+- news from the previous game is already in Sunday evening's opener, the market's opening price for the week's game.
+
+MS-114's C5a, that the close prices absences fully on our scale, points to the second. So does MS-157's finding that the market prices QB changes more heavily than the model. Either way this is a description, not a betting rule: the timing is known, but the close already holds the news.
+
+**Decision.** No change to any model or value.

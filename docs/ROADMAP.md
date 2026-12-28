@@ -583,7 +583,7 @@ Jack (2026-12-27): look for free lineman data; make sure team performance isn't 
 - **Free lineman data, checked:** no free source charts every lineman. The 2026 Big Data Bowl tracks only passers, receivers and coverage players. The 2019 tracking was withdrawn. SIS DataHub's free tier is view-only. Paid charting (PFF or SIS) is Jack's decision.
 - [x] **MS-156 Values relative to team** (ADR-165): the site keeps MS-106. Removing the team share helped movers, but linemen then tracked charted protection worse, because part of a good line's shared value is good blockers. DBs' shared part is the team's: a DB-only version can be pre-registered if Jack wants it.
 - [x] **MS-157 Starting QBs** (ADR-164): no rule claims. The QB term looks too small (slope +1.4) and debuts look about 2 points over-rated, both short of the bar. The close prices a QB change about 1.6 times as heavily as the model. A heavier QB weight would be its own version, if Jack wants it.
-- [ ] **MS-158 The timed price of a player:** MS-114's market price on the paid 2020–24 history, at a fixed line (ADR-157).
+- [x] **MS-158 The timed price of a player** (ADR-166, Amendment A): from the Sunday-evening open the line moves about 0.18–0.32 points per point of our value (claimed; MS-114 had 0.33). 71% of it comes before Friday's report, and the inactive list barely moves it.
 
 ## Phase 23 — The system factory (MS-108–112)
 
