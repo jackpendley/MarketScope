@@ -2832,8 +2832,15 @@ Reproduced against production with constant `SELECT`s, a query without parameter
 
 - **Where:** 2012–25 are pinned by sha256 in `apps/football/src/marketscope_football/pbp_pins.json`. The files are in the private bucket (`lake-snapshots/pbp/nflfastr-pre7/`), and a restore from the bucket round-trips and verifies.
 - **The guard:** `pbp.load_season` reads a pinned season only from a file with its exact hash. It never downloads or refreshes one, and stops with `PinnedSeasonError` otherwise.
-- **Commands:** `python -m marketscope_football.pbp verify|restore|upload`. `football-data.yml` verifies first; `pbp-check.yml` (manual) shows what the Actions cache holds. On 2026-12-22 it held exactly the pinned files.
-- **Not automatic:** restoring from the bucket inside Actions would need the storage key as a repo secret (Jack's approval). Without it, an eviction fails loudly and the restore is run by hand.
+- **Commands:** `python -m marketscope_football.pbp ensure|verify|restore|upload`. `football-data.yml` checks them first; `pbp-check.yml` (manual) shows what the Actions cache holds. On 2026-12-22 it held exactly the pinned files.
+- **Not automatic:** restoring from the bucket inside Actions would need the storage key as a repo secret (Jack's approval). Without it, an eviction fails loudly and the restore is run by hand. _Replaced by the amendment below._
+
+**Amendment (2026-12-27): the jobs restore the files themselves, from a public release.** Jack approved publishing them.
+
+- **Why not the key:** it's the Supabase project's secret key, far more access than 14 files need. And a restore "by hand" couldn't have worked, because files on a laptop can't be put into the Actions cache.
+- **What:** the 14 files and their checksums are attached to the GitHub release `pbp-nflfastr-pre7`. They hold only nflverse play-by-play columns, which CC BY 4.0 allows sharing with credit.
+- **How:** `pbp ensure` runs first in `football-data.yml`, `postgame.yml` and `kickoff.yml`. It downloads only missing files, and checks each against its pin before writing it. A file that is there but different still stops the run.
+- **Test:** `pbp-check.yml` (manual) throws the runner's copies away and restores all 14 from the release.
 
 **2026 is already on the new EPA.** The current season is re-downloaded every run.
 

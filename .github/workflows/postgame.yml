@@ -52,6 +52,9 @@ jobs:
             apps/football/.cache/ratings
           key: football-v3-${{ github.run_id }}
           restore-keys: football-v3-
+      - name: Pinned play-by-play (pre-nflfastR 7.0, ADR-122)
+        if: steps.due.outputs.key != ''
+        run: PYTHONPATH=src python -m marketscope_football.pbp ensure
       - name: Schedules and results
         if: steps.due.outputs.key != ''
         # Keyed by the release, not the day: the daily key would skip later windows' final scores.

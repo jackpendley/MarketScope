@@ -1,7 +1,8 @@
 name: Pinned play-by-play check
 
 # Do the play-by-play files in the Actions cache match the pinned pre-nflfastR 7.0 files (ADR-122)?
-# Read-only: restores the cache, verifies every pinned season's sha256, prints each file's hash.
+# Verifies every cached file's sha256, then throws the runner's copies away and restores them from the public
+# release, as a job would after losing the cache. The Actions cache itself isn't changed.
 
 on:
   workflow_dispatch:
@@ -36,3 +37,8 @@ jobs:
         run: sha256sum .cache/pbp/pbp_*.parquet || true
       - name: Verify the pins
         run: PYTHONPATH=src python -m marketscope_football.pbp verify
+      - name: Restore everything from the release
+        if: always()
+        run: |
+          rm -rf .cache/pbp
+          PYTHONPATH=src python -m marketscope_football.pbp ensure
