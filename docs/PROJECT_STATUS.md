@@ -54,6 +54,14 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 - **Next:** Jack adds the site to his Home Screen, tests it and lists fixes. Research and Signals are still very long on a phone (about 30,000 px); paging them would change desktop too, so it waits for his feedback.
 - **For other sessions:** merge `main` before your next change in `apps/web`. A new or changed table needs a phone pattern (`app/phone.css`; ADR-135 says which). `e2e/mobile.spec.ts` fails if a page doesn't fit.
 
+**Phase 24b: starting QBs, values relative to team, the timed price of a player (MS-156–158), done 2026-12-27.** ADR-164 to 166; ROADMAP Phase 24b.
+
+- **Free lineman data:** none charts every lineman. The 2026 Big Data Bowl tracks no blockers, the 2019 tracking was withdrawn, and SIS DataHub's free tier is view-only. Paid charting (PFF, SIS Pro) is Jack's decision.
+- **MS-156** (ADR-165): linemen's values are inflated by team-season (0.61 against 0.21 by chance), but part of that is real. A lineman's team share follows him to a new team, and removing it makes linemen track charted protection worse. **The site keeps MS-106.** DBs' shared value is the team's; a DB-only version can be registered if Jack wants it.
+- **MS-157** (ADR-164): no rule claims. The QB term looks too small (slope +1.4) and debuts about 2 points over-rated, both short of the bar. The close prices a QB change about 1.6 times as heavily as the model. A heavier-QB version would need its own registration.
+- **MS-158** (ADR-166, Amendment A): from the Sunday-evening open, the line moves about ¼ point per point of our value (claimed). 71% of that comes before Friday's report, and the inactive list barely moves it.
+- **Still due:** gate 2 for v3 and v1.2 after week 18 (12 and 14 forward games on 2026-12-27); rebuild the frozen player-value files once nflverse publishes 2026 lineups; MS-077 after the Super Bowl.
+
 **Phase 24: linemen, blockers and absences (MS-113, MS-114, ratings-v4), done 2026-12-22.** ADR-129 to 132; plan in `docs/PLAYER_VALUE.md` §8 and ROADMAP. No migration was needed.
 
 - **Big Data Bowl data** (ADR-129, amended): Kaggle withdrew the 2024 and 2025 editions, so MS-113 uses the 2023 edition (2021 PFF charting) and the 2027 edition (NGS charting of the 2023–25 rookies).
