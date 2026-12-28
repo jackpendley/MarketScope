@@ -581,7 +581,7 @@ He chose to use the Big Data Bowl's charted data in the model (ADR-129).
 Jack (2026-12-27): look for free lineman data; make sure team performance isn't inflating linemen's values; run the timed version of MS-114; check that starting QBs are valued properly in matchups (Will Howard's first start, four interceptions).
 
 - **Free lineman data, checked:** no free source charts every lineman. The 2026 Big Data Bowl tracks only passers, receivers and coverage players. The 2019 tracking was withdrawn. SIS DataHub's free tier is view-only. Paid charting (PFF or SIS) is Jack's decision.
-- [ ] **MS-156 Values relative to team:** exploratory `research_only/ol_team_check.py`. Linemen's values are 0.61 explained by team-season against 0.21 by chance, from on-field team features in the box-score prior. DBs and LBs show the same. Pre-register and test the fix.
+- [x] **MS-156 Values relative to team** (ADR-165): the site keeps MS-106. Removing the team share helped movers, but linemen then tracked charted protection worse, because part of a good line's shared value is good blockers. DBs' shared part is the team's: a DB-only version can be pre-registered if Jack wants it.
 - [x] **MS-157 Starting QBs** (ADR-164): no rule claims. The QB term looks too small (slope +1.4) and debuts look about 2 points over-rated, both short of the bar. The close prices a QB change about 1.6 times as heavily as the model. A heavier QB weight would be its own version, if Jack wants it.
 - [ ] **MS-158 The timed price of a player:** MS-114's market price on the paid 2020–24 history, at a fixed line (ADR-157).
 
