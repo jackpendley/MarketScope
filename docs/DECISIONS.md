@@ -3735,3 +3735,38 @@ MS-157 was pre-registered in `ratings/design_ms157.py` (c1fee67) before any quan
 - **No change to any version.** The rules didn't claim. A version that only copied the market's scale would also break rule 7: the shown rating uses no market inputs.
 - **A heavier QB weight can be pre-registered as its own version if Jack wants it** (gate 1 against the shown version, then 40 forward games). The evidence for it is directional, not decisive: Q1's slope, plus the close agreeing.
 - **The matchup view already shows the QB term** in points. Its "in this estimate" label stays accurate.
+
+## ADR-165 — Values relative to the team: linemen's shared value is partly real, DBs' isn't; the site keeps MS-106 (MS-156) (2026-12-27)
+
+**Context.** Jack (2026-12-27) wanted to be sure team performance isn't inflating individual linemen. An exploratory check (`research_only/ol_team_check.py`) found:
+
+- **Team-season explains far more of the spread than chance.** Linemen 0.61 against 0.21, DBs 0.62 against 0.20, LBs 0.62 against 0.36, DLs 0.53 against 0.36.
+- **The cause for linemen** is on-field team measures in the box-score prior.
+
+MS-156 was pre-registered in `ratings/design_ms156.py` (14ac50b) before any MS-156 quantity was computed. The fix, F, removes each team-season's shared component: an empirical-Bayes share of the team mean, beyond what chance gives. It applies to OL, DL, LB and DB values and shows that component as the team's unit value.
+
+- **Report:** `apps/football/reports/ms156-team-relative.md`, from the code it names.
+
+**Results.**
+
+- **U1 passes.** Movers' year-to-year is +0.234 with F against +0.160 (570 pairs).
+- **U2 fails.** Linemen against charted pass protection give a Spearman of +0.174 with F against +0.239 (293 lineman-seasons).
+- **U3 passes, and over-corrects.** Linemen go to 0.10 against 0.23 by chance, DBs to 0.06 against 0.20.
+- **T1, does the shared part travel?** For movers, next season's value at the new team on their own part and on their old team's part:
+
+  | Group | Own part | Old team's part        |
+  | ----- | -------- | ---------------------- |
+  | OL    | +0.24    | +0.22 (+0.04 to +0.38) |
+  | LB    | +0.17    | +0.27 (+0.05 to +0.46) |
+  | DB    | +0.19    | +0.02 (−0.16 to +0.22) |
+  | DL    | +0.13    | +0.06                  |
+
+  So a lineman's team-shared value partly follows him to a new team: good lines are partly good blockers. A DB's doesn't.
+
+- **Reported:** the All-Pro + Pro Bowl panel 0.815 against 0.814. With F, OL falls (0.752 to 0.718), and DB, DL and LB rise. Derek Stingley Jr. goes from 2nd to 18th among DBs and Sauce Gardner from 108th to 28th.
+
+**Decision.**
+
+- **The site keeps MS-106.** U2 fails, and the rule switches all four groups or none.
+- **Linemen's values are inflated by their team, but not purely.** Removing the shared part also removes real skill (T1, U2). The site's caveat stays: linemen are the least well measured.
+- **Defensive backs** look like a case where the shared part is the team's. A DB-only version would be a new pre-registration, fixed now that this result is known, if Jack wants it. These groups can't be chosen after the fact under this one.
