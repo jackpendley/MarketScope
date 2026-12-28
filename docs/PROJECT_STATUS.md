@@ -1,6 +1,6 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-27, after limit orders, coaches' words and recent shortfall were tested (MS-151 to 154). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-164; 113–119 are free; ADR-104 was never used)._
+_Rewrite this file at the end of every session. Last updated: 2026-12-27, after two public first-touchdown bettors were compared (MS-159). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-167; 113–119 are free; ADR-104 was never used)._
 
 ## Sessions and ownership (2026-12-21)
 
@@ -16,7 +16,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 ## Current milestone
 
-**Phase 26: player-prop price gaps to a yes or no (MS-126–133, ADR-139), started 2026-12-22.** Worktree `MarketScope-ev`; next free: MS-159, ADR-165, Addendum BG.
+**Phase 26: player-prop price gaps to a yes or no (MS-126–133, ADR-139), started 2026-12-22.** Worktree `MarketScope-ev`; next free: MS-160, ADR-168, Addendum BH.
 
 - **Lead:** prop prices 2% better than Pinnacle's, on Jack's five books: +4.0% (+1.8 to +6.2) on 2023–24, exploratory. The final test is MS-132, on sealed 2025 and 2026.
 - **Paid data:** cap 7.0M credits in total; `lake.theoddsapi plan` lists what isn't bought yet. Credits reset 2027-01-01 (check the balance first). **Cancel before 2027-01-22.**
@@ -29,6 +29,8 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 - **Coaches' words** (MS-152, ADR-160): GDELT's open archive, 2023–24. Only 197 player-weeks say anything about a role; playing time is inconclusive and prices show nothing to use. No regular pull.
 - **Rain unders for passing and rushing wait for the sealed seasons** (MS-153, ADR-161): `run_rain_unders --final` once, after the final test.
 - **Recent shortfall against the spread is closed** (MS-154, ADR-162): nothing in 26 seasons.
+- **First touchdowns at +1000 or shorter get their own sealed test** (MS-159, ADR-167): rehearsed at +35.0% on 452 bets, a flattering figure. `run_short_firsts --final` once, after the rain unders.
+- **A team's first touchdown has a fair price** (MS-159): `team_first --hours 24 --cap 48`, then `--seen` for each price Jack reads in an app. No feed sells that market. It has no saved prices yet.
 - **The boost finder is done** (ADR-142): `/portfolio/bonuses` values an offer hedged and not hedged.
 - **First touchdowns are a new lead** (MS-134, ADR-143): +8.9% at the last look, +18.0% (−1.0 to +36.8) in profit, 2023–24. The rule is frozen in `touchdown_rule.json`. 2+ touchdowns are dropped.
 - **Review of 2026-12-23:** findings and order of work are in ROADMAP Phase 26 (MS-135–140). MS-135 is done: Addendum AR and `run_final_test` replace the old design (ADR-144).

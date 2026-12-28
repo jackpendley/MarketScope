@@ -3855,3 +3855,26 @@ MS-156 was pre-registered in `ratings/design_ms156.py` (14ac50b) before any MS-1
 MS-114's C5a, that the close prices absences fully on our scale, points to the second. So does MS-157's finding that the market prices QB changes more heavily than the model. Either way this is a description, not a betting rule: the timing is known, but the close already holds the news.
 
 **Decision.** No change to any model or value.
+
+## ADR-167 — Two public first-touchdown bettors compared: short prices get one sealed test, and a team's first touchdown gets a fair price (MS-159) (2026-12-27)
+
+**Context.** Jack asked for a second public account to be studied like the first (ADR-153), the two compared, and anything useful taken from both. Its public sheet holds 2,073 bets since 2021. Two dated copies from this season show nothing removed or changed since.
+
+**Findings** (exploratory; 2025 and 2026 used only posted prices and public results)
+
+- **The second account's profit comes from two places.** Its first-touchdown bets made about 336 units in 2021–22 and lost about 142 since, 121 of them in 2026.
+- **All of its 2026 profit comes from another market:** the first touchdown of the player's own team. 40 such bets, 7 wins, +146 units, 66 of them from one bet. The rest of the season is about −105. The lists were posted the day before, and all seven wins match the play-by-play.
+- **By our own estimate, about half of those team bets were priced better than fair.** Those 20 won 6 times where 1.4 was expected; the 16 at or below fair won none. That is encouraging, and far too few to prove anything.
+- **Prices on 2023–24, against Pinnacle's last look:** −1.6% (−4.0 to +0.9) for the second account, −7.2% for the first. Simply taking the best price on every player costs about 15%. The second account shops well, but not above fair.
+- **Neither account's choice of player adds to Pinnacle's price.** Where they agreed (28 bets), 4 won against 2.7 expected.
+- **What they share:** short prices and running backs did best for both. On all players, only prices of +1000 or shorter came near break-even (−0.3% to −1.7%); longer than +2500 lost 46%.
+
+**Decision.**
+
+- **BG-1:** AR-2's bets at +1000 or shorter get one test on the sealed seasons, after the final test (`run_short_firsts --final`). The final test doesn't change. The rehearsal made +35.0% (+8.4 to +63.0) on 452 bets, which flatters the rule: its cutoff was chosen on those seasons, among about 60 looks.
+- **BG-2:** the chance of scoring a team's first touchdown, from Pinnacle's anytime price, total and spread, is usable: 1.00 touchdowns for each expected (0.97 to 1.03) on 8,936 players. It is frozen in `team_first_rule.json`.
+- **BG-3:** no feed sells prices for that market, so `team_first` prints fair prices (3 credits a game) and keeps the ones Jack reads in an app. They are read after the Super Bowl.
+
+**Limits.** The formula was checked on opened seasons only. It is right on average, not for a given player: a longshot's chance can easily be off by a third. Addendum BG says longer prices made about +9%; the final test's own code gives +3.9%.
+
+**Alternatives.** Copying either account: refused, their picks add nothing to the price. Changing AR-2 to short prices only: refused, because it was fixed before this look.
