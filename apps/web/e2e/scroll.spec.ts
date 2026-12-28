@@ -34,6 +34,29 @@ test("ratings: sorting, the conference filter and the season", async ({ page }) 
   await expect(conference).toHaveValue("");
 });
 
+test("a sort doesn't scroll along with a row that moves", async ({ page }) => {
+  await page.goto("/ratings");
+  const rows = page.getByRole("table").locator("tbody tr");
+  for (const [column, param] of [
+    ["AdjPace", "adjPace"],
+    ["AdjEM", null],
+  ] as const) {
+    // From partway down the rows, where Chrome would hold on to the row at the top of the window.
+    await rows.nth(4).evaluate((el) => el.scrollIntoView({ block: "start" }));
+    const before = await page.evaluate(() => window.scrollY);
+    const order = await rows.allInnerTexts();
+    // The header is out of sight, so not a Playwright click, which would scroll to it.
+    await page
+      .getByRole("columnheader", { name: column, exact: true })
+      .getByRole("link")
+      .evaluate((a: HTMLAnchorElement) => a.click());
+    await expect(page).toHaveURL(param ? new RegExp(`sort=${param}`) : /^(?!.*sort=)/);
+    await expect.poll(() => rows.allInnerTexts()).not.toEqual(order);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  }
+});
+
 test("odds: the filters, the book presets and Reset, which clears unsent changes", async ({
   page,
 }) => {

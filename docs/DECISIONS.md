@@ -3691,6 +3691,7 @@ It was last in its branch, so no other test's level changes.
 - **`FilterForm`** (`components/filter-form.tsx`) replaces `<form method="get">`. It asks for the same address through the router and dims while it waits. Without JavaScript it's still a GET form.
 - **`SaveForm`** (`components/save-form.tsx`) shows the server's answer beside the button. Actions return a result and call `revalidatePath` instead of redirecting.
 - **Next page** in the systems list goes to the top of the list, not of the page.
+- **Table rows are never scroll anchors** (`overflow-anchor: none` on `tbody`). Chrome holds on to the row at the top of the window, so after a sort it scrolled the page to that row's new rank. The first version (#244) missed this; it was found on the live site.
 
 **Trade-off.** A form no longer resets itself by reloading. Each field needs a `key` with its current value, or it won't follow the back button or a Reset link. `e2e/scroll.spec.ts` checks both, along with the control's place on the screen.
 
