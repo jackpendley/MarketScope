@@ -47,6 +47,17 @@ test.describe("player value", () => {
     await expect(section).toContainText("Synthetic KC QB 1");
   });
 
+  test("a player's season stats show the average, his rank and the season before", async ({
+    page,
+  }) => {
+    await page.goto("/players/SYN-BUF-RB-1");
+    const section = page.getByRole("region", { name: `Next Gen Stats, ${SYNTHETIC_SEASON}` });
+    await expect(section).toContainText("Context, not a forecast");
+    const table = section.getByRole("table", { name: `Rushing stats, ${SYNTHETIC_SEASON}` });
+    await expect(table.getByRole("row")).toHaveCount(6); // header + five stats
+    await expect(table.getByRole("row").nth(1)).toContainText("1st of");
+  });
+
   test("an unknown player is a 404", async ({ page }) => {
     const res = await page.goto("/players/00-0000000");
     expect(res?.status()).toBe(404);

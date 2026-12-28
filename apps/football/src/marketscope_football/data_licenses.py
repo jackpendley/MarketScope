@@ -56,6 +56,14 @@ LOADERS = {
     "bdb_2027_cohort": NONCOMMERCIAL,
 }
 
+# advanced_stats.py (MS-160): nflreadpy calls whose derived season values are shown on the site.
+SITE_DISPLAY = {
+    "load_nextgen_stats": MODEL_INPUT,
+    "load_pfr_advstats": MODEL_INPUT,
+    "load_player_stats": CC_BY,
+    "load_players": CC_BY,
+}
+
 # Features and values derived from NONCOMMERCIAL loaders (MS-113, ratings/ms113.py). Anything computed from one of
 # these carries the class: every MS-113 player value (via the charted prior and the PR:off:OL penalty) and the line
 # units' protection share. MS-106 values (the site's) use none of them.

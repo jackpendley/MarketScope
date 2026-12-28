@@ -3,7 +3,7 @@
 // season-to-date value for the synthetic season, and season values for the two seasons before. Not real players
 // and not real values.
 
-import { nflGames, nflPlayerValues, type Database } from "@marketscope/db";
+import { nflAdvancedStats, nflGames, nflPlayerValues, type Database } from "@marketscope/db";
 import { sql } from "drizzle-orm";
 
 const GROUPS = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB"] as const;
@@ -70,5 +70,74 @@ export async function seedSyntheticPlayerValues(db: Database, now: Date): Promis
       });
   await db.delete(nflPlayerValues);
   if (rows.length) await db.insert(nflPlayerValues).values(rows);
+  return rows.length;
+}
+
+/** SYNTHETIC season stats for the same made-up players (MS-160): QB passing, RB rushing, WR and TE receiving. */
+export async function seedSyntheticAdvancedStats(db: Database, now: Date): Promise<number> {
+  const [{ season } = { season: now.getUTCFullYear() }] = await db
+    .select({ season: sql<number>`max(${nflGames.season})` })
+    .from(nflGames);
+  const teams = (await db.selectDistinct({ team: nflGames.homeTeam }).from(nflGames))
+    .map((r) => r.team)
+    .sort();
+  const roles = {
+    QB: { role: "passing", keys: ["timeToThrow", "airYards", "tightWindow", "cpoe"] },
+    RB: {
+      role: "rushing",
+      keys: ["ryoe", "afterContact", "yardsPerTouch", "stackedBox", "timeToLine"],
+    },
+    WR: {
+      role: "receiving",
+      keys: ["separation", "cushion", "airYards", "airShare", "yacOverExpected"],
+    },
+    TE: {
+      role: "receiving",
+      keys: ["separation", "cushion", "airYards", "airShare", "yacOverExpected"],
+    },
+  } as const;
+  const ranked = new Set([
+    "cpoe",
+    "ryoe",
+    "afterContact",
+    "yardsPerTouch",
+    "separation",
+    "airShare",
+    "yacOverExpected",
+  ]);
+  const of = teams.length * 2;
+  const rows: (typeof nflAdvancedStats.$inferInsert)[] = teams.flatMap((team, t) =>
+    Object.entries(roles).flatMap(([position, { role, keys }]) =>
+      [1, 2].flatMap((n) =>
+        [0, 1].map((back) => ({
+          gsisId: `SYN-${team}-${position}-${n}`,
+          season: season - back,
+          role,
+          playerName: `Synthetic ${team} ${position} ${n}`,
+          position,
+          team,
+          games: back === 0 ? 12 : 17,
+          volume: n === 1 ? 180 : 60,
+          metrics: Object.fromEntries(
+            keys.map((k, i) => {
+              const rank = 2 * t + n;
+              return [
+                k,
+                {
+                  v: 3 + i - 0.1 * rank - 0.2 * back,
+                  avg: 3 + i - 0.05 * (of + 1),
+                  of,
+                  ...(ranked.has(k) && { rank }),
+                },
+              ];
+            }),
+          ),
+          asOf: now.toISOString(),
+        })),
+      ),
+    ),
+  );
+  await db.delete(nflAdvancedStats);
+  if (rows.length) await db.insert(nflAdvancedStats).values(rows);
   return rows.length;
 }

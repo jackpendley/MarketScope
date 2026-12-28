@@ -1563,3 +1563,33 @@ export const nflPlayerValues = pgTable(
     ),
   ],
 ).enableRLS();
+
+/** One season stat: the value, the average of the listed players at his position, and (where more is better)
+ *  his rank among them. */
+export type AdvancedStat = { v: number; avg?: number; rank?: number; of?: number };
+
+/** Season stats from Next Gen Stats and Pro Football Reference via nflverse (MS-160, ADR-168): what happened, shown
+ *  as context; no model reads this table. One row per player, season and role; only players with enough plays to be listed.
+ *  Replaced season by season by apps/football (`ingest advanced-stats`). */
+export const nflAdvancedStats = pgTable(
+  "nfl_advanced_stats",
+  {
+    gsisId: text().notNull(),
+    season: integer().notNull(),
+    role: text().notNull(),
+    playerName: text().notNull(),
+    /** nflverse position (QB, RB, WR, TE, ...): the group his average and rank are taken in. */
+    position: text().notNull(),
+    team: text(),
+    games: integer().notNull(),
+    /** Pass attempts, carries or targets. */
+    volume: integer().notNull(),
+    metrics: jsonb().$type<Record<string, AdvancedStat>>().notNull(),
+    asOf: tstz().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.gsisId, t.season, t.role] }),
+    index("nfl_advanced_stats_team_idx").on(t.team, t.season),
+    check("nfl_advanced_stats_role", sql`${t.role} IN ('passing', 'rushing', 'receiving')`),
+  ],
+).enableRLS();

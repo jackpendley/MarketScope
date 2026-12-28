@@ -112,6 +112,21 @@ test.describe("matchups and model scorecard", () => {
     await expect(page.getByRole("link", { name: /Week 4 matchups/ })).toBeVisible();
   });
 
+  test("the game page lists both teams' key players, the away team first", async ({ page }) => {
+    await page.goto("/matchups");
+    await page
+      .getByRole("article", { name: "MIA at BUF" })
+      .getByRole("link", { name: /Odds and line history/ })
+      .click();
+    const rushing = page.getByRole("table", { name: "Rushing stats by player" });
+    await expect(rushing.getByRole("row")).toHaveCount(5); // header + two rushers a team
+    await expect(rushing.getByRole("row").nth(1)).toContainText("Synthetic MIA RB 1");
+    await expect(rushing.getByRole("row").nth(3)).toContainText("Synthetic BUF RB 1");
+    await expect(page.getByText(/a listed player may not play/)).toBeVisible();
+    await rushing.getByRole("link", { name: "Synthetic BUF RB 1" }).click();
+    await expect(page.getByRole("heading", { name: "Synthetic BUF RB 1", level: 1 })).toBeVisible();
+  });
+
   test("the scorecard shows the forward test and the one-time test record", async ({ page }) => {
     await page.goto("/model");
     await expect(page.getByRole("heading", { name: "Model scorecard" })).toBeVisible();

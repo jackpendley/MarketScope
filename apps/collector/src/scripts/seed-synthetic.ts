@@ -18,7 +18,7 @@ import { seedSyntheticFactory } from "../synthetic-factory";
 import { seedSyntheticLivePrices } from "../synthetic-live-prices";
 import { seedSyntheticLineMoves } from "../synthetic-line-moves";
 import { seedSyntheticPaper } from "../synthetic-paper";
-import { seedSyntheticPlayerValues } from "../synthetic-players";
+import { seedSyntheticAdvancedStats, seedSyntheticPlayerValues } from "../synthetic-players";
 import { seedSyntheticRatings } from "../synthetic-ratings";
 
 const { values } = parseArgs({
@@ -80,6 +80,9 @@ try {
   jsonLogger.info("seed.ratings", { snapshots: ratings });
   jsonLogger.info("seed.paper", { positions: await seedSyntheticPaper(db) });
   jsonLogger.info("seed.player_values", { rows: await seedSyntheticPlayerValues(db, new Date()) });
+  jsonLogger.info("seed.advanced_stats", {
+    rows: await seedSyntheticAdvancedStats(db, new Date()),
+  });
   jsonLogger.info("seed.factory", { systems: await seedSyntheticFactory(db) });
   jsonLogger.info("seed.live_prices", { prices: await seedSyntheticLivePrices(db, new Date()) });
 } finally {

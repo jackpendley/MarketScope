@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { MARKET_LABELS } from "@marketscope/shared";
 import { DataUnavailable, Notice, SnapshotMeta } from "@/components/data-states";
+import { GameAdvancedStats } from "@/components/advanced-stats";
 import { EventOddsTable } from "@/components/event-odds-table";
 import { GameBrief } from "@/components/game-brief";
 import { feedCoverage } from "@/lib/game-data";
@@ -14,9 +15,11 @@ import { DatabaseNotConfiguredError, getDb, quoteFreshnessMinutes } from "@/lib/
 import { hasSyntheticData, loadGameDetail, type GameDetail } from "@/lib/server/games";
 import { describeSignal, signalTitle } from "@/lib/signal-format";
 import {
+  gameAdvancedStats,
   listSignals,
   matchupForEvent,
   ratingVersion,
+  type AdvancedStatsRow,
   type Matchup,
   type SignalRow,
 } from "@marketscope/db";
@@ -34,6 +37,7 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
   let signals: SignalRow[] = [];
   let matchup: Matchup | null = null;
   let modelVersion: string | null = null;
+  let advanced: AdvancedStatsRow[] = [];
   try {
     const db = getDb();
     detail = await loadGameDetail(db, id);
@@ -43,6 +47,12 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
         ratingVersion(db),
       ]);
       if (modelVersion) matchup = await matchupForEvent(db, { version: modelVersion, eventId: id });
+      // Season stats include every game since, so a finished game doesn't show them.
+      if (matchup && matchup.homeFinal === null)
+        advanced = await gameAdvancedStats(db, {
+          season: matchup.season,
+          teams: [matchup.awayTeam, matchup.homeTeam],
+        });
     }
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
@@ -103,6 +113,9 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
 
       {matchup && modelVersion && (
         <ModelPanel matchup={matchup} consensus={board.consensus} version={modelVersion} />
+      )}
+      {matchup && advanced.length > 0 && (
+        <GameAdvancedStats rows={advanced} teams={[matchup.awayTeam, matchup.homeTeam]} />
       )}
 
       <section className="space-y-2">

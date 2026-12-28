@@ -2,7 +2,13 @@ import type { Metadata } from "next";
 import { AppLink as Link } from "@/components/app-link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { playerValueHistory, type PlayerValueRow } from "@marketscope/db";
+import {
+  playerAdvancedStats,
+  playerValueHistory,
+  type AdvancedStatsRow,
+  type PlayerValueRow,
+} from "@marketscope/db";
+import { PlayerAdvancedStats } from "@/components/advanced-stats";
 import { DataUnavailable } from "@/components/data-states";
 import {
   ATTRIBUTION,
@@ -24,15 +30,23 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
   await connection();
   const { id } = await props.params;
   let rows: PlayerValueRow[];
+  let advanced: AdvancedStatsRow[];
   try {
-    rows = await playerValueHistory(getDb(), decodeURIComponent(id));
+    const playerId = decodeURIComponent(id);
+    [rows, advanced] = await Promise.all([
+      playerValueHistory(getDb(), playerId),
+      playerAdvancedStats(getDb(), playerId),
+    ]);
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
       return <DataUnavailable />;
     throw err;
   }
-  if (rows.length === 0) notFound();
-  const latest = rows[0]!;
+  // A player can have season stats before he has a value (a rookie's first games).
+  const name = rows[0]?.playerName ?? advanced[0]?.playerName;
+  if (name === undefined) notFound();
+  const group = rows[0]?.positionGroup ?? advanced[0]!.position;
+  const team = rows[0] ? rows[0].team : advanced[0]!.team;
   const current = rows.find((r) => r.kind === "current");
   const seasons = rows.filter((r) => r.kind === "season");
 
@@ -40,22 +54,19 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
     <div className="space-y-5">
       <header className="space-y-1">
         <p className="text-sm text-muted">
-          <Link
-            href={`/players?group=${latest.positionGroup}`}
-            className="hover:text-accent max-sm:py-3.5"
-          >
-            {groupLabel(latest.positionGroup)}
+          <Link href={`/players?group=${group}`} className="hover:text-accent max-sm:py-3.5">
+            {groupLabel(group)}
           </Link>
-          {latest.team && (
+          {team && (
             <>
               {" · "}
-              <Link href={`/teams/${latest.team}`} className="hover:text-accent max-sm:py-3.5">
-                {latest.team}
+              <Link href={`/teams/${team}`} className="hover:text-accent max-sm:py-3.5">
+                {team}
               </Link>
             </>
           )}
         </p>
-        <h1 className="text-2xl font-semibold tracking-tight">{latest.playerName}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{name}</h1>
       </header>
 
       <section aria-labelledby="current" className="space-y-2">
@@ -162,6 +173,7 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
         )}
         <p className="max-w-3xl text-sm text-muted">{KINDS[0]!.description}</p>
       </section>
+      <PlayerAdvancedStats rows={advanced} />
       <p className="max-w-3xl text-xs text-subtle">{ATTRIBUTION}</p>
     </div>
   );

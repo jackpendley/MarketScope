@@ -574,12 +574,41 @@ def ingest_player_values(dry_run: bool, job_key: str | None) -> None:
     run_job(job_key or f"player-values:{now:%Y-%m-%d}:ms106", "player-values", f"files sha:{digest}", write)
 
 
+def ingest_advanced_stats(seasons: list[int], dry_run: bool, job_key: str | None) -> None:
+    """nfl_advanced_stats (MS-160, ADR-168): the asked seasons, plus any season since 2016 the table doesn't hold
+    yet, so the first run fills the past by itself. A season nflverse hasn't published leaves its rows alone."""
+    from psycopg.types.json import Jsonb
+
+    from .advanced_stats import FIRST_SEASON, build
+
+    if not dry_run:
+        with connect() as conn:
+            held = {r[0] for r in conn.execute("SELECT DISTINCT season FROM nfl_advanced_stats").fetchall()}
+        seasons = sorted(set(seasons) | (set(range(FIRST_SEASON, max(seasons) + 1)) - held))
+    rows = build(seasons)
+    built = sorted({r["season"] for r in rows})
+    print(f"advanced stats: {len(rows)} rows, seasons {built}")
+    if dry_run:
+        return
+    now = datetime.now(timezone.utc)
+    cols = ["gsis_id", "season", "role", "player_name", "position", "team", "games", "volume", "metrics", "as_of"]
+
+    def write(conn):
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM nfl_advanced_stats WHERE season = ANY(%s)", (built,))
+            cur.executemany(f"INSERT INTO nfl_advanced_stats ({', '.join(cols)}) VALUES ({', '.join(['%s'] * len(cols))})",
+                            [tuple(r[c] for c in cols[:8]) + (Jsonb(r["metrics"]), now) for r in rows])
+        return len(rows), f"wrote {len(rows)} rows, seasons {built}"
+
+    run_job(job_key or f"advanced-stats:{now:%Y-%m-%d}", "advanced-stats", f"nflreadpy {nfl.__version__}", write)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="dataset", required=True)
     for name in ("schedules", "team-stats", "snaps", "injuries", "coaching", "context", "weather", "ratings",
                  "ratings-archive", "predictions", "model-runs", "projections", "projections-archive", "news",
-                 "player-values"):
+                 "player-values", "advanced-stats"):
         p = sub.add_parser(name)
         p.add_argument("--seasons", default="current")
         p.add_argument("--dry-run", action="store_true")
@@ -620,6 +649,8 @@ def main() -> None:
         ingest_news(args.sources.split(","), args.dry_run, args.job_key)
     elif args.dataset == "player-values":
         ingest_player_values(args.dry_run, args.job_key)
+    elif args.dataset == "advanced-stats":
+        ingest_advanced_stats(seasons, args.dry_run, args.job_key)
     elif args.dataset == "weather":
         ingest_weather(seasons, args.recent, args.dry_run, args.job_key)
     else:
