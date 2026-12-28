@@ -30,7 +30,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 - **Rain unders for passing and rushing wait for the sealed seasons** (MS-153, ADR-161): `run_rain_unders --final` once, after the final test.
 - **Recent shortfall against the spread is closed** (MS-154, ADR-162): nothing in 26 seasons.
 - **First touchdowns at +1000 or shorter get their own sealed test** (MS-159, ADR-167): rehearsed at +35.0% on 452 bets, a flattering figure. `run_short_firsts --final` once, after the rain unders.
-- **A team's first touchdown has a fair price** (MS-159): `team_first --hours 24 --cap 48`, then `--seen` for each price Jack reads in an app. No feed sells that market. It has no saved prices yet.
+- **A team's first touchdown has a fair price** (MS-159): `team_first --hours 24 --cap 48`, then `--seen` for each price Jack reads in an app. Our feeds don't carry that market; The Rundown does (ADR-167), and nothing is bought. It has no saved prices yet.
 - **The boost finder is done** (ADR-142): `/portfolio/bonuses` values an offer hedged and not hedged.
 - **First touchdowns are a new lead** (MS-134, ADR-143): +8.9% at the last look, +18.0% (−1.0 to +36.8) in profit, 2023–24. The rule is frozen in `touchdown_rule.json`. 2+ touchdowns are dropped.
 - **Review of 2026-12-23:** findings and order of work are in ROADMAP Phase 26 (MS-135–140). MS-135 is done: Addendum AR and `run_final_test` replace the old design (ADR-144).

@@ -4,8 +4,8 @@
     ODDS_API_KEY=... python -m marketscope_research.team_first --hours 24 --cap 30                           # fair prices now, 3 credits a game
     python -m marketscope_research.team_first --seen "Player Name" +6600 BetMGM [MOST]                      # keep a price from an app, free
 
-"First team touchdown" pays when the player scores his own team's first touchdown, whatever the other team did before. The odds feed doesn't sell it for the NFL, so a
-book's price can only be read in its app. Saved prices go to <ODDS_HISTORY_DIR>/live (gitignored). Fair prices are model estimates for the owner's screen, not advice.
+"First team touchdown" pays when the player scores his own team's first touchdown, whatever the other team did before. Our odds feeds don't carry it for the NFL, so a
+book's price is read in its app. Saved prices go to <ODDS_HISTORY_DIR>/live (gitignored). Fair prices are model estimates for the owner's screen, not advice.
 """
 
 from __future__ import annotations

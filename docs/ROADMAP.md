@@ -662,7 +662,7 @@ Approved by Jack 2026-12-22. Worktree `MarketScope-ev`. Compare prices first and
 - [x] **MS-152 Coaches' words about a player's role** (Addendum BD, ADR-160): GDELT's open archive, 2023–24. Only 197 player-weeks say anything about a role; playing time is inconclusive and prices show nothing to use. No regular pull.
 - [ ] **MS-153 Passing and rushing unders in rain** (Addendum BE, ADR-161): coded and rehearsed. `run_rain_unders --final` runs once, after the final test.
 - [x] **MS-154 Teams that recently fell short of expectations** (Addendum BF, ADR-162): `run_shortfall`, −0.3% (−4.4 to +4.1) on 2,522 bets, 1999–2024. Closed.
-- [ ] **MS-159 Two public first-touchdown bettors compared** (Addendum BG, ADR-167): neither one's picks add to Pinnacle's price. `run_short_firsts --final` runs once, last of the sealed tests. `team_first` gives fair prices for a team's first touchdown; Jack compares them with an app, and the saved prices are read after the Super Bowl.
+- [ ] **MS-159 Two public first-touchdown bettors compared** (Addendum BG, ADR-167): neither one's advantage since 2023 is proven, though the second's 2021–22 record probably wasn't luck. `run_short_firsts --final` runs once, last of the sealed tests. `team_first` gives fair prices for a team's first touchdown; Jack compares them with an app, and the saved prices are read after the Super Bowl. The Rundown sells this market's history; buying it is Jack's decision.
 
 ### Dated work, January and February 2027
 
