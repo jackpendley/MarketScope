@@ -7,7 +7,9 @@ Pinned seasons (ADR-122): nflfastR 7.0.0 (2026-12-13) rebuilt expected points an
 republished past seasons. ratings-v1, v1.1 and v1.2 were fitted on the pre-7.0 files, so 2012-25 are pinned by sha256
 in pbp_pins.json: a pinned season is read only from a cached file with that exact hash and is never downloaded or
 refreshed. A missing or different file stops the run (PinnedSeasonError) instead of silently mixing EPA models.
+The scheduled jobs run `ensure` first, which downloads any missing file from the repo's public release.
 
+    PYTHONPATH=src .venv/bin/python -m marketscope_football.pbp ensure                    # missing files only; no key
     PYTHONPATH=src .venv/bin/python -m marketscope_football.pbp restore [--from-dir DIR]  # bucket, or a local copy
     SUPABASE_URL=... SUPABASE_STORAGE_KEY=... python -m marketscope_football.pbp upload   # once, from the cache
 """
@@ -19,6 +21,7 @@ import hashlib
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -172,12 +175,44 @@ def restore(from_dir: Path | None = None) -> None:
         print(f"restored {name}")
 
 
+def _download(url: str, tries: int = 3) -> bytes:
+    for attempt in range(1, tries + 1):
+        try:
+            return urllib.request.urlopen(url, timeout=60).read()
+        except OSError as e:  # URLError and timeouts included
+            if attempt == tries:
+                raise PinnedSeasonError(f"{url} couldn't be downloaded: {e}") from e
+            time.sleep(2 * attempt)
+    raise AssertionError("unreachable")
+
+
+def ensure() -> list[str]:
+    """Download the pinned files the cache is missing from the public release (no key needed), each checked against
+    its pin before it is written. A file that is there but different still stops the run: that needs a person."""
+    release = json.loads(PINS_PATH.read_text())["release"]
+    restored = []
+    for season, pin in pins().items():
+        path = CACHE_DIR / f"pbp_{season}.parquet"
+        if not path.exists():
+            data = _download(release + path.name)
+            if hashlib.sha256(data).hexdigest() != pin:
+                raise PinnedSeasonError(f"{path.name} from the release doesn't match its pin")
+            CACHE_DIR.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+            restored.append(path.name)
+        _check_pinned(int(season), path, pin)
+    return restored
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["upload", "restore", "verify", "refresh-current"])
+    ap.add_argument("command", choices=["ensure", "upload", "restore", "verify", "refresh-current"])
     ap.add_argument("--from-dir", type=Path)
     a = ap.parse_args()
-    if a.command == "upload":
+    if a.command == "ensure":
+        got = ensure()
+        print(f"{len(pins())} pinned seasons verified; {len(got)} restored from the release" + "".join(f"\n  {n}" for n in got))
+    elif a.command == "upload":
         upload()
     elif a.command == "restore":
         restore(a.from_dir)

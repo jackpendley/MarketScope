@@ -476,7 +476,6 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 ## Waiting on Jack (parked until he decides)
 
-- **Bucket key as a repo secret** (ADR-122): lets CI restore the pinned play-by-play from the private bucket if the Actions cache is lost.
 - **Odds API key as a Vercel secret** for the manual refresh button. Without it most value-finder visits show leads but no stakes. The credit cap stays at 400 until then (475 is approved).
 - **Paid opener history** (ADR-089, ADR-095): The Odds API, $59–119 for one month, only for Pinnacle openers at a fixed lead time; MS-068 is already confirmed on free 2022–24 openers.
 - **External scheduler** for hourly news and odds runs that GitHub drops (needs a token secret).
@@ -486,7 +485,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 ## Known issues / open decisions
 
-- **nflverse's 7.0 play-by-play (ADR-122, ADR-126):** the pre-7.0 files are pinned (`pbp_pins.json`, `pbp verify`) and backed up in the private bucket. CI restores them only from the Actions cache, and an automatic bucket restore needs `SUPABASE_STORAGE_KEY` as a repo secret (Jack's call). v1.x estimates for 2026 games after about 2026-12-17 mix builds.
+- **nflverse's 7.0 play-by-play (ADR-122, ADR-126):** the pre-7.0 files are pinned (`pbp_pins.json`, `pbp verify`) and backed up in the private bucket. If the Actions cache loses them, the jobs restore them from the public release `pbp-nflfastr-pre7` (`pbp ensure`; no key). v1.x estimates for 2026 games after about 2026-12-17 mix builds.
 - **Player value limits (ADR-127):** individual offensive linemen and blocking tight ends aren't separable with free data. FTN's pressure flag (2023+) differs from NGS's, so pressure values compare within a window, not across 2022/23.
 - **Vercel's free plan limits deployments per day** (hit 2026-12-21): merges then don't reach the site until it resets. Preview builds of every branch push count too.
 

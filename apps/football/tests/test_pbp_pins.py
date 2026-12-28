@@ -16,7 +16,7 @@ def pinned(tmp_path, monkeypatch):
     f = cache / "pbp_2019.parquet"
     pl.DataFrame({"game_id": ["g"], "epa": [0.1]}).write_parquet(f)
     pins = tmp_path / "pins.json"
-    pins.write_text(json.dumps({"storage": "lake-snapshots/pbp/x/", "sha256": {
+    pins.write_text(json.dumps({"storage": "lake-snapshots/pbp/x/", "release": "https://example.test/pbp/", "sha256": {
         "2019": hashlib.sha256(f.read_bytes()).hexdigest()}}))
     monkeypatch.setattr(P, "CACHE_DIR", cache)
     monkeypatch.setattr(P, "PINS_PATH", pins)
@@ -38,6 +38,29 @@ def test_a_changed_or_missing_pinned_season_stops_instead_of_downloading(pinned,
         P.load_season(2019)
     with pytest.raises(P.PinnedSeasonError, match="never refreshed"):
         P.load_season(2019, refresh=True)
+
+
+def test_ensure_restores_a_missing_season_from_the_release(pinned, monkeypatch):
+    data, asked = pinned.read_bytes(), []
+    monkeypatch.setattr(P, "_download", lambda url: asked.append(url) or data)
+    assert P.ensure() == [] and asked == []  # nothing missing, nothing downloaded
+    pinned.unlink()
+    P._verified.clear()
+    assert P.ensure() == ["pbp_2019.parquet"]
+    assert asked == ["https://example.test/pbp/pbp_2019.parquet"]
+    assert P.load_season(2019)["epa"].to_list() == [0.1]
+
+
+def test_ensure_never_keeps_a_wrong_file_or_replaces_a_changed_one(pinned, monkeypatch):
+    monkeypatch.setattr(P, "_download", lambda url: b"something else")
+    pinned.unlink()
+    with pytest.raises(P.PinnedSeasonError, match="release doesn't match"):
+        P.ensure()
+    assert not pinned.exists()
+    pinned.write_bytes(b"another build")
+    with pytest.raises(P.PinnedSeasonError, match="differs"):
+        P.ensure()
+    assert pinned.read_bytes() == b"another build"
 
 
 def test_the_committed_pins_cover_2012_to_2025():

@@ -1,6 +1,7 @@
 {
   "why": "nflfastR 7.0.0 (2026-12-13) rebuilt expected points, win probability and expected dropback; nflverse republished past play-by-play. ratings-v1, v1.1 and v1.2 were fitted on these pre-7.0 files (cached 2026-10-18). Pinned so a past season is never silently replaced (ADR-122).",
   "storage": "lake-snapshots/pbp/nflfastr-pre7/",
+  "release": "https://github.com/jackpendley/MarketScope/releases/download/pbp-nflfastr-pre7/",
   "sha256": {
     "2012": "0a5b7f654816d3204cfc83137579cd9b10bf8497f00faa333ac4f3415d21c57b",
     "2013": "f6e995a66d44fe54e231405da7d47ac8471fe1f11ca0fa04aff55c57a3715996",
