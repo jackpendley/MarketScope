@@ -1,6 +1,6 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-27, after situations on player props were tested against luck (MS-150, ADR-158). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-158, with 113–119 free; ADR-104 was never used)._
+_Rewrite this file at the end of every session. Last updated: 2026-12-27, after limit orders, coaches' words and recent shortfall were tested (MS-151 to 154). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-164; 113–119 are free; ADR-104 was never used)._
 
 ## Sessions and ownership (2026-12-21)
 
@@ -16,7 +16,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 ## Current milestone
 
-**Phase 26: player-prop price gaps to a yes or no (MS-126–133, ADR-139), started 2026-12-22.** Worktree `MarketScope-ev`; next free: MS-151, ADR-159, Addendum BC.
+**Phase 26: player-prop price gaps to a yes or no (MS-126–133, ADR-139), started 2026-12-22.** Worktree `MarketScope-ev`; next free: MS-159, ADR-165, Addendum BG.
 
 - **Lead:** prop prices 2% better than Pinnacle's, on Jack's five books: +4.0% (+1.8 to +6.2) on 2023–24, exploratory. The final test is MS-132, on sealed 2025 and 2026.
 - **Paid data:** cap 7.0M credits in total; `lake.theoddsapi plan` lists what isn't bought yet. Credits reset 2027-01-01 (check the balance first). **Cancel before 2027-01-22.**
@@ -24,7 +24,11 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 - **MS-128 is done** (ADR-141): the plain rule at six looks is frozen in `prop_rule.json`. Its true edge is probably 1–2%, so the final test may well end "not proven".
 - **MS-131, first half done:** half of new prop gaps are still there after 10 minutes (20 games, 5-minute history). No recorder or paid GitHub key is needed.
 - **Credits:** about 18,000 left in December, kept as a reserve. 2026 is bought through the games played so far; rerun `fetch` for `main`, `props` and `extra` after each week.
-- **MS-130 (Kalshi) waits:** using its API means accepting a developer agreement that couldn't be read, and the fee schedule failed to load. Nothing was downloaded beyond a list of markets.
+- **MS-130 (Kalshi) is closed** (ADR-159): Jack downloaded the developer agreement, and it doesn't allow this research through the API. MS-151 used prices we already hold instead.
+- **Limit orders on exchanges lose** (MS-151, ADR-159): −2.4% once filled. Prices worth +2% are gone within about 30 seconds, so no automatic watcher is built.
+- **Coaches' words** (MS-152, ADR-160): GDELT's open archive, 2023–24. Only 197 player-weeks say anything about a role; playing time is inconclusive and prices show nothing to use. No regular pull.
+- **Rain unders for passing and rushing wait for the sealed seasons** (MS-153, ADR-161): `run_rain_unders --final` once, after the final test.
+- **Recent shortfall against the spread is closed** (MS-154, ADR-162): nothing in 26 seasons.
 - **The boost finder is done** (ADR-142): `/portfolio/bonuses` values an offer hedged and not hedged.
 - **First touchdowns are a new lead** (MS-134, ADR-143): +8.9% at the last look, +18.0% (−1.0 to +36.8) in profit, 2023–24. The rule is frozen in `touchdown_rule.json`. 2+ touchdowns are dropped.
 - **Review of 2026-12-23:** findings and order of work are in ROADMAP Phase 26 (MS-135–140). MS-135 is done: Addendum AR and `run_final_test` replace the old design (ADR-144).

@@ -2727,3 +2727,96 @@ A player who didn't play is void. The measure is actual profit per unit.
 **What a pass allows.** Only a rule registered for the sealed seasons, run after the final test. With one season on each side, an edge under about 5% will usually be missed, so nothing passing means no large situational edge, not that none exists.
 
 Intervals resample games, 5,000 draws, seed 2026.
+
+## Addendum BC (2026-12-27): MS-151 limit orders and automatic watching on exchanges, 2026
+
+Committed before the code, and before any fill or its value was computed. The final test doesn't change.
+
+**Why.** Jack asked whether leaving limit orders on exchanges, accepting partial fills, or watching them automatically, would get better prices. Until now exchanges were tested only by taking the price shown: old prices −1.2% after fees, Novig alone +0.1% (−0.5 to +0.6) (Addenda K and L).
+Papers disagree on whether posting pays: small gains before fees in one Kalshi study, losses after fees in another.
+
+**Data.** Every 2026 price change on Novig, ProphetX and Kalshi in the research lake, with the size at the top: spreads, totals and moneylines, finished games. Fair price: Pinnacle's own no-vig price at exactly that line, both sides active.
+Fees as in Addendum K: Novig none, ProphetX 2% of winnings, Kalshi 7% × p(1 − p). Kalshi may charge less for posted orders; its schedule couldn't be read, so Kalshi is also shown without a fee.
+
+**BC-1, the resting order.** At 24, 6 and 1.5 hours before kickoff, on Pinnacle's main line, an order on each side at each exchange, at the price that is worth **+2%** after fees at Pinnacle's price then. It is left alone until 15 minutes before kickoff.
+It fills when the exchange first shows that price or better for that side, after at least 5 seconds. An order that could be filled at once is a price taken, not a resting order, and is left out and counted. One fill per game, exchange, market, line and side: the earliest order that fills.
+The measure is the fill's value at Pinnacle's last price on that line, at the order's price.
+
+**This rule sees only fills where the whole market came to our price.** An order inside the spread can also be filled by someone taking it while the market stays put; the history holds prices, not trades, so those fills can't be seen. They would be the better ones, so BC-1 is a floor.
+The ceiling is every order filled, whatever happened next: its value is reported beside it. The truth lies between the two.
+
+**BC-2, automatic watching.** Every time from 72 hours to 15 minutes before kickoff that an exchange shows a price worth +2% or more after fees at Pinnacle's price at that moment (at most +10%), counted once per game, exchange, market, line and side. A computer takes it if it is still there **5 seconds** later, a person if it is there **5 minutes** later. The measure is as in BC-1.
+
+**Each is judged** pooled over the three exchanges, with 97.5% intervals resampling games. It holds if the lower limit is above zero in weeks 1–9 and again in the later weeks. By exchange, market and week group beside them, never claimed, and orders at +1% and +3%.
+
+**Size.** The dollars shown at the top at each fill, and how often it is $100 or more. A small size is a partial fill.
+
+**The feed may be late** (Addendum BA). A late exchange price would make old prices look available and flatter both tests. A failure is therefore solid and a pass is not: a pass would need our own live snapshots before anyone used it.
+
+**What a pass allows.** A paper-only watcher, with no orders. Nothing here places a bet.
+
+## Addendum BD (2026-12-27): MS-152 do coaches' words about a player's role say anything the prices don't? 2023–2024
+
+Committed before any quote was joined to a snap, a result or a price. Seen first: one day of quotes (2023-11-03), to check that the source works and which words coaches use.
+
+**Source.** The GDELT Project's Global Quotation Graph: quotes from online news with the minute each article was seen, open data. Transcripts on team and league sites aren't used, because their terms forbid systematic copying. Quote texts stay on this computer; reports carry counts only.
+English articles whose title or address names the league or a team, Wednesday to Saturday, noon to 4 am UTC, regular-season weeks 1–18 of 2023 and 2024.
+
+**Who speaks.** The words around the quote name a head coach's or an offensive coordinator's last name with a verb of speech. Each belongs to the team he worked for that week.
+
+**About whom.** A quarterback, running back, receiver or tight end of that team who played or was listed that week, by last name, in the quote. If the quote names nobody, the 100 characters on either side; then the title. Exactly one player must match; otherwise the quote is dropped.
+
+**What he says,** by fixed word lists in the code, written before the join:
+
+- **up:** a bigger role, more touches, carries, snaps or targets, getting him the ball, no restrictions, being the starter or the lead
+- **down:** a pitch or snap count, easing him in, limiting or managing his work, a committee, a rotation, a smaller role
+- **neutral:** any other quote about him. A quote with both is dropped.
+
+Per player and week: up if he has more up than down quotes, down if the reverse. The same words repeated by several articles count once.
+
+**BD-1, is there information?** The player's share of his team's offensive snaps that week less his average over his last four games that season (at least two), players who played only. Up less down, in points. It holds if the 97.5% interval lies above zero.
+
+**BD-2, do prices miss it?** Every prop on him at the first look (48, 24, 12, 6 or 1.5 hours) after the first such quote was seen: the over for up, the under for down, at the best price on Jack's five books, on the line most US books share, −200 to +200. Profit per unit. It holds if the lower 97.5% limit is above zero.
+
+**Beside them, never claimed:** up and down apart, each season, neutral quotes, players listed as questionable, and how Pinnacle's price moved from that look to its last.
+
+**Power.** Unknown until the quotes are counted. The count is made, and written down, before any outcome is joined. With fewer than 200 player-weeks a miss is inconclusive.
+
+**What a pass allows.** BD-1 alone: the site may describe it. Both: a rule registered for the sealed seasons, run after the final test. GDELT goes on, so no collector of our own is needed.
+
+Intervals resample games, 5,000 draws, seed 2026.
+
+**Amendment 1 (2026-12-27), before any quote was joined to a snap, a result or a price.** The matched quotes from the first 55 days were read. The word lists took "limit the mistakes", "a huge part of" and "it's going to start on the practice field" for words about his role, and missed "no more pitch count". Those are corrected.
+Even so, by eye only about half to two thirds of the up and down quotes really are about the player's role, so any real effect will look smaller than it is.
+
+**The count, before any outcome was joined (2026-12-27).** 144 days, 23,404 quotes about a player: 162 player-weeks up, 35 down, 1,912 neutral. That is 197 with a direction, under the 200 fixed above, so **a miss will be inconclusive**. Few quotes say anything about a role, which is itself a finding.
+
+## Addendum BE (2026-12-27): MS-153 passing and rushing unders in rain, on the sealed seasons
+
+Committed before any 2025 price, or any 2026 prop price from the paid history, was compared with a result. Jack asked for it on 2026-12-27. **The final test runs first and doesn't change.**
+
+**What was seen.** `rain-totals.md`, beside AW-1, on 2023–24: passing unders +16.9% (+0.1 to +33.8, 174 bets), rushing unders +15.5% (+5.4 to +25.2, 241 bets), receiving unders +3.2% (−3.8 to +10.5, 935 bets), when the forecast the day before gave 50% or more rain.
+These are the best two of nine cuts, so they will shrink. Rain unders on game totals passed on 26 seasons (AW-1).
+
+**BE-1.** Games with AW-1's rain flag (50% or more, 35°F or warmer, the same archive and lead time), 2025 and 2026 through week 18. The code of `run_rain_prices.player_unders` unchanged: six hours before kickoff, one bet per player and stat, the highest line on Jack's five books, ties by price.
+**Passing and rushing stats together,** as those two groups are defined there. It passes if the lower 95% limit of profit per unit is above zero.
+
+**Beside it, never claimed:** passing, rushing and receiving apart; each season; dry games; value at Pinnacle's last price.
+
+**Power.** About 50 rain games, so perhaps 400 bets and a range of ±10 to 12 points. It passes most of the time only if the true profit is near +15%; at +5% it passes about 1 time in 7. A miss says little.
+
+**What a pass allows.** A paper rule for 2027. Nothing else.
+
+## Addendum BF (2026-12-27): MS-154 teams that recently fell short of the market's expectations, 1999–2024
+
+Committed before the measure was computed. From the second paper search: in 20 soccer leagues, teams that had done worse than their odds were underpriced afterward (Wheatcroft 2020). Only the last-game version has been tried here, among the factory's rules, on fewer seasons.
+
+**Data.** nflverse closing spreads and results, regular seasons 1999–2024 and their playoffs. A labeled closing benchmark: no time stamps, and no opening prices.
+
+**The measure.** For each team before each game: the average of its margin against the closing spread over its last 8 games that season, with at least 4 played.
+
+**BF-1.** In every game where the two averages differ by **5 points or more**, take the team with the lower average at the closing spread, at the listed price, or −110 where none is listed. It holds if the lower 97.5% limit of profit per unit is above zero, resampling games.
+
+**Beside it, never claimed:** gaps of 3 and 7 points; 1999–2011 against 2012–2024; points against the spread; the same games by over and under with totals in place of spreads.
+
+**Power.** Perhaps 2,000 bets, so a range of about ±5 points: only an effect of 5% or more would be found. A null is expected, because a close is hard to beat.

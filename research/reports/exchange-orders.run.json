@@ -1,0 +1,25 @@
+{
+  "corrections": [],
+  "generated_at": "2026-12-27T23:27:58+00:00",
+  "git_commit": "9510b536ec610ff65148fa2d2387d8bf62161311",
+  "git_dirty": true,
+  "inputs": [
+    {
+      "rows": 209,
+      "table": "lake ladder"
+    }
+  ],
+  "orders": 32688,
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "python": "3.11.6",
+  "seen": 81559,
+  "study": "ms151-exchange-orders"
+}

@@ -1226,6 +1226,71 @@ export const MARKET_STUDIES: Study[] = [
     sample: { n: 83152, unit: "prices" },
     report: `${REPO}/research/reports/prop-situations.md`,
   },
+  {
+    id: "BC-1",
+    title: "Limit orders and automatic watching on exchanges",
+    question:
+      "Would leaving an order at a better price on Novig, ProphetX or Kalshi, or having a computer watch them, beat Pinnacle's last price after fees?",
+    window: "2026, spreads, totals and moneylines",
+    status: "no claim",
+    primary: {
+      label: "Value of an order left at a price worth +2%, once filled (%)",
+      estimate: "−2.4",
+      interval: "−2.9 to −2.0",
+    },
+    finding:
+      "Not with limit orders. The history shows only fills where the market came to the order, and by then the price was no longer good. Fills it can't show would be better, so this is a floor.",
+    exploratory: [
+      "Taken within five seconds of appearing, +2% prices were worth +0.7% (+0.3 to +1.0). After 30 seconds the range includes zero, and after five minutes nothing was left.",
+      "That gain appears only right after Pinnacle moves. A feed that runs a few seconds late would look the same, so it isn't a result to act on.",
+      "Prices that contradict each other on one exchange were worth about half a percent on $8 to $47, for a few seconds.",
+    ],
+    sample: { n: 1062, unit: "fills" },
+    report: `${REPO}/research/reports/exchange-orders.md`,
+  },
+  {
+    id: "BD-2",
+    title: "What coaches say about a player's role",
+    question:
+      "When a coach says a player will do more or less, do player props lag behind his words?",
+    window: "2023–24, five sportsbooks",
+    status: "no claim",
+    primary: {
+      label: "Return on overs after words of a bigger role, and unders after a smaller one (%)",
+      estimate: "−0.1",
+      interval: "−10.6 to +10.2",
+    },
+    finding:
+      "Nothing to use. Of 23,404 quotes by coaches about a player, few said anything about his role: 197 player-weeks, too few for a firm answer. Prices never moved toward the words: the same props were worth −5.2% at Pinnacle's last price.",
+    exploratory: [
+      "Players promised more took 3.7 points more of the snaps than usual, and players promised less 1.0 more; both could be chance.",
+      "Quotes come from the GDELT Project's open archive of online news.",
+    ],
+    sample: { n: 552, unit: "props" },
+    report: `${REPO}/research/reports/coach-quotes.md`,
+  },
+  {
+    id: "BF-1",
+    title: "Teams that recently fell short of expectations",
+    question:
+      "Does the market underrate a team that has done worse against the spread than its opponent over its last eight games?",
+    window: "1999–2024, nflverse closing spreads",
+    status: "no claim",
+    primary: {
+      label:
+        "Return on the team that fell shorter, when the averages differ by 5 points or more (%)",
+      estimate: "−0.3",
+      interval: "−3.9 to +3.4",
+    },
+    finding:
+      "No. A study of 20 soccer leagues found such teams underpriced. In the NFL they finished 0.2 points behind the closing spread on average.",
+    exploratory: [
+      "The same idea on totals was positive but inside noise at every gap tried.",
+      "Closing prices only: an early-week price could differ.",
+    ],
+    sample: { n: 2522, unit: "games" },
+    report: `${REPO}/research/reports/shortfall.md`,
+  },
 ];
 
 const FOOTBALL_REPORTS = `${REPO}/apps/football/reports`;
