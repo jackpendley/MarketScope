@@ -2820,3 +2820,26 @@ Committed before the measure was computed. From the second paper search: in 20 s
 **Beside it, never claimed:** gaps of 3 and 7 points; 1999–2011 against 2012–2024; points against the spread; the same games by over and under with totals in place of spreads.
 
 **Power.** Perhaps 2,000 bets, so a range of about ±5 points: only an effect of 5% or more would be found. A null is expected, because a close is hard to beat.
+
+## Addendum BG (2026-12-27): MS-159 two public first-touchdown bettors, short first-touchdown prices, and the first-team-touchdown market
+
+Committed before the code. Jack asked for a second public account to be studied and compared with the first (ADR-153). **The final test runs first and doesn't change.**
+
+**What was seen** (exploratory, about 60 cuts of opened 2023–24 prices, plus both accounts' own posted odds and public results through 2026):
+
+- AR-2's rule did better at +1000 or shorter: +34% (+7 to +62) on 465 bets, both seasons positive, and similar at every cutoff from +800 to +1400. At longer prices it made about +9%.
+- The frozen fair price understates favorites: the logit slope is 1.19 to 1.22 in both seasons and at every look, where 1 would be right.
+- The second account's 2026 profit came from "first team touchdown" bets, where the player needs only his own team's first touchdown. The data source doesn't sell that market.
+
+**BG-1, short first-touchdown prices, sealed seasons.** AR-2's bets exactly as the final test makes and settles them, 2025 and 2026 through week 18, keeping those priced 11.0 (+1000) or shorter. It passes if the lower 95% limit of profit per unit, resampling games, is above zero. `--final` runs once, after the final test.
+
+**Beside it, never claimed:** longer prices, each season, value at Pinnacle's last price.
+
+**Power.** About 450 bets with a standard error near 13 points. It passes about half the time if the true profit is +20%, and 1 time in 5 at +10%. A miss says little.
+
+**What a pass allows.** A paper rule for 2027. Nothing else.
+
+**BG-2, a fair price for a team's first touchdown (development on 2023–24, no claim).** Pinnacle's anytime price gives each player's touchdown rate, as in AQ. Pinnacle's total and spread give the team's expected points, and the frozen touchdowns-per-point its touchdown rate t. The chance is rate ÷ t × (1 − e^−t), corrected in one of two ways fitted on the other season at the last look: a scale, or a logit line. The one with the lower held-out log loss is kept.
+Usable if touchdowns over expected is within AQ's limits. If so, it is fitted on both seasons, frozen, and shown to the owner as a number to compare with a price seen in an app. It says nothing about whether any book's price is good, because no price history exists.
+
+**BG-3, prices seen (a log, no claim).** First-team-touchdown prices the owner reads in an app are saved with the fair chance at that time and, later, the result. Read after the Super Bowl, as counts and averages only.

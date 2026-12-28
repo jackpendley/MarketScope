@@ -1423,6 +1423,18 @@
       "claim": false,
       "confirmation": "none",
       "note": "−0.3% (−4.4 to +4.1) on 2,522 bets, 97.5% interval."
+    },
+    {
+      "id": "BG-1",
+      "addendum": "BG",
+      "milestone": "MS-159",
+      "name": "First touchdowns at +1000 or shorter that beat the fair price, 2025–26",
+      "kind": "primary",
+      "phase": "confirmation",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Runs once, after the final test. The cutoff came from 2023–24."
     }
   ],
   "best_of": [
