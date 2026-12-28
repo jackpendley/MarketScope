@@ -3696,3 +3696,35 @@ It was last in its branch, so no other test's level changes.
 **Trade-off.** A form no longer resets itself by reloading. Each field needs a `key` with its current value, or it won't follow the back button or a Reset link. `e2e/scroll.spec.ts` checks both, along with the control's place on the screen.
 
 **Limit.** If the new results are shorter than the place you were at, the browser stops at the bottom of the page.
+
+## ADR-164 — Starting quarterbacks: no rule claims, but the close prices a QB change about 1.6 times as heavily as the model (MS-157) (2026-12-27)
+
+**Context.** Jack (2026-12-27): "who the starting quarterback is strongly affects the results … Will Howard started his first game today and threw 4 picks!" The model's QB term is the league's dropbacks per game × (the expected starter's rating − the team's QB baseline) × a fitted weight: 0.54 in v1.1 and 0.87 in v3. A first start is rated at replacement level, so Howard for Mason Rudolph was worth about −1 point.
+
+MS-157 was pre-registered in `ratings/design_ms157.py` (c1fee67) before any quantity was computed.
+
+- **Report:** `research/reports/ms157-starting-qbs.md`, from the code it names.
+- **Exports:** `ratings.ms157`, once per play-by-play build, with v1.1 and v3 walk-forward 2016–26.
+
+**Results (Holm over four, game bootstrap).**
+
+| Rule                                                                  | v1.1                               | v3                                 |
+| --------------------------------------------------------------------- | ---------------------------------- | ---------------------------------- |
+| Q1: slope of the residual on the QB term, 2023–26 anticipated changes | +1.36 (−0.13 to +2.60), 155 games  | +1.42 (−0.32 to +3.16), 189 games  |
+| Q2: the debuting team's mean residual, 2016–26 first starts           | −2.00 (−4.42 to +0.48), 122 debuts | −1.63 (−4.10 to +0.84), 122 debuts |
+
+- **No rule claims.** Both point Jack's way:
+  - QB changes look to matter about 2.4 times as much as the term says (slope 1.4);
+  - first starts look about 2 points over-rated.
+- **The samples are too small to settle either.** Q1 can detect a slope of about ±1.8 to ±2.3, and Q2 a mean of about ±3.5 points.
+- **The market (reported).** For the same anticipated change, the close moves away from the model by +0.54 (v1.1) and +0.71 (v3) points per point of QB term. Both intervals exclude 0, so the close prices a QB change about 1.5–1.7 times as heavily as the model does. The close's own residual on the term is flat within noise. It shows no debut bias (+0.17, −2.18 to +2.55).
+- **Who starts (reported).** In team-games where the starter changed, the model had expected someone else 39–48% of the time. Those games' errors are no larger than the rest.
+- **The largest swings** (v3): Mahomes to Chad Henne −5.2 and to Matt Moore −4.7; Purdy to Brandon Allen −4.0. The model's biggest QB terms are 3–5 points.
+
+**A bug found before the result.** The first scoring cut the starter table to 2016+ before marking first starts. That made 55 veterans' first 2016 starts look like debuts, and Q2 then claimed (−2.8 and −2.3). The design says to use every start since 2012. The corrected run is the result, and the first run's numbers are not.
+
+**Decision.**
+
+- **No change to any version.** The rules didn't claim. A version that only copied the market's scale would also break rule 7: the shown rating uses no market inputs.
+- **A heavier QB weight can be pre-registered as its own version if Jack wants it** (gate 1 against the shown version, then 40 forward games). The evidence for it is directional, not decisive: Q1's slope, plus the close agreeing.
+- **The matchup view already shows the QB term** in points. Its "in this estimate" label stays accurate.
