@@ -213,6 +213,20 @@ test.describe("phone layout", () => {
     }
   });
 
+  test("the site opens on Ratings, with Odds in the middle of the tab bar", async ({ page }) => {
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/ratings$/);
+    const manifest = await (await page.request.get("/manifest.webmanifest")).json();
+    expect(manifest.start_url).toBe("/ratings");
+    const odds = page
+      .getByRole("navigation", { name: "Primary" })
+      .getByRole("link", { name: "Odds" });
+    const box = (await odds.boundingBox())!;
+    expect(Math.abs(box.x + box.width / 2 - page.viewportSize()!.width / 2)).toBeLessThan(2);
+    await odds.click();
+    await expect(page).toHaveURL(/\/nfl$/);
+  });
+
   test("the tab bar and section tabs move between pages", async ({ page }) => {
     await page.goto("/nfl");
     const tabs = page.getByRole("navigation", { name: "Primary" });

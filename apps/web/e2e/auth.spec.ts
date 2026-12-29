@@ -61,7 +61,7 @@ test.describe("signed out", () => {
     await page.getByLabel("Username or email").fill(E2E_USER.username);
     await page.getByLabel("Password", { exact: true }).fill(E2E_USER.password);
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page).toHaveURL(/\/nfl$/);
+    await expect(page).toHaveURL(/\/ratings$/);
   });
 });
 

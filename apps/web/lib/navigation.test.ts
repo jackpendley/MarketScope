@@ -1,10 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { locate, NAV_TABS, sectionHref } from "./navigation";
+import { HOME, locate, NAV_TABS, sectionHref } from "./navigation";
 
 const at = (pathname: string, view: string | null = null) => {
   const here = locate(pathname, view);
   return here && [here.tab.label, here.tab.sections[here.section]?.label ?? null];
 };
+
+describe("the tabs", () => {
+  it("open on Ratings, with Odds in the middle", () => {
+    expect(NAV_TABS.map((t) => t.label)).toEqual([
+      "Ratings",
+      "Matchups",
+      "Odds",
+      "Portfolio",
+      "Research",
+    ]);
+    expect(HOME).toBe(NAV_TABS[0]!.href);
+  });
+});
 
 describe("locate", () => {
   it("finds every page's tab and section", () => {
@@ -35,7 +48,7 @@ describe("locate", () => {
 });
 
 describe("sectionHref", () => {
-  const [board, price, , replay] = NAV_TABS[0]!.sections;
+  const [board, price, , replay] = NAV_TABS.find((t) => t.label === "Odds")!.sections;
   it("keeps the shared odds filters between Board and Best price, but not the books", () => {
     const from = "q=Bills&market=spreads&days=3&books=fanduel&set=custom";
     expect(sectionHref(price!, board, from)).toBe("/nfl?view=price&q=Bills&market=spreads&days=3");

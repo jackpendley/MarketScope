@@ -4048,6 +4048,18 @@ Margin error, all leads pooled without 2025: −0.0055 points (−0.0159 to +0.0
 
 **Alternatives.** Text recognition with rules: refused, because the layouts change and the terms are sentences. Storing the pictures: refused, nothing needs them. Sharing the collector's key: refused, a busy Sunday could stop collection.
 
+## ADR-175 — The site opens on Ratings, and Odds is the middle tab (MS-167) (2026-12-29)
+
+**Context.** ADR-111 ordered the tabs Odds, Matchups, Ratings, Portfolio, Research and opened the site on the odds board. Jack asked for Ratings first and Odds in the middle, where a thumb reaches it on a phone.
+
+**Decision.**
+
+- The order is Ratings, Matchups, Odds, Portfolio, Research, on phones and computers.
+- `HOME` in `lib/navigation.ts` is `/ratings`. The site's name, `/`, a sign-in without a page to return to, and the Home Screen app all use it.
+- Page addresses don't change. A phone alert still opens the odds page, because it is about a price.
+
+**Consequence.** A phone may keep the start page it had when the site was added to its Home Screen. An older icon that still opens the odds board must be removed and added again.
+
 ## ADR-172 — The live checker comes back for prices 3% better than fair, every 5 minutes (MS-164) (2026-12-29)
 
 **Superseded by ADR-176 before it shipped.** The 15-minute wait, the exact-line rule and the raw 3% value are gone. Kept as the record of what was tried.
