@@ -1,40 +1,28 @@
 import { describe, expect, it } from "vitest";
-import {
-  isStrong,
-  LIVE_EVERY_MINUTES,
-  LIVE_GAP_MINUTES,
-  minutesStood,
-  weaknesses,
-  type LivePrice,
-} from "./live-prices";
+import { minutesStood, nextCheckSeconds } from "./live-prices";
 
-const price = (over: Partial<LivePrice> = {}): LivePrice => ({
-  value: 0.031,
-  point: -3,
-  pinnaclePoint: -3,
-  kickoff: "2026-12-30T18:00:00Z",
-  firstSeenAt: "2026-12-27T18:45:00Z",
-  lastSeenAt: "2026-12-27T19:00:00Z",
-  ...over,
+const NOW = Date.parse("2027-01-03T12:00:00Z");
+const inHours = (h: number) => new Date(NOW + h * 3_600_000).toISOString();
+
+describe("nextCheckSeconds", () => {
+  it("checks every minute in the last 6 hours, and every 5 before", () => {
+    expect(nextCheckSeconds([inHours(5.9), inHours(50)], NOW)).toBe(60);
+    expect(nextCheckSeconds([inHours(6.1)], NOW)).toBe(300);
+    expect(nextCheckSeconds([inHours(72)], NOW)).toBe(300);
+  });
+
+  it("keeps going to kickoff, to record closing values, but no longer every minute", () => {
+    expect(nextCheckSeconds([inHours(0.5)], NOW)).toBe(300);
+  });
+
+  it("stops when no game is within 3 days or all have started", () => {
+    expect(nextCheckSeconds([inHours(72.1), inHours(-1)], NOW)).toBeNull();
+    expect(nextCheckSeconds([], NOW)).toBeNull();
+  });
 });
 
-describe("which live prices earn an alert", () => {
-  it("needs 3%, Pinnacle's line, 3 days and 15 minutes", () => {
-    expect(isStrong(price())).toBe(true);
-    expect(isStrong(price({ value: 0.029 }))).toBe(false);
-    expect(isStrong(price({ point: null, pinnaclePoint: null }))).toBe(true); // a moneyline
-    expect(weaknesses(price({ point: -2.5 }))).toEqual(["different line"]);
-    expect(weaknesses(price({ kickoff: "2026-12-30T19:00:00Z" }))).toEqual([]); // 3 days exactly
-    expect(weaknesses(price({ kickoff: "2026-12-31T19:00:00Z" }))).toEqual(["early"]);
-    expect(weaknesses(price({ firstSeenAt: "2026-12-27T18:50:00Z" }))).toEqual(["new"]);
-  });
-
-  it("counts to the nearest minute", () => {
-    expect(minutesStood(price({ firstSeenAt: "2026-12-27T18:45:01Z" }))).toBe(15);
-    expect(isStrong(price({ firstSeenAt: "2026-12-27T18:46:00Z" }))).toBe(false);
-  });
-
-  it("lets one failed check pass without losing a price", () => {
-    expect(LIVE_GAP_MINUTES).toBeGreaterThan(2 * LIVE_EVERY_MINUTES);
-  });
+it("rounds how long a price stood to the nearest minute", () => {
+  expect(
+    minutesStood({ firstSeenAt: "2027-01-03T12:00:00Z", lastSeenAt: "2027-01-03T12:14:58Z" }),
+  ).toBe(15);
 });

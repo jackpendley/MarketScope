@@ -1,6 +1,7 @@
-// MS-117, MS-164: check every book's prices every 5 minutes and alert the owner's devices.
+// MS-117, MS-168: check the books' prices, every minute in a game's last 6 hours and every 5 before that, and
+// alert the owner's devices.
 //
-//   pnpm --filter @marketscope/collector watch:prices [--minutes 320] [--every 300] [--once]
+//   pnpm --filter @marketscope/collector watch:prices [--minutes 320] [--once]
 //   pnpm --filter @marketscope/collector watch:prices --test-push    (no credits)
 //
 // Each check costs 3 credits, so it starts only on a plan with thousands left (LIVE_MIN_REMAINING) and
@@ -9,11 +10,11 @@
 import { appendFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { createDb, listPushOwners } from "@marketscope/db";
-import { GOOD_PRICE, LIVE_EVERY_MINUTES, LIVE_GAP_MINUTES } from "@marketscope/shared";
+import { nextCheckSeconds } from "@marketscope/shared";
 import { NFL_SPORT_KEY } from "../collect";
 import { ConfigError, loadConfig, requireDatabaseUrl, requireOddsApiKey } from "../config";
 import { ALERT_PATH, push, pushSender, sendDueAlerts } from "../live-alerts";
-import { checkPrices, LiveCostError, liveRefusal } from "../live-check";
+import { checkPrices, LiveCostError, liveRefusal, loadMemory } from "../live-check";
 import { jsonLogger as log } from "../log";
 import { createTheOddsApiClient } from "../providers/the-odds-api/client";
 
@@ -23,18 +24,12 @@ async function main() {
   const { values: args } = parseArgs({
     options: {
       minutes: { type: "string", default: "320" },
-      every: { type: "string", default: String(60 * LIVE_EVERY_MINUTES) },
       once: { type: "boolean", default: false },
       "test-push": { type: "boolean", default: false },
     },
   });
   const minutes = Number(args.minutes);
-  const every = Number(args.every);
-  // Checks further apart than the gap would never see a price last.
-  if (!(minutes > 0) || !(every >= 30 && every < 60 * LIVE_GAP_MINUTES))
-    throw new ConfigError(
-      `--minutes > 0 and --every from 30 to ${60 * LIVE_GAP_MINUTES - 1} seconds`,
-    );
+  if (!(minutes > 0)) throw new ConfigError("--minutes must be above 0");
   const config = loadConfig();
   const { db, close } = createDb(requireDatabaseUrl(config));
   const send = pushSender(config);
@@ -59,15 +54,17 @@ async function main() {
 
     // Free: says how many credits remain before any are spent.
     const { data: games, usage } = await client.fetchEvents(NFL_SPORT_KEY);
-    const waits = games.map((g) => (Date.parse(g.commence_time) - Date.now()) / 60_000);
-    if (!waits.some((w) => w >= GOOD_PRICE.minLeadMinutes && w <= GOOD_PRICE.maxLeadMinutes)) {
-      log.info("live.stopped", { reason: "no game within 7 days" });
-      return;
-    }
+    const kickoffs = games.map((g) => g.commence_time);
+    const memory = await loadMemory(db, new Date().toISOString());
     let remaining = usage.requestsRemaining;
     let failures = 0;
     const deadline = Date.now() + minutes * 60_000;
     while (Date.now() < deadline) {
+      const pause = nextCheckSeconds(kickoffs, Date.now());
+      if (pause === null) {
+        log.info("live.stopped", { reason: "no game within 3 days" });
+        return;
+      }
       const refusal = await liveRefusal(db, config, remaining);
       if (refusal) {
         log.warn("live.stopped", { reason: refusal });
@@ -75,7 +72,7 @@ async function main() {
       }
       const started = Date.now();
       try {
-        const result = await checkPrices({ db, client, config, log });
+        const result = await checkPrices({ db, client, config, memory, log });
         remaining = result.remaining ?? remaining;
         failures = 0;
         if (send) {
@@ -89,7 +86,7 @@ async function main() {
         if (failures >= MAX_FAILURES) throw new Error(`${failures} checks failed in a row`);
       }
       if (args.once) return;
-      await new Promise((r) => setTimeout(r, Math.max(0, every * 1000 - (Date.now() - started))));
+      await new Promise((r) => setTimeout(r, Math.max(0, pause * 1000 - (Date.now() - started))));
     }
     log.info("live.handover");
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, "handover=yes\n");

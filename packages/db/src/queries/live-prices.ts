@@ -1,7 +1,7 @@
 // The live checker's prices and phone alerts (MS-117, ADR-134). The checker writes them; only the owner's
 // pages read them, and callers must have checked currentOwnerId() first.
 
-import { and, desc, eq, gte, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import type { Database } from "../client";
 import {
   authUsers,
@@ -34,6 +34,7 @@ export async function listPriceAlerts(db: Database, since: string, limit = 100) 
       lastSeenAt: priceAlerts.lastSeenAt,
       endedAt: priceAlerts.endedAt,
       endReason: priceAlerts.endReason,
+      notifiedAt: priceAlerts.notifiedAt,
       appCheck: priceAlerts.appCheck,
     })
     .from(priceAlerts)
@@ -47,6 +48,21 @@ export async function listPriceAlerts(db: Database, since: string, limit = 100) 
     .limit(limit);
 }
 export type PriceAlertRow = Awaited<ReturnType<typeof listPriceAlerts>>[number];
+
+/** How the alerts sent so far turned out at Pinnacle's price just before kickoff. */
+export async function alertRecord(db: Database) {
+  const [row] = await db
+    .select({
+      sent: sql<number>`count(*)::int`,
+      closed: sql<number>`count(${priceAlerts.closeValue})::int`,
+      predicted: sql<number | null>`avg(${priceAlerts.firstValue}) FILTER (WHERE ${priceAlerts.closeValue} IS NOT NULL)`,
+      value: sql<number | null>`avg(${priceAlerts.closeValue})`,
+      spread: sql<number | null>`stddev_samp(${priceAlerts.closeValue})`,
+    })
+    .from(priceAlerts)
+    .where(isNotNull(priceAlerts.notifiedAt));
+  return row!;
+}
 
 /** When the checker last looked, or null if it never has. */
 export async function lastLiveCheck(db: Database): Promise<string | null> {

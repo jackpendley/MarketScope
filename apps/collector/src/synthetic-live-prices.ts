@@ -46,8 +46,11 @@ export async function seedSyntheticLivePrices(db: Database, now: Date): Promise<
       checks: 8,
       endedAt: ago(172),
       endReason: "price",
+      notifiedAt: ago(180),
+      closeValue: 0.012,
+      closePinnaclePoint: 44.5,
+      closeAt: ago(172),
     },
-    // 3% and up (MS-164): the alert's kind, and one on another line.
     {
       ...base,
       bookId: "betmgm",
@@ -60,6 +63,7 @@ export async function seedSyntheticLivePrices(db: Database, now: Date): Promise<
       firstValue: 0.032,
       lastValue: 0.034,
       firstSeenAt: ago(20),
+      notifiedAt: ago(20),
       checks: 5,
     },
     {

@@ -13,12 +13,12 @@ test("the owner finds prices better than fair, filtered like the other odds view
     "aria-current",
     "page",
   );
-  await expect(page.getByText("Prices from 1%: this rule failed its test.")).toBeVisible();
+  await expect(page.getByText(/A gap to Pinnacle is not proven value/)).toBeVisible();
 
   // The demo's Pinnacle prices one home spread 15 cents dearer than DraftKings.
-  const found = page.getByRole("table", { name: "Prices better than fair" });
+  const found = page.getByRole("table", { name: "Prices better than Pinnacle's" });
   await expect(found.getByRole("row").nth(1)).toContainText(/\+\d+\.\d%/);
-  // The rule failed its test, so no stake is shown (ADR-136).
+  // Stakes are the owner's own decision, so none is shown (ADR-176).
   await expect(page.getByText("of bankroll")).toHaveCount(0);
 
   // Pinnacle is a reference, never a book to choose.
@@ -27,32 +27,28 @@ test("the owner finds prices better than fair, filtered like the other odds view
   await expect(page.getByText("Nothing to compare.")).toBeVisible();
 });
 
-test("the owner sees 3% prices first, by kind, with their age and no stake", async ({ page }) => {
+test("the owner sees what prices are worth first, says whether the app still had one, and no stake", async ({
+  page,
+}) => {
   await page.goto("/nfl?view=value");
-  const top = page.getByRole("region", { name: /^3% and up/ });
-  const table = top.getByRole("table", { name: "Prices 3% or more better than fair" });
-  const strong = table.getByRole("row").nth(1);
-  await expect(strong).toContainText("+120 BetMGM");
-  await expect(strong).toContainText("+3.4%");
-  await expect(strong).toContainText("20m");
-  await expect(strong).toContainText("Strongest kind");
-  await expect(table.getByRole("row").nth(2)).toContainText("Different line");
-  await expect(table.getByRole("row").nth(2)).toContainText("Pinnacle has +3");
-  await expect(table.getByText("DraftKings")).toHaveCount(0); // 2.1% stays below
-  await top.getByText(/Exploratory and unproven/).click();
-  await expect(top.getByText(/"not proven" is the likely answer/)).toBeVisible();
-});
-
-test("the owner sees live prices and says whether the app still had one", async ({ page }) => {
-  await page.goto("/nfl?view=value");
-  const live = page.getByRole("region", { name: "Live prices" });
-  await expect(live.getByText(/live checker|checked every 5 minutes/)).toBeVisible();
-  const price = live.getByRole("row").filter({ hasText: "+102 DraftKings" }).first();
+  const top = page.getByRole("region", { name: /^Worth more than they cost/ });
+  await expect(top.getByText(/live checker|every 5 minutes/)).toBeVisible();
+  const table = top.getByRole("table", { name: "Prices worth more than they cost" });
+  const first = table.getByRole("row").nth(1);
+  await expect(first).toContainText("+100 BetMGM");
+  await expect(first).toContainText("Pinnacle has +3");
+  await expect(first).toContainText("+4.1%");
+  // At +102 with a 50% chance, 2.1% is gone at about −102.
+  const price = table.getByRole("row").filter({ hasText: "+102 DraftKings" }).first();
   await expect(price).toContainText("+2.1%");
+  await expect(price).toContainText("-102");
   await price.getByRole("button", { name: "Gone" }).click();
   await expect(price.getByRole("button", { name: "Gone" })).toHaveAttribute("aria-pressed", "true");
-  await live.getByText(/Earlier in the last day/).click();
-  await expect(live.getByText("Lasted 7m: the book moved")).toBeVisible();
+  await expect(top.getByText(/2 alerts sent so far\. At the close, 1 averaged \+1\.2%/)).toBeVisible();
+  await top.getByText(/Earlier in the last day/).click();
+  await expect(top.getByText("Lasted 7m: the book moved")).toBeVisible();
+  await top.getByText(/How we know/).click();
+  await expect(top.getByText(/It passed its test/)).toBeVisible();
 
   await page.goto("/account");
   await expect(page.getByRole("heading", { name: "Price alerts" })).toBeVisible();
@@ -124,9 +120,8 @@ test.describe("a member who isn't the owner", () => {
 
     await page.goto("/nfl?view=value");
     await expect(page.getByText(/could not be found/)).toBeVisible();
-    await expect(page.getByText("Better than fair")).toHaveCount(0);
-    await expect(page.getByText("3% and up")).toHaveCount(0);
-    await expect(page.getByText("Live prices")).toHaveCount(0);
+    await expect(page.getByText("Better than Pinnacle")).toHaveCount(0);
+    await expect(page.getByText("Worth more than they cost")).toHaveCount(0);
     await expect(page.getByText("of bankroll")).toHaveCount(0);
 
     await page.goto("/nfl");

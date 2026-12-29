@@ -128,22 +128,22 @@ export const SHOPPING_FEED_KEYS: ReadonlySet<string> = new Set(
   SHOPPING_BOOKS.flatMap((b) => b.feeds),
 );
 
-/**
- * The live checker's ten feeds (MS-117, ADR-134): sportsbooks reported in Arizona, and Pinnacle. Ten named
- * books cost one region, so a check costs three credits. Caesars and Fanatics need a paid plan.
- */
+/** The books whose live prices are valued and alerted on: the five the rule was tested at (MS-168, ADR-176). */
 export const LIVE_BOOKS: readonly { id: string; displayName: string; feed: string }[] = [
   { id: "draftkings", displayName: "DraftKings", feed: "draftkings" },
   { id: "fanduel", displayName: "FanDuel", feed: "fanduel" },
   { id: "betmgm", displayName: "BetMGM", feed: "betmgm" },
   { id: "caesars", displayName: "Caesars", feed: "williamhill_us" },
   { id: "hardrock", displayName: "Hard Rock Bet", feed: "hardrockbet" },
-  { id: "thescore", displayName: "theScore Bet", feed: "espnbet" },
-  { id: "betrivers", displayName: "BetRivers", feed: "betrivers" },
-  { id: "ballybet", displayName: "Bally Bet", feed: "ballybet" },
-  { id: "fanatics", displayName: "Fanatics", feed: "fanatics" },
 ];
-export const LIVE_FEED_KEYS: readonly string[] = [...LIVE_BOOKS.map((b) => b.feed), "pinnacle"];
+/** Those five and what their value is judged from. Up to ten named books cost one region: three credits a check. */
+export const LIVE_FEED_KEYS: readonly string[] = [
+  ...LIVE_BOOKS.map((b) => b.feed),
+  "espnbet",
+  "betrivers",
+  "betonlineag",
+  "pinnacle",
+];
 
 /** Every book a user can mark as theirs. The last group has no live prices on our plan yet. */
 export const MY_BOOK_OPTIONS: readonly { id: string; displayName: string; live: boolean }[] = [

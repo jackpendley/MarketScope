@@ -1,17 +1,7 @@
-// How the live checker's prices read on the page (MS-117). Pure.
+// How the live checker's prices read on the page (MS-117, MS-168). Pure.
 
-import type { PriceAlertRow } from "@marketscope/db";
-import {
-  findGoodPrices,
-  formatAge,
-  formatPoint,
-  LIVE_GAP_MINUTES,
-  minutesStood,
-  STRONG_PRICE,
-  weaknesses,
-  type LivePrice,
-  type NormalizedQuote,
-} from "@marketscope/shared";
+import type { alertRecord, PriceAlertRow } from "@marketscope/db";
+import { formatAge, formatPoint, LIVE_GAP_MINUTES, minutesStood } from "@marketscope/shared";
 
 /** Without a check for this long, nobody knows what is still there. */
 export const isStale = (lastCheck: string | null, now: Date) =>
@@ -31,10 +21,9 @@ export function alertStatus(row: PriceAlertRow, now: Date): { status: LiveStatus
       : { status: "unknown", text: `Not checked for ${formatAge(ago)}` };
   const why = {
     price: "the book moved",
-    value: "no longer better",
+    value: "no longer worth it",
     missing: "taken down",
     unwatched: "we stopped checking",
-    stronger: "then it became a stronger price",
   }[row.endReason ?? "unwatched"];
   return { status: "gone", text: `Lasted ${lasted}: ${why}` };
 }
@@ -57,56 +46,13 @@ export function orderAlerts(rows: readonly PriceAlertRow[], now: Date) {
   };
 }
 
-export type TopPrice = LivePrice &
-  Pick<
-    PriceAlertRow,
-    "eventId" | "homeTeam" | "awayTeam" | "bookId" | "market" | "selection" | "americanPrice"
-  >;
-
-const top = (prices: readonly TopPrice[], books: ReadonlySet<string>) =>
-  prices
-    .filter((p) => p.value >= STRONG_PRICE.minValue && books.has(p.bookId))
-    .sort((a, b) => weaknesses(a).length - weaknesses(b).length || b.value - a.value);
-
-/** Prices 3% or more better than fair at these books in the newest live check, the alert's kind first. */
-export function topLive(rows: readonly PriceAlertRow[], books: ReadonlySet<string>, now: Date) {
-  const there = rows.filter((row) => alertStatus(row, now).status === "there");
-  return top(
-    there.map((row) => ({ ...row, value: row.lastValue })),
-    books,
-  );
-}
-
-/** The same rule on each game's last stored snapshot, for when the checker isn't running. */
-export function topStored(
-  games: readonly {
-    game: { id: string; homeTeam: string; awayTeam: string; commenceTime: string };
-    quotes: readonly NormalizedQuote[];
-  }[],
-  books: ReadonlySet<string>,
-) {
-  return top(
-    games.flatMap(({ game, quotes }) => {
-      const at = quotes.reduce((max, q) => (q.observedAt > max ? q.observedAt : max), "");
-      const newest = quotes.filter((q) => q.observedAt === at);
-      return findGoodPrices(newest, game.commenceTime).good.map((g) => ({
-        ...g,
-        eventId: game.id,
-        homeTeam: game.homeTeam,
-        awayTeam: game.awayTeam,
-        kickoff: game.commenceTime,
-        firstSeenAt: at,
-        lastSeenAt: at,
-      }));
-    }),
-    books,
-  );
-}
-
-/** What kind of price it is. `once`: seen in a single snapshot, so nobody knows how long it lasted. */
-export function priceKind(p: LivePrice, once = false): string {
-  const names = { "different line": "Different line", early: "Early", new: "New" } as const;
-  const weak = weaknesses(p).filter((w) => !(once && w === "new"));
-  if (weak.length > 0) return weak.map((w) => names[w]).join(", ");
-  return once ? "Exact line, under 3 days" : "Strongest kind";
+/** What the alerts sent so far were worth just before kickoff, with a 95% range once there are enough. */
+export function recordText(r: Awaited<ReturnType<typeof alertRecord>>): string {
+  const pct = (x: number) => `${x < 0 ? "−" : "+"}${Math.abs(100 * x).toFixed(1)}%`;
+  const sent = `${r.sent} ${r.sent === 1 ? "alert" : "alerts"} sent so far.`;
+  if (r.closed === 0 || r.value === null || r.predicted === null)
+    return `${sent} None has reached kickoff yet.`;
+  const half = r.closed >= 10 && r.spread !== null ? (1.96 * r.spread) / Math.sqrt(r.closed) : null;
+  const range = half === null ? "" : ` (${pct(r.value - half)} to ${pct(r.value + half)})`;
+  return `${sent} At the close, ${r.closed} averaged ${pct(r.value)}${range}, against ${pct(r.predicted)} predicted.${half === null ? " Too few to judge." : ""}`;
 }

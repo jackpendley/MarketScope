@@ -92,9 +92,9 @@ export default async function AccountPage() {
             Price alerts
           </h2>
           <p className="max-w-2xl text-sm text-muted">
-            A notification when one of your books has been at least 3% better than Pinnacle&apos;s
-            fair price for 15 minutes, on Pinnacle&apos;s exact line, within 3 days of kickoff.
-            Unproven, and rare: perhaps one every few weeks. None from 11 pm to 7 am Arizona time.
+            A notification the moment one of your books has a price we predict is worth 1% or more, in
+            the last 3 days before kickoff. Expect about six a week. None from 11 pm to 7 am Arizona
+            time; a price still there at 7 is sent then.
           </p>
           {process.env.VAPID_PUBLIC_KEY ? (
             <PhoneAlerts publicKey={process.env.VAPID_PUBLIC_KEY} />

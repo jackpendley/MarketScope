@@ -5,9 +5,7 @@ import {
   alertStatus,
   isStale,
   orderAlerts,
-  priceKind,
-  topLive,
-  topStored,
+  recordText,
 } from "./live-prices";
 import { pushSubscriptionSchema } from "./push-form";
 
@@ -31,6 +29,7 @@ const row = (over: Partial<PriceAlertRow>): PriceAlertRow => ({
   lastSeenAt: "2026-12-27T18:59:30Z",
   endedAt: null,
   endReason: null,
+  notifiedAt: null,
   appCheck: null,
   ...over,
 });
@@ -48,7 +47,7 @@ describe("live prices", () => {
     const gone = row({ endedAt: "2026-12-27T19:00:00Z", endReason: "price" });
     expect(alertStatus(gone, NOW).text).toBe("Lasted 13m: the book moved");
     const brief = row({ ...gone, lastSeenAt: gone.firstSeenAt, endReason: "value" });
-    expect(alertStatus(brief, NOW).text).toBe("Lasted under a minute: no longer better");
+    expect(alertStatus(brief, NOW).text).toBe("Lasted under a minute: no longer worth it");
   });
 
   it("puts standing prices first, best first", () => {
@@ -71,65 +70,21 @@ describe("live prices", () => {
   });
 });
 
-describe("prices 3% and up", () => {
-  const MINE = new Set(["draftkings", "fanduel"]);
-  const strong = { lastValue: 0.031, point: 3, firstSeenAt: "2026-12-27T18:44:30Z" };
+it("calls the checker off after 12 minutes of silence", () => {
+  expect(isStale(null, NOW)).toBe(true);
+  expect(isStale("2026-12-27T18:49:00Z", NOW)).toBe(false);
+  expect(isStale("2026-12-27T18:47:00Z", NOW)).toBe(true);
+});
 
-  it("lists the owner's books from 3%, the alert's kind first", () => {
-    const rows = [
-      row({ id: 1, lastValue: 0.029, point: 3 }),
-      row({ ...strong, id: 2, lastValue: 0.05, point: 3.5 }),
-      row({ ...strong, id: 3 }),
-      row({ ...strong, id: 4, bookId: "ballybet" }),
-      row({ ...strong, id: 5, endedAt: "2026-12-27T19:00:00Z", endReason: "price" }),
-      row({ ...strong, id: 6, lastSeenAt: "2026-12-27T18:40:00Z" }), // not checked for 20 minutes
-    ];
-    const top = topLive(rows, MINE, NOW);
-    expect(top.map((p) => p.value)).toEqual([0.031, 0.05]);
-    expect(top.map((p) => priceKind(p))).toEqual(["Strongest kind", "Different line"]);
-    const far = row({ ...strong, point: 3.5, kickoff: "2027-01-02T18:00:00Z" });
-    expect(priceKind({ ...far, value: 0.03 })).toBe("Different line, Early");
-  });
-
-  it("falls back to each game's newest stored prices, and never says they lasted", () => {
-    const at = "2026-12-27T16:00:00Z";
-    const q = (book: string, side: "HOME" | "AWAY", price: number, observedAt = at) => ({
-      providerEventId: "e",
-      bookmakerKey: book,
-      market: "h2h" as const,
-      selection: side,
-      point: null,
-      americanPrice: price,
-      bookmakerUpdatedAt: observedAt,
-      observedAt,
-      isLive: false,
-    });
-    const pinnacle = [q("pinnacle", "HOME", -108), q("pinnacle", "AWAY", -108)];
-    const game = {
-      id: "g",
-      homeTeam: "Synthetic Hawks",
-      awayTeam: "Synthetic Owls",
-      commenceTime: "2026-12-28T01:15:00Z",
-    };
-    const quotes = [
-      ...pinnacle,
-      q("fanduel", "HOME", 107),
-      q("fanduel", "AWAY", -130),
-      q("kalshi", "HOME", 108),
-      q("kalshi", "AWAY", -130),
-      q("draftkings", "HOME", 108, "2026-12-27T10:00:00Z"), // an older snapshot
-      q("draftkings", "AWAY", -130, "2026-12-27T10:00:00Z"),
-    ];
-    const top = topStored([{ game, quotes }], new Set([...MINE, "kalshi"]));
-    expect(top).toHaveLength(1);
-    expect(top[0]).toMatchObject({ bookId: "fanduel", americanPrice: 107, lastSeenAt: at });
-    expect(priceKind(top[0]!, true)).toBe("Exact line, under 3 days");
-  });
-
-  it("calls the checker off after 12 minutes of silence", () => {
-    expect(isStale(null, NOW)).toBe(true);
-    expect(isStale("2026-12-27T18:49:00Z", NOW)).toBe(false);
-    expect(isStale("2026-12-27T18:47:00Z", NOW)).toBe(true);
+describe("the alerts' own record", () => {
+  it("compares the close with the prediction, and says when it is too early", () => {
+    const none = { sent: 1, closed: 0, predicted: null, value: null, spread: null };
+    expect(recordText(none)).toBe("1 alert sent so far. None has reached kickoff yet.");
+    const few = { sent: 6, closed: 4, predicted: 0.016, value: -0.004, spread: 0.05 };
+    expect(recordText(few)).toBe(
+      "6 alerts sent so far. At the close, 4 averaged −0.4%, against +1.6% predicted. Too few to judge.",
+    );
+    expect(recordText({ ...few, sent: 110, closed: 100 })).toContain("(−1.4% to +0.6%)");
   });
 });
 

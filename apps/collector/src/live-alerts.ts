@@ -1,5 +1,5 @@
-// Phone alerts for the owner's own devices (MS-117, ADR-134). A push says a price is worth checking and
-// opens the site; it never suggests a stake. The message is encrypted end to end by the push protocol.
+// Phone alerts for the owner's own devices (MS-117, MS-168, ADR-176). A push says a price is worth checking
+// and opens the site; it never suggests a stake. The message is encrypted end to end by the push protocol.
 
 import {
   deletePushSubscriptions,
@@ -10,11 +10,13 @@ import {
   type PushTarget,
 } from "@marketscope/db";
 import {
+  americanToDecimal,
+  decimalToAmerican,
   formatAmericanOdds,
   formatPoint,
-  isStrong,
   LIVE_BOOKS,
   myBookIds,
+  worthlessAt,
   type Market,
   type Selection,
 } from "@marketscope/shared";
@@ -27,7 +29,7 @@ import { silentLogger, type Logger } from "./log";
 const ARIZONA_OFFSET_HOURS = -7;
 const QUIET_FROM = 23;
 const QUIET_TO = 7;
-export const ALERT_PATH = "/nfl?view=value#three-percent";
+export const ALERT_PATH = "/nfl?view=value#real-value";
 
 export function isQuiet(now: string): boolean {
   const hour = (new Date(now).getUTCHours() + 24 + ARIZONA_OFFSET_HOURS) % 24;
@@ -41,6 +43,7 @@ export interface AlertLine {
   point: number | null;
   americanPrice: number;
   value: number;
+  fairProbability: number;
   homeTeam: string;
   awayTeam: string;
   lastSeenAt: string;
@@ -62,14 +65,15 @@ function describe(a: AlertLine): string {
         ? `${team} to win`
         : `${team} ${formatPoint(a.point!, "spreads")}`;
   const book = LIVE_BOOKS.find((b) => b.id === a.bookId)?.displayName ?? a.bookId;
-  return `${side}, ${formatAmericanOdds(a.americanPrice)} at ${book}: about ${(100 * a.value).toFixed(1)}% better than fair`;
+  const zero = worthlessAt(americanToDecimal(a.americanPrice), a.value, a.fairProbability);
+  return `${side}, ${formatAmericanOdds(a.americanPrice)} at ${book}: worth about +${(100 * a.value).toFixed(1)}%, nothing at ${formatAmericanOdds(Math.round(decimalToAmerican(zero)))}`;
 }
 
 export function alertMessage(alerts: readonly AlertLine[]) {
   const lines = alerts.slice(0, 3).map(describe);
   if (alerts.length > 3) lines.push(`and ${alerts.length - 3} more`);
   lines.push(
-    `Estimate, unproven. Still there at ${clock.format(new Date(alerts[0]!.lastSeenAt))}.`,
+    `Estimate. Seen at ${clock.format(new Date(alerts[0]!.lastSeenAt))}: check the app's price first.`,
   );
   return {
     title: alerts.length === 1 ? "Price worth checking" : `${alerts.length} prices worth checking`,
@@ -125,8 +129,8 @@ export async function push(
 }
 
 /**
- * One push for the standing prices that are due (ADR-172): 3% or more on Pinnacle's line for 15 minutes, within
- * 3 days of kickoff, at the owner's books, and once for each side of a game's spread, total or moneyline.
+ * One push for the prices this check found or still sees (ADR-176), at the owner's books, and once for each side
+ * of a game's spread, total or moneyline. Nothing waits: waiting 15 minutes cost about a third of the value.
  */
 export async function sendDueAlerts(
   db: Database,
@@ -137,7 +141,7 @@ export async function sendDueAlerts(
   if (isQuiet(now)) return 0;
   const owners = await listPushOwners(db);
   if (owners.length === 0) return 0;
-  const rows = await db
+  const standing = await db
     .select({
       id: priceAlerts.id,
       eventId: priceAlerts.eventId,
@@ -145,13 +149,11 @@ export async function sendDueAlerts(
       market: priceAlerts.marketType,
       selection: priceAlerts.selection,
       point: priceAlerts.point,
-      pinnaclePoint: priceAlerts.pinnaclePoint,
       americanPrice: priceAlerts.americanPrice,
       value: priceAlerts.lastValue,
+      fairProbability: priceAlerts.fairProbability,
       homeTeam: events.homeTeam,
       awayTeam: events.awayTeam,
-      kickoff: events.commenceTimeUtc,
-      firstSeenAt: priceAlerts.firstSeenAt,
       lastSeenAt: priceAlerts.lastSeenAt,
     })
     .from(priceAlerts)
@@ -164,7 +166,6 @@ export async function sendDueAlerts(
       ),
     )
     .orderBy(sql`${priceAlerts.lastValue} DESC`);
-  const standing = rows.filter(isStrong);
   if (standing.length === 0) return 0;
   const before = await db
     .select({
