@@ -421,6 +421,14 @@ ratings-v1.1 fixes the inputs and nothing else. It uses play-by-play starters an
 - **Seen and retrospective seasons:** 2025 Δ MAE −0.010 (a labeled re-run; 2025 stays v1's one-time test); 2026 to date −0.016. Season simulation 2016–24: playoff Brier −0.0006 (−0.0011 to −0.0001), wins MAE −0.003.
 - **Live:** both versions write estimates. ratings-v1's forward test continues unchanged; the site shows v1.1, and past games keep v1's estimates, labeled.
 
+### ratings-v1.5: who starts, days ahead (MS-166), adopted and shown
+
+v1.1's starter rule was chosen on final reports, but the site shows estimates all week. ratings-v1.5 keeps v1.1's parameters and ratings and changes only the starter rule (R7): a quarterback who was inactive and hurt needs evidence of a return, ESPN's Out and injured reserve count, a starter who left hurt gets a measured chance (26%, 32 of 122), and the replacement is the healthy backup who started last. Pre-registered in `ratings/design_v1_5.py`; report `apps/football/reports/ratings-v1.5.md` (ADR-174).
+
+- **Starters, 2016–26:** 33, 38 and 29 fewer misses at 6, 4 and 2 days before kickoff (of 454, 549 and 514); no difference at 1 day.
+- **Margin error:** −0.0055 (−0.0159 to +0.0045): not worse, and no proven gain.
+- **Not tested:** ESPN's part, whose history starts on 2026-12-20.
+
 ### The champion lens (MS-077), descriptive
 
 Pre-registered as Addendum AB (ADR-099; report `apps/football/reports/champion-lens.md`). It uses ratings-v1.1 on 2003–25, with 2003–15 from the archive replayed with frozen parameters (ADR-097).
@@ -474,3 +482,4 @@ Pre-registered as Addendum AB (ADR-099; report `apps/football/reports/champion-l
 - 2026-10-18: season simulation added (MS-034, ADR-042). No change to the frozen rating parameters.
 - 2026-12-18: ratings-v1.1 (MS-060, ADR-077). Corrected who plays: starters from play-by-play, rule R6 (reserve lists, departures, timestamped depth charts), departed players counted as absent. Pre-registered, adopted on non-inferiority, live beside the frozen ratings-v1.
 - 2026-12-21: ratings archive 2003–15 (MS-076c, ADR-097) and the champion lens (MS-077, ADR-099). No parameter changes.
+- 2026-12-29: ratings-v1.5 (MS-166, ADR-174). v1.1 with starter rule R7; no parameter changes. Shown from its first complete run.

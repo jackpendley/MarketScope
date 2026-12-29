@@ -2,9 +2,6 @@
   "p_left_hurt": 0.26229508196721313,
   "started": 32,
   "games": 122,
-  "seasons": [
-    2016,
-    2025
-  ],
+  "seasons": [2016, 2025],
   "design": "design_v1_5.py (2cb50b0)"
 }

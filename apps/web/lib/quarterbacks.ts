@@ -1,6 +1,5 @@
 // Who starts at quarterback, and what the stored estimate becomes with someone else (MS-165, ADR-173).
-// The shown model reads no news, so a quarterback ruled out after the last report can still be the one it
-// used. This reads the news stored by the page's own time (or kickoff, once it has passed), names the likely
+// The shown model learns of a quarterback ruled out only at its next run, so he can still be the one it used. This reads the news stored by the page's own time (or kickoff, once it has passed), names the likely
 // replacement with the evidence, and restates the estimate from the model's own quarterback term. The stored
 // estimate never changes. Pure, no I/O.
 import type { AvailabilityRow, ModelEstimate, NewsRow, QbGame } from "@marketscope/db";
@@ -254,7 +253,17 @@ function teamQb(team: string, input: TeamInput): TeamQb | null {
       injury: null,
     };
   }
-  if (!status && used.pMiss > 0) status = doubt("might not start", null);
+  const before = rows.find((r) => r.qbRole === "previous starter");
+  const beforeStatus = before ? espnStatus(all.get(before.playerId)?.espn, c) : null;
+  if (!status && used.pMiss > 0)
+    status = doubt(
+      before && before.pMiss < 1 // the model expects him because the last starter left hurt
+        ? `is the likely starter: ${before.playerName} left the last game hurt` +
+            (beforeStatus ? ` and ${beforeStatus.text}${sourceText(beforeStatus)}` : "") +
+            `, and ${percent(1 - before.pMiss)} of such starters play the next one`
+        : "might not start",
+      null,
+    );
   if (!status && used.rosterStatus === "INA" && !active && !says(me))
     status = doubt("was inactive last week, and no report says he is back", null);
   if (!status && !me.espn && (sleeperOut(me.sleeper) || me.sleeper?.status === "Questionable"))
@@ -272,7 +281,6 @@ function teamQb(team: string, input: TeamInput): TeamQb | null {
     why,
     result: null,
   }));
-  const before = rows.find((r) => r.qbRole === "previous starter");
   const qb1 = backups.find((q) => q.sleeper?.depthOrder === 1);
   return {
     team,
@@ -280,9 +288,7 @@ function teamQb(team: string, input: TeamInput): TeamQb | null {
     state: status?.kind ?? "set",
     status,
     next,
-    previous: before
-      ? { name: before.playerName, status: espnStatus(all.get(before.playerId)?.espn, c) }
-      : null,
+    previous: before ? { name: before.playerName, status: beforeStatus } : null,
     namedAt: says(me)?.sourceUpdatedAt ?? null,
     chance: 1 - used.pMiss,
     sleeperQb1: !status && qb1 && !says(me) ? qb1.name : null,
@@ -373,8 +379,12 @@ function usedRating(rows: AvailabilityRow[]): number | null {
   const e = rows.find((r) => r.qbRole === "expected");
   if (!e || e.qbRating === null) return null;
   if (e.pMiss === 0) return e.qbRating;
+  // The other one it weighed: the alternate, or a starter who left hurt, stored as the previous starter.
   const alt = rows.find(
-    (r) => r.qbRole === "alternate" && Math.abs(r.pMiss + e.pMiss - 1) < 1e-6 && r.pMiss < 1,
+    (r) =>
+      (r.qbRole === "alternate" || r.qbRole === "previous starter") &&
+      Math.abs(r.pMiss + e.pMiss - 1) < 1e-6 &&
+      r.pMiss < 1,
   );
   if (!alt || alt.qbRating === null) return null;
   return (1 - e.pMiss) * e.qbRating + e.pMiss * alt.qbRating;

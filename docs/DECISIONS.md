@@ -3991,3 +3991,39 @@ A version learning its QB weights from the closing line (ratings-v5m) was scored
 **Limits.** Reading who an ESPN note names is pattern matching on English sentences; an unusual sentence is ignored, not guessed. The scorecard still scores the stored estimates, so the forward test is unchanged.
 
 **Alternatives.** Feeding news to v1.1: refused, that is a model change and needs its own test. Writing a corrected estimate row: refused, predictions are immutable. Hiding the estimate when a quarterback is out: refused, the model can answer the question.
+
+## ADR-174 — ratings-v1.5: a better rule for who starts at quarterback, now the shown version (MS-166) (2026-12-29)
+
+**Context.** Before week 17 the shown model still expected Drake Maye and Tyler Shough, who had both missed week 16 hurt, because the depth charts listed them first and the week's first report was a day away. It also gave Geno Smith a 100% chance after he left week 16 hurt. ADR-173 corrected the page; the model kept its starter rule (R6).
+
+**Decision.** ratings-v1.5 is ratings-v1.1 with rule R7 and nothing else: same parameters, same ratings.
+
+1. A quarterback who was inactive and hurt last week needs evidence of a return (practice, or a final report that doesn't rule him out).
+2. ESPN's Out and Injured Reserve count as out. An expected return date is used only with those statuses.
+3. A starter who left his last game hurt gets a measured chance, not 100%, until his status is known: 26% (32 of 122 started the next game, 2016–25).
+4. The replacement is the healthy backup who started most recently for the team.
+
+**Test.** Design, measures and decision rule were committed before the code or any result (`ratings/design_v1_5.py`), and the test ran once (`reports/ratings-v1.5.md`). Every input was cut to what was public 6, 4, 2 and 1 days before kickoff; a test changes everything dated later and checks that no estimate moves.
+
+| Days before kickoff | Team-games | Misses, v1.1 → v1.5 | Net starters (95% interval) |
+| ------------------- | ---------- | ------------------- | --------------------------- |
+| 6                   | 4,372      | 454 → 421           | +33 (+13 to +53)            |
+| 4                   | 5,442      | 549 → 511           | +38 (+13 to +64)            |
+| 2                   | 5,648      | 514 → 485           | +29 (+5 to +54)             |
+| 1                   | 5,648      | 414 → 414           | 0 (−8 to +9)                |
+
+Margin error, all leads pooled without 2025: −0.0055 points (−0.0159 to +0.0045). Both halves of the rule were met: at least as many starters at every lead, and a margin error that isn't worse. With this week's roster visible, the net was +22 at 2 days and 0 at 1 day.
+
+**What it doesn't show.** The margin gain is indistinguishable from zero; 2023–24 and 2026 alone are slightly worse (+0.007 and +0.009, both well inside noise). Nearly all the starter gain comes from the third change. The fourth, alone, didn't help. It stays because the rule was tested as a whole and isn't adjusted after seeing results. ESPN's part is untested: its history starts on 2026-12-20, so it can only be judged forward. 2025 counts toward starters (no weight is fitted on it) and is left out of the margin decision; without it the starter result holds (+26, +31, +21 and +1).
+
+**Going live.**
+
+- `ratings-v1.5` is `shown_spec()` and `DEFAULT_MODEL_VERSION`. v1.1 keeps running unchanged, because gate 2 of v1.2 and v3 is judged against it. Stored estimates never change; a game without a v1.5 estimate shows v1.1's, then v1's, labeled.
+- The site switches by itself when v1.5's first daily run is complete (ratings and season projections). Until then it shows v1.1.
+- v1.5's rating rows are v1.1's, and its 2003–15 archive is copied from v1.1's (it has no quarterback term). No migration; about 20 MB more in the database.
+- v1.5 runs last in its build, so a failure in it can't stop the other versions' estimates.
+- ADR-173's restatement works for it (`qbPoints` is v1.1's). When it weighs a hurt starter's chance, the page shows both results, labeled "weighing both quarterbacks".
+
+**Review.** After the season's last game: if v1.5's last estimates before kickoff named fewer starters than v1.1's for the same games, v1.1 is shown again.
+
+**Alternatives.** Changing v1.1's rule in place: refused, versions are frozen. Keeping only the change that helped: refused, that would be choosing after seeing the result.

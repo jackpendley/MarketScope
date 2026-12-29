@@ -367,6 +367,16 @@ def replace_season_projections(conn: psycopg.Connection, frame: pd.DataFrame, mo
     return _replace_changed_seasons(conn, "season_projections", PROJECTION_COLUMNS, rows, model_version)
 
 
+def copy_archive(conn: psycopg.Connection, table: str, source: str, target: str, through: int = 2015) -> int:
+    """Give `target` the 2003-15 archive rows of `source`, a version with the same parameters (the archive has no
+    quarterback or availability terms, so its rows are the same). Rows `target` already has are kept."""
+    cols = [c for c in {"rating_snapshots": RATING_COLUMNS, "season_projections": PROJECTION_COLUMNS}[table]
+            if c != "model_version"]
+    return conn.execute(f"""INSERT INTO {table} (model_version, {", ".join(cols)})
+                            SELECT %s, {", ".join(cols)} FROM {table} WHERE model_version = %s AND season <= %s
+                            ON CONFLICT DO NOTHING""", (target, source, through)).rowcount
+
+
 PROVENANCE_KEYS = ("params_sha256", "feature_schema_sha256", "code_sha", "input_sha256")
 
 

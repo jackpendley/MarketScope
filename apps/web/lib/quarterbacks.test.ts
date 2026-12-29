@@ -223,6 +223,52 @@ describe("the starter the estimate used is out (NE, NO)", () => {
   });
 });
 
+describe("the last starter left hurt (ratings-v1.5, NYJ)", () => {
+  // The estimate expects the replacement, and weighs in the hurt starter's measured chance.
+  const rows = [
+    { ...starter, pMiss: 0.262 },
+    { ...backup, qbRole: "previous starter", pMiss: 0.738 },
+    third,
+    visitor,
+  ];
+  const estimate = { version: "ratings-v1.5", expectedMargin: 1.2, pHome: pHome(dist, 1.2) };
+
+  it("shows both results, and says why the replacement is expected", () => {
+    const g = game({ rows, estimate, games: [played("backup")] });
+    expect(g.lead).toBeNull();
+    expect(shownEstimate({ ...estimate, homeScore: 22, awayScore: 21 }, g)).toMatchObject({
+      label: "weighing both quarterbacks",
+      margin: 1.2,
+    });
+    expect(qbNote(g.home)).toBe(
+      "is the likely starter: Ben Backup left the last game hurt, and 26% of such starters play the next one. " +
+        "Likely starter if he sits: Ben Backup (started the last game).",
+    );
+    // Undoing the weighing: 0.262 of the gap between the two ratings, and the two results average to the estimate.
+    const [used, next] = [g.home.used.result!, g.home.next[0]!.result!];
+    expect(used.margin).toBeCloseTo(1.2 + dist.qbPoints! * 0.262 * 0.23);
+    expect(0.738 * used.margin + 0.262 * next.margin).toBeCloseTo(1.2);
+  });
+
+  it("adds what ESPN says about him, and leaves him out once he is ruled out", () => {
+    const g = game({
+      rows,
+      estimate,
+      games: [played("backup")],
+      news: [{ ...questionable, gsisId: "backup" }],
+    });
+    expect(qbNote(g.home)).toMatch(
+      /Ben Backup left the last game hurt and is questionable \(Knee; ESPN, .*\), and 26%/,
+    );
+    const ruledOut = game({ rows, estimate, news: [{ ...out, gsisId: "backup" }] });
+    expect(ruledOut.home.next.map((q) => q.id)).not.toContain("backup");
+  });
+
+  it("restates with ratings-v1.1's own numbers, since the parameters are the same", () => {
+    expect(marginDist("ratings-v1.5")).toEqual(marginDist("ratings-v1.1"));
+  });
+});
+
 describe("the starter is in doubt", () => {
   it("shows both results, the reliever who finished the last game second (NYJ)", () => {
     const g = game({

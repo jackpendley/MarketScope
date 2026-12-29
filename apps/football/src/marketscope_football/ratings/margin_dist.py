@@ -83,10 +83,10 @@ def web_document() -> dict:
     `qbPoints` (MS-165) is the QB term's size, weight x league dropbacks per game: points of margin per unit of QB
     rating. Only for versions where a different starter changes nothing else (ratings-v1.2 on also has the
     QB-coach pairing)."""
-    from .version import V1, V1_1, V1_2, V3
+    from .version import V1, V1_1, V1_2, V1_5, V3
 
     out = {}
-    for spec in (V1, V1_1, V1_2, V3):
+    for spec in (V1, V1_1, V1_2, V1_5, V3):
         p = json.loads(spec.params_path.read_text())["model"]
         md = p["margin_dist"]
         if md.get("adopted"):

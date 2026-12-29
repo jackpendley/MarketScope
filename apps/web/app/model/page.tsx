@@ -251,6 +251,18 @@ export default async function ModelPage(props: PageProps<"/model">) {
         </nav>
       )}
 
+      {version === "ratings-v1.5" && (
+        <p className="max-w-3xl text-sm text-muted">
+          ratings-v1.5 is ratings-v1.1 with a better rule for who starts at quarterback; the ratings
+          and every weight are the same. A quarterback who was inactive and hurt last week needs
+          evidence that he is back, ESPN&apos;s Out and injured reserve count, a starter who left
+          hurt gets a measured chance instead of 100%, and the replacement is the healthy backup who
+          started last. From 2016 to 2026 it named more starters 6, 4 and 2 days before kickoff and
+          as many one day before. Its margin error was about the same. Its live estimates start in
+          week 17 of 2026.
+        </p>
+      )}
+
       {version === "ratings-v1.1" && (
         <p className="max-w-3xl text-sm text-muted">
           ratings-v1.1 is ratings-v1 with corrected inputs for who plays: starting quarterbacks from

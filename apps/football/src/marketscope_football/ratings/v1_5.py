@@ -33,7 +33,7 @@ from .qb import QBAdjuster, expected_starters, load_depth, load_injury_status, l
     player_names, team_games
 from .rosters import INACTIVE, RESERVE, load_roster_status
 from .starter_rule import CHANCE_FILE, load_left_hurt, next_starts, r7
-from .version import V1_1
+from .version import V1_1, params_sha256
 
 ROOT = Path(__file__).resolve().parents[3]
 REPORT = ROOT / "reports" / "ratings-v1.5.md"
@@ -371,7 +371,27 @@ def run() -> None:
     print(f"done in {time.time() - t0:.0f}s")
 
 
+def record() -> None:
+    """The run's margin result as a committed model-run record (the site's /model page), from its saved margins."""
+    path = CACHE_DIR / "v1_5_margins.parquet"
+    m = pd.read_parquet(path)
+    m = m[m["season"].isin(MARGIN_SEASONS)]
+    r = margin_row(m)
+    ran = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).replace(microsecond=0)
+    out = {"model_version": VERSION, "run_kind": "validation", "seasons": f"{SEASONS[0]}-{SEASONS[-1]}",
+           "games": int(m["game_id"].nunique()),
+           "metrics": {REF: {"margin_mae": r["ref"], "d_margin_mae": 0.0, "d_margin_mae_lo": 0.0, "d_margin_mae_hi": 0.0},
+                       VERSION: {"margin_mae": r["new"], "d_margin_mae": r["d"], "d_margin_mae_lo": r["lo"],
+                                 "d_margin_mae_hi": r["hi"], "d_log_loss": r["ll"]}},
+           "params_sha256": params_sha256(V1_1.params_path), "code_sha": json.loads(CHANCE_FILE.read_text())["design"][-8:-1],
+           "notes": "pre-registered check vs ratings-v1.1: estimates 6, 4, 2 and 1 days before kickoff, without 2025",
+           "ran_at": ran.isoformat()}
+    path = REPORT.parent / "model_runs" / f"{VERSION}-validation-{SEASONS[0]}-{str(SEASONS[-1])[2:]}.json"
+    path.write_text(json.dumps(out, indent=2) + "\n")
+    print(f"wrote {path}")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["snapshots", "run"])
-    export_snapshots() if ap.parse_args().step == "snapshots" else run()
+    ap.add_argument("step", choices=["snapshots", "run", "record"])
+    {"snapshots": export_snapshots, "run": run, "record": record}[ap.parse_args().step]()
