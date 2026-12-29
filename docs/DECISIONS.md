@@ -4059,3 +4059,80 @@ Margin error, all leads pooled without 2025: −0.0055 points (−0.0159 to +0.0
 - Page addresses don't change. A phone alert still opens the odds page, because it is about a price.
 
 **Consequence.** A phone may keep the start page it had when the site was added to its Home Screen. An older icon that still opens the odds board must be removed and added again.
+
+## ADR-172 — The live checker comes back for prices 3% better than fair, every 5 minutes (MS-164) (2026-12-29)
+
+**Superseded by ADR-176 before it shipped.** The 15-minute wait, the exact-line rule and the raw 3% value are gone. Kept as the record of what was tried.
+
+**Context.** ADR-136 turned the checker off because prices 1% better than Pinnacle's have no shown edge. That stands. On 2026-12-29 Jack asked about the rarer 3% prices and chose to turn the checker back on for those. **It is Jack's choice, not a proven edge.**
+
+**Evidence** (exploratory, 2020–24, five books, value at Pinnacle's exact close; `reports/three-percent-rehearsal.md`)
+
+| Prices 3% or more better than fair                                  | Exact closes | Value (95% range)    |
+| ------------------------------------------------------------------- | ------------ | -------------------- |
+| All that lasted to the next 15-minute snapshot                      | 373          | +1.2% (+0.4 to +2.1) |
+| Found 3 to 7 days before kickoff                                    | 263          | +0.4% (−0.6 to +1.5) |
+| Lasted, Pinnacle's exact line, within 3 days (**the alert's kind**) | 66           | +4.4% (+2.6 to +6.4) |
+| The same, gone by the next snapshot                                 | 100          | +1.6% (+0.0 to +3.1) |
+| Lasted, and Pinnacle's move made the gap                            | 213          | +1.6% (+0.5 to +2.7) |
+| Lasted, and the book's move made the gap                            | 49           | −1.2% (−3.2 to +0.8) |
+
+The +4.4% was picked after seeing the results, so expect less. Actual results are too noisy to check it: −3.8% (−25 to +18).
+
+**Decision.**
+
+- **Every 5 minutes.** Four stored collections a day see about 15% of these prices. Every minute would cost five times as much to catch prices that vanish, which are the weaker ones.
+- **An alert needs all of this:** 3% to 10% better than fair, on Pinnacle's exact line (a moneyline always is), at a book the owner marked as registered, kickoff within 3 days, and there for 15 minutes at that value, including the latest check.
+  - The 15 minutes start again when an unchanged price first reaches 3%, or Pinnacle's line comes to it. The price then has to prove itself like any other new one: more than half of them are gone by the next snapshot. The old spell ends as `stronger`.
+  - A price first seen earlier can alert once kickoff is 3 days away.
+- **Once per bet:** one alert for each side of a game's spread, total or moneyline, ever.
+- **Quiet from 11 pm to 7 am Arizona time.** A price still there at 7 is sent then; one that went is not.
+- **The message** gives the bet, book, price, value, "Estimate, unproven" and when it was last seen. No stake.
+- **Exchanges are left out,** because the checker doesn't count their fees.
+- **The value finder** opens with a "3% and up" group: price, age, how long it lasted, and its kind. Early and off-line prices are listed there without an alert. With no check in 12 minutes the page says the checker is off and uses the last stored prices, with their age.
+- **Prices from 1% are still tracked** for the page. They cost nothing extra and never alert.
+- **One test, Addendum BH:** all lasting 3% prices of the sealed 2025 season, once, after the existing final tests. About 90 prices, so "not proven" is likely.
+
+**Cost.** 3 credits a check: 864 a day, 26,784 in a 31-day month. The checker's own cap falls from 400,000 to 30,000 a month. It still stops when fewer than 5,000 credits remain, and still needs the repository variable `LIVE_CHECKER`.
+
+**When the paid plan ends (2027-01-22).** The free plan never has 5,000 credits, so the checker stops by itself and the page falls back to stored prices. To keep it, the $30 plan (20,000 credits) covers `--every 600`, about 13,400 a month. Jack decides near that date; otherwise set `LIVE_CHECKER` to `off`.
+
+**Trade-offs.** GitHub Actions can drop a run, and the next may start up to 30 minutes later. A gap over 12 minutes ends every spell as `unwatched`, so a price then has to last another 15 minutes. "Every few weeks" is the expected pace: 17 alerts' worth in all of 2023–24.
+
+**Alternatives.** Alerting at once: refused, vanished prices were worth less. Alerting on early or off-line prices: refused, they showed about nothing. A new column for when a price reached 3%: not needed, because a new spell records it without a migration.
+
+## ADR-176 — Alerts use a corrected value that passed a sealed test, and go out at once (MS-168) (2026-12-29)
+
+**Context.** Jack's most important feature: be told of real value in time to bet it. Jack objected, rightly, that ADR-172's alerts waited 15 minutes and that a "3%" nobody had proven was misleading.
+
+**What was wrong**
+
+- **The wait.** "Gone within 15 minutes" mixed two opposites. In the last 3 days of 2023–24, 3% prices whose book then changed its price were worth +3.0%; those Pinnacle moved toward were worth −1.6%. Waiting threw away the best ones.
+- **The number.** Pinnacle isn't a perfect fair price. On 2020–24, prices 3% better than Pinnacle's were worth +0.1% at the close when first seen.
+
+**Decision**
+
+- **A corrected value** (`packages/shared/src/real-value.ts`, twin of `research/.../real_value.py`). Two frozen linear steps: where Pinnacle will close, given BetOnline, the other sportsbooks, the book itself and who just moved; then what prices this good turned out to be worth. Linear, so the live version can match the tested one to nine decimals (`fixtures/real-value-cases.json`).
+- **Tested once, on the sealed 2025 season** (Addendum BJ): **+1.58% per unit (+0.49 to +2.66), 128 prices, +1.51% predicted.** It passed. Jack approved opening 2025's game prices ahead of the January tests, whose rules were already frozen.
+- **An alert goes out at the first check** that predicts 1% or more, from 3 days to 1 hour before kickoff, at the five tested books the owner has marked. Once for each side of a game's spread, total or moneyline. Quiet from 11 pm to 7 am Arizona time.
+- **Every 5 minutes, and every minute in a game's last 6 hours,** when value was highest (+2.2% in both 2023–24 and 2025).
+- **The page shows only the corrected value,** and the price at which it is gone. The older list, by gap to Pinnacle, stays for comparing prices and is no longer called value.
+- **Every alert is scored** at Pinnacle's price 15 to 40 minutes before kickoff, and the page shows the running average beside the prediction.
+- **Prices 3 to 7 days out don't alert.** They were worth about nothing in 2023–24.
+- **No stake is shown.** That is Jack's decision.
+
+**Storage.** `live_snapshots` keeps 30 hours of what the checker saw, one row about every 5 minutes, because the value depends on prices 15 minutes, an hour and a day ago. It is read once per run, then kept in memory, to save database transfer.
+
+**Cost.** About 9,600 credits in a full week (864 a day, plus 180 for each fast hour), roughly 25,000 from January 1 to 22, under the existing cap of 30,000 a month. Bally Bet and Fanatics leave the request and BetOnline joins, so a check still costs 3 credits.
+
+**What it doesn't prove**
+
+- Closing value is a strong sign of profit, not profit. 2025's actual results were +8.2% (−8.4 to +26.3): consistent with the estimate and with much else.
+- It is one season, and small: about six alerts a week at about 1.5% is roughly $50 a season at $25 a bet.
+- Books can limit accounts that beat the close, and a price can be gone before the app opens. The "In the app?" buttons measure that.
+- The test looked every 15 minutes and the live checker looks more often, so it will catch more brief prices. Their average may differ from the test's.
+- FanDuel's prices were weaker than predicted in 2023–24 (+0.5%) and 2025 (−1.9%, −4.6 to +0.6). The tested rule includes it, so it stays; the live record will show whether it should.
+
+**When to stop.** If the average closing value of the first 100 scored alerts is below zero, the alerts are turned off and the rule is reviewed.
+
+**Alternatives.** Boosted trees: about as good in 2023–24, but harder to match exactly in the live checker. Refitting with 2025 included: refused, because that rule would be untested.

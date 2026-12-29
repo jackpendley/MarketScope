@@ -1397,10 +1397,10 @@ export const priceAlerts = pgTable(
     /** The line as this side sees it. Null for moneylines. */
     point: numeric({ precision: 5, scale: 1, mode: "number" }),
     americanPrice: integer().notNull(),
-    /** Pinnacle's main line from this side, and this side's fair chance (pushes aside), when first seen. */
+    /** Pinnacle's main line from this side, and this side's fair chance (pushes aside), when last seen. */
     pinnaclePoint: numeric({ precision: 5, scale: 1, mode: "number" }),
     fairProbability: doublePrecision().notNull(),
-    /** Expected profit per unit at the fair chance, when first and last seen. */
+    /** Predicted profit per unit at Pinnacle's close, when first and last seen (MS-168). */
     firstValue: doublePrecision().notNull(),
     lastValue: doublePrecision().notNull(),
     /** Provider update times when first seen, to measure how late the feed is. */
@@ -1414,6 +1414,10 @@ export const priceAlerts = pgTable(
     /** price: the book moved. value: no longer good, or kickoff is under an hour away. missing: a quote left the feed. unwatched: checks stopped. */
     endReason: text({ enum: ALERT_END_REASONS }),
     notifiedAt: tstz(),
+    /** What the price was worth at Pinnacle's last price 15 to 40 minutes before kickoff, and its line then. */
+    closeValue: doublePrecision(),
+    closePinnaclePoint: numeric({ precision: 5, scale: 1, mode: "number" }),
+    closeAt: tstz(),
     /** What the owner saw in the book's own app. */
     appCheck: text({ enum: ["there", "gone"] }),
     appCheckedAt: tstz(),
@@ -1428,6 +1432,27 @@ export const priceAlerts = pgTable(
     check("price_alerts_point", sql`(${t.marketType} = 'h2h') = (${t.point} IS NULL)`),
   ],
 ).enableRLS();
+
+/**
+ * What the live checker saw of each game near kickoff, about every 5 minutes for the last 30 hours: Pinnacle's
+ * line and fair chance, and the other books' chances at that line. A price's value depends on who just moved (MS-168).
+ */
+export const liveSnapshots = pgTable("live_snapshots", {
+  at: tstz().primaryKey(),
+  games: jsonb()
+    .$type<
+      Record<
+        string,
+        Partial<
+          Record<
+            "h2h" | "spreads" | "totals",
+            { line: number; p: number; own: Record<string, number> }
+          >
+        >
+      >
+    >()
+    .notNull(),
+}).enableRLS();
 
 /** The live checker's work and credits, one row per UTC day. Its cap is separate from the collector's (ADR-134). */
 export const liveCheckDays = pgTable("live_check_days", {

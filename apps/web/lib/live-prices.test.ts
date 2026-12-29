@@ -1,6 +1,6 @@
 import type { PriceAlertRow } from "@marketscope/db";
 import { describe, expect, it } from "vitest";
-import { alertSide, alertStatus, orderAlerts } from "./live-prices";
+import { alertSide, alertStatus, isStale, orderAlerts, recordText } from "./live-prices";
 import { pushSubscriptionSchema } from "./push-form";
 
 const NOW = new Date("2026-12-27T19:00:00Z");
@@ -23,13 +23,14 @@ const row = (over: Partial<PriceAlertRow>): PriceAlertRow => ({
   lastSeenAt: "2026-12-27T18:59:30Z",
   endedAt: null,
   endReason: null,
+  notifiedAt: null,
   appCheck: null,
   ...over,
 });
 
 describe("live prices", () => {
   it("never calls a price standing once the checks have stopped", () => {
-    expect(alertStatus(row({}), NOW)).toEqual({ status: "there", text: "Standing for 12m" });
+    expect(alertStatus(row({}), NOW)).toEqual({ status: "there", text: "Standing for 13m" });
     expect(alertStatus(row({}), new Date("2026-12-27T22:00:00Z"))).toEqual({
       status: "unknown",
       text: "Not checked for 3h",
@@ -38,9 +39,9 @@ describe("live prices", () => {
 
   it("says how long a price lasted and what ended it", () => {
     const gone = row({ endedAt: "2026-12-27T19:00:00Z", endReason: "price" });
-    expect(alertStatus(gone, NOW).text).toBe("Lasted 12m: the book moved");
+    expect(alertStatus(gone, NOW).text).toBe("Lasted 13m: the book moved");
     const brief = row({ ...gone, lastSeenAt: gone.firstSeenAt, endReason: "value" });
-    expect(alertStatus(brief, NOW).text).toBe("Lasted under a minute: no longer better");
+    expect(alertStatus(brief, NOW).text).toBe("Lasted under a minute: no longer worth it");
   });
 
   it("puts standing prices first, best first", () => {
@@ -60,6 +61,24 @@ describe("live prices", () => {
       "Under 44.5",
     );
     expect(alertSide(row({ market: "h2h", selection: "HOME", point: null }))).toBe("Hawks to win");
+  });
+});
+
+it("calls the checker off after 12 minutes of silence", () => {
+  expect(isStale(null, NOW)).toBe(true);
+  expect(isStale("2026-12-27T18:49:00Z", NOW)).toBe(false);
+  expect(isStale("2026-12-27T18:47:00Z", NOW)).toBe(true);
+});
+
+describe("the alerts' own record", () => {
+  it("compares the close with the prediction, and says when it is too early", () => {
+    const none = { sent: 1, closed: 0, predicted: null, value: null, spread: null };
+    expect(recordText(none)).toBe("1 alert sent so far. None has reached kickoff yet.");
+    const few = { sent: 6, closed: 4, predicted: 0.016, value: -0.004, spread: 0.05 };
+    expect(recordText(few)).toBe(
+      "6 alerts sent so far. At the close, 4 averaged −0.4%, against +1.6% predicted. Too few to judge.",
+    );
+    expect(recordText({ ...few, sent: 110, closed: 100 })).toContain("(−1.4% to +0.6%)");
   });
 });
 

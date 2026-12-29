@@ -218,15 +218,19 @@ Written nightly by `system-factory.yml`. `factory_runs` keeps one row per run an
 - `estimate` is `mean` shrunk toward similar systems.
 - `stage`: `scored`, `passed` (beats luck early) or `validated` (also holds up later). All hypothetical.
 
-### `price_alerts`, `live_check_days`, `push_subscriptions`: the live checker (MS-117, ADR-134)
+### `price_alerts`, `live_snapshots`, `live_check_days`, `push_subscriptions`: the live checker (MS-117, MS-168, ADR-176)
 
-`price_alerts` has one row for each spell of a price better than Pinnacle's; other quotes from the live checker are not stored.
+`price_alerts` has one row for each spell of a price predicted to be worth 1% or more.
 
 - `first_seen_at`, `last_seen_at`: the price stood at least this long. It went at some moment between `last_seen_at` and `ended_at`.
-- `end_reason`: `price` (the book moved), `value` (no longer 1% better, or under an hour to kickoff), `missing` (a quote left the feed) or `unwatched` (checks stopped for over 5 minutes).
-- `first_value`, `last_value`: expected profit per unit at Pinnacle's fair price, converted to the book's line.
+- `end_reason`: `price` (the book moved), `value` (no longer worth 1%, or under an hour to kickoff), `missing` (a quote left the feed) or `unwatched` (checks stopped for over 12 minutes).
+- `first_value`, `last_value`: predicted profit per unit at Pinnacle's close (`real-value.ts`).
+- `close_value`, `close_pinnacle_point`, `close_at`: what the price was worth at Pinnacle's last price 15 to 40 minutes before kickoff, and its line then. Empty if the checker wasn't running.
+- `pinnacle_point`, `fair_probability`: as of the last check that saw the price.
 - `book_updated_at`, `pinnacle_updated_at`: provider times when first seen.
 - `notified_at`; `app_check`: whether the owner still found the price in the book's app.
+
+`live_snapshots` holds 30 hours of what the checker saw, about every 5 minutes: `games` (JSON) maps each event to each market's Pinnacle line and fair chance (`line`, `p`: home or over) and the other books' chances at that line (`own`). Older rows are deleted.
 
 `live_check_days` counts checks, failures and credits per UTC day. `push_subscriptions` holds the owner's devices; its endpoint and keys can reach that device, so they are never logged.
 

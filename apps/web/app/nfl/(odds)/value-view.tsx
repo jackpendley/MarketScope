@@ -1,4 +1,10 @@
-import { lastLiveCheck, listPriceAlerts, listUserBooks, type GameRow } from "@marketscope/db";
+import {
+  alertRecord,
+  lastLiveCheck,
+  listPriceAlerts,
+  listUserBooks,
+  type GameRow,
+} from "@marketscope/db";
 import { decimalToAmerican, formatAge, formatAmericanOdds, formatPoint } from "@marketscope/shared";
 import { notFound } from "next/navigation";
 import { AppLink as Link } from "@/components/app-link";
@@ -14,7 +20,7 @@ import { hasSyntheticData, loadGamesWithQuotes } from "@/lib/server/games";
 import { currentOwnerId } from "@/lib/server/owner";
 import { formatKickoff } from "@/lib/time";
 import { findValue, MIN_VALUE, RECHECK_MINUTES, type ValueRow } from "@/lib/value-finder";
-import { LivePrices } from "./live-prices";
+import { RealValue } from "./real-value";
 
 const HOUR = 3_600_000;
 const OTHERS_SHOWN = 20;
@@ -42,7 +48,7 @@ export async function ValueView({ params }: { params: SearchParams }) {
     if (owner) {
       const mine = myBookIds(await listUserBooks(db, owner));
       const filters = parseOddsFilters(params, mine);
-      const [games, live, lastCheck] = await Promise.all([
+      const [games, live, lastCheck, record] = await Promise.all([
         loadGamesWithQuotes(db, {
           from: now.toISOString(),
           to: new Date(now.getTime() + filters.days * 24 * HOUR).toISOString(),
@@ -50,8 +56,9 @@ export async function ValueView({ params }: { params: SearchParams }) {
         }),
         listPriceAlerts(db, new Date(now.getTime() - 24 * HOUR).toISOString()),
         lastLiveCheck(db),
+        alertRecord(db),
       ]);
-      data = { filters, games, live, lastCheck };
+      data = { filters, games, live, lastCheck, record, mine: new Set(mine) };
     }
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
@@ -59,8 +66,7 @@ export async function ValueView({ params }: { params: SearchParams }) {
     throw err;
   }
   if (!data) notFound();
-  const { filters, games, live, lastCheck } = data;
-
+  const { filters, games, live, lastCheck, record, mine } = data;
   const matching = games.filter(({ game }) => matchesTeamSearch(game, filters.q));
   const rows: Row[] = matching
     .flatMap(({ game, quotes }) => {
@@ -84,8 +90,8 @@ export async function ValueView({ params }: { params: SearchParams }) {
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Value Finder</h1>
         <p className="max-w-3xl text-sm text-muted">
-          Prices worth at least {100 * MIN_VALUE}% more than Pinnacle&apos;s fair price. Only your
-          account can see this page.
+          Prices that beat what they are worth, and the best price on any side. Only your account
+          can see this page.
         </p>
       </div>
 
@@ -95,21 +101,24 @@ export async function ValueView({ params }: { params: SearchParams }) {
         </Notice>
       )}
 
-      <Notice tone="warn" title="Evidence so far: this rule failed its test.">
-        On 2023–24, prices at least 1% better than Pinnacle&apos;s were worth −0.4% per unit by the
-        close (−0.8% to −0.1%, 1,304 prices). The earlier +3.3% came from a feed that was often
-        late. Use this page to find the best price on a side you already want. It shows no stakes.{" "}
-        <Link href="/research" className="underline">
-          See the study
-        </Link>
-        .
-      </Notice>
-
-      <LivePrices rows={live} lastCheck={lastCheck} now={now} />
+      <RealValue
+        rows={live.filter((p) => mine.has(p.bookId))}
+        record={record}
+        lastCheck={lastCheck}
+        now={now}
+      />
 
       <div>
-        <h2 className="font-medium">From the last snapshot</h2>
-        <p className="text-sm text-muted">Compared at the same exact line only.</p>
+        <h2 className="font-medium">Compare any price with Pinnacle</h2>
+        <p className="max-w-3xl text-sm text-muted">
+          For finding the best price on a side you already want, from our last snapshot, at the same
+          exact line. A gap to Pinnacle is not proven value: on 2023–24, prices with a gap of 1% or
+          more were worth −0.4% per unit by the close (−0.8% to −0.1%, 1,304 prices).{" "}
+          <Link href="/research" className="underline">
+            See the study
+          </Link>
+          .
+        </p>
       </div>
       <OddsFilters filters={filters} hasMine />
 
@@ -129,14 +138,14 @@ export async function ValueView({ params }: { params: SearchParams }) {
         <>
           <section aria-labelledby="value-found" className="space-y-2">
             <h3 id="value-found" className="font-medium">
-              Better than fair <span className="text-muted">({flagged.length})</span>
+              Better than Pinnacle <span className="text-muted">({flagged.length})</span>
             </h3>
             {flagged.length === 0 ? (
               <p className="text-sm text-muted">
-                No price is {100 * MIN_VALUE}% better than fair right now. That is the usual result.
+                No price is {100 * MIN_VALUE}% better than Pinnacle&apos;s right now.
               </p>
             ) : (
-              <ValueTable caption="Prices better than fair" rows={flagged} />
+              <ValueTable caption="Prices better than Pinnacle's" rows={flagged} />
             )}
           </section>
           {others.length > 0 && (
@@ -178,7 +187,7 @@ function ValueTable({ caption, rows }: { caption: string; rows: Row[] }) {
               Fair price
             </th>
             <th scope="col" className="px-3 py-2 text-right font-medium">
-              Value
+              Gap to Pinnacle
             </th>
             <th scope="col" className="px-4 py-2 text-right font-medium">
               Note
@@ -216,7 +225,7 @@ function ValueTable({ caption, rows }: { caption: string; rows: Row[] }) {
                 </span>
               </td>
               <td
-                data-label="Value"
+                data-label="Gap to Pinnacle"
                 className={`px-3 py-2 text-right tabular-nums phone-key ${r.status === "value" ? "font-semibold text-best" : ""}`}
               >
                 {pct(r.value)}

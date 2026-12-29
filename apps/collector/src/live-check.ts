@@ -1,19 +1,26 @@
-// The live checker (MS-117, ADR-134): one look at every book, the prices better than Pinnacle's, and how
-// long each lasts. Every check reads what was standing from the database, so a restart or a hand-over
-// between runs loses nothing. Quotes themselves are not stored.
+// The live checker (MS-117, MS-168, ADR-176): one look at every book, the prices predicted to be worth 1% or
+// more, and how long each lasts. What was standing and what earlier checks saw are in the database, so a
+// restart or a hand-over between runs loses nothing.
 
-import { events, liveCheckDays, priceAlerts, type Database } from "@marketscope/db";
+import { events, liveCheckDays, liveSnapshots, priceAlerts, type Database } from "@marketscope/db";
 import {
-  findGoodPrices,
+  CLOSE_MINUTES,
+  findRealValue,
   LIVE_BOOKS,
   LIVE_FEED_KEYS,
+  LIVE_GAP_MINUTES,
   MARKETS,
+  MEMORY_MINUTES,
   normalizeEventOdds,
   parseOddsResponse,
-  type GoodPrice,
+  REAL_VALUE,
+  rememberGame,
+  valueNow,
+  type GameMemory,
   type NormalizedQuote,
+  type RealPrice,
 } from "@marketscope/shared";
-import { gte, inArray, isNull, sql } from "drizzle-orm";
+import { asc, gte, inArray, isNull, lt, sql } from "drizzle-orm";
 import { NFL_SPORT_KEY } from "./collect";
 import type { CollectorConfig } from "./config";
 import { silentLogger, type Logger } from "./log";
@@ -24,18 +31,35 @@ import {
 } from "./providers/the-odds-api/client";
 
 export const CHECK_COST = estimateOddsCost(MARKETS, LIVE_FEED_KEYS);
-/** After a longer silence nobody knows whether a price stood, so its spell is closed. */
-export const GAP_MINUTES = 5;
 
 export interface LiveDeps {
   db: Database;
   client: Pick<TheOddsApiClient, "fetchOdds" | "fetchEvents">;
   config: Pick<CollectorConfig, "LIVE_CREDIT_CAP" | "LIVE_MIN_REMAINING">;
+  /** From loadMemory(). Each check adds to it, so the database is read once a run. */
+  memory: LiveMemory;
   log?: Logger;
 }
 
+/** Earlier checks, oldest first. */
+export type LiveMemory = { at: string; games: Record<string, GameMemory> }[];
+
+/** Remember one check about every 5 minutes, however often they run. */
+const REMEMBER_MINUTES = 4.5;
+const MINUTE = 60_000;
+const minutesBefore = (now: string, minutes: number) =>
+  new Date(Date.parse(now) - minutes * MINUTE).toISOString();
+
+export async function loadMemory(db: Database, now: string): Promise<LiveMemory> {
+  return db
+    .select()
+    .from(liveSnapshots)
+    .where(gte(liveSnapshots.at, minutesBefore(now, MEMORY_MINUTES)))
+    .orderBy(asc(liveSnapshots.at));
+}
+
 type OpenAlert = typeof priceAlerts.$inferSelect;
-type Seen = GoodPrice & { eventId: string };
+type Seen = RealPrice & { eventId: string };
 type EndReason = NonNullable<OpenAlert["endReason"]>;
 
 const key = (x: { eventId: string; bookId: string; market: string; selection: string }) =>
@@ -49,15 +73,15 @@ export function reconcile(
   now: string,
 ) {
   const seen = new Map(good.map((g) => [key(g), g]));
-  const standing: { id: number; value: number }[] = [];
+  const standing: { id: number; price: Seen }[] = [];
   const ended: { id: number; reason: EndReason }[] = [];
   for (const a of open) {
     const k = key({ ...a, market: a.marketType });
     const g = seen.get(k);
-    if (Date.parse(now) - Date.parse(a.lastSeenAt) > GAP_MINUTES * 60_000) {
+    if (Date.parse(now) - Date.parse(a.lastSeenAt) > LIVE_GAP_MINUTES * 60_000) {
       ended.push({ id: a.id, reason: "unwatched" });
     } else if (g && g.point === a.point && g.americanPrice === a.americanPrice) {
-      standing.push({ id: a.id, value: g.value });
+      standing.push({ id: a.id, price: g });
       seen.delete(k);
     } else {
       const quoted = isQuoted(a);
@@ -153,7 +177,7 @@ export async function checkPrices(deps: LiveDeps): Promise<CheckResult> {
   const games = parseOddsResponse(response.data).events.map((e) =>
     normalizeEventOdds(e, { observedAt: now, targetBookmakers: LIVE_FEED_KEYS }),
   );
-  const result = await db.transaction(async (tx) => {
+  const { remember, ...result } = await db.transaction(async (tx) => {
     const ids = games.map((g) => g.event.providerEventId);
     const stored = ids.length
       ? await tx
@@ -162,6 +186,8 @@ export async function checkPrices(deps: LiveDeps): Promise<CheckResult> {
           .where(inArray(events.providerEventId, ids))
       : [];
     const good: Seen[] = [];
+    const seen: Record<string, GameMemory> = {};
+    const closing: string[] = [];
     const quotes = new Map<string, NormalizedQuote[]>();
     let errors = 0;
     for (const g of games) {
@@ -170,9 +196,16 @@ export async function checkPrices(deps: LiveDeps): Promise<CheckResult> {
       const event = stored.find((s) => s.provider === g.event.providerEventId);
       if (!event || event.home !== g.event.homeTeam) continue;
       quotes.set(event.id, g.quotes);
-      const found = findGoodPrices(g.quotes, g.event.commenceTime);
+      const past = deps.memory.flatMap((c) =>
+        c.games[event.id] ? [{ at: c.at, game: c.games[event.id]! }] : [],
+      );
+      const found = findRealValue(g.quotes, g.event.commenceTime, past);
       errors += found.errors;
-      good.push(...found.good.map((x) => ({ ...x, eventId: event.id })));
+      good.push(...found.found.map((x) => ({ ...x, eventId: event.id })));
+      const lead = (Date.parse(g.event.commenceTime) - Date.parse(now)) / MINUTE;
+      if (lead > 0 && lead <= REAL_VALUE.maxLeadMinutes + MEMORY_MINUTES)
+        seen[event.id] = rounded(rememberGame(g.quotes));
+      if (lead >= CLOSE_MINUTES.to && lead <= CLOSE_MINUTES.from) closing.push(event.id);
     }
 
     const open = await tx.select().from(priceAlerts).where(isNull(priceAlerts.endedAt));
@@ -180,7 +213,13 @@ export async function checkPrices(deps: LiveDeps): Promise<CheckResult> {
     for (const s of changes.standing)
       await tx
         .update(priceAlerts)
-        .set({ lastSeenAt: now, lastValue: s.value, checks: sql`${priceAlerts.checks} + 1` })
+        .set({
+          lastSeenAt: now,
+          lastValue: s.price.value,
+          pinnaclePoint: s.price.pinnaclePoint,
+          fairProbability: s.price.fairProbability,
+          checks: sql`${priceAlerts.checks} + 1`,
+        })
         .where(sql`${priceAlerts.id} = ${s.id}`);
     for (const e of changes.ended)
       await tx
@@ -206,8 +245,20 @@ export async function checkPrices(deps: LiveDeps): Promise<CheckResult> {
           lastSeenAt: now,
         })),
       );
+    if (closing.length > 0) await recordClose(tx, closing, quotes, now);
+    const last = deps.memory.at(-1);
+    const due =
+      Object.keys(seen).length > 0 &&
+      (!last || Date.parse(now) - Date.parse(last.at) >= REMEMBER_MINUTES * MINUTE);
+    if (due) {
+      await tx.insert(liveSnapshots).values({ at: now, games: seen }).onConflictDoNothing();
+      await tx
+        .delete(liveSnapshots)
+        .where(lt(liveSnapshots.at, minutesBefore(now, MEMORY_MINUTES)));
+    }
     await record(tx, now, { usage, failed: false, errors });
     return {
+      remember: due ? seen : null,
       now,
       remaining: usage.requestsRemaining,
       started: changes.started.length,
@@ -215,10 +266,42 @@ export async function checkPrices(deps: LiveDeps): Promise<CheckResult> {
       ended: changes.ended.length,
     };
   });
+  if (remember) deps.memory.push({ at: now, games: remember });
+  const oldest = Date.parse(now) - MEMORY_MINUTES * MINUTE;
+  while (deps.memory[0] && Date.parse(deps.memory[0].at) < oldest) deps.memory.shift();
   log.info("live.checked", { ...result, credits: usage.requestsLast });
   if ((usage.requestsLast ?? 0) > CHECK_COST)
     throw new LiveCostError(`a check cost ${usage.requestsLast} credits, not ${CHECK_COST}`);
   return result;
+}
+
+/** Six decimals are plenty, and keep a stored check small. */
+function rounded(game: GameMemory): GameMemory {
+  return JSON.parse(
+    JSON.stringify(game, (_, x: unknown) => (typeof x === "number" ? Number(x.toFixed(6)) : x)),
+  ) as GameMemory;
+}
+
+/** Near kickoff, what every price found for these games is worth now. The last check before kickoff stands. */
+async function recordClose(
+  tx: Pick<Database, "select" | "update">,
+  eventIds: string[],
+  quotes: ReadonlyMap<string, NormalizedQuote[]>,
+  now: string,
+) {
+  const rows = await tx.select().from(priceAlerts).where(inArray(priceAlerts.eventId, eventIds));
+  for (const a of rows) {
+    const close = valueNow({ ...a, market: a.marketType }, quotes.get(a.eventId) ?? []);
+    if (close)
+      await tx
+        .update(priceAlerts)
+        .set({
+          closeValue: close.value,
+          closePinnaclePoint: close.pinnaclePoint,
+          closeAt: now,
+        })
+        .where(sql`${priceAlerts.id} = ${a.id}`);
+  }
 }
 
 /** Is the book still showing this exact line and price? */

@@ -1439,6 +1439,30 @@
       "claim": false,
       "confirmation": "none",
       "note": "Runs once, after the final test. The cutoff came from 2023–24."
+    },
+    {
+      "id": "BH-1",
+      "addendum": "BH",
+      "milestone": "MS-164",
+      "name": "Sportsbook prices 3% or more better than Pinnacle's that last to the next snapshot, 2025",
+      "kind": "primary",
+      "phase": "confirmation",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Withdrawn before it ran: BJ-1 replaces it on the same season."
+    },
+    {
+      "id": "BJ-1",
+      "addendum": "BJ",
+      "milestone": "MS-168",
+      "name": "Sportsbook prices predicted to be worth 1% or more in the last 3 days, 2025",
+      "kind": "primary",
+      "phase": "confirmation",
+      "run": true,
+      "claim": true,
+      "confirmation": "none",
+      "note": "+1.58% (+0.49 to +2.66) on 128 prices, +1.51% predicted: passes, on a season kept sealed until this run. The live record is the next check."
     }
   ],
   "best_of": [

@@ -1204,6 +1204,28 @@ export const MARKET_STUDIES: Study[] = [
     report: `${REPO}/research/reports/rain-totals.md`,
   },
   {
+    id: "BJ-1",
+    title: "A corrected value for sportsbook prices",
+    question:
+      "If a price's gap to Pinnacle is corrected with BetOnline, the other sportsbooks and who just moved, are the prices predicted to be worth 1% or more in the last 3 days worth that at the close?",
+    window: "Locked on 2020–24, run once on the sealed 2025 season (285 games)",
+    status: "claim",
+    primary: {
+      label: "Mean value at the close, 2025 (% per unit)",
+      estimate: "+1.58",
+      interval: "+0.49 to +2.66",
+    },
+    finding:
+      "Yes. The prices were predicted to be worth +1.51% and were worth +1.58%. This is one season and an estimate at the closing price: actual results were +8.2% per unit, but anything from −8.4% to +26.3% fits. Limits on accounts and prices gone before an app opens aren't counted.",
+    exploratory: [
+      "The plain gap to Pinnacle overstates value. On 2020–24, prices 3% better than Pinnacle's were worth +0.1% (−0.4% to +0.6%) at the close when first seen.",
+      "Under 6 hours before kickoff: +2.2% in 2025 (33 prices) and in the 2023–24 rehearsal (74).",
+      "Prices 3 to 7 days before kickoff were worth about nothing in 2023–24, so the rule leaves them out.",
+    ],
+    sample: { n: 128, unit: "prices" },
+    report: `${REPO}/research/reports/real-value.md`,
+  },
+  {
     id: "BB-1",
     title: "Situations on player props",
     question:

@@ -1,5 +1,5 @@
-// Phone alerts for the owner's own devices (MS-117, ADR-134). A push says a price is worth checking and
-// opens the site; it never suggests a stake. The message is encrypted end to end by the push protocol.
+// Phone alerts for the owner's own devices (MS-117, MS-168, ADR-176). A push says a price is worth checking
+// and opens the site; it never suggests a stake. The message is encrypted end to end by the push protocol.
 
 import {
   deletePushSubscriptions,
@@ -10,29 +10,26 @@ import {
   type PushTarget,
 } from "@marketscope/db";
 import {
+  americanToDecimal,
+  decimalToAmerican,
   formatAmericanOdds,
   formatPoint,
   LIVE_BOOKS,
   myBookIds,
+  worthlessAt,
   type Market,
   type Selection,
 } from "@marketscope/shared";
-import { and, eq, gte, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import webpush from "web-push";
 import type { CollectorConfig } from "./config";
 import { silentLogger, type Logger } from "./log";
 
-/**
- * How long a price must have stood. Half of good prices are gone within 5 minutes; three in four of those
- * that last 5 also last an hour (reports/limits-audit.md, on a feed that was often late). Prices that last
- * 15 minutes showed no edge on 2023-24 (reports/good-prices-check.md).
- */
-export const ALERT_AFTER_MINUTES = 5;
 /** Arizona has no daylight saving. No alerts from 11 pm to 7 am; a price still there at 7 is sent then. */
 const ARIZONA_OFFSET_HOURS = -7;
 const QUIET_FROM = 23;
 const QUIET_TO = 7;
-export const ALERT_PATH = "/nfl?view=value#live";
+export const ALERT_PATH = "/nfl?view=value#real-value";
 
 export function isQuiet(now: string): boolean {
   const hour = (new Date(now).getUTCHours() + 24 + ARIZONA_OFFSET_HOURS) % 24;
@@ -46,9 +43,17 @@ export interface AlertLine {
   point: number | null;
   americanPrice: number;
   value: number;
+  fairProbability: number;
   homeTeam: string;
   awayTeam: string;
+  lastSeenAt: string;
 }
+
+const clock = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/Phoenix",
+  hour: "numeric",
+  minute: "2-digit",
+});
 
 function describe(a: AlertLine): string {
   const team = (a.selection === "HOME" ? a.homeTeam : a.awayTeam).split(" ").at(-1);
@@ -60,12 +65,16 @@ function describe(a: AlertLine): string {
         ? `${team} to win`
         : `${team} ${formatPoint(a.point!, "spreads")}`;
   const book = LIVE_BOOKS.find((b) => b.id === a.bookId)?.displayName ?? a.bookId;
-  return `${side}, ${formatAmericanOdds(a.americanPrice)} at ${book}: about ${(100 * a.value).toFixed(1)}% better than fair`;
+  const zero = worthlessAt(americanToDecimal(a.americanPrice), a.value, a.fairProbability);
+  return `${side}, ${formatAmericanOdds(a.americanPrice)} at ${book}: worth about +${(100 * a.value).toFixed(1)}%, nothing at ${formatAmericanOdds(Math.round(decimalToAmerican(zero)))}`;
 }
 
 export function alertMessage(alerts: readonly AlertLine[]) {
   const lines = alerts.slice(0, 3).map(describe);
   if (alerts.length > 3) lines.push(`and ${alerts.length - 3} more`);
+  lines.push(
+    `Estimate. Seen at ${clock.format(new Date(alerts[0]!.lastSeenAt))}: check the app's price first.`,
+  );
   return {
     title: alerts.length === 1 ? "Price worth checking" : `${alerts.length} prices worth checking`,
     body: lines.join("\n"),
@@ -119,7 +128,10 @@ export async function push(
   return sent;
 }
 
-/** One push for every standing price that is due: at the owner's books, once a day per side of a game. */
+/**
+ * One push for the prices this check found or still sees (ADR-176), at the owner's books, and once for each side
+ * of a game's spread, total or moneyline. Nothing waits: waiting 15 minutes cost about a third of the value.
+ */
 export async function sendDueAlerts(
   db: Database,
   now: string,
@@ -139,8 +151,10 @@ export async function sendDueAlerts(
       point: priceAlerts.point,
       americanPrice: priceAlerts.americanPrice,
       value: priceAlerts.lastValue,
+      fairProbability: priceAlerts.fairProbability,
       homeTeam: events.homeTeam,
       awayTeam: events.awayTeam,
+      lastSeenAt: priceAlerts.lastSeenAt,
     })
     .from(priceAlerts)
     .innerJoin(events, eq(events.id, priceAlerts.eventId))
@@ -149,12 +163,11 @@ export async function sendDueAlerts(
         isNull(priceAlerts.endedAt),
         isNull(priceAlerts.notifiedAt),
         eq(priceAlerts.lastSeenAt, now),
-        sql`${priceAlerts.lastSeenAt} - ${priceAlerts.firstSeenAt} >= make_interval(mins => ${ALERT_AFTER_MINUTES})`,
       ),
     )
     .orderBy(sql`${priceAlerts.lastValue} DESC`);
   if (standing.length === 0) return 0;
-  const recent = await db
+  const before = await db
     .select({
       eventId: priceAlerts.eventId,
       market: priceAlerts.marketType,
@@ -164,12 +177,15 @@ export async function sendDueAlerts(
     .where(
       and(
         isNotNull(priceAlerts.notifiedAt),
-        gte(priceAlerts.notifiedAt, sql`${now}::timestamptz - interval '1 day'`),
+        inArray(
+          priceAlerts.eventId,
+          standing.map((a) => a.eventId),
+        ),
       ),
     );
   const side = (a: { eventId: string; market: string; selection: string }) =>
     `${a.eventId}|${a.market}|${a.selection}`;
-  const told = new Set(recent.map(side));
+  const told = new Set(before.map(side));
 
   const notified = new Set<number>();
   for (const owner of owners) {

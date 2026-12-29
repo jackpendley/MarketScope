@@ -7,7 +7,7 @@
 | Collector            | GitHub Actions `collect-odds.yml`                                                                                                                                  | 4×/day (00/06/12/18:07 UTC) plus manual dispatch                                            |
 | Line moves           | GitHub Actions `line-moves.yml` (needs repo secrets `DATABASE_URL` and `ODDSPAPI_API_KEY`; skips with a warning without the key)                                   | Daily 11:00 UTC plus manual dispatch                                                        |
 | Paper portfolio      | GitHub Actions `paper-portfolio.yml` (repo secret `DATABASE_URL`)                                                                                                  | After each `collect-odds` run (place) and daily 11:30 UTC (grade); manual dispatch          |
-| Live prices          | GitHub Actions `live-prices.yml`, off unless repository variable `LIVE_CHECKER` is `on` (see Live checker below)                                                   | Every minute while on; hands over every 5 h 20 min                                          |
+| Live prices          | GitHub Actions `live-prices.yml`, off unless repository variable `LIVE_CHECKER` is `on` (see Live checker below)                                                   | Every 5 minutes while on; hands over every 5 h 20 min                                       |
 | System factory       | GitHub Actions `system-factory.yml`, 11:45 UTC (repo secret `DATABASE_URL`)                                                                                        |
 
 ## Web app environment (Vercel → Project → Settings → Environment Variables)
@@ -76,13 +76,13 @@ scripts/db-restore-check.sh backups/<file>.dump    # restores into a scratch loc
 
 The limits are in `BOOST_LIMITS` (`apps/web/lib/server/boosts.ts`): 60 screenshots and 400 credits a month, 90 credits a check. To see what was used: `SELECT kind, outcome, credits_used, started_at FROM boost_price_checks ORDER BY id DESC`.
 
-## Live checker and phone alerts (MS-117, ADR-134)
+## Live checker and phone alerts (MS-117, ADR-134, ADR-176)
 
-Needs a paid Odds API plan. To turn it on:
+Needs a paid Odds API plan: 3 credits every 5 minutes, and every minute in a game's last 6 hours. That is about 9,600 a week in the season, capped at 30,000 a month. To turn it on, in this order:
 
 1. **Keys:** `pnpm --filter @marketscope/collector exec web-push generate-vapid-keys` prints a pair. Don't paste the private one anywhere but the secret.
 2. **GitHub:** secrets `ODDS_API_KEY_PAID` (the paid plan's key; `ODDS_API_KEY` stays the free one) and `VAPID_PRIVATE_KEY`; variables `VAPID_PUBLIC_KEY` and `VAPID_SUBJECT` (the site's https address).
 3. **Vercel:** environment variable `VAPID_PUBLIC_KEY` (production), then redeploy.
 4. **Phone:** on an iPhone, open the site in Safari, tap Share, Add to Home Screen, and open it from there. Then Account, Price alerts, Turn on.
 5. **Test, no credits:** run the Live prices workflow with `test_push` ticked.
-6. **Start:** set variable `LIVE_CHECKER` to `on` and run the workflow. Set it to anything else to stop; also cancel the run in progress.
+6. **Start:** set variable `LIVE_CHECKER` to `on` and run the workflow. Set it to anything else to stop; also cancel the run in progress. It stops by itself with under 5,000 credits left, so on the free plan it does nothing.

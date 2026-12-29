@@ -1,0 +1,188 @@
+import type { alertRecord, PriceAlertRow } from "@marketscope/db";
+import {
+  americanToDecimal,
+  decimalToAmerican,
+  formatAge,
+  formatAmericanOdds,
+  formatPoint,
+  LIVE_BOOKS,
+  LIVE_EVERY_MINUTES,
+  LIVE_FAST_HOURS,
+  REAL_VALUE,
+  worthlessAt,
+} from "@marketscope/shared";
+import { AppLink as Link } from "@/components/app-link";
+import { alertSide, isStale, orderAlerts, recordText } from "@/lib/live-prices";
+import { formatKickoff } from "@/lib/time";
+import { markAlert } from "./live-actions";
+
+type Item = ReturnType<typeof orderAlerts>["there"][number];
+
+/** Prices predicted to be worth 1% or more, now and in the last day (MS-168, ADR-176). Owner only: the page has checked. */
+export function RealValue({
+  rows,
+  record,
+  lastCheck,
+  now,
+}: {
+  rows: readonly PriceAlertRow[];
+  record: Awaited<ReturnType<typeof alertRecord>>;
+  lastCheck: string | null;
+  now: Date;
+}) {
+  const stale = isStale(lastCheck, now);
+  const { there, earlier } = orderAlerts(rows, now);
+  const percent = 100 * REAL_VALUE.minValue;
+  return (
+    <section
+      id="real-value"
+      aria-labelledby="real-value-title"
+      className="scroll-mt-4 space-y-2 max-sm:scroll-mt-0"
+    >
+      <h2 id="real-value-title" className="font-medium">
+        Worth more than they cost <span className="text-muted">({there.length})</span>
+      </h2>
+      <p className="max-w-3xl text-sm text-muted">
+        {lastCheck === null
+          ? "The live checker hasn't run yet."
+          : stale
+            ? `The live checker isn't running. It last checked ${formatAge((now.getTime() - Date.parse(lastCheck)) / 60_000)} ago.`
+            : `Prices at your books that we predict are worth at least ${percent}% per dollar, from 3 days to 1 hour before kickoff. Checked every ${LIVE_EVERY_MINUTES} minutes, and every minute in the last ${LIVE_FAST_HOURS} hours. Each new one alerts your phone at once.`}
+      </p>
+      {there.length > 0 ? (
+        <ValueTable caption="Prices worth more than they cost" items={there} />
+      ) : (
+        !stale && <p className="text-sm">None right now. Expect about six a week.</p>
+      )}
+      {record.sent > 0 && <p className="max-w-3xl text-sm text-muted">{recordText(record)}</p>}
+      {earlier.length > 0 && (
+        <details className="space-y-2">
+          <summary className="cursor-pointer text-sm text-accent">
+            Earlier in the last day ({earlier.length})
+          </summary>
+          <ValueTable caption="Earlier prices" items={earlier} />
+        </details>
+      )}
+      <details className="max-w-3xl text-sm">
+        <summary className="cursor-pointer text-accent">
+          How we know, and what we don&apos;t
+        </summary>
+        <div className="mt-2 space-y-2 text-muted">
+          <p>
+            <strong className="font-medium text-fg">It passed its test.</strong> The rule was locked
+            on 2020–24, then run once on the 2025 season it had never seen. It predicted +1.5% per
+            unit, and the prices were worth +1.6% at Pinnacle&apos;s close (+0.5% to +2.7%, 128
+            prices).
+          </p>
+          <p>
+            <strong className="font-medium text-fg">
+              Why the number is smaller than elsewhere.
+            </strong>{" "}
+            A price 3% better than Pinnacle&apos;s is usually worth less, because Pinnacle is partly
+            wrong or about to move. We correct for that with BetOnline, the other sportsbooks and
+            who just moved.
+          </p>
+          <p>
+            <strong className="font-medium text-fg">What it can&apos;t promise.</strong> Closing
+            value is the best early sign of profit, not profit itself. Actual results in 2025 were
+            +8% per unit, but anything from −8% to +26% fits. Books may also limit accounts that
+            beat the close, and a price can be gone before you open the app.
+          </p>
+        </div>
+      </details>
+    </section>
+  );
+}
+
+function ValueTable({ caption, items }: { caption: string; items: readonly Item[] }) {
+  return (
+    <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
+      <table className="w-full text-sm sm:min-w-[680px] phone-cards">
+        <caption className="sr-only">{caption}</caption>
+        <thead>
+          <tr className="text-left text-xs text-muted">
+            <th scope="col" className="px-4 py-2 font-medium">
+              Side
+            </th>
+            <th scope="col" className="px-3 py-2 font-medium">
+              Price
+            </th>
+            <th scope="col" className="px-3 py-2 text-right font-medium">
+              No value at
+            </th>
+            <th scope="col" className="px-3 py-2 text-right font-medium">
+              Value (estimate)
+            </th>
+            <th scope="col" className="px-4 py-2 text-right font-medium">
+              In the app?
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map(({ row, text }) => {
+            const zero = worthlessAt(
+              americanToDecimal(row.americanPrice),
+              row.lastValue,
+              row.fairProbability,
+            );
+            return (
+              <tr key={row.id} className="border-t border-line/60 align-top">
+                <th scope="row" className="px-4 py-2 text-left font-normal">
+                  <span className="font-medium">{alertSide(row)}</span>
+                  <Link
+                    href={`/nfl/games/${row.eventId}`}
+                    className="block text-xs text-muted hover:text-accent max-sm:py-1"
+                  >
+                    {row.awayTeam} @ {row.homeTeam}, {formatKickoff(row.kickoff)}
+                  </Link>
+                </th>
+                <td data-label="Price" className="px-3 py-2 phone-2">
+                  <span className="tabular-nums">{formatAmericanOdds(row.americanPrice)}</span>{" "}
+                  {LIVE_BOOKS.find((b) => b.id === row.bookId)?.displayName ?? row.bookId}
+                  <span className="block text-xs text-muted">{text}</span>
+                  {row.point !== row.pinnaclePoint && row.pinnaclePoint !== null && (
+                    <span className="block text-xs text-muted">
+                      Pinnacle has{" "}
+                      {row.market === "spreads"
+                        ? formatPoint(row.pinnaclePoint, "spreads")
+                        : row.pinnaclePoint}
+                    </span>
+                  )}
+                </td>
+                <td data-label="No value at" className="px-3 py-2 text-right tabular-nums">
+                  {formatAmericanOdds(Math.round(decimalToAmerican(zero)))}
+                </td>
+                <td
+                  data-label="Value (estimate)"
+                  className="px-3 py-2 text-right font-semibold tabular-nums phone-key"
+                >
+                  +{(100 * row.lastValue).toFixed(1)}%
+                </td>
+                <td data-label="In the app?" className="px-4 py-2 phone-wide">
+                  <form
+                    action={markAlert}
+                    className="flex flex-col items-end gap-2 max-sm:mt-1 max-sm:flex-row sm:flex-row sm:justify-end"
+                  >
+                    <input type="hidden" name="id" value={row.id} />
+                    {(["there", "gone"] as const).map((seen) => (
+                      <button
+                        key={seen}
+                        type="submit"
+                        name="seen"
+                        value={seen}
+                        aria-pressed={row.appCheck === seen}
+                        className="whitespace-nowrap rounded border border-line px-2 py-1 text-xs text-muted hover:text-fg aria-pressed:border-accent aria-pressed:text-fg max-sm:min-h-11 max-sm:flex-1 max-sm:text-sm"
+                      >
+                        {seen === "there" ? "Still there" : "Gone"}
+                      </button>
+                    ))}
+                  </form>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
