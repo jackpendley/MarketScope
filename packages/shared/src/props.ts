@@ -50,6 +50,7 @@ const answer = z.object({
       markets: z.array(
         z.object({
           key: z.string(),
+          last_update: z.string().optional(),
           outcomes: z.array(
             z.object({
               name: z.string(),
@@ -64,6 +65,42 @@ const answer = z.object({
   ),
 });
 
+export interface PropPrice {
+  book: string;
+  market: string;
+  player: string;
+  /** "Yes", "No", "Over" or "Under". */
+  outcome: string;
+  line: number | null;
+  americanPrice: number;
+  updatedAt: string | null;
+}
+
+/** Every player price in a per-event answer. Empty when the answer has another shape. */
+export function propPrices(payload: unknown): PropPrice[] {
+  const parsed = answer.safeParse(payload);
+  if (!parsed.success) return [];
+  return parsed.data.bookmakers.flatMap((b) =>
+    b.markets.flatMap((m) =>
+      m.outcomes.flatMap((o) =>
+        o.description === undefined
+          ? []
+          : [
+              {
+                book: b.key,
+                market: m.key,
+                player: o.description,
+                outcome: o.name,
+                line: o.point ?? null,
+                americanPrice: o.price,
+                updatedAt: m.last_update ?? null,
+              },
+            ],
+      ),
+    ),
+  );
+}
+
 export interface PropClose {
   /** Pinnacle's line: the bet's own if it is posted, otherwise the evenest one. Null for scorers. */
   line: number | null;
@@ -71,31 +108,40 @@ export interface PropClose {
   chance: number;
 }
 
+export interface PropBet {
+  player: string;
+  stat: string;
+  side: PropSide;
+  line: number | null;
+}
+
 /** Pinnacle's price for one bet, or null if it doesn't post both sides for that player. */
-export function pinnacleProp(
-  payload: unknown,
-  bet: { player: string; stat: string; side: PropSide; line: number | null },
+export const pinnacleProp = (payload: unknown, bet: PropBet): PropClose | null =>
+  pinnaclePropIn(propPrices(payload), bet);
+
+/** The same, from prices already read. Pairs with a margin over `maxMargin` are left out. */
+export function pinnaclePropIn(
+  prices: readonly PropPrice[],
+  bet: PropBet,
+  maxMargin = Infinity,
 ): PropClose | null {
   const stat = propStat(bet.stat);
-  const parsed = answer.safeParse(payload);
-  if (!stat || !parsed.success) return null;
+  if (!stat) return null;
   const who = playerKey(bet.player);
-  const outcomes = parsed.data.bookmakers
-    .filter((b) => b.key === "pinnacle")
-    .flatMap((b) => b.markets.filter((m) => m.key === stat.market))
-    .flatMap((m) => m.outcomes)
-    .filter((o) => playerKey(o.description ?? "") === who);
+  const outcomes = prices.filter(
+    (p) => p.book === "pinnacle" && p.market === stat.market && playerKey(p.player) === who,
+  );
   const [one, two] = isScorerProp(bet.stat) ? ["Yes", "No"] : ["Over", "Under"];
   const share = "yesShare" in stat ? stat.yesShare : 0.5;
 
-  const lines: { line: number | null; chance: number }[] = [];
-  for (const a of outcomes.filter((o) => o.name === one)) {
-    const b = outcomes.find((o) => o.name === two && o.point === a.point);
+  const lines: PropClose[] = [];
+  for (const a of outcomes.filter((o) => o.outcome === one)) {
+    const b = outcomes.find((o) => o.outcome === two && o.line === a.line);
     if (!b) continue;
-    const raw = americanToImpliedProbability(a.price);
-    const margin = raw + americanToImpliedProbability(b.price) - 1;
-    if (margin <= 0) continue;
-    lines.push({ line: a.point ?? null, chance: raw - share * margin });
+    const raw = americanToImpliedProbability(a.americanPrice);
+    const margin = raw + americanToImpliedProbability(b.americanPrice) - 1;
+    if (margin <= 0 || margin > maxMargin) continue;
+    lines.push({ line: a.line, chance: raw - share * margin });
   }
   const best =
     lines.find((l) => l.line === bet.line) ??

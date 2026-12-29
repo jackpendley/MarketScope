@@ -7,6 +7,7 @@
 import {
   americanToDecimal,
   americanToImpliedProbability,
+  boostedWin,
   devig,
   type Market,
   type NormalizedQuote,
@@ -44,7 +45,7 @@ export interface Hedge {
 export function outcomes(offer: BonusOffer, decimal: number): { win: number; lose: number } {
   const { type, amount, conversion, boost } = offer;
   return {
-    win: amount * (decimal - 1) * (type === "boost" ? 1 + boost : 1),
+    win: boostedWin(amount, decimal, type === "boost" ? boost : 0, null),
     lose: type === "bonus" ? 0 : type === "refund" ? -amount * (1 - conversion) : -amount,
   };
 }
@@ -139,10 +140,6 @@ export function alonePlans(
     })
     .sort((a, b) => b.expected - a.expected);
 }
-
-/** Whether a price meets an offer's minimum odds: +100 meets −200, −250 doesn't. */
-export const meetsMinimum = (americanPrice: number, minimum: number | null): boolean =>
-  minimum === null || americanToDecimal(americanPrice) >= americanToDecimal(minimum) - 1e-9;
 
 export interface BonusForm {
   type: OfferType;

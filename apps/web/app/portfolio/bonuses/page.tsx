@@ -1,5 +1,5 @@
 import { listUserBooks, type GameRow } from "@marketscope/db";
-import { formatAge, formatAmericanOdds, formatPoint } from "@marketscope/shared";
+import { formatAge, formatAmericanOdds, formatPoint, meetsMinimum } from "@marketscope/shared";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -10,7 +10,6 @@ import {
   alonePlans,
   bonusForm,
   bonusPlans,
-  meetsMinimum,
   OFFER_TYPES,
   parseMinimum,
   parseOffer,
