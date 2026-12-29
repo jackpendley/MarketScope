@@ -12,7 +12,7 @@ for (const [user, path] of [
     await page.getByLabel("Username or email").fill(user.username);
     await page.getByLabel("Password", { exact: true }).fill(user.password);
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page).toHaveURL(/\/nfl$/);
+    await expect(page).toHaveURL(/\/ratings$/);
     await page.context().storageState({ path });
   });
 }

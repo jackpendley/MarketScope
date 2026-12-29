@@ -23,18 +23,11 @@ export interface NavTab {
 /** The odds views show the same games, so switching view keeps the filters they share. */
 const ODDS_FILTERS = ["q", "market", "days"] as const;
 
+/** Where the site opens: the site's name, the Home Screen app and a plain sign-in all lead here (ADR-175). */
+export const HOME = "/ratings";
+
+/** In the order shown. Odds is third, so it is the middle button of a phone's tab bar. */
 export const NAV_TABS: readonly NavTab[] = [
-  {
-    label: "Odds",
-    href: "/nfl",
-    sections: [
-      { label: "Board", href: "/nfl", also: /^\/nfl\/games\/[^/]+$/, keep: ODDS_FILTERS },
-      { label: "Best price", href: "/nfl?view=price", keep: ODDS_FILTERS },
-      { label: "Value finder", href: "/nfl?view=value", keep: ODDS_FILTERS, ownerOnly: true },
-      { label: "Replay", href: "/replay", also: /^\/nfl\/games\/[^/]+\/history$/ },
-    ],
-  },
-  { label: "Matchups", href: "/matchups", also: /^\/matchups\//, sections: [] },
   {
     label: "Ratings",
     href: "/ratings",
@@ -43,6 +36,17 @@ export const NAV_TABS: readonly NavTab[] = [
       { label: "Projections", href: "/projections" },
       { label: "Players", href: "/players", also: /^\/players\/(?!stats$)/ },
       { label: "Player stats", href: "/players/stats" },
+    ],
+  },
+  { label: "Matchups", href: "/matchups", also: /^\/matchups\//, sections: [] },
+  {
+    label: "Odds",
+    href: "/nfl",
+    sections: [
+      { label: "Board", href: "/nfl", also: /^\/nfl\/games\/[^/]+$/, keep: ODDS_FILTERS },
+      { label: "Best price", href: "/nfl?view=price", keep: ODDS_FILTERS },
+      { label: "Value finder", href: "/nfl?view=value", keep: ODDS_FILTERS, ownerOnly: true },
+      { label: "Replay", href: "/replay", also: /^\/nfl\/games\/[^/]+\/history$/ },
     ],
   },
   {

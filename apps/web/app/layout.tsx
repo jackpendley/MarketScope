@@ -5,7 +5,7 @@ import { PhoneIcon } from "@/components/nav-icons";
 import { PhoneApp } from "@/components/phone-app";
 import { SignOutButton } from "@/components/sign-out-button";
 import { PrimaryNav, SectionTabs } from "@/components/site-nav";
-import { FOOTER_LINKS } from "@/lib/navigation";
+import { FOOTER_LINKS, HOME } from "@/lib/navigation";
 import { currentOwnerId } from "@/lib/server/owner";
 import { currentSession } from "@/lib/server/session";
 import "./globals.css";
@@ -59,7 +59,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <header className="border-b border-line bg-surface max-sm:sticky max-sm:top-0 max-sm:z-30 max-sm:border-b-0 max-sm:bg-canvas max-sm:pt-[env(safe-area-inset-top)]">
             <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3 max-sm:h-(--phone-header) max-sm:px-3 max-sm:py-0">
               <Link
-                href="/nfl"
+                href={HOME}
                 scroll
                 className="font-semibold tracking-tight max-sm:flex max-sm:h-full max-sm:items-center"
               >

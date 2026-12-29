@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { HOME } from "@/lib/navigation";
 
 /** Lets a phone add the site to its Home Screen, which iPhones require before showing alerts (MS-117). */
 export default function manifest(): MetadataRoute.Manifest {
@@ -6,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "MarketScope",
     short_name: "MarketScope",
     description: "NFL sportsbook market intelligence",
-    start_url: "/nfl",
+    start_url: HOME,
     display: "standalone",
     background_color: "#0b0f14",
     theme_color: "#0b0f14",
