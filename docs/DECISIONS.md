@@ -3931,3 +3931,22 @@ MS-114's C5a, that the close prices absences fully on our scale, points to the s
 **License.** Lineups since 2023 and the charting flags are FTN's (CC-BY-SA 4.0), so the rates derived from them and `route_rates.json` carry that license. The route rates by position come from the Big Data Bowl (non-commercial) and are listed in `data_licenses.NONCOMMERCIAL_DERIVED`: remove them if the site ever earns money.
 
 **Alternatives.** Importing ESPN's or SumerSports' numbers: refused, their terms forbid it. Counting on-field dropbacks as routes for everyone: refused, it overstates tight ends by about 15% and backs by about 23%. Shipping the extended values because they rank stars better: refused, the rule was fixed first.
+
+## ADR-171 — Profit boosts are read from screenshots, and each gets the bet with the highest average (MS-163) (2026-12-29)
+
+**Context.** DraftKings and FanDuel give Jack several percentage boosts most weeks, and which bet a boost goes on decides what it is worth. The bonus page needed each offer typed in. Jack wants to send screenshots and see the best bets, for the NFL only.
+
+**Decision.**
+
+- **The value of a boost.** It multiplies what a bet wins, never the stake: a win pays `S(d − 1) + min(b·S(d − 1), cap)`. The chance comes only from Pinnacle's own two-sided price at the same exact line, without its margin. A bet Pinnacle doesn't price both ways, such as a first touchdown, gets no value.
+- **Which bets.** At least a 10% chance, since the highest averages belong to longshots that almost never win. A price more than 10% better than fair before the boost (20% for touchdowns) is left out as a likely error. Single-bet boosts are assigned together for the highest total, and no result is used twice. Parlay boosts take legs from different games only. Same-game parlays aren't valued: their legs affect each other.
+- **Touchdown chances are lowered by 4%.** On 2023–24 prices the finder's top choices scored 0.96 times as often as Pinnacle's price said (0.85 to 1.07; Addendum BI). Simulated returns with a 25% boost were +12.9% per dollar (−3.0 to +29.8, hypothetical), so this is no claim, and other markets haven't been checked.
+- **Claude reads the pictures** (`claude-opus-5-6`, official SDK, a closed schema). Every term may be null, so a missing one is shown as missing and not guessed. A missing maximum bet is taken as $50 at DraftKings and $25 at FanDuel, labeled "assumed". The picture is shrunk in the browser, sent one per request and stored nowhere here. If a safety check declines a picture, the API may retry it on another Claude model.
+- **A new screenshot updates a boost instead of adding a copy.** We keep what was read beside what is used, so a correction by hand survives the same misreading, and a real change still comes through.
+- **Its own key and limits.** 90 credits a check and 400 a month, 60 screenshots a month, booked in `boost_price_checks` before the request at full price. A crash can then only overcount. None of it touches the collector's budget.
+- **Owner only** (ADR-108), checked in every action. No stake or profit on a price older than 30 minutes; an open page hides them when the time comes.
+- **Without the keys** the page still works, and `collector boosts` does the same from a file.
+
+**Limits.** Reading was tested against a stand-in, not real pictures: check each value against its picture. The price feed doesn't say which team a player is on, so the page asks when an offer names a team. Pinnacle posts player prices about a day ahead.
+
+**Alternatives.** Text recognition with rules: refused, because the layouts change and the terms are sentences. Storing the pictures: refused, nothing needs them. Sharing the collector's key: refused, a busy Sunday could stop collection.
