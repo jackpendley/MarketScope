@@ -1,5 +1,6 @@
 // Who starts at quarterback, and what the stored estimate becomes with someone else (MS-165, ADR-173).
-// The shown model learns of a quarterback ruled out only at its next run, so he can still be the one it used. This reads the news stored by the page's own time (or kickoff, once it has passed), names the likely
+// The shown model learns that a quarterback is out only at its next run, so he can still be the one it used.
+// This reads the news stored by the page's own time (or kickoff, once it has passed), names the likely
 // replacement with the evidence, and restates the estimate from the model's own quarterback term. The stored
 // estimate never changes. Pure, no I/O.
 import type { AvailabilityRow, ModelEstimate, NewsRow, QbGame } from "@marketscope/db";
