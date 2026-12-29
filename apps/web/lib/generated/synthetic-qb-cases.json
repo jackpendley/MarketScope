@@ -1,0 +1,98 @@
+{
+  "source": "SYNTHETIC quarterbacks through the real ratings-v1.1 parameters: apps/football/tests/test_qb_restatement.py",
+  "version": "ratings-v1.1",
+  "cases": [
+    {
+      "name": "the home star is out",
+      "used": {
+        "HOM": ["H1", null, 1.0],
+        "AWY": ["A1", null, 1.0]
+      },
+      "ratings": {
+        "H1": 0.09756350799778929,
+        "H2": -0.1363174199310625,
+        "A1": -0.10388273565586893,
+        "A2": -0.11877910889410268
+      },
+      "stored": {
+        "margin": 3.3445997450454206,
+        "pHome": 0.5974949059526551
+      },
+      "team": "HOM",
+      "enters": "H2",
+      "model": {
+        "margin": -1.525622330095821,
+        "pHome": 0.45520213681542476
+      }
+    },
+    {
+      "name": "the away starter is out",
+      "used": {
+        "HOM": ["H1", null, 1.0],
+        "AWY": ["A1", null, 1.0]
+      },
+      "ratings": {
+        "H1": 0.09756350799778929,
+        "H2": -0.1363174199310625,
+        "A1": -0.10388273565586893,
+        "A2": -0.11877910889410268
+      },
+      "stored": {
+        "margin": 3.3445997450454206,
+        "pHome": 0.5974949059526551
+      },
+      "team": "AWY",
+      "enters": "A2",
+      "model": {
+        "margin": 3.654794537014345,
+        "pHome": 0.6063467732617175
+      }
+    },
+    {
+      "name": "a questionable starter sits",
+      "used": {
+        "HOM": ["H1", "H2", 0.637],
+        "AWY": ["A1", null, 1.0]
+      },
+      "ratings": {
+        "H1": 0.09756350799778929,
+        "H2": -0.1363174199310625,
+        "A1": -0.10388273565586893,
+        "A2": -0.11877910889410268
+      },
+      "stored": {
+        "margin": 1.5767091317691497,
+        "pHome": 0.5462919020519696
+      },
+      "team": "HOM",
+      "enters": "H2",
+      "model": {
+        "margin": -1.525622330095821,
+        "pHome": 0.45520213681542476
+      }
+    },
+    {
+      "name": "a questionable starter plays",
+      "used": {
+        "HOM": ["H1", "H2", 0.637],
+        "AWY": ["A1", null, 1.0]
+      },
+      "ratings": {
+        "H1": 0.09756350799778929,
+        "H2": -0.1363174199310625,
+        "A1": -0.10388273565586893,
+        "A2": -0.11877910889410268
+      },
+      "stored": {
+        "margin": 1.5767091317691497,
+        "pHome": 0.5462919020519696
+      },
+      "team": "HOM",
+      "enters": "H1",
+      "model": {
+        "margin": 3.3445997450454206,
+        "pHome": 0.5974949059526551
+      }
+    }
+  ]
+}
