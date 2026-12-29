@@ -17,6 +17,7 @@ describe("locate", () => {
     expect(at("/matchups/2026_16_KC_BUF/injuries")).toEqual(["Matchups", null]);
     expect(at("/teams/KC")).toEqual(["Ratings", "Ratings"]);
     expect(at("/players/00-001")).toEqual(["Ratings", "Players"]);
+    expect(at("/players/stats")).toEqual(["Ratings", "Player stats"]);
     expect(at("/portfolio")).toEqual(["Portfolio", "Systems"]);
     expect(at("/portfolio/systems/abc")).toEqual(["Portfolio", "Systems"]);
     expect(at("/portfolio/benchmarks")).toEqual(["Portfolio", "Benchmarks"]);

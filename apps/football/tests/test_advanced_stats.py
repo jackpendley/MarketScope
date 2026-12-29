@@ -19,9 +19,13 @@ def ngs_rushing(n=12, season=2025):
 
 
 def stats(n=12):
-    return pd.DataFrame([{"player_id": f"P{i}", "season_type": t, "week": w, "carries": 10, "receptions": r,
+    return pd.DataFrame([{"player_id": f"P{i}", "player_display_name": f"Synthetic {i}", "position": "RB", "team": "LA",
+                          "season_type": t, "week": w, "carries": 10, "receptions": r, "attempts": 0, "targets": 0,
                           "rushing_yards": 40, "receiving_yards": 20}
                          for i in range(n) for t, w, r in (("REG", 1, 5), ("REG", 2, None), ("POST", 19, 5))])
+
+
+NONE = pd.DataFrame()
 
 
 def test_touches_uses_the_regular_season_and_counts_missing_as_none():
@@ -38,7 +42,7 @@ def test_after_contact_divides_totals_not_weekly_rates():
 
 
 def test_season_rows_rank_and_average_within_a_position():
-    rows = ad.season_rows("rushing", ngs_rushing(), ad.touches(stats()), pd.Series({"P1": 2.0}))
+    rows = ad.season_rows("rushing", 2025, ngs_rushing(), ad.touches(stats()), pd.Series({"P1": 2.0}), NONE, 2)
     assert len(rows) == 12
     first, best = rows[0], rows[-1]
     assert (first["position"], first["team"], first["games"], first["volume"]) == ("RB", "LA", 2, 100)
@@ -50,13 +54,27 @@ def test_season_rows_rank_and_average_within_a_position():
 
 
 def test_a_small_group_has_no_average_or_rank():
-    rows = ad.season_rows("rushing", ngs_rushing(ad.MIN_GROUP - 1), ad.touches(stats()), None)
+    rows = ad.season_rows("rushing", 2025, ngs_rushing(ad.MIN_GROUP - 1), ad.touches(stats(ad.MIN_GROUP - 1)), None,
+                          NONE, 2)
     assert all(set(m) == {"v"} for r in rows for m in r["metrics"].values())
+
+
+def test_a_busy_player_next_gen_leaves_out_is_listed_with_the_rates():
+    per_touch = ad.touches(stats(13))
+    rates = pd.DataFrame({"epaPerCarry": [0.2], "successRate": [55.0], "explosiveRate": [12.0]}, index=["P12"])
+    rows = ad.season_rows("rushing", 2025, ngs_rushing(), per_touch, None, rates, 2)
+    extra = next(r for r in rows if r["gsis_id"] == "P12")
+    assert (extra["player_name"], extra["position"], extra["volume"]) == ("Synthetic 12", "RB", 20)
+    assert extra["metrics"]["epaPerCarry"] == {"v": 0.2}
+    assert "ryoe" not in extra["metrics"]
+    # 20 carries is under three a week in a ten-week season
+    assert len(ad.season_rows("rushing", 2025, ngs_rushing(), per_touch, None, rates, 10)) == 12
 
 
 def test_build_skips_an_unpublished_season(monkeypatch):
     empty = pl.DataFrame({"season": [], "week": []}, schema={"season": pl.Int64, "week": pl.Int64})
-    monkeypatch.setattr(ad.nfl, "load_players", lambda: pl.DataFrame({"pfr_id": ["a"], "gsis_id": ["P0"]}))
+    monkeypatch.setattr(ad.play_stats, "pfr_ids", lambda: pd.Series({"a": "P0"}))
+    monkeypatch.setattr(ad.play_stats, "rates", lambda *a: dict.fromkeys(ad.NGS, NONE))
     monkeypatch.setattr(ad.nfl, "load_nextgen_stats",
                         lambda s, stat_type: pl.from_pandas(ngs_rushing()) if stat_type == "rushing" else empty)
     monkeypatch.setattr(ad.nfl, "load_player_stats", lambda s: pl.from_pandas(stats()))

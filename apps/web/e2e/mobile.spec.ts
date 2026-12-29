@@ -95,6 +95,7 @@ test.describe("phone layout", () => {
     "/teams/KC",
     `/teams/PHI?season=${SYNTHETIC_SEASON - 1}`,
     "/players",
+    "/players/stats",
     "/players?kind=current",
     "/players/SYN-BUF-QB-1",
     "/account",

@@ -672,6 +672,7 @@ Approved by Jack 2026-12-22. Worktree `MarketScope-ev`. Compare prices first and
 - [x] **MS-154 Teams that recently fell short of expectations** (Addendum BF, ADR-162): `run_shortfall`, −0.3% (−4.4 to +4.1) on 2,522 bets, 1999–2024. Closed.
 - [ ] **MS-159 Two public first-touchdown bettors compared** (Addendum BG, ADR-167): neither one's advantage since 2023 is proven, though the second's 2021–22 record probably wasn't luck. `run_short_firsts --final` runs once, last of the sealed tests. `team_first` gives fair prices for a team's first touchdown; Jack compares them with an app, and the saved prices are read after the Super Bowl. The Rundown sells this market's history; buying it is Jack's decision.
 - [x] **MS-160 Next Gen Stats on the player and game pages** (ADR-168): separation, cushion, yards over expected, yards after contact, stacked boxes and more, as context. They didn't improve any forecast, so no model uses the new table.
+- [x] **MS-161 Player value and Next Gen Stats; TruMedia-style stats rebuilt** (ADR-169): repairing MS-106's three input errors or adding every public Next Gen field doesn't predict better, so the site keeps MS-106. Routes, yards per route, expected points and charting rates since 2016 are on `/players/stats`.
 
 ### Dated work, January and February 2027
 
@@ -692,6 +693,8 @@ The one list of what is due and when. Commands are in CLAUDE.md. Week 17 ends Ja
 
 - [ ] `lake build` and `lake addon-build --venue arizona`; `lake.props --confirmation`.
 - [ ] `run_arizona_value --phase confirmation` (AC), `own_prices --final` (AD-1), `run_props --phase confirmation` (AE), `run_props_model --phase confirmation` (AG, AH).
+- [ ] **Once nflverse publishes 2026 lineups:** rebuild the player-value files, after Jack decides whether to register MS-161's narrow repair.
+- [ ] **September 2027, before week 1:** `play_stats` (the route file for 2027), then `ingest advanced-stats --seasons 2026` to replace 2026's snap-count routes with lineups. Both need nflverse's current season to be 2027.
 - [ ] `pick_log report`; the champion lens with 2026 added (MS-077); archive the season's odds snapshots, since the database is over 60% full.
 
 ## Out of scope until the core works

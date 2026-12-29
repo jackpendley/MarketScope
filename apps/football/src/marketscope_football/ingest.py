@@ -575,15 +575,17 @@ def ingest_player_values(dry_run: bool, job_key: str | None) -> None:
 
 
 def ingest_advanced_stats(seasons: list[int], dry_run: bool, job_key: str | None) -> None:
-    """nfl_advanced_stats (MS-160, ADR-168): the asked seasons, plus any season since 2016 the table doesn't hold
-    yet, so the first run fills the past by itself. A season nflverse hasn't published leaves its rows alone."""
+    """nfl_advanced_stats (MS-160, MS-161, ADR-168 and 169): the asked seasons, plus any season since 2016 the table
+    doesn't hold with routes yet, so the first run fills the past by itself. A season nflverse hasn't published leaves
+    its rows alone."""
     from psycopg.types.json import Jsonb
 
     from .advanced_stats import FIRST_SEASON, build
 
     if not dry_run:
         with connect() as conn:
-            held = {r[0] for r in conn.execute("SELECT DISTINCT season FROM nfl_advanced_stats").fetchall()}
+            held = {r[0] for r in conn.execute("SELECT DISTINCT season FROM nfl_advanced_stats "
+                                                "WHERE role = 'receiving' AND metrics ? 'routes'").fetchall()}
         seasons = sorted(set(seasons) | (set(range(FIRST_SEASON, max(seasons) + 1)) - held))
     rows = build(seasons)
     built = sorted({r["season"] for r in rows})

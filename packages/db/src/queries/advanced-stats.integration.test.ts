@@ -1,7 +1,12 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { nflAdvancedStats } from "../schema";
 import { openTestDb, resetDatabase } from "../testing";
-import { gameAdvancedStats, playerAdvancedStats } from "./advanced-stats";
+import {
+  advancedStatBoard,
+  advancedStatSeasons,
+  gameAdvancedStats,
+  playerAdvancedStats,
+} from "./advanced-stats";
 
 const { db, sql, close } = openTestDb();
 afterAll(() => close());
@@ -60,6 +65,26 @@ describe("advanced stats", () => {
       "MIA-rushing-2",
       "MIA-rushing-1",
     ]);
+  });
+
+  it("lists a season's role, filtered by position and volume, busiest first", async () => {
+    await db
+      .insert(nflAdvancedStats)
+      .values([
+        row({ volume: 50 }),
+        row({ gsisId: "00-2", volume: 90 }),
+        row({ gsisId: "00-3", position: "QB", volume: 70 }),
+        row({ gsisId: "00-4", volume: 20 }),
+        row({ gsisId: "00-5", role: "receiving" }),
+        row({ gsisId: "00-6", season: 2024 }),
+      ]);
+    expect(await advancedStatSeasons(db)).toEqual([2026, 2024]);
+    const ids = async (position: string | null) =>
+      (await advancedStatBoard(db, { season: 2026, role: "rushing", position, minVolume: 50 })).map(
+        (r) => r.gsisId,
+      );
+    expect(await ids(null)).toEqual(["00-2", "00-3", "00-1"]);
+    expect(await ids("QB")).toEqual(["00-3"]);
   });
 
   it("refuses an unknown role", async () => {

@@ -3904,3 +3904,30 @@ MS-114's C5a, that the close prices absences fully on our scale, points to the s
 **License.** Next Gen Stats (NFL terms: personal, non-commercial) and Pro Football Reference are "model input" in `data_licenses.SITE_DISPLAY`: season values are shown with credit, behind the site's sign-in, and the weekly tables are neither stored nor republished.
 
 **Alternatives.** Adding the stats to the props or ratings models: refused, because they didn't help. Weekly rows: refused for size, and because Next Gen lists a player only in weeks with enough plays, which would flatter a "recent form" figure.
+
+## ADR-169 — Player value stays as it is after a full Next Gen Stats test, and TruMedia-style stats are rebuilt from free data (MS-161) (2026-12-29)
+
+**Context.** Jack sees accounts on X post TruMedia tables and asked whether we can get that data or rebuild it, starting with past seasons. He also asked that the player value models use Next Gen Stats to the fullest.
+
+**Where that data can be had** (checked 2026-12-28)
+
+- **TruMedia** sells to teams and media only, by demo; no price is published.
+- **ESPN's receiver scores and SumerSports** show routes and yards per route free of charge, but both sites' terms forbid automated copying and model training. We read them by eye at most, and nothing is imported.
+- **PFF+** ($99.99 a year) and **Fantasy Points Data** ($200) sell routes to individuals for personal use. PFF forbids showing its numbers publicly. Nothing is bought; that is Jack's decision.
+
+**Findings on player value** (`design_ms161.py`, report `ms161-player-value.md`)
+
+- **MS-106 has three input errors:** averages estimated on seasons without data, two quarterback stats that were never used, and charting stats that were dropped.
+- **Repairing them, or adding every public Next Gen field and routes, doesn't help.** Team-offense error rises slightly in both cases (B +0.00009, C +0.00015, both ranges above zero). The extended version does place All-Pros and Pro Bowlers a little higher.
+
+**Decision.**
+
+- **The site keeps MS-106's player values,** by the rule fixed in advance. Repairing the averages alone is neutral for prediction and mainly moves defensive backs; it can be registered as its own version when the values are rebuilt for 2027.
+- **`play_stats.py` rebuilds the stats** from nflverse play-by-play, lineups and FTN charting, regular seasons since 2016: expected points, success and explosive rates, routes, yards and targets per route, route and target share, sack, drop, catchable and turnover-worthy rates. They go into `nfl_advanced_stats.metrics`, so no migration is needed.
+- **Routes are labeled an estimate.** Finished seasons use who was on the field for each dropback; the season in progress uses snap counts through the frozen `ratings/route_rates.json`, which is fitted on earlier seasons and rebuilt once a year. If it is out of date, routes are missing, not guessed.
+- **A new page, `/players/stats`,** lists everyone by role, season, position and volume, sorted by any column. Anyone with about 6 attempts, 3 carries or 2 targets a week is listed, even when Next Gen Stats leaves him out.
+- **Still context, not a forecast.** No model reads the table.
+
+**License.** Lineups since 2023 and the charting flags are FTN's (CC-BY-SA 4.0), so the rates derived from them and `route_rates.json` carry that license. The route rates by position come from the Big Data Bowl (non-commercial) and are listed in `data_licenses.NONCOMMERCIAL_DERIVED`: remove them if the site ever earns money.
+
+**Alternatives.** Importing ESPN's or SumerSports' numbers: refused, their terms forbid it. Counting on-field dropbacks as routes for everyone: refused, it overstates tight ends by about 15% and backs by about 23%. Shipping the extended values because they rank stars better: refused, the rule was fixed first.

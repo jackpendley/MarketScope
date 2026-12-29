@@ -264,6 +264,43 @@ def ngs_pass_rec(seasons: list[int], refresh: bool | set[int] = False) -> pd.Dat
     return per_season("ngs_pass_rec", [s for s in seasons if s >= 2016], fetch, refresh)
 
 
+def ngs_extra(seasons: list[int], refresh: bool | set[int] = False) -> pd.DataFrame:
+    """MS-161: the public Next Gen Stats fields MS-106 did not read, per weekly qualifying player, as totals
+    (average x attempts, targets or receptions): season, week, team, player and the columns below."""
+    parts = {
+        "passing": ("attempts", {"completion_percentage_above_expectation": "ngscpoe_x_att",
+                                 "avg_intended_air_yards": "iay_x_att", "avg_air_yards_to_sticks": "sticks_x_att"}),
+        "rushing": ("rush_attempts", {"percent_attempts_gte_eight_defenders": "box8_x_att",
+                                      "avg_time_to_los": "tlos_x_att", "rush_pct_over_expected": "roe_x_att"}),
+        "receiving": ("targets", {"avg_cushion": "cushion_x_tgt",
+                                  "percent_share_of_intended_air_yards": "airshare_x_tgt"}),
+    }
+
+    def fetch(s):
+        frames = []
+        for stat, (den, cols) in parts.items():
+            d = nfl.load_nextgen_stats([s], stat_type=stat).to_pandas()
+            d = d[d["week"] > 0]
+            out = pd.DataFrame({"season": d["season"].astype(int), "week": d["week"].astype(int),
+                                "team": d["team_abbr"].map(_fr), "player": d["player_gsis_id"]})
+            for src, dst in cols.items():
+                out[dst] = pd.to_numeric(d[src], errors="coerce") * d[den].astype(float)
+            if stat == "receiving":
+                out["xyac_x_rec"] = pd.to_numeric(d["avg_expected_yac"], errors="coerce") * d["receptions"].astype(float)
+            frames.append(out)
+        d = pd.concat(frames, ignore_index=True)
+        return d.groupby(["season", "week", "team", "player"], as_index=False).sum()
+    return per_season("ngs_extra", [s for s in seasons if s >= 2016], fetch, refresh)
+
+
+def receiving_yards(seasons: list[int], refresh: bool | set[int] = False) -> pd.DataFrame:
+    """nflverse player stats per player-game: receiving yards (MS-161)."""
+    def fetch(s):
+        d = nfl.load_player_stats([s]).select("game_id", "player_id", "receiving_yards").to_pandas()
+        return d.rename(columns={"player_id": "player"}).dropna(subset=["player"])
+    return per_season("receiving_yards", seasons, fetch, refresh)
+
+
 def receptions(seasons: list[int], refresh: bool | set[int] = False) -> pd.DataFrame:
     """nflverse player stats per player-game: receptions (not in player_stats_full)."""
     def fetch(s):

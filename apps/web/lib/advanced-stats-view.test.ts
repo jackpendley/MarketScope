@@ -1,6 +1,14 @@
 import type { AdvancedStatsRow } from "@marketscope/db";
 import { describe, expect, it } from "vitest";
-import { gameStatTables, playerStatTables, rankText } from "./advanced-stats-view";
+import {
+  gameStatTables,
+  parseStatsQuery,
+  playerStatTables,
+  rankText,
+  ROLES,
+  sortStats,
+  statsHref,
+} from "./advanced-stats-view";
 
 // Synthetic players (not real stats).
 const row = (over: Partial<AdvancedStatsRow>): AdvancedStatsRow => ({
@@ -62,5 +70,49 @@ describe("gameStatTables", () => {
       ["rushing", ["00-2", "00-1"]],
       ["receiving", ["00-3"]],
     ]);
+  });
+});
+
+describe("player stats page", () => {
+  it("falls back to receiving, the newest season and yards per route", () => {
+    const q = parseStatsQuery({ role: "kicking", season: "1999", sort: "ryoe", min: "7" }, [2026]);
+    expect({ ...q, role: q.role.id }).toEqual({
+      role: "receiving",
+      season: 2026,
+      position: null,
+      min: 0,
+      sort: "yardsPerRoute",
+      dir: "desc",
+    });
+    expect(parseStatsQuery({}, []).season).toBeNull();
+  });
+
+  it("keeps the filters when sorting, and drops them when the role changes", () => {
+    const q = parseStatsQuery(
+      { role: "receiving", season: "2025", position: "TE", min: "50", sort: "routes", dir: "asc" },
+      [2026, 2025],
+    );
+    expect(statsHref(q, { sort: "separation", dir: "desc" })).toBe(
+      "/players/stats?role=receiving&season=2025&position=TE&min=50&sort=separation",
+    );
+    expect(statsHref(q, { role: "passing" })).toBe("/players/stats?role=passing&season=2025");
+  });
+
+  it("puts players without the stat last in both directions", () => {
+    const rows = [
+      row({ gsisId: "none", metrics: {} }),
+      row({ gsisId: "low", metrics: { ryoe: { v: -1 } } }),
+      row({ gsisId: "high", metrics: { ryoe: { v: 1 } } }),
+    ];
+    const ids = (dir: "asc" | "desc") => sortStats(rows, "ryoe", dir).map((r) => r.gsisId);
+    expect(ids("desc")).toEqual(["high", "low", "none"]);
+    expect(ids("asc")).toEqual(["low", "high", "none"]);
+  });
+
+  it("has a few stats per role for the game page and no repeated key", () => {
+    for (const r of ROLES) {
+      expect(new Set(r.stats.map((d) => d.key)).size).toBe(r.stats.length);
+      expect(r.stats.filter((d) => d.game).length).toBeLessThanOrEqual(6);
+    }
   });
 });

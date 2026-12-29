@@ -1,6 +1,6 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-27, after Next Gen Stats were added to the player and game pages (MS-160). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-168; 113–119 are free; ADR-104 was never used)._
+_Rewrite this file at the end of every session. Last updated: 2026-12-29, after the player stats page and the Next Gen Stats test of player value (MS-161). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-169, with ADR-170 taken by MS-162; 113–119 are free; ADR-104 was never used)._
 
 ## Sessions and ownership (2026-12-21)
 
@@ -16,7 +16,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 ## Current milestone
 
-**Phase 26: player-prop price gaps to a yes or no (MS-126–133, ADR-139), started 2026-12-22.** Worktree `MarketScope-ev`; next free: MS-161, ADR-169, Addendum BH.
+**Phase 26: player-prop price gaps to a yes or no (MS-126–133, ADR-139), started 2026-12-22.** Worktree `MarketScope-ev`; next free: MS-163, ADR-171, Addendum BH, migration 0038.
 
 - **Lead:** prop prices 2% better than Pinnacle's, on Jack's five books: +4.0% (+1.8 to +6.2) on 2023–24, exploratory. The final test is MS-132, on sealed 2025 and 2026.
 - **Paid data:** cap 7.0M credits in total; `lake.theoddsapi plan` lists what isn't bought yet. Credits reset 2027-01-01 (check the balance first). **Cancel before 2027-01-22.**
@@ -32,6 +32,8 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 - **First touchdowns at +1000 or shorter get their own sealed test** (MS-159, ADR-167): rehearsed at +35.0% on 452 bets, a flattering figure. `run_short_firsts --final` once, after the rain unders.
 - **A team's first touchdown has a fair price** (MS-159): `team_first --hours 24 --cap 48`, then `--seen` for each price Jack reads in an app. Our feeds don't carry that market; The Rundown does (ADR-167), and nothing is bought. It has no saved prices yet.
 - **Next Gen Stats are on the player and game pages** (MS-160, ADR-168): context only, because they didn't improve any forecast. The daily football job fills `nfl_advanced_stats`.
+- **TruMedia-style stats are rebuilt from free data** (MS-161, ADR-169): `/players/stats`, seasons since 2016, with routes labeled an estimate. After the merge, the first `football-data` run refills every season by itself (about 3,400 rows, 2 MB); check it.
+- **Player value stays MS-106** (MS-161): repairing its input errors or adding all public Next Gen fields doesn't predict better. A narrow repair for the 2027 rebuild needs its own registration.
 - **The boost finder is done** (ADR-142): `/portfolio/bonuses` values an offer hedged and not hedged.
 - **First touchdowns are a new lead** (MS-134, ADR-143): +8.9% at the last look, +18.0% (−1.0 to +36.8) in profit, 2023–24. The rule is frozen in `touchdown_rule.json`. 2+ touchdowns are dropped.
 - **Review of 2026-12-23:** findings and order of work are in ROADMAP Phase 26 (MS-135–140). MS-135 is done: Addendum AR and `run_final_test` replace the old design (ADR-144).
