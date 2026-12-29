@@ -88,3 +88,11 @@ def test_v3_has_its_committed_schema_on_the_7_build():
     committed = json.loads(fs.schema_path(V3).read_text())
     assert committed == fs.feature_schema(V3) and committed["params_sha256"] == FROZEN_PARAMS_V3_SHA256
     assert {f["name"] for f in committed["features"]} == {f["name"] for f in fs.feature_schema(V1_2)["features"]}
+
+
+def test_v1_5_has_v1_1s_schema_under_its_own_name():
+    from marketscope_football.ratings.version import V1_1, V1_5
+
+    committed = json.loads(fs.schema_path(V1_5).read_text())
+    assert fs.schema_path(V1_5) != fs.schema_path(V1_1) and committed == fs.feature_schema(V1_5)
+    assert committed == {**fs.feature_schema(V1_1), "model_version": "ratings-v1.5"}

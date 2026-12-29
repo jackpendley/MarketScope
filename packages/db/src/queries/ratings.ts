@@ -9,16 +9,19 @@ const iso = (col: string) =>
   sql.raw(`to_char(${col} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`);
 
 /**
- * The shown model: ratings-v1.1 (ADR-077), else the newest other version (ratings-v1 before v1.1's first
- * run, or a synthetic demo seed).
+ * The shown model: ratings-v1.5 (ADR-174), else ratings-v1.1 until v1.5's first full run, else the newest
+ * other version (ratings-v1, or a synthetic demo seed).
  */
-export const DEFAULT_MODEL_VERSION = "ratings-v1.1";
+export const DEFAULT_MODEL_VERSION = "ratings-v1.5";
 
 /**
  * Older versions whose estimates stand in for games the shown version never estimated (it went live
- * mid-season). Each estimate carries its own version, so the page can label it.
+ * mid-season), best first. Each estimate carries its own version, so the page can label it.
  */
-const ESTIMATE_FALLBACKS: Record<string, string[]> = { "ratings-v1.1": ["ratings-v1"] };
+const ESTIMATE_FALLBACKS: Record<string, string[]> = {
+  "ratings-v1.5": ["ratings-v1.1", "ratings-v1"],
+  "ratings-v1.1": ["ratings-v1"],
+};
 
 /** `version` first, then the versions whose estimates may stand in for it. */
 export function estimateVersions(version: string): string[] {
@@ -31,6 +34,10 @@ export const estimateVersionList = (version: string) =>
     estimateVersions(version).map((v) => sql`${v}`),
     sql`, `,
   );
+
+/** Sorts estimates (`mp`) by `estimateVersions(version)`: the shown version's first, then its stand-ins'. */
+export const estimateVersionOrder = (version: string) =>
+  sql`array_position(ARRAY[${estimateVersionList(version)}]::text[], mp.model_version::text)`;
 
 export interface RatingWeek {
   season: number;
@@ -116,15 +123,17 @@ const RATING_COLUMNS = sql.raw(`
 `);
 
 /**
- * The version to show: ratings-v1.1 when present, then the frozen ratings-v1 it corrects, else the newest
- * other version (e.g. synthetic).
+ * The version to show: ratings-v1.5 once its ratings and its season projections (its first run's last part) are in,
+ * then ratings-v1.1, then the frozen ratings-v1 it corrects, else the newest other version (e.g. synthetic).
  */
 export async function ratingVersion(db: Database): Promise<string | null> {
   // Nearly every football page asks this, so the known versions are one primary-key probe each.
-  // COALESCE stops at the first hit: the full scan runs only when neither exists.
+  // COALESCE stops at the first hit: the full scan runs only when none exists.
   const [row] = await db.execute<{ version: string | null }>(sql`
     SELECT COALESCE(
-      (SELECT model_version FROM rating_snapshots WHERE model_version = ${DEFAULT_MODEL_VERSION} LIMIT 1),
+      (SELECT model_version FROM season_projections WHERE model_version = ${DEFAULT_MODEL_VERSION}
+        AND EXISTS (SELECT 1 FROM rating_snapshots WHERE model_version = ${DEFAULT_MODEL_VERSION}) LIMIT 1),
+      (SELECT model_version FROM rating_snapshots WHERE model_version = 'ratings-v1.1' LIMIT 1),
       (SELECT model_version FROM rating_snapshots WHERE model_version = 'ratings-v1' LIMIT 1),
       (SELECT model_version FROM rating_snapshots GROUP BY model_version ORDER BY max(computed_at) DESC LIMIT 1)
     ) AS version
@@ -337,7 +346,7 @@ export async function teamGames(
       SELECT expected_margin, p_home, home_score, away_score FROM model_predictions mp
       WHERE mp.model_version IN (${estimateVersionList(version)}) AND mp.game_id = g.game_id
         AND mp.predicted_at < mp.kickoff_utc
-      ORDER BY (mp.model_version = ${version}) DESC, mp.predicted_at DESC LIMIT 1
+      ORDER BY ${estimateVersionOrder(version)}, mp.predicted_at DESC LIMIT 1
     ) p ON true
     ORDER BY g.kickoff_utc
   `);

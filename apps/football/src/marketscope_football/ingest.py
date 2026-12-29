@@ -35,7 +35,7 @@ from .design import STATS_VERSION
 from .linker import match_events
 from .schedules import game_rows, team_rows
 from .store import (apply_injury_plan, log_news, post_inactives_done, apply_links, final_game_ids, latest_injury_rows, load_games_frame,
-                    load_link_inputs, replace_coaching_staff, replace_game_context, replace_rating_snapshots, replace_snaps,
+                    copy_archive, load_link_inputs, replace_coaching_staff, replace_game_context, replace_rating_snapshots, replace_snaps,
                     insert_predictions, replace_game_availability, replace_season_projections, upsert_model_run,
                     replace_team_game_stats, team_kickoffs, update_game_starters, upsert_games, upsert_teams,
                     upsert_weather)
@@ -344,6 +344,9 @@ def _rating_frames(burn_in_from: int, from_season: int) -> dict[str, pd.DataFram
     sf, wf = continuity(games[games["season"] >= burn_in_from], playcallers())
     out = {}
     for spec in live_specs():  # each version's game layer weights the channels (ratings-v1.1: ADR-077)
+        if spec.ratings_from in out:  # the same parameters, so the same ratings (ratings-v1.5)
+            out[spec.version] = out[spec.ratings_from].assign(model_version=spec.version)
+            continue
         units, st, layer = load_params("model", spec.params_path)
         luck = json.loads(spec.params_path.read_text())["luck"]
         out[spec.version] = snapshots(games, obs, Engine(teams, units, st, obs, sf, wf), layer, luck, from_season,
@@ -366,7 +369,29 @@ def ingest_ratings(dry_run: bool, job_key: str | None) -> None:
         suffix = "" if version == "ratings-v1" else f":{version}"
         run_job((job_key + suffix if job_key else None) or f"ratings:{_today()}:{digest}{suffix}", "ratings",
                 f"{version} sha:{digest}",
-                lambda conn, frame=frame, v=version: _wrote(replace_rating_snapshots(conn, frame, v), frame, "snapshots"))
+                lambda conn, frame=frame, v=version: _wrote(replace_rating_snapshots(conn, frame, v) + _share_archive(
+                    conn, "rating_snapshots", v), frame, "snapshots"))
+
+
+def _share_archive(conn, table: str, version: str) -> int:
+    """The 2003-15 archive of a version that shares another's parameters: a copy of its rows, made once."""
+    from .ratings.version import live_specs
+
+    source = next((s.ratings_from for s in live_specs() if s.version == version), None)
+    return copy_archive(conn, table, source, version) if source else 0
+
+
+def _live_news(now: datetime, specs: list) -> pd.DataFrame | None:
+    """The current news (ESPN, Sleeper), for the versions that read it: ratings-v1.2 on, and R7's starters."""
+    if not any(s.news or s.starter_rule == "R7" for s in specs):
+        return None
+    from .db import connect
+    from .ratings.v1_2_inputs import load_news
+
+    with connect() as conn:
+        news = load_news(conn, pd.Timestamp(now))
+    print(f"live news: {len(news)} current entries")
+    return news
 
 
 def ingest_ratings_archive(dry_run: bool, job_key: str | None) -> None:
@@ -414,17 +439,10 @@ def ingest_predictions(dry_run: bool, job_key: str | None, horizon_days: int = 8
         upcoming = upcoming[upcoming["game_id"].isin(game_ids)]
     known = games.loc[games["margin"].notna(), ["game_id", "margin"]]
     # Every live version (ratings-v1's pre-registered forward test, and ratings-v1.1 once adopted: ADR-077).
-    news = None
-    if any(s.news for s in live_specs()):  # ratings-v1.2's live news (ESPN, Sleeper), as of now
-        from .db import connect
-        from .ratings.v1_2_inputs import load_news
-
-        with connect() as conn:
-            news = load_news(conn, pd.Timestamp(now))
-        print(f"news for ratings-v1.2: {len(news)} current entries")
+    news = _live_news(now, live_specs())
     for spec in live_specs():
         model, starters, obs = build_model(games, sigma, refresh={last}, spec=spec,
-                                           news=news if spec.news else None, now=pd.Timestamp(now))
+                                           news=news, now=pd.Timestamp(now))
         through = replay(model, games, obs)
         rows = estimates(model, upcoming, starters).to_dict("records") if len(upcoming) else []
         # What produced these estimates (ADR-074): results known now, play-by-play channels, expected starters.
@@ -466,7 +484,9 @@ def ingest_projections(dry_run: bool, job_key: str | None, history_sims: int = 2
     last = current_season()
     spec = shown_spec()  # the version the site shows (ADR-077)
     games, sigma, _ = prepare(refresh=True)
-    model, _, obs = build_model(games, sigma, refresh={last}, spec=spec)
+    now = datetime.now(timezone.utc)
+    model, _, obs = build_model(games, sigma, refresh={last}, spec=spec, news=_live_news(now, [spec]),
+                                now=pd.Timestamp(now))
     scale = load_sim_params(spec)["game_scale"]
     seasons = set(range(min(LIKELIHOOD_SEASONS), last + 1))
     frame = season_projections(model, games, obs, seasons, history_sims, scale, include_unobserved_finals=True,
@@ -478,7 +498,8 @@ def ingest_projections(dry_run: bool, job_key: str | None, history_sims: int = 2
     digest = hashlib.sha256(pd.util.hash_pandas_object(
         frame.drop(columns=["win_dist"]).round(9).astype(str), index=False).values.tobytes()).hexdigest()[:12]
     run_job(job_key or f"projections:{_today()}:{digest}", "projections", f"{spec.version} sha:{digest}",
-            lambda conn: _wrote(replace_season_projections(conn, frame, spec.version), frame, "projections"))
+            lambda conn: _wrote(replace_season_projections(conn, frame, spec.version) + _share_archive(
+                conn, "season_projections", spec.version), frame, "projections"))
 
 
 def ingest_projections_archive(dry_run: bool, job_key: str | None, sims: int = 2000) -> None:

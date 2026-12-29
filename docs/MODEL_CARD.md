@@ -190,3 +190,12 @@ ratings-v1 with corrected inputs for who plays, and the same model otherwise (AD
 - **Validation 2023–24, against frozen v1:** Δ margin MAE −0.031 (−0.081 to +0.017), Δ log loss −0.0013. In the 44 games where the two expect a different QB: −0.50 (−1.05 to +0.03). Adopted under the pre-registered non-inferiority rule.
 - **No clean test season.** 2025 was ratings-v1's one-time test, so v1.1's 2025 number (Δ −0.010) is a labeled re-run. v1.1's prospective evidence is its own forward test, which starts on 2026-12-18. ratings-v1's forward test continues beside it, unchanged.
 - **Limitation that remains:** a ruling between official reports (a reporter's news before Friday's report) reaches the model only when the report does. Estimates run after each nflverse refresh (about 07:00 and 17:00 UTC) to keep that gap short.
+
+## 2c. ratings-v1.5: who starts, days ahead (MS-166, 2026-12-29)
+
+The shown version: ratings-v1.1's parameters with starter rule R7 (ADR-174). Design `apps/football/src/marketscope_football/ratings/design_v1_5.py`; report `apps/football/reports/ratings-v1.5.md`.
+
+- **Starters named, 2016–26, from what was public at the time:** 90.4% against v1.1's 89.6% six days before kickoff, 90.6% against 89.9% at four, 91.4% against 90.9% at two, and 92.7% for both at one.
+- **Margin error:** Δ MAE −0.0055 (−0.0159 to +0.0045), without 2025. Not worse; not a proven gain.
+- **Untested:** ESPN's Out and injured reserve (history from 2026-12-20). Its evidence is the live forward test, which starts in week 17 of 2026.
+- **Misses that remain:** a starter hurt without a play-by-play injury note, and a healthy starter rested or benched before a depth chart shows it.

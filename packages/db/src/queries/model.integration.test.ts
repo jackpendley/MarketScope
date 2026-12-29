@@ -215,6 +215,9 @@ describe("model queries", () => {
     const [w2] = await matchupsForWeek(db, { version: "ratings-v1.1", season: 2026, week: 2 });
     expect(w2!.estimate).toMatchObject({ version: "ratings-v1.1", expectedMargin: 6 });
     expect(await matchupWeeks(db, "ratings-v1.1")).toHaveLength(2);
+    // ratings-v1.5 has two stand-ins: ratings-v1.1's estimate comes before ratings-v1's later one.
+    const [v15] = await matchupsForWeek(db, { version: "ratings-v1.5", season: 2026, week: 2 });
+    expect(v15!.estimate).toMatchObject({ version: "ratings-v1.1", expectedMargin: 6 });
     // ratings-v1 itself never borrows from a newer version.
     const [v1] = await matchupsForWeek(db, { version: "ratings-v1", season: 2026, week: 2 });
     expect(v1!.estimate).toMatchObject({ version: "ratings-v1", expectedMargin: 5 });

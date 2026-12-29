@@ -49,7 +49,12 @@ def build_model(games: pd.DataFrame, sigma: float, refresh: bool | set[int] = Fa
 
         seasons = list(range(BURN_IN_FROM, last + 1))
         injuries, depth = apply_news(load_injury_status(seasons, refresh), load_depth(seasons, refresh), news, games, now)
-    starters, qbg = qb_inputs(games, last, refresh, spec, injuries=injuries, depth=depth, now=live_now)
+    if spec.starter_rule == "R7" and now is not None:  # ESPN's Out and IR quarterbacks (design_v1_5.py): starters only
+        from .qb import load_injury_status
+        from .starter_rule import espn_reports
+
+        injuries = espn_reports(load_injury_status(list(range(BURN_IN_FROM, last + 1)), refresh), news, games, now)
+    starters, qbg = qb_inputs(games, last, refresh, spec, injuries=injuries, depth=depth, now=live_now, asof=now)
     md = p["margin_dist"]
     dist = MarginDistribution(md["scale"], md["weights"]) if md["adopted"] else None
     if spec.memory:

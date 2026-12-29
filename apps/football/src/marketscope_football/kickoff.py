@@ -36,7 +36,7 @@ EARLY_MINUTES = (95, 30)  # a collection for game-day placement, only if the las
 LAST_MINUTES = (25, 5)  # the last collection before kickoff
 EARLY_AGE_HOURS = 4
 WATCH_MINUTES = 12 * 60  # the watcher keeps running while a kickoff is this close
-SHOWN_VERSION = "ratings-v1.1"  # a game is done once the shown version has a post-inactives estimate
+SHOWN_VERSION = "ratings-v1.5"  # a game is done once the shown version has a post-inactives estimate
 
 
 def due(conn, now: datetime) -> list[tuple[str, datetime, str, str]]:
