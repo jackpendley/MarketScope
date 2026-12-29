@@ -6,7 +6,9 @@ import type { Matchup } from "@marketscope/db";
 import type { ConsensusResult } from "@marketscope/shared";
 import { Notice } from "@/components/data-states";
 import { ConsensusValue, ContributionBars, ExpectedQbs } from "@/components/model-estimate";
+import { Quarterbacks, StoredEstimate } from "@/components/quarterbacks";
 import { favoriteText, percent, spreadText } from "@/lib/model-view";
+import { shownEstimate, type GameQbs } from "@/lib/quarterbacks";
 import { isSyntheticVersion, signed, weekLabel } from "@/lib/ratings-view";
 import { formatTimestamp } from "@/lib/time";
 
@@ -14,12 +16,16 @@ export function ModelPanel({
   matchup: m,
   consensus,
   version,
+  qbs,
 }: {
   matchup: Matchup;
   consensus: ConsensusResult;
   version: string;
+  qbs: GameQbs | null;
 }) {
   const e = m.estimate;
+  // With a quarterback out, the numbers beside the market are the replacement's (ADR-173).
+  const shown = e && shownEstimate(e, qbs);
   const final = m.homeFinal !== null && m.awayFinal !== null;
   const actual = final ? m.homeFinal! - m.awayFinal! : null;
   const rank = (r: number | null, em: number | null) =>
@@ -54,7 +60,7 @@ export function ModelPanel({
         </Link>
         {rank(m.homeRank, m.homeAdjEm)}. Ranks are MarketScope Ratings going into the game.
       </p>
-      {!e ? (
+      {!e || !shown ? (
         <p className="text-sm text-muted">
           No model estimate was stored for this game before kickoff.
         </p>
@@ -62,23 +68,28 @@ export function ModelPanel({
         <>
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
             <div>
-              <dt className="text-xs text-muted">Model estimate</dt>
+              <dt className="text-xs text-muted">
+                Model estimate
+                {shown.label && <span className="text-warn"> {shown.label}</span>}
+              </dt>
               <dd className="font-medium">
-                {favoriteText(m.homeTeam, m.awayTeam, e.expectedMargin)}
+                {shown.margin === null ? "–" : favoriteText(m.homeTeam, m.awayTeam, shown.margin)}
               </dd>
             </div>
             <div>
               <dt className="text-xs text-muted">Model score</dt>
               <dd className="tabular-nums">
-                {e.homeScore !== null && e.awayScore !== null
-                  ? `${m.awayTeam} ${e.awayScore.toFixed(1)} – ${m.homeTeam} ${e.homeScore.toFixed(1)}`
+                {shown.homeScore !== null && shown.awayScore !== null
+                  ? `${m.awayTeam} ${shown.awayScore.toFixed(1)} – ${m.homeTeam} ${shown.homeScore.toFixed(1)}`
                   : "–"}
               </dd>
             </div>
             <div>
               <dt className="text-xs text-muted">Win probability</dt>
               <dd className="tabular-nums">
-                {m.homeTeam} {percent(e.pHome)} · {m.awayTeam} {percent(1 - e.pHome)}
+                {shown.pHome === null
+                  ? "–"
+                  : `${m.homeTeam} ${percent(shown.pHome)} · ${m.awayTeam} ${percent(1 - shown.pHome)}`}
               </dd>
             </div>
             <div>
@@ -110,8 +121,13 @@ export function ModelPanel({
               </span>
             </p>
           )}
+          {qbs ? (
+            <Quarterbacks qbs={qbs} m={m} />
+          ) : (
+            <ExpectedQbs estimate={e} home={m.homeTeam} away={m.awayTeam} />
+          )}
+          <StoredEstimate qbs={qbs} m={m} />
           <ContributionBars estimate={e} home={m.homeTeam} away={m.awayTeam} />
-          <ExpectedQbs estimate={e} home={m.homeTeam} away={m.awayTeam} />
           <p className="text-xs text-subtle">
             Last estimate before kickoff, made {formatTimestamp(e.predictedAt)} ({version}). Model
             estimates are less accurate than the market (2025 test: 10.1 vs 9.7 points per game;{" "}

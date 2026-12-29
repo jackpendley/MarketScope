@@ -24,6 +24,7 @@ import {
   type SignalRow,
 } from "@marketscope/db";
 import { ModelPanel } from "@/components/model-panel";
+import { loadGamePeople, type GamePeople } from "@/lib/server/quarterbacks";
 import { formatKickoff, formatTimestamp } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Game odds" };
@@ -38,6 +39,8 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
   let matchup: Matchup | null = null;
   let modelVersion: string | null = null;
   let advanced: AdvancedStatsRow[] = [];
+  let people: GamePeople | undefined;
+  const now = new Date();
   try {
     const db = getDb();
     detail = await loadGameDetail(db, id);
@@ -47,12 +50,16 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
         ratingVersion(db),
       ]);
       if (modelVersion) matchup = await matchupForEvent(db, { version: modelVersion, eventId: id });
-      // Season stats include every game since, so a finished game doesn't show them.
-      if (matchup && matchup.homeFinal === null)
-        advanced = await gameAdvancedStats(db, {
-          season: matchup.season,
-          teams: [matchup.awayTeam, matchup.homeTeam],
-        });
+      if (matchup) {
+        const { gameId, season, awayTeam, homeTeam, homeFinal } = matchup;
+        [people, advanced] = await Promise.all([
+          loadGamePeople(db, [matchup], now).then((all) => all.get(gameId)),
+          // Season stats include every game since, so a finished game doesn't show them.
+          homeFinal === null
+            ? gameAdvancedStats(db, { season, teams: [awayTeam, homeTeam] })
+            : Promise.resolve([]),
+        ]);
+      }
     }
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
@@ -62,7 +69,6 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
   if (!detail) notFound();
 
   const { game, board, stats, quotes } = detail;
-  const now = new Date();
   const coverage = feedCoverage(quotes);
 
   return (
@@ -102,7 +108,7 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
 
       {/* Owner only: it checks for itself and streams in, so nobody else waits for it. */}
       <Suspense>
-        <GameBrief game={game} quotes={quotes} matchup={matchup} now={now} />
+        <GameBrief game={game} quotes={quotes} matchup={matchup} people={people} now={now} />
       </Suspense>
 
       {quotes.length === 0 ? (
@@ -112,7 +118,12 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
       )}
 
       {matchup && modelVersion && (
-        <ModelPanel matchup={matchup} consensus={board.consensus} version={modelVersion} />
+        <ModelPanel
+          matchup={matchup}
+          consensus={board.consensus}
+          version={modelVersion}
+          qbs={people?.qbs ?? null}
+        />
       )}
       {matchup && advanced.length > 0 && (
         <GameAdvancedStats rows={advanced} teams={[matchup.awayTeam, matchup.homeTeam]} />
