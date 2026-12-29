@@ -6,7 +6,8 @@
 //   lost = S
 //   average = p · won − (1 − p) · lost
 //
-// The chance comes only from Pinnacle's own two-sided price at the same exact line. Nothing else is estimated.
+// The chance comes only from Pinnacle's own two-sided price at the same exact line. Touchdown chances are
+// then lowered by 4%, because the finder's choices scored that much less often on past seasons.
 
 import { z } from "zod";
 import { SELECTIONS_BY_MARKET, type NormalizedQuote, type Selection } from "./domain";
@@ -52,6 +53,11 @@ export const BOOST_RULE = {
   /** An unboosted price this much better than fair is more likely an error, and books void those. */
   maxEdge: 0.1,
   maxTouchdownEdge: 0.2,
+  /**
+   * The finder's top touchdown choices scored 0.96 times as often as Pinnacle's fair chance said on 2023–24
+   * (Addendum BI, research/reports/boost-touchdowns.md): the biggest gaps are partly errors in that chance.
+   */
+  touchdownScale: 0.96,
   /** Pinnacle pairs with a wider margin say little about the chance. */
   maxMargin: 0.15,
   /** Both books' prices must have been updated this recently when they were fetched. */
@@ -106,7 +112,7 @@ export const boostSchema = z.strictObject({
 });
 export type Boost = z.infer<typeof boostSchema>;
 
-/** One side of one market at the boost's book, with Pinnacle's fair chance at the same exact line. */
+/** One side of one market at the boost's book, with the fair chance from Pinnacle at the same exact line. */
 export interface BoostLeg {
   book: BoostBook;
   eventId: string;
@@ -223,7 +229,7 @@ function propLegs(
       side,
       line: q.line,
       price: q.americanPrice,
-      chance: close.chance,
+      chance: close.chance * (stat.id === "anytime_td" ? BOOST_RULE.touchdownScale : 1),
       pricedAt: older(q.updatedAt, sharpAt),
     });
   }

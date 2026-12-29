@@ -330,7 +330,7 @@ describe("fair chances", () => {
       side: "yes",
       price: 220,
     });
-    expect(got!.chance).toBeCloseTo(1 / 3 - 0.6098 * (1 / 3 + 260 / 360 - 1), 9);
+    expect(got!.chance).toBeCloseTo(0.96 * (1 / 3 - 0.6098 * (1 / 3 + 260 / 360 - 1)), 9);
     expect(valuedLegs(game([], [yes, mine]))).toEqual([]);
     // Two players of one name.
     expect(valuedLegs(game([], [yes, no, mine, { ...mine, player: "Sam Synthetic Jr." }]))).toEqual(
