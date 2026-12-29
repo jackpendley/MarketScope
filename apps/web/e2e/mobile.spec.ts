@@ -47,6 +47,9 @@ test("ratings and team pages fit a phone screen (tables scroll inside their card
 test("matchups, the model scorecard and the game panel fit a phone screen", async ({ page }) => {
   await page.goto("/matchups");
   await expect(page.getByRole("heading", { name: "Matchups" })).toBeVisible();
+  // Both results for a starter in doubt, and the replacement's for one who is out (MS-165).
+  await expect(page.getByTestId("qb-LV")).toContainText("Model estimate if Synthetic Backup LV");
+  await expect(page.getByTestId("qb-PHI")).toContainText("Synthetic QB PHI is out");
   await expectNoHorizontalScroll(page);
   await page.goto(`/matchups/${syntheticGameId(4, "LV", "LAC")}/injuries`);
   await expect(page.getByRole("heading", { name: /^Injuries:/ })).toBeVisible();
@@ -89,6 +92,7 @@ test.describe("phone layout", () => {
     "/replay",
     "/matchups",
     `/matchups/${syntheticGameId(4, "LV", "LAC")}/injuries`,
+    `/matchups/${syntheticGameId(4, "PHI", "DAL")}/injuries`,
     "/ratings",
     `/ratings?season=${SYNTHETIC_SEASON - 1}`,
     "/projections",

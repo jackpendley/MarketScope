@@ -5,9 +5,10 @@ name: Football data
 #   from the latest play-by-play, snap counts, injury reports, the curated coaching staff (+ drift
 #   check), game context, point-in-time weather forecasts, MarketScope Ratings snapshots (the full
 #   filter is replayed from 2012 with each live version's frozen parameters), the committed model-run
-#   records, the live forward test (append-only estimates from every live version, ratings-v1 and
-#   ratings-v1.1, for games in the next 8 days) and season projections. Play-by-play and the
-#   per-season depth/injury/snap/roster files are kept in the Actions cache.
+#   records, one ESPN news poll (while NEWS_ESPN is "on"; at most one an hour), the live forward test
+#   (append-only estimates from every live version, for games in the next 8 days) and season
+#   projections. Play-by-play and the per-season depth/injury/snap/roster files are kept in the
+#   Actions cache.
 #   Timing (ADR-077): nflverse refreshes its files at about 07:00 and 17:00 UTC, so the 07:37 and
 #   17:37 runs pick up each refresh (the official Friday report arrives in the 07:00 one), and 12:37
 #   adds a run before Sunday's early kickoffs. GitHub delays scheduled runs, most at the top of the
@@ -110,6 +111,13 @@ jobs:
       - name: Model run records (committed evaluations, e.g. the 2025 test)
         if: env.INJURIES_ONLY != 'true'
         run: PYTHONPATH=src python -m marketscope_football.ingest model-runs
+      - name: ESPN news, right before the estimates (MS-165, ADR-173)
+        # ratings-v1.2 and v3 read news up to 6 hours old, and GitHub drops many of news.yml's hourly runs. The
+        # same hourly key as news.yml: at most one poll an hour. A failed poll never stops the estimates.
+        if: env.INJURIES_ONLY != 'true' && vars.NEWS_ESPN == 'on'
+        continue-on-error: true
+        timeout-minutes: 3
+        run: PYTHONPATH=src python -m marketscope_football.ingest news --sources espn
       - name: Live forward test (estimates from every live version, next 8 days)
         if: env.INJURIES_ONLY != 'true'
         run: PYTHONPATH=src python -m marketscope_football.ingest predictions

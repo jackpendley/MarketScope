@@ -3,10 +3,11 @@ import { AppLink as Link } from "@/components/app-link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import {
+  earlierQbGames,
   gameAvailability,
+  gameNews,
   matchupForGame,
   ratingVersion,
-  teamNews,
   teamPlayerValues,
   type AvailabilityRow,
   type Matchup,
@@ -14,17 +15,16 @@ import {
 } from "@marketscope/db";
 import { DataUnavailable, Notice } from "@/components/data-states";
 import { PhoneIntro } from "@/components/phone-intro";
+import { QbLine } from "@/components/quarterbacks";
 import {
   effectText,
   espnFor,
   espnText,
   newsSince,
   playsOrOut,
-  qbChangeText,
   returnText,
   scenarioText,
   shareText,
-  sleeperQb1,
   statusText,
   teamAvailability,
   unitLabel,
@@ -34,10 +34,18 @@ import {
 } from "@/lib/injuries-view";
 import { marginDist } from "@/lib/margin-dist";
 import { favoriteText } from "@/lib/model-view";
+import {
+  gameQuarterbacks,
+  resultText,
+  shownEstimate,
+  type GameQbs,
+  type TeamQb,
+} from "@/lib/quarterbacks";
 import { isSyntheticVersion, signed, weekLabel } from "@/lib/ratings-view";
 import { isConnectionError } from "@/lib/server/api";
 import { loadConsensus } from "@/lib/server/games";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
+import { newsTime } from "@/lib/server/quarterbacks";
 import { formatKickoff, formatTimestamp } from "@/lib/time";
 
 export async function generateMetadata(
@@ -49,45 +57,64 @@ export async function generateMetadata(
 
 type Restate = Omit<Parameters<typeof playsOrOut>[1], "dist"> & {
   dist: ReturnType<typeof marginDist>;
+  /** "with DeVito": whose quarterback the restated estimate assumes, when one is out or in doubt. */
+  label: string | null;
 };
+
+/** One team's quarterback: his line, his term in the stored estimate, and a depth chart that disagrees. */
+function TeamQuarterback({
+  qb,
+  other,
+  m,
+  name,
+  points,
+}: {
+  qb: TeamQb;
+  other: TeamQb;
+  m: Matchup;
+  name: string;
+  points: number;
+}) {
+  return (
+    <section
+      className="space-y-2 rounded-lg border border-line bg-surface p-4 text-sm"
+      aria-label={`${name} quarterback`}
+    >
+      <h3 className="text-sm font-medium">{name}</h3>
+      <QbLine t={qb} other={other} m={m} />
+      {qb.sleeperQb1 && m.homeFinal === null && (
+        <p className="text-warn">
+          Sleeper&apos;s depth chart has {qb.sleeperQb1} at QB1; the estimate expects {qb.used.name}
+          .
+        </p>
+      )}
+      <p className="text-xs text-subtle">
+        In the stored estimate, {qb.used.name} against the team&apos;s recent quarterback play is
+        worth {signed(points)} points of {qb.team}&apos;s margin.
+      </p>
+    </section>
+  );
+}
 
 function TeamSignificant({
   t,
   name,
   news,
-  expectedQb,
   restate,
   values,
 }: {
   t: TeamAvailability;
   name: string;
   news: NewsRow[];
-  expectedQb: AvailabilityRow | null;
   restate: Restate | null;
   values: Map<string, number>;
 }) {
-  const qb = qbChangeText(t);
-  const depth = sleeperQb1(news, t.team);
-  const depthDiffers = depth && expectedQb && depth.gsisId && depth.gsisId !== expectedQb.playerId;
   return (
     <section
       className="space-y-2 rounded-lg border border-line bg-surface p-4"
       aria-label={`${name} significant absences`}
     >
       <h3 className="text-sm font-medium">{name}</h3>
-      {qb && (
-        <p className="text-sm">
-          <span className="text-xs uppercase tracking-wide text-muted">Quarterback </span>
-          {qb.replace(/^QB /, "")}
-          <span className="text-muted"> · QB effect {signed(t.qbPoints)} pts</span>
-        </p>
-      )}
-      {depthDiffers && (
-        <p className="text-sm text-warn">
-          Sleeper&apos;s depth chart has {depth.playerName} at QB1; the estimate expects{" "}
-          {expectedQb.playerName}.
-        </p>
-      )}
       {t.startersOut.length > 0 ? (
         <ul className="space-y-1 text-sm">
           {t.startersOut.map((r) => (
@@ -112,13 +139,12 @@ function TeamSignificant({
           ))}
         </ul>
       ) : (
-        !qb && <p className="text-sm text-muted">No regular starter missing.</p>
+        <p className="text-sm text-muted">No regular starter missing.</p>
       )}
       <p className="text-xs text-subtle">
-        {t.startersOut.length} starter{t.startersOut.length === 1 ? "" : "s"} out
-        {t.qbExpected && t.qbPrevious ? ", plus a change at quarterback" : ""}. In the estimate:
-        quarterback {signed(t.qbPoints)}, other absences {signed(t.absencePoints)} points of{" "}
-        {t.team}&apos;s margin.
+        {t.startersOut.length} starter{t.startersOut.length === 1 ? "" : "s"} out. In the estimate,
+        absences other than the quarterback are worth {signed(t.absencePoints)} points of {t.team}
+        &apos;s margin.
       </p>
     </section>
   );
@@ -145,7 +171,9 @@ function IfPlays({
           {scenarioText(s.plays, s.teamSpread)}
           {" · "}
           <span className="text-fg">if he&apos;s out:</span> {scenarioText(s.out, s.teamSpread)}{" "}
-          <span className="text-subtle">(model estimate)</span>
+          <span className="text-subtle">
+            (model estimate{restate?.label && `, ${restate.label}`})
+          </span>
         </p>
       )}
       {beside && <p className="text-subtle">{beside}.</p>}
@@ -224,7 +252,7 @@ function TeamReport({
                   <th scope="row" className="whitespace-nowrap px-3 py-1.5 text-left font-normal">
                     <span className="text-xs text-muted">{r.position ?? unitLabel(r.unit)} </span>
                     {r.playerName}
-                    {r.significant && (
+                    {r.significant && !r.qbRole && (
                       <span className="ml-1 text-xs text-accent" title="Significant absence">
                         ●<span className="sr-only"> significant</span>
                       </span>
@@ -232,7 +260,17 @@ function TeamReport({
                   </th>
                   <td data-label="Status" className="whitespace-nowrap px-3 py-1.5">
                     {statusText(r)}
-                    {r.qbRole && <span className="text-xs text-muted"> ({r.qbRole})</span>}
+                    {r.qbRole && (
+                      <span className="text-xs text-muted">
+                        {" "}
+                        ({r.qbRole === "expected" ? "used by the estimate" : r.qbRole})
+                      </span>
+                    )}
+                    {r.qbRole && espnFor(news, r) && (
+                      <span className="block text-xs text-subtle">
+                        {espnText(espnFor(news, r)!)}
+                      </span>
+                    )}
                   </td>
                   <td data-label="Injury" className="whitespace-nowrap px-3 py-1.5 text-muted">
                     {r.injury ?? "–"}
@@ -282,6 +320,7 @@ export default async function InjuriesPage(props: PageProps<"/matchups/[gameId]/
     news: NewsRow[];
     homeSpread: number | null;
     values: Map<string, number>;
+    qbs: GameQbs | null;
   } | null;
   try {
     const db = getDb();
@@ -291,34 +330,53 @@ export default async function InjuriesPage(props: PageProps<"/matchups/[gameId]/
     // The breakdown behind the estimate the matchup shows (an older version may stand in, ADR-077).
     const version = m.estimate?.version ?? shown!;
     const upcoming = m.homeFinal === null && m.eventId !== null;
-    const [rows, news, consensus, homeValues, awayValues] = await Promise.all([
+    const at = newsTime(m, new Date());
+    const [rows, news, games, consensus, homeValues, awayValues] = await Promise.all([
       gameAvailability(db, { gameId, version }),
-      teamNews(db, [m.awayTeam, m.homeTeam]),
+      gameNews(db, [{ gameId, teams: [m.awayTeam, m.homeTeam], at }]).then((n) => n.get(gameId)!),
+      earlierQbGames(db, [gameId]).then((g) => g.get(gameId)!),
       upcoming ? loadConsensus(db, [m.eventId!]) : Promise.resolve(new Map()),
       teamPlayerValues(db, { team: m.homeTeam, season: m.season, kind: "current" }),
       teamPlayerValues(db, { team: m.awayTeam, season: m.season, kind: "current" }),
     ]);
     const homeSpread = upcoming ? (consensus.get(m.eventId!)?.homePoint ?? null) : null;
     const values = new Map([...homeValues, ...awayValues].map((v) => [v.gsisId, v.pointsPerGame]));
-    data = { m, version, rows, news, homeSpread, values };
+    const qbs =
+      m.estimate &&
+      gameQuarterbacks({
+        ...m,
+        final: m.homeFinal !== null,
+        estimate: m.estimate,
+        rows,
+        news,
+        games,
+        at,
+      });
+    data = { m, version, rows, news, homeSpread, values, qbs };
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
       return <DataUnavailable />;
     throw err;
   }
 
-  const { m, rows, version, news, homeSpread, values } = data;
-  const restate: Restate | null = m.estimate
-    ? {
-        homeTeam: m.homeTeam,
-        expectedMargin: m.estimate.expectedMargin,
-        pHome: m.estimate.pHome,
-        dist: marginDist(m.estimate.version),
-        homeSpread,
-      }
-    : null;
-  const expected = (team: string) =>
-    rows.find((r) => r.team === team && r.qbRole === "expected") ?? null;
+  const { m, rows, version, news, homeSpread, values, qbs } = data;
+  const e = m.estimate;
+  // The restated chances stand beside the spread, so they start from the quarterback who is expected now.
+  const shown = e && shownEstimate(e, qbs);
+  const restate: Restate | null =
+    e && shown && shown.margin !== null && shown.pHome !== null
+      ? {
+          homeTeam: m.homeTeam,
+          expectedMargin: shown.margin,
+          pHome: shown.pHome,
+          dist: marginDist(e.version),
+          homeSpread,
+          label: shown.label,
+        }
+      : null;
+  // Healthy backups are stored for their ratings only: there is nothing to report about them.
+  const listed = (team: string) =>
+    rows.filter((r) => r.team === team && (r.qbRole !== "backup" || r.reportStatus));
   const predictedAt = rows[0]?.predictedAt;
   const polled = news.find((n) => n.source === "espn")?.polledAt;
   const away = teamAvailability(rows, m.awayTeam);
@@ -369,20 +427,57 @@ export default async function InjuriesPage(props: PageProps<"/matchups/[gameId]/
           <PhoneIntro className="max-w-3xl text-sm text-muted">
             Statuses come from the official NFL injury report and weekly rosters (via nflverse),
             which update about twice a day. A ruling reported between official reports isn&apos;t
-            here until the next one. <strong className="text-fg">Significant</strong> means the
-            quarterback changed or might not start, or a regular starter (at least half the snaps in
-            his last three games) is out, on a reserve list or gone; they are listed by what each is
-            worth when he plays (the model&apos;s weight for his position group times his share of
-            snaps). &ldquo;In this estimate&rdquo; is his term in the model estimate, in points of
-            his own team&apos;s margin. The model stops counting an absence after three games, when
-            the team&apos;s ratings have mostly learned it; testing found counting longer helps only
-            a little (ADR-080). Under an absence the estimate counts, &ldquo;if he plays / if
-            he&apos;s out&rdquo; restates the same model estimate with his term at zero or at full,
-            as win and cover chances against the current consensus spread (ADR-132). His player
-            value is shown beside it, separate from the estimate, with how far news like this has
-            moved the line after the opener (MS-114). ESPN and Sleeper notes are shown, attributed,
-            and not used by the estimate.
+            here until the next one. A quarterback&apos;s line also reads ESPN&apos;s news: when the
+            estimate used one who is now out or in doubt, the same model is restated with the likely
+            replacement entered. <strong className="text-fg">Significant</strong> means a regular
+            starter other than the quarterback (at least half the snaps in his last three games) is
+            out, on a reserve list or gone; they are listed by what each is worth when he plays (the
+            model&apos;s weight for his position group times his share of snaps). &ldquo;In this
+            estimate&rdquo; is his term in the model estimate, in points of his own team&apos;s
+            margin. The model stops counting an absence after three games, when the team&apos;s
+            ratings have mostly learned it; testing found counting longer helps only a little
+            (ADR-080). Under an absence the estimate counts, &ldquo;if he plays / if he&apos;s
+            out&rdquo; restates the same model estimate with his term at zero or at full, as win and
+            cover chances against the current consensus spread (ADR-132). His player value is shown
+            beside it, separate from the estimate, with how far news like this has moved the line
+            after the opener (MS-114). ESPN and Sleeper notes are shown, attributed, and not used by
+            the stored estimate.
           </PhoneIntro>
+
+          {qbs && (
+            <section className="space-y-3" aria-labelledby="quarterbacks">
+              <h2 id="quarterbacks" className="text-lg font-semibold tracking-tight">
+                Quarterbacks
+              </h2>
+              <div className="grid gap-4 lg:grid-cols-2">
+                <TeamQuarterback
+                  qb={qbs.away}
+                  other={qbs.home}
+                  m={m}
+                  name={m.awayName}
+                  points={away.qbPoints}
+                />
+                <TeamQuarterback
+                  qb={qbs.home}
+                  other={qbs.away}
+                  m={m}
+                  name={m.homeName}
+                  points={home.qbPoints}
+                />
+              </div>
+              {qbs.lead && e && (
+                <p className="text-sm text-muted" data-testid="stored-estimate">
+                  The stored estimate was made with{" "}
+                  {[qbs.away, qbs.home]
+                    .filter((t) => t.state === "out")
+                    .map((t) => t.used.name)
+                    .join(" and ")}
+                  : {resultText({ margin: e.expectedMargin, pHome: e.pHome }, qbs.home, m)}. It
+                  isn&apos;t changed.
+                </p>
+              )}
+            </section>
+          )}
 
           <section className="space-y-3" aria-labelledby="significant">
             <h2 id="significant" className="text-lg font-semibold tracking-tight">
@@ -393,7 +488,6 @@ export default async function InjuriesPage(props: PageProps<"/matchups/[gameId]/
                 t={away}
                 name={m.awayName}
                 news={news}
-                expectedQb={expected(m.awayTeam)}
                 restate={restate}
                 values={values}
               />
@@ -401,13 +495,12 @@ export default async function InjuriesPage(props: PageProps<"/matchups/[gameId]/
                 t={home}
                 name={m.homeName}
                 news={news}
-                expectedQb={expected(m.homeTeam)}
                 restate={restate}
                 values={values}
               />
             </div>
             <p className="text-sm text-muted">
-              Together, quarterbacks and absences move the model estimate{" "}
+              Together, quarterbacks and absences move the stored model estimate{" "}
               {Math.abs(net) < 0.05
                 ? "by less than a tenth of a point"
                 : `${Math.abs(net).toFixed(1)} points toward ${net > 0 ? m.homeTeam : m.awayTeam}`}
@@ -425,8 +518,8 @@ export default async function InjuriesPage(props: PageProps<"/matchups/[gameId]/
               </h2>
               <p className="max-w-3xl text-sm text-muted">
                 ESPN&apos;s injury list, checked hourly (last {formatTimestamp(polled)}): entries
-                that changed after the estimate was made. The estimate doesn&apos;t use them; they
-                are here so a late ruling is visible before the next official report.
+                that changed after the estimate was made. The stored estimate doesn&apos;t use them;
+                they are here so a late ruling is visible before the next official report.
               </p>
               <div className="grid gap-4 lg:grid-cols-2">
                 <NewsSince items={newsSince(news, predictedAt, m.awayTeam)} name={m.awayName} />
@@ -439,16 +532,8 @@ export default async function InjuriesPage(props: PageProps<"/matchups/[gameId]/
             <h2 id="report" className="text-lg font-semibold tracking-tight">
               Everyone listed
             </h2>
-            <TeamReport
-              rows={rows.filter((r) => r.team === m.awayTeam)}
-              name={m.awayName}
-              news={news}
-            />
-            <TeamReport
-              rows={rows.filter((r) => r.team === m.homeTeam)}
-              name={m.homeName}
-              news={news}
-            />
+            <TeamReport rows={listed(m.awayTeam)} name={m.awayName} news={news} />
+            <TeamReport rows={listed(m.homeTeam)} name={m.homeName} news={news} />
             <p className="max-w-3xl text-xs text-subtle">
               Return status is what the rules allow, not a forecast: a player on injured reserve
               must miss at least four games, then be designated to return before he can play.

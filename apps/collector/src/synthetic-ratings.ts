@@ -68,6 +68,8 @@ const PAIRS = [
 ] as const;
 
 const qbId = (t: number) => `00-SYN000${t}`;
+const backupId = (t: number) => `00-SYNB${t}`;
+const PHI = 6;
 
 /** Rough synthetic moneylines for a home spread (not a pricing model). */
 const moneylines = (homeSpread: number): [number, number] => {
@@ -116,6 +118,9 @@ export async function seedSyntheticRatings(db: Database, now: Date): Promise<num
         nflverseCloseTotal: played ? 44.5 : null,
         nflverseCloseHomeMoneyline: played ? homeMl : null,
         nflverseCloseAwayMoneyline: played ? awayMl : null,
+        // PHI's backup started its last game, so he is the likely starter when its quarterback is out (MS-165).
+        homeStarterQbId: played ? (w === 2 && h === PHI ? backupId(h) : qbId(h)) : null,
+        awayStarterQbId: played ? (w === 2 && a === PHI ? backupId(a) : qbId(a)) : null,
         h,
         a,
         margin,
@@ -394,7 +399,7 @@ export async function seedSyntheticRatings(db: Database, now: Date): Promise<num
     {
       ...listed,
       team: away,
-      playerId: `00-SYNB${last.a}`,
+      playerId: backupId(last.a),
       playerName: `Synthetic Backup ${away}`,
       position: "QB",
       unit: "qb",
@@ -473,6 +478,46 @@ export async function seedSyntheticRatings(db: Database, now: Date): Promise<num
     },
   ]);
 
+  // PHI at DAL (MS-165): the estimate was sure of PHI's quarterback, and ESPN has ruled him out since.
+  const ruledOut = games.find((g) => g.week === 4 && g.a === PHI)!;
+  const quarterback = {
+    ...listed,
+    gameId: ruledOut.gameId,
+    team: ruledOut.awayTeam,
+    position: "QB",
+    unit: "qb",
+  };
+  await db.insert(nflGameAvailability).values([
+    {
+      ...quarterback,
+      playerId: qbId(ruledOut.a),
+      playerName: `Synthetic QB ${ruledOut.awayTeam}`,
+      qbRole: "expected",
+      qbRating: 0.12,
+      impact: 1.6,
+      inModel: true,
+      significant: true,
+    },
+    {
+      ...quarterback,
+      playerId: backupId(ruledOut.a),
+      playerName: `Synthetic Backup ${ruledOut.awayTeam}`,
+      qbRole: "previous starter",
+      qbRating: -0.13,
+      pMiss: 1,
+    },
+    {
+      ...quarterback,
+      team: ruledOut.homeTeam,
+      playerId: qbId(ruledOut.h),
+      playerName: `Synthetic QB ${ruledOut.homeTeam}`,
+      qbRole: "expected",
+      qbRating: 0.02,
+      impact: 0.2,
+      inModel: true,
+    },
+  ]);
+
   // Free news feeds (MS-062): ESPN lists the corner with an estimated return, and a linebacker ruled
   // out after the estimate was made; Sleeper's depth chart has the backup at QB1. Synthetic entries.
   const polled = new Date(now.getTime() - 600_000).toISOString();
@@ -517,10 +562,25 @@ export async function seedSyntheticRatings(db: Database, now: Date): Promise<num
     },
     {
       ...news,
+      source: "espn",
+      playerKey: "syn-4",
+      contentHash: "syn-4",
+      gsisId: qbId(ruledOut.a),
+      playerName: `Synthetic QB ${ruledOut.awayTeam}`,
+      team: ruledOut.awayTeam,
+      position: "QB",
+      status: "Out",
+      injury: "Synthetic ankle",
+      note: "Synthetic note: the coach ruled him out.",
+      sourceUpdatedAt: new Date(now.getTime() - 1_800_000).toISOString(),
+      firstSeenAt: new Date(now.getTime() - 1_200_000).toISOString(),
+    },
+    {
+      ...news,
       source: "sleeper",
       playerKey: "syn-3",
       contentHash: "syn-3",
-      gsisId: `00-SYNB${last.a}`,
+      gsisId: backupId(last.a),
       playerName: `Synthetic Backup ${away}`,
       team: away,
       position: "QB",
@@ -530,7 +590,7 @@ export async function seedSyntheticRatings(db: Database, now: Date): Promise<num
     },
   ]);
   await db.insert(nflNewsPolls).values([
-    { source: "espn", polledAt: polled, entries: 2 },
+    { source: "espn", polledAt: polled, entries: 3 },
     { source: "sleeper", polledAt: polled, entries: 1 },
   ]);
 
