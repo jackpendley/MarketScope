@@ -7,6 +7,7 @@ import { STORAGE_STATE } from "./e2e/e2e-user";
 const E2E_DATABASE_URL =
   process.env.E2E_DATABASE_URL ?? "postgres://localhost:5432/marketscope_e2e_test";
 const PORT = 3200;
+const STUB = "http://localhost:3201"; // e2e/stub-providers.ts
 
 export default defineConfig({
   testDir: "./e2e",
@@ -38,18 +39,30 @@ export default defineConfig({
       testMatch: /(mobile|screenshots)\.spec\.ts/,
     },
   ],
-  webServer: {
-    command: `pnpm exec next start -p ${PORT}`,
-    // Readiness must not depend on the database: Playwright starts the server before
-    // globalSetup has created and seeded it.
-    url: `http://localhost:${PORT}/api/health/live`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
-    // Process env wins over apps/web/.env.local, so the server reads the e2e database.
-    // A throwaway auth secret for the local e2e server, generated per run.
-    env: {
-      DATABASE_URL: E2E_DATABASE_URL,
-      BETTER_AUTH_SECRET: (process.env.E2E_AUTH_SECRET ??= randomBytes(32).toString("hex")),
+  webServer: [
+    {
+      command: "node --import tsx e2e/stub-providers.ts",
+      url: STUB,
+      reuseExistingServer: !process.env.CI,
     },
-  },
+    {
+      command: `pnpm exec next start -p ${PORT}`,
+      // Readiness must not depend on the database: Playwright starts the server before
+      // globalSetup has created and seeded it.
+      url: `http://localhost:${PORT}/api/health/live`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+      // Process env wins over apps/web/.env.local, so the server reads the e2e database.
+      // A throwaway auth secret for the local e2e server, generated per run.
+      env: {
+        DATABASE_URL: E2E_DATABASE_URL,
+        BETTER_AUTH_SECRET: (process.env.E2E_AUTH_SECRET ??= randomBytes(32).toString("hex")),
+        // The boost page's two paid services, answered by the stand-in. Not real keys.
+        ANTHROPIC_API_KEY: "e2e-stub",
+        ANTHROPIC_BASE_URL: STUB,
+        ODDS_API_KEY_BOOSTS: "e2e-stub",
+        ODDS_API_BASE_URL: STUB,
+      },
+    },
+  ],
 });
