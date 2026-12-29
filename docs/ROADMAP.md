@@ -580,8 +580,8 @@ He chose to use the Big Data Bowl's charted data in the model (ADR-129).
 
 Jack (2026-12-28): a new version with a heavier QB weight and a lower rating for first starts, "yes if you recommend"; start with SIS's free data and look for other free lineman data.
 
-- [ ] **MS-162 ratings-v5** (`design_v5.py`, ADR-170): v3 with its own weight for an expected change of starter (beside the same starter's drift) and a first-start term, all fitted on 2016–22 results; gate 1 against v3 on 2023–24 and 2026 (both seen by MS-157). A close-taught variant is reported as research only (football rule 7).
-- [ ] **Free lineman data:** what SIS's free DataHub and other free sources allow, and a hand-entered validation panel if their terms permit.
+- [x] **MS-162 ratings-v5** (`design_v5.py`, ADR-170): **failed gate 1**, a published null. Fitted on results, an expected QB change got 1.04 (v3 0.87) and a first start a wrong-signed +1.5 points (noise); 2026 Δ MAE +0.037. Learned from the close (research only, football rule 7), an expected change is worth about twice v3's weight and a first start −0.8 points; it was slightly better on 2023–24 and worse on 2026, all within noise. No live version changes.
+- [x] **Free lineman data** (`docs/DATA_SOURCES.md`): SIS's free DataHub shows every lineman's blown blocks by season and game, view-only. Downloads are Pro, and nothing allows automated collection, so we don't pull it. Next steps are Jack's: ask SIS for a non-commercial research license, or hand-copy a local validation panel.
 
 ## Phase 24b — Starting quarterbacks, values relative to team, the timed price of a player (MS-156–158)
 
