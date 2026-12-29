@@ -223,6 +223,33 @@ describe("the starter the estimate used is out (NE, NO)", () => {
   });
 });
 
+describe("the starter is Doubtful (NYG)", () => {
+  it("counts as out, and leads with the backup ESPN says is stepping in", () => {
+    const g = game({
+      news: [
+        espn({ status: "Doubtful", injury: "Right Thumb Fracture", returnDate: "2027-01-10" }),
+        espn({
+          gsisId: "third",
+          playerName: "Theo Third Jr.",
+          note: "Third will step in as the Giants' starting quarterback Week 17 versus the Cowboys.",
+        }),
+      ],
+    });
+    expect(g.home.state).toBe("out");
+    expect(g.lead!.label).toBe("with Third");
+    expect(g.lead!.result!.margin).toBeCloseTo(1.2 + dist.qbPoints! * (-0.106 - 0.08));
+    expect(qbNote(g.home)).toContain("is doubtful (Right Thumb Fracture; ESPN,");
+    expect(qbNote(g.home)).toContain("Likely starter: Theo Third Jr. (named by ESPN,");
+  });
+
+  it("counts on the official report too, but not in an entry from before the last game", () => {
+    const report = game({ rows: [{ ...starter, reportStatus: "Doubtful" }, backup, visitor] });
+    expect(report.home.status).toMatchObject({ kind: "out", text: "is doubtful" });
+    const old = espn({ status: "Doubtful", sourceUpdatedAt: "2026-12-24T17:00:00.000Z" });
+    expect(game({ news: [old], games: [played("backup")] }).home.state).toBe("doubt");
+  });
+});
+
 describe("the starter is in doubt", () => {
   it("shows both results, the reliever who finished the last game second (NYJ)", () => {
     const g = game({
@@ -402,6 +429,7 @@ describe("reading who a note names", () => {
     ["The coach said that Starter will start Week 17 versus the Titans.", "starts"],
     ["Coach confirmed that Starter will be the Cardinals&#39; starting quarterback.", "starts"],
     ["Starter (chest/ribs) is expected to start Sunday's game.", "starts"],
+    ["Starter will step in as the Giants' starting quarterback Week 17.", "starts"],
     ["Starter will make his fourth start of the season Sunday.", "starts"],
     ["Starter (knee) will remain the starting quarterback if he's available.", "if"],
     ["Starter would start if Smith can't play.", "if"],
