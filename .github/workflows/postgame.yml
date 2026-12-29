@@ -3,8 +3,8 @@ name: Post-game refresh
 # Ratings refreshed as soon as games end (ADR-084). Every 15 minutes on game days, a fast check (psycopg
 # only) asks GitHub when nflverse last rebuilt this season's play-by-play. nflverse rebuilds it within
 # about 15-35 minutes of each game window ending. If that time is new to us: schedules (final scores),
-# team-game stats, ratings, projections and next estimates, then the time is marked processed. A week
-# counts game by game, so the ratings include every game whose play-by-play is in.
+# team-game stats, ratings, projections, an ESPN news poll and next estimates, then the time is marked
+# processed. A week counts game by game, so the ratings include every game whose play-by-play is in.
 # Shares the football-data concurrency group, so it never overlaps a full run.
 on:
   schedule:
@@ -68,6 +68,12 @@ jobs:
       - name: Projections
         if: steps.due.outputs.key != ''
         run: PYTHONPATH=src python -m marketscope_football.ingest projections
+      - name: ESPN news, right before the estimates (MS-165, ADR-173)
+        # The same hourly key as news.yml: at most one poll an hour. A failed poll never stops the estimates.
+        if: steps.due.outputs.key != '' && vars.NEWS_ESPN == 'on'
+        continue-on-error: true
+        timeout-minutes: 3
+        run: PYTHONPATH=src python -m marketscope_football.ingest news --sources espn
       - name: Estimates for the coming games
         if: steps.due.outputs.key != ''
         run: PYTHONPATH=src python -m marketscope_football.ingest predictions --job-key "predictions:postgame:${{ steps.due.outputs.key }}"

@@ -1446,7 +1446,19 @@
       "run": false,
       "claim": false,
       "confirmation": "none",
-      "note": "Runs once, after the final test and its followers. The cutoff came from 2020–24; the same rule at 1% failed (AK-1)."
+      "note": "Withdrawn before it ran: BJ-1 replaces it on the same season."
+    },
+    {
+      "id": "BJ-1",
+      "addendum": "BJ",
+      "milestone": "MS-168",
+      "name": "Sportsbook prices predicted to be worth 1% or more in the last 3 days, 2025",
+      "kind": "primary",
+      "phase": "confirmation",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Runs once. The method and the cutoff were chosen on 2020–24."
     }
   ],
   "best_of": [

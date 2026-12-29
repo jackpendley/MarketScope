@@ -6,7 +6,6 @@ import {
   matchupsForWeek,
   matchupWeeks,
   ratingVersion,
-  significantAbsences,
   type AvailabilityRow,
   type Matchup,
 } from "@marketscope/db";
@@ -16,6 +15,7 @@ import { FilterForm } from "@/components/filter-form";
 import { PhoneIntro } from "@/components/phone-intro";
 import { SeasonWeekPicker } from "@/components/season-week-picker";
 import { ConsensusValue, ContributionBars, ExpectedQbs } from "@/components/model-estimate";
+import { Quarterbacks, StoredEstimate } from "@/components/quarterbacks";
 import { cardText, teamAvailability } from "@/lib/injuries-view";
 import {
   excitement,
@@ -26,10 +26,12 @@ import {
   resolveMatchupWeek,
   spreadText,
 } from "@/lib/model-view";
+import { shownEstimate } from "@/lib/quarterbacks";
 import { isSyntheticVersion, seasonOptions, signed, weekLabel } from "@/lib/ratings-view";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
 import { loadConsensus } from "@/lib/server/games";
+import { loadGamePeople, type GamePeople } from "@/lib/server/quarterbacks";
 import { formatKickoff, formatTimestamp } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Matchups" };
@@ -56,10 +58,21 @@ function TeamLabel({
   );
 }
 
-function Score({ label, value }: { label: string; value: React.ReactNode }) {
+function Score({
+  label,
+  note = null,
+  value,
+}: {
+  label: string;
+  note?: string | null;
+  value: React.ReactNode;
+}) {
   return (
     <div>
-      <dt className="text-xs text-muted">{label}</dt>
+      <dt className="text-xs text-muted">
+        {label}
+        {note && <span className="text-warn"> {note}</span>}
+      </dt>
       <dd className="tabular-nums">{value}</dd>
     </div>
   );
@@ -103,16 +116,19 @@ function MatchupCard({
   m,
   consensus,
   version,
-  absences,
+  people,
 }: {
   m: Matchup;
   consensus: ConsensusResult | undefined;
   version: string;
-  absences: AvailabilityRow[] | undefined;
+  people: GamePeople | undefined;
 }) {
   const e = m.estimate;
+  const qbs = people?.qbs ?? null;
+  // With a quarterback out, the numbers beside the market are the replacement's (ADR-173).
+  const shown = e && shownEstimate(e, qbs);
   const quality = gameQuality(m.homeRank, m.awayRank, m.teams);
-  const thrill = excitement(quality, e?.pHome ?? null);
+  const thrill = excitement(quality, shown?.pHome ?? null);
   const final = m.homeFinal !== null && m.awayFinal !== null;
   const actualMargin = final ? m.homeFinal! - m.awayFinal! : null;
 
@@ -136,13 +152,18 @@ function MatchupCard({
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
         <Score
           label="Model score"
+          note={shown?.label}
           value={
-            e && e.homeScore !== null && e.awayScore !== null
-              ? `${m.awayTeam} ${e.awayScore.toFixed(1)} – ${m.homeTeam} ${e.homeScore.toFixed(1)}`
+            shown && shown.homeScore !== null && shown.awayScore !== null
+              ? `${m.awayTeam} ${shown.awayScore.toFixed(1)} – ${m.homeTeam} ${shown.homeScore.toFixed(1)}`
               : "–"
           }
         />
-        <Score label="Win probability" value={e ? `${m.homeTeam} ${percent(e.pHome)}` : "–"} />
+        <Score
+          label="Win probability"
+          note={shown?.label}
+          value={shown && shown.pHome !== null ? `${m.homeTeam} ${percent(shown.pHome)}` : "–"}
+        />
         <Score
           label={final ? "Close (nflverse)" : "Consensus now"}
           value={
@@ -181,9 +202,14 @@ function MatchupCard({
 
       {e ? (
         <>
+          {qbs ? (
+            <Quarterbacks qbs={qbs} m={m} />
+          ) : (
+            <ExpectedQbs estimate={e} home={m.homeTeam} away={m.awayTeam} />
+          )}
+          <StoredEstimate qbs={qbs} m={m} />
           <ContributionBars estimate={e} home={m.homeTeam} away={m.awayTeam} />
-          <ExpectedQbs estimate={e} home={m.homeTeam} away={m.awayTeam} />
-          <Absences m={m} rows={absences ?? NO_BREAKDOWN} />
+          <Absences m={m} rows={people?.absences ?? NO_BREAKDOWN} />
           <p className="text-xs text-subtle">
             Last model estimate before kickoff ({e.version}), made {formatTimestamp(e.predictedAt)}.
             {e.version !== version && (
@@ -219,29 +245,24 @@ export default async function MatchupsPage(props: PageProps<"/matchups">) {
   let data;
   try {
     const db = getDb();
+    const now = new Date();
     const version = await ratingVersion(db);
     if (!version) data = null;
     else {
       const [weeks, current] = await Promise.all([
         matchupWeeks(db, version),
-        currentWeek(db, new Date().toISOString()),
+        currentWeek(db, now.toISOString()),
       ]);
       const at = resolveMatchupWeek(weeks, q, current);
       const games = at ? await matchupsForWeek(db, { version, ...at }) : [];
-      const [consensus, absences] = await Promise.all([
+      const [consensus, people] = await Promise.all([
         loadConsensus(
           db,
           games.filter((g) => g.eventId && g.homeFinal === null).map((g) => g.eventId!),
         ),
-        // Each card's breakdown comes from the version its estimate is from (ADR-077 stand-ins).
-        significantAbsences(
-          db,
-          games.flatMap((g) =>
-            g.estimate ? [{ gameId: g.gameId, version: g.estimate.version }] : [],
-          ),
-        ),
+        loadGamePeople(db, games, now),
       ]);
-      data = { version, weeks, current, at, games, consensus, absences };
+      data = { version, weeks, current, at, games, consensus, people };
     }
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
@@ -260,12 +281,14 @@ export default async function MatchupsPage(props: PageProps<"/matchups">) {
     );
   }
 
-  const { version, weeks, current, at, games, consensus, absences } = data;
-  const byExcitement = [...games].sort(
-    (a, b) =>
-      (excitement(gameQuality(b.homeRank, b.awayRank, b.teams), b.estimate?.pHome ?? null) ?? -1) -
-      (excitement(gameQuality(a.homeRank, a.awayRank, a.teams), a.estimate?.pHome ?? null) ?? -1),
-  );
+  const { version, weeks, current, at, games, consensus, people } = data;
+  // Closeness as the cards show it: with the replacement when a quarterback is out.
+  const thrill = (m: Matchup) =>
+    excitement(
+      gameQuality(m.homeRank, m.awayRank, m.teams),
+      m.estimate && shownEstimate(m.estimate, people.get(m.gameId)?.qbs ?? null).pHome,
+    );
+  const byExcitement = [...games].sort((a, b) => (thrill(b) ?? -1) - (thrill(a) ?? -1));
   const top = byExcitement[0];
 
   return (
@@ -317,8 +340,7 @@ export default async function MatchupsPage(props: PageProps<"/matchups">) {
         <p className="text-sm text-muted">
           Most exciting on paper: <span className="text-fg">{top.awayName}</span> at{" "}
           <span className="text-fg">{top.homeName}</span> (quality{" "}
-          {gameQuality(top.homeRank, top.awayRank, top.teams)}, excitement{" "}
-          {excitement(gameQuality(top.homeRank, top.awayRank, top.teams), top.estimate.pHome)}).
+          {gameQuality(top.homeRank, top.awayRank, top.teams)}, excitement {thrill(top) ?? "–"}).
         </p>
       )}
 
@@ -329,7 +351,7 @@ export default async function MatchupsPage(props: PageProps<"/matchups">) {
             m={m}
             consensus={m.eventId ? consensus.get(m.eventId) : undefined}
             version={version}
-            absences={absences.get(m.gameId)}
+            people={people.get(m.gameId)}
           />
         ))}
       </div>
@@ -346,6 +368,13 @@ export default async function MatchupsPage(props: PageProps<"/matchups">) {
             ratings (opponent-adjusted offense, defense and special teams), home field, the expected
             quarterbacks against each team&apos;s usual level, and other expected absences from
             injury reports.
+          </li>
+          <li>
+            <strong className="text-fg">Quarterbacks</strong>: the model reads the official reports
+            and depth charts, not the news. When ESPN has since ruled out the quarterback it used,
+            the score and win probability above are the same model with the likely replacement
+            entered, and the stored estimate is shown under it, unchanged. When a starter is in
+            doubt, both results are listed.
           </li>
           <li>
             <strong className="text-fg">Quality</strong> (0–100) is the average league percentile of

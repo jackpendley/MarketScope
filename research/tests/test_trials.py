@@ -64,7 +64,7 @@ def test_later_confirmations_match_their_run_records():
 
 def test_summary_counts():
     s = trials.summarize(REG)
-    assert (s["registered"], s["run"], s["claims"]) == (120, 105, 22)
+    assert (s["registered"], s["run"], s["claims"]) == (121, 105, 22)
     assert s["withdrawn"] == ["S1"] and s["confirmed"] == ["S2", "S3", "S2b", "E2", "D3-0.5", "D3-1.0", "D3-1.5"]
     assert set(s["not_confirmed"]) == {"MS-057", "C2", "A1", "E2-5"}
     assert s["expected_by_chance"] == pytest.approx(s["run"] * 0.025, abs=0.06)

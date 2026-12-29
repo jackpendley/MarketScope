@@ -1,15 +1,13 @@
-"""MS-164: prices 3% or more better than Pinnacle's, on the sealed 2025 season (research/PREREGISTRATION.md Addendum BH, test BH-1). Read-only.
+"""MS-164: prices 3% or more better than Pinnacle's on the opened seasons, 2020-24. Read-only.
 
-    STUDY_DATABASE_URL=... python -m marketscope_research.run_three_percent --rehearse                               # 2020-24, any time
-    STUDY_DATABASE_URL=... python -m marketscope_research.run_three_percent --final --out reports/three-percent.md   # once, after the final tests
+    STUDY_DATABASE_URL=... python -m marketscope_research.run_three_percent --rehearse
 
-The rule is Addendum AK's code at 3% and at five books. Analysis of historical prices, not betting advice; reports never carry prices.
+Its test on 2025 (BH-1) was withdrawn before it ran: Addendum BJ's corrected value replaced the rule (run_real_value). The rule is Addendum AK's code at 3% and at five books. Analysis of historical prices, not betting advice; reports never carry prices.
 """
 
 from __future__ import annotations
 
 import argparse
-import json
 import multiprocessing as mp
 import os
 from concurrent.futures import ProcessPoolExecutor
@@ -26,20 +24,11 @@ from . import run_good_prices as rg
 from .data import connect
 from .lake import theoddsapi as api
 from .run_early_totals import table
-from .run_next_tests import once
 from .small_markets import MINE
 
-STUDIES = ft.RECORD.parent
-RECORD = STUDIES / "three-percent.json"
-FIRST = ("final-test", "follow-ups", "next-tests", "rain-unders", "short-firsts")  # each must have run before 2025 is opened here
-OPENED, SEALED = (2020, 2021, 2022, 2023, 2024), 2025
+OPENED = (2020, 2021, 2022, 2023, 2024)
 LEAST = 0.03
 ALERT_DAYS = 3
-
-
-def waiting() -> list[str]:
-    """The registered tests that haven't written their record yet."""
-    return [n for n in FIRST if not (STUDIES / f"{n}.json").exists()]
 
 
 # --- prices -----------------------------------------------------------------------------------------------------------
@@ -90,10 +79,10 @@ def part(job: tuple) -> dict[str, pd.DataFrame]:
     return {k: gp.settle(p, q, e, kickoff, conv) if len(p) else p for k, p in (("tested", tested), ("seen", seen))}
 
 
-def season(year: int, games: pd.DataFrame, final: bool, workers: int = 6, size: int = 24) -> dict[str, pd.DataFrame]:
-    d = api.load("main", [year], final_test=final, columns=rg.READ)
+def season(year: int, games: pd.DataFrame, workers: int = 6, size: int = 24) -> dict[str, pd.DataFrame]:
+    d = api.load("main", [year], columns=rg.READ)
     d = d[d["book"].astype(str).isin([*MINE, "pinnacle"])]
-    extra = api.load("extra", [year], final_test=final, columns=rg.READ)
+    extra = api.load("extra", [year], columns=rg.READ)
     kickoff = games[games["season"] == year].set_index("game_id")["kickoff"]
     if len(extra):
         lead = extra["game_id"].astype(str).map(kickoff) - extra["at"]
@@ -111,7 +100,7 @@ def season(year: int, games: pd.DataFrame, final: bool, workers: int = 6, size: 
 
 def study(tested: pd.DataFrame, seen: pd.DataFrame) -> dict:
     b = rg.interval(tested, "exact")
-    return {"tested": tested, "seen": seen, "value": b, "passes": bool(b and b.low > 0)}
+    return {"tested": tested, "seen": seen, "value": b}
 
 
 def cuts(s: dict) -> list[tuple[str, pd.DataFrame]]:
@@ -128,44 +117,33 @@ def cuts(s: dict) -> list[tuple[str, pd.DataFrame]]:
             *((f"Lasted, moved to 3% by: {w}", lasted[lasted["who"] == w]) for w in ("Pinnacle", "The book", "Both", "Unknown"))]
 
 
-def report(s: dict, title: str, commit: str, now: str, final: bool = True) -> str:
+def report(s: dict, title: str, commit: str, now: str) -> str:
     n = int(s["tested"]["exact"].notna().sum())
-    verdict = ("It passes" if s["passes"] else "Not proven") if final else "Rehearsal only: this proves nothing"
     return "\n".join([f"# {title}", "", f"_Generated {now} · commit `{commit[:7]}` · reproduce with `marketscope_research.run_three_percent`._", "",
         "Rules: `research/PREREGISTRATION.md`, Addendum BH. Values are expected profit per unit at Pinnacle's close; 95% intervals, resampling games. **Analysis, not betting advice.**", "",
-        f"**BH-1, prices 3% or more better than Pinnacle's that lasted to the next snapshot: {rg.show(s['value'])} per unit on {n:,} prices with an exact close. {verdict}.**", "",
+        f"**BH-1, prices 3% or more better than Pinnacle's that lasted to the next snapshot: {rg.show(s['value'])} per unit on {n:,} prices with an exact close. Rehearsal only: this proves nothing.**", "",
         table(["Prices", "Count", "With an exact close", "Exact value", "Converted value", "Actual results"], [rg.row(k, x) for k, x in cuts(s)]), "",
-        "Only the first row is a test. The rest is shown beside it and never claimed.", "",
+        "Nothing here is a claim.", "",
         f"- **First prices with no snapshot in the next 20 minutes, left out:** {int(s['seen']['lasted'].isna().sum()):,}.", "",
         "_Closing lines and scores for the conversion and results: nflverse (CC-BY 4.0)._", ""])
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    mode = ap.add_mutually_exclusive_group(required=True)
-    for m in ("rehearse", "final"):
-        mode.add_argument(f"--{m}", action="store_true")
+    ap.add_argument("--rehearse", action="store_true", required=True)
     ap.add_argument("--out", type=Path)
     args = ap.parse_args()
-    if args.final:
-        if left := waiting():
-            ap.error(f"these run first (Addendum BH): {', '.join(left)}")
-        once(RECORD, args.out, ap)
-    seasons = (SEALED,) if args.final else OPENED
     with connect(os.environ["STUDY_DATABASE_URL"]) as conn:
-        games = rg.load_games(conn, 2003, seasons[-1], final_test=args.final)
-    parts = [season(y, games, args.final) for y in seasons]
+        games = rg.load_games(conn, 2003, OPENED[-1])
+    parts = [season(y, games) for y in OPENED]
     scores = games.set_index("game_id")[["margin", "points"]]
     tested, seen = (pd.concat([p[k] for p in parts], ignore_index=True) for k in ("tested", "seen"))
     s = study(*(d.assign(result=gp.result(d, scores)) for d in (tested, seen)))
     commit, now = provenance.git_state(ft.REPO)[0], datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    out = report(s, "Prices 3% or more better than Pinnacle's, 2025 (MS-164)" if args.final else "Rehearsal of the 3% prices on opened seasons, 2020–24 (MS-164)", commit, now, args.final)
-    if args.rehearse:
-        out += "\nThe idea came from these seasons, so these figures are flattering. Before 2023 an exact close exists only when Pinnacle's own line finished on the bet's number.\n"
+    out = report(s, "Rehearsal of the 3% prices on opened seasons, 2020–24 (MS-164)", commit, now)
+    out += "\nThe idea came from these seasons, so these figures are flattering. Before 2023 an exact close exists only when Pinnacle's own line finished on the bet's number.\n"
     if args.out:
         args.out.write_text(out)
-    if args.final:
-        RECORD.write_text(json.dumps({"BH-1": {"passes": s["passes"], "prices": int(tested["exact"].notna().sum()), "value": s["value"].__dict__ if s["value"] else None}}, indent=1))
     print(out)
 
 

@@ -79,14 +79,20 @@ WEB_FILE = Path(__file__).resolve().parents[5] / "apps" / "web" / "lib" / "gener
 
 def web_document() -> dict:
     """Each frozen version's adopted margin distribution, for the matchup "if he plays / if he's out" view: the
-    site turns a shifted expected margin into win and cover probabilities with the version's own distribution."""
+    site turns a shifted expected margin into win and cover probabilities with the version's own distribution.
+    `qbPoints` (MS-165) is the QB term's size, weight x league dropbacks per game: points of margin per unit of QB
+    rating. Only for versions where a different starter changes nothing else (ratings-v1.2 on also has the
+    QB-coach pairing)."""
     from .version import V1, V1_1, V1_2, V3
 
     out = {}
     for spec in (V1, V1_1, V1_2, V3):
-        md = json.loads(spec.params_path.read_text())["model"]["margin_dist"]
+        p = json.loads(spec.params_path.read_text())["model"]
+        md = p["margin_dist"]
         if md.get("adopted"):
             out[spec.version] = {"scale": md["scale"], "weights": md["weights"]}
+            if not spec.memory:
+                out[spec.version]["qbPoints"] = p["game"]["w"]["qb"] * p["game"]["n_pass"]
     return {"source": "apps/football ratings params (margin_dist); regenerate with `python -m "
                       "marketscope_football.ratings.margin_dist`", "keyMax": KEY_MAX, "support": MARGIN_SUPPORT,
             "versions": out}

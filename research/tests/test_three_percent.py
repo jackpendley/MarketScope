@@ -1,6 +1,4 @@
-"""MS-164: the 3% test on the sealed season. All numbers here are synthetic."""
-
-import sys
+"""MS-164: the 3% prices on opened seasons. All numbers here are synthetic."""
 
 import numpy as np
 import pandas as pd
@@ -73,34 +71,12 @@ def settled(n, mean, rng):
     return d.assign(converted=d["exact"], result=0.0, lasted=rng.choice([True, False, None], n), who=rng.choice(["Pinnacle", "The book"], n), decimal=2.08, book="fanduel")
 
 
-def test_it_passes_on_a_planted_value_and_not_on_none():
-    rng = np.random.default_rng(4)
-    good, none = settled(300, 0.04, rng), settled(300, 0.0, rng)
-    assert tp.study(good, good)["passes"] and not tp.study(none, none)["passes"]
+def test_the_report_claims_nothing_and_shows_no_price():
+    good = settled(300, 0.04, np.random.default_rng(4))
     text = tp.report(tp.study(good, good), "t", "abcdefgh", "now")
-    assert "It passes" in text and "2.08" not in text and "+108" not in text
-    assert "proves nothing" in tp.report(tp.study(good, good), "t", "abcdefgh", "now", final=False)
-
-
-def test_2025_stays_shut_until_every_earlier_test_has_run_and_opens_once(tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(tp, "STUDIES", tmp_path)
-    monkeypatch.setattr(tp, "RECORD", tmp_path / "three-percent.json")
-    monkeypatch.setattr(tp, "connect", lambda *_: pytest.fail("opened the database"))
-    monkeypatch.setattr(sys, "argv", ["x", "--final", "--out", str(tmp_path / "r.md")])
-
-    def refusal():
-        with pytest.raises(SystemExit):
-            tp.main()
-        return capsys.readouterr().err
-
-    for name in tp.FIRST:
-        assert name in refusal()
-        (tmp_path / f"{name}.json").write_text("{}")
-    tp.RECORD.write_text("{}")
-    assert "already been run once" in refusal()
+    assert "proves nothing" in text and "2.08" not in text and "+108" not in text
 
 
 def test_the_rehearsal_reads_no_sealed_season():
-    assert max(tp.OPENED) < tp.SEALED
     with pytest.raises(tp.api.HistoryError):
-        tp.season(2025, pd.DataFrame({"season": [2025], "game_id": ["g"], "kickoff": [KICK]}), final=False)
+        tp.season(2025, pd.DataFrame({"season": [2025], "game_id": ["g"], "kickoff": [KICK]}))

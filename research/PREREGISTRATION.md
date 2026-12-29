@@ -2846,6 +2846,8 @@ Usable if touchdowns over expected is within AQ's limits. If so, it is fitted on
 
 ## Addendum BH (2026-12-29): MS-164 prices 3% or more better than Pinnacle's, on the sealed 2025 season
 
+**Withdrawn on 2026-12-29, before it ran and before any 2025 game price was compared with a close or a result.** Its 15-minute wait threw away the most valuable prices, and its value was too high. Addendum BJ replaces it and is the only test of 2025's game-line prices. The rest of this addendum is kept as written.
+
 Committed before the code and before any 2025 game price was compared with a close or a result. Jack asked for it on 2026-12-29. **The existing final tests run first and don't change.**
 
 **What was seen.** AK-1, the same rule at 1%, failed on 2023–24 and stays failed. Its reports listed a 3% cutoff, never claimed: +1.67% on 2020–22 and +1.23% on 2023–24. An exploratory look on 2026-12-29, 2020–24 at Jack's five books, gave the numbers below: value at Pinnacle's exact close, 95% ranges.
@@ -2879,3 +2881,32 @@ It counts when the same line and price are still there and still worth 3% at the
 **What it can't see.** Stake limits, refused bets, how late a book's app is, and exchanges, whose fees aren't counted.
 
 **What a pass allows.** The page and the alerts may say the 3% rule held on a sealed season. No stake: that is Jack's separate decision. A miss leaves them labeled unproven.
+
+## Addendum BJ (2026-12-29): MS-168 what a price is really worth in the last 3 days, tested once on 2025
+
+Committed before any 2025 game price was compared with a close or a result. Jack asked for alerts on value that holds up, sent at once, and approved this test and its timing on 2026-12-29.
+
+**Why.** A price's gap to Pinnacle overstates its value. On 2020–24, prices 3% or more better than Pinnacle's were worth +0.1% at the close when first seen. The biggest gaps are partly Pinnacle's own error, or a move about to come. BH's cure was to wait 15 minutes. That also threw away the best prices: in the last 3 days of 2023–24, those whose book then changed its price were worth +3.0%, and those Pinnacle moved toward −1.6%.
+
+**The value** (`real_value.py`). Everything is linear and uses only what was known at the snapshot.
+
+1. **A corrected fair price.** A regression of Pinnacle's last price before kickoff, at its line now, on seven differences from its price now: the book's own fair price, the average of the other sportsbooks, the average of BetOnline and LowVig, Pinnacle's moves over about 15 minutes, 1 hour and 24 hours, and the book's own move since the last snapshot. Fitted apart for each market and for under a day and 1 to 3 days before kickoff.
+2. **What such prices were worth.** A ridge regression of the converted value at Pinnacle's close, for prices at least 0.5% good after step 1, on the corrected value, the raw value, the same seven differences and the market.
+
+**The rule.** At each snapshot from 3 days to 1 hour before kickoff, at DraftKings, FanDuel, BetMGM, Caesars and Hard Rock, a price counts when step 2 predicts **1% or more**. Odds −200 to +200, within 3 points of Pinnacle's line, both quotes updated in the last 20 minutes, and neither value above 10%. **Nothing waits:** the first such moment counts, once per game, market and side, at the best such book.
+
+**What was seen.** 2020–24, in several versions on 2026-12-29: with trees instead of ridge, without each group of inputs, with and without earlier days, at cutoffs of 0.5% to 3%. All of the last-3-day versions were positive in 2023–24. The one kept gave, each season priced from earlier ones only, **+1.47% (+0.81 to +2.11) on 253 prices, predicted +1.58%** (`reports/real-value-rehearsal.md`). It was chosen after seeing these, so expect less. Prices 3 to 7 days out were worth about nothing in 2023–24 and aren't in the rule.
+
+**Frozen.** `--freeze` fits both steps on 2020–24 and writes `real_value_rule.json`, committed before `--final`.
+
+**BJ-1 (the only claim).** All games of the 2025 season, playoffs included. The value is Pinnacle's no-vig price at the alert's own line 15 minutes before kickoff, from its main and alternate lines (AK's exact value). Prices without one are counted and left out. **It passes if the lower 95% limit of the mean exact value is above zero,** resampling games (5,000 draws, seed 2026). Otherwise it is not proven. It runs once.
+
+**Beside it, never claimed:** the predicted value, prices gone or still there at the next snapshot, market, time to kickoff, predicted value, raw value, book, the converted value and actual results.
+
+**Order.** It runs before the final test (Addendum AR) and the tests that follow it, which until now opened 2025 first. Their rules are committed and frozen, none of them reads a number from this one, and none changes whatever it shows.
+
+**Power.** About 125 prices are expected, with a standard error near 0.47 points. It passes about 9 times in 10 if the true value is +1.5%, and 6 times in 10 if it is +1.0%.
+
+**What it can't see.** Stake limits, refused bets, how late a book's app is, and what happens between 15-minute snapshots. About 4 in 10 alerts were gone at the next snapshot, and those were worth more, so a slow bettor earns less than the test shows. Value at the close is an estimate of profit; actual results are too noisy to confirm it in one season.
+
+**What a pass allows.** The page and the alerts may show the predicted value and say that it held on a sealed season. No stake: that is Jack's separate decision. A miss leaves them labeled unproven, and the rule isn't adjusted and rerun on 2025.

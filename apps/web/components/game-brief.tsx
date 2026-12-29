@@ -4,7 +4,6 @@ import {
   listUserBets,
   listUserBooks,
   selectionHistory,
-  significantAbsences,
   type GameRow,
   type LatestQuoteRow,
   type Matchup,
@@ -18,8 +17,10 @@ import { cardText, teamAvailability } from "@/lib/injuries-view";
 import { favoriteText } from "@/lib/model-view";
 import { myBookIds } from "@/lib/my-books";
 import { strategyInfo } from "@/lib/portfolio-view";
+import { qbNote, resultText, shownEstimate } from "@/lib/quarterbacks";
 import { getDb } from "@/lib/server/db";
 import { currentOwnerId } from "@/lib/server/owner";
+import type { GamePeople } from "@/lib/server/quarterbacks";
 import { formatTimestamp } from "@/lib/time";
 import { findValue, RECHECK_MINUTES, type ValueRow } from "@/lib/value-finder";
 
@@ -36,11 +37,13 @@ export async function GameBrief({
   game,
   quotes,
   matchup,
+  people,
   now,
 }: {
   game: GameRow;
   quotes: readonly LatestQuoteRow[];
   matchup: Matchup | null;
+  people: GamePeople | undefined;
   now: Date;
 }) {
   const owner = await currentOwnerId();
@@ -48,14 +51,14 @@ export async function GameBrief({
   const db = getDb();
   const gameId = matchup?.gameId;
   const estimate = matchup?.estimate ?? null;
-  const [marked, spreads, totals, weather, absences, positions, bets] = await Promise.all([
+  const absences = people?.absences;
+  const qbs = people?.qbs ?? null;
+  const shown = estimate && shownEstimate(estimate, qbs);
+  const [marked, spreads, totals, weather, positions, bets] = await Promise.all([
     listUserBooks(db, owner),
     selectionHistory(db, { eventId: game.id, market: "spreads", selection: "HOME" }),
     selectionHistory(db, { eventId: game.id, market: "totals", selection: "OVER" }),
     gameId ? gameWeather(db, gameId) : null,
-    gameId && estimate
-      ? significantAbsences(db, [{ gameId, version: estimate.version }]).then((m) => m.get(gameId))
-      : undefined,
     gameId && matchup
       ? listPaperPositions(db, { season: matchup.season, modes: ["live"], gameId })
       : [],
@@ -138,11 +141,14 @@ export async function GameBrief({
         </Item>
 
         <Item label="Model estimate">
-          {matchup && estimate ? (
+          {matchup && estimate && shown ? (
             <>
               <p>
-                {favoriteText(matchup.homeTeam, matchup.awayTeam, estimate.expectedMargin)}
+                {shown.margin === null
+                  ? "–"
+                  : favoriteText(matchup.homeTeam, matchup.awayTeam, shown.margin)}
                 {estimate.expectedTotal !== null && `, total ${estimate.expectedTotal.toFixed(1)}`}
+                {shown.label && <span className="text-warn"> ({shown.label})</span>}
               </p>
               <p className="text-xs text-subtle">
                 An estimate that doesn&apos;t beat the closing line. Details below.
@@ -158,6 +164,21 @@ export async function GameBrief({
             <Muted>No injury breakdown yet.</Muted>
           ) : (
             <>
+              {(qbs ? [qbs.away, qbs.home] : [])
+                .filter((t) => t.state !== "set")
+                .map((t) => (
+                  <p key={`qb-${t.team}`}>
+                    <strong>{t.team}</strong> {t.used.name} {qbNote(t)}
+                    {t.next.map(
+                      (q) =>
+                        q.result && (
+                          <span key={q.id} className="block text-muted">
+                            Model estimate if {q.name}: {resultText(q.result, t, matchup)}
+                          </span>
+                        ),
+                    )}
+                  </p>
+                ))}
               {[matchup.awayTeam, matchup.homeTeam].map((team) => (
                 <p key={team}>
                   <strong>{team}</strong>{" "}
