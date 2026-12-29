@@ -20,6 +20,7 @@ from .qb_fit import availability_inputs, qb_inputs
 from .version import V1, ModelSpec
 
 RATING_FEATURES = (*UNIT_CHANNELS, "st")
+QB_TERMS = ("qb", "qb_change", "qb_same", "qb_debut")  # ratings-v5 splits v3's qb feature (design_v5.py)
 
 
 def build_model(games: pd.DataFrame, sigma: float, refresh: bool | set[int] = False, name: str | None = None,
@@ -61,8 +62,15 @@ def build_model(games: pd.DataFrame, sigma: float, refresh: bool | set[int] = Fa
                                       player_value=spec.player_value, value_v4=spec.value_v4), names)
     else:
         avail = AvailabilityAdjuster(availability_inputs(games, last, refresh, spec))
-    model = cls(name or spec.version, teams, (units, st, layer), obs, sf, wf, sigma,
-                          qb=QBAdjuster(QBParams(**p["qb"]), starters, qbg, layer.n_pass), avail=avail, dist=dist)
+    qb = QBAdjuster(QBParams(**p["qb"]), starters, qbg, layer.n_pass)
+    extras = []
+    if spec.qb_v5:  # ratings-v5: the QB term split by expected change, and first starts (design_v5.py)
+        from .factors import FactorTable
+        from .qb_v5 import DEBUT, QBSplit, debut_table, early_starters
+
+        extras = [QBSplit(qb, starters), FactorTable(debut_table(starters, games, early_starters()), [DEBUT])]
+    model = cls(name or spec.version, teams, (units, st, layer), obs, sf, wf, sigma, qb=qb, avail=avail, extras=extras,
+                dist=dist)
     return model, starters, obs
 
 
@@ -103,10 +111,10 @@ def estimates(model: KalmanRatings, upcoming: pd.DataFrame, starters: pd.DataFra
             contrib = {
                 "ratings": float(sum(layer.w[k] * level[k] for k in units)),
                 "home": 0.0 if g.neutral else float(layer.c + sum(layer.w[k] * (f[k] - level[k]) for k in units)),
-                "qb": float(layer.w.get("qb", 0.0) * f.get("qb", 0.0)),
+                "qb": float(sum(layer.w[k] * f[k] for k in QB_TERMS if k in layer.w)),
                 "absences": float(sum(layer.w[k] * f[k] for k in layer.w if k.startswith("avail_"))),
             }
-            other = [k for k in layer.w if k not in RATING_FEATURES and k != "qb" and not k.startswith("avail_")]
+            other = [k for k in layer.w if k not in RATING_FEATURES and k not in QB_TERMS and not k.startswith("avail_")]
             if other:  # ratings-v1.2's QB-head coach pairing
                 contrib["context"] = float(sum(layer.w[k] * f[k] for k in other))
             assert abs(sum(contrib.values()) - pr["margin"]) < 1e-6
