@@ -53,7 +53,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 **Phase 25: MarketScope on a phone (MS-123–125, ADR-135), started 2026-12-22.** Built in a cloud session on `claude/adoring-goldberg-abdsku`; it touches only `apps/web` and docs.
 
 - **Done:** the phone shell (MS-123), the daily pages (MS-124) and everything else (MS-125). Desktop is pixel-identical.
-- **Next:** Jack adds the site to his Home Screen, tests it and lists fixes. Research and Signals are still very long on a phone (about 30,000 px); paging them would change desktop too, so it waits for his feedback.
+- **Next:** Jack is testing on his iPhone. His first fix is in (2026-12-28): ratings on a sideways phone fit, one line per team. Research and Signals are still very long on a phone (about 30,000 px); paging them would change desktop too, so it waits for his feedback.
 - **For other sessions:** merge `main` before your next change in `apps/web`. A new or changed table needs a phone pattern (`app/phone.css`; ADR-135 says which). `e2e/mobile.spec.ts` fails if a page doesn't fit.
 
 **Phase 24b: starting QBs, values relative to team, the timed price of a player (MS-156–158), done 2026-12-27.** ADR-164 to 166; ROADMAP Phase 24b.

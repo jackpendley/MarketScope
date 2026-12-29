@@ -182,7 +182,7 @@ export default async function RatingsPage(props: PageProps<"/ratings">) {
 
       <div className="overflow-x-auto rounded-lg border border-line bg-surface">
         <table
-          className="w-full min-w-[56rem] text-sm phone-sticky phone-sticky-2"
+          className="w-full min-w-[56rem] text-sm phone-sticky phone-sticky-2 phone-side"
           aria-label={`Ratings, ${at.season} ${weekLabel(at.season, at.week)}`}
         >
           <thead className="border-b border-line text-xs text-muted">
@@ -240,9 +240,11 @@ export default async function RatingsPage(props: PageProps<"/ratings">) {
                   >
                     <PhoneShort full={r.fullName} short={r.team} />
                   </Link>{" "}
-                  <span className="text-xs text-subtle max-sm:hidden">{r.division}</span>
+                  <span className="phone-side-skip text-xs text-subtle max-sm:hidden">
+                    {r.division}
+                  </span>
                 </td>
-                <td className="px-2 py-1 text-right tabular-nums">{record(r)}</td>
+                <td className="touch-nowrap px-2 py-1 text-right tabular-nums">{record(r)}</td>
                 {finished && (
                   <td className="px-2 py-1">
                     <PlayoffBadge result={outcomes.get(r.team)} />

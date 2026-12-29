@@ -625,6 +625,7 @@ Jack will add the site to his Home Screen and test it (2026-12-22). Phones get t
 - [x] **MS-124 The daily pages:** board, best price, value finder, game, replay, matchups, injuries, ratings, projections, teams and players.
 - [x] **MS-125 The rest:** Portfolio and its pages, Research, Systems, Signals, ML Lab, Methods, Scorecard and Data. Long pages get links to their sections. The calculator's price fields now open the full keyboard: the iPhone's number pad has no minus sign.
 - [ ] **Jack's testing on his iPhone,** then a list of fixes.
+  - [x] Ratings on a sideways phone (2026-12-28): records split over two lines, so rows had two heights. Records no longer split on touch screens, and the table uses team abbreviations and tighter cells to fit (`phone-side`).
 
 ## Phase 26 — Player-prop price gaps to a yes or no (MS-126–133, ADR-139)
 
