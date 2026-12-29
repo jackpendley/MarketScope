@@ -3972,3 +3972,15 @@ A version learning its QB weights from the closing line (ratings-v5m) was scored
 - Adopting v5m as a candidate: refused (football rule 7). It also isn't better than v3 in 2026.
 - A fixed heavier weight without a fit: refused. It would be chosen on the seen seasons, and v5's own results show that a heavier weight on expected changes didn't help.
 - Dropping the first-start term and refitting: refused. It would be a second look at the same gate; a new version needs its own pre-registration.
+
+## ADR-175 — The site opens on Ratings, and Odds is the middle tab (MS-167) (2026-12-29)
+
+**Context.** ADR-111 ordered the tabs Odds, Matchups, Ratings, Portfolio, Research and opened the site on the odds board. Jack asked for Ratings first and Odds in the middle, where a thumb reaches it on a phone.
+
+**Decision.**
+
+- The order is Ratings, Matchups, Odds, Portfolio, Research, on phones and computers.
+- `HOME` in `lib/navigation.ts` is `/ratings`. The site's name, `/`, a sign-in without a page to return to, and the Home Screen app all use it.
+- Page addresses don't change. A phone alert still opens the odds page, because it is about a price.
+
+**Consequence.** A phone may keep the start page it had when the site was added to its Home Screen. An older icon that still opens the odds board must be removed and added again.

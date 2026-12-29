@@ -15,11 +15,11 @@ describe("safeNext", () => {
       undefined,
       null,
     ])
-      expect(safeNext(bad)).toBe("/nfl");
+      expect(safeNext(bad)).toBe("/ratings");
   });
   it("never bounces back to the login page or an API route", () => {
-    expect(safeNext("/login?next=/nfl")).toBe("/nfl");
-    expect(safeNext("/api/games")).toBe("/nfl");
+    expect(safeNext("/login?next=/nfl")).toBe("/ratings");
+    expect(safeNext("/api/games")).toBe("/ratings");
   });
   it("takes the first value of a repeated parameter", () => {
     expect(safeNext(["/ratings", "https://evil.example"])).toBe("/ratings");
