@@ -18,8 +18,10 @@
 | `BETTER_AUTH_SECRET`      | Random, at least 32 characters. Signs session cookies. Set for Production and Preview. Without it on Vercel the site answers 503 (fails closed). Rotating it signs everyone out |
 | `BETTER_AUTH_URL`         | optional. Unset, the allowed hosts in `lib/auth-config.ts` (production, previews, localhost) apply; `BETTER_AUTH_ALLOWED_HOSTS` adds more, comma-separated                      |
 | `QUOTE_FRESHNESS_MINUTES` | optional, default 15                                                                                                                                                            |
+| `ANTHROPIC_API_KEY`       | optional, a secret, Production only. Reads boost screenshots (ADR-171). Without it the page says so                                                                             |
+| `ODDS_API_KEY_BOOSTS`     | optional, a secret, Production only. The boost page's own Odds API key (ADR-171). Without it the page can't check prices                                                        |
 
-The web app never receives `ODDS_API_KEY` (ADR-003).
+The web app never receives the collector's `ODDS_API_KEY` (ADR-003).
 
 ## Access
 
@@ -62,6 +64,17 @@ scripts/db-restore-check.sh backups/<file>.dump    # restores into a scratch loc
 - **Measured 2026-10-22:** 186 MB database → 11.2 MB dump in 22 s; restore and check of 27 tables (626,813 rows) in 3–5 s.
 - **Not included:** the `storage` schema (bucket metadata, ADR-073) and Supabase's own `auth` schema, which we don't use. The research lake has its own snapshots (`lake push`, ADR-073).
 - **The file contains password hashes and session tokens.** Keep it in `backups/` (gitignored) and never upload it anywhere public. A durable off-machine copy needs its own approval.
+
+## Boost finder (MS-163, ADR-171)
+
+`/portfolio/bonuses` works without either key. To let it read screenshots and check prices:
+
+1. **Claude:** in the Claude Console, create an API key in a workspace of its own and give that workspace a monthly spend limit of $5. The model needs the organization's standard 30-day data retention. Vercel: `ANTHROPIC_API_KEY`.
+2. **Odds:** use a key of its own, not the collector's: the page may spend 400 credits a month, and the free plan has 500. Vercel: `ODDS_API_KEY_BOOSTS`.
+3. Set both for Production only, marked sensitive, then redeploy.
+4. **Test:** add one screenshot, compare every value with the picture, save, and check prices once.
+
+The limits are in `BOOST_LIMITS` (`apps/web/lib/server/boosts.ts`): 60 screenshots and 400 credits a month, 90 credits a check. To see what was used: `SELECT kind, outcome, credits_used, started_at FROM boost_price_checks ORDER BY id DESC`.
 
 ## Live checker and phone alerts (MS-117, ADR-134)
 
