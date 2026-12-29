@@ -117,7 +117,7 @@ def kept(const: dict, features: dict) -> dict:
 
 # ---------- in-season routes ----------
 
-def _lean_matrix(x: pd.DataFrame, prev: pd.DataFrame, mean: float) -> np.ndarray:
+def lean_matrix(x: pd.DataFrame, prev: pd.DataFrame, mean: float) -> np.ndarray:
     """x: rows with player, season, snaps, pass_snaps, targets, carries, side_plays."""
     key = pd.MultiIndex.from_arrays([x["player"], x["season"] - 1])
     p = prev.reindex(key)
@@ -129,6 +129,16 @@ def _lean_matrix(x: pd.DataFrame, prev: pd.DataFrame, mean: float) -> np.ndarray
     side = x["side_plays"].to_numpy(float)
     share = np.divide(sn, side, out=np.zeros(len(x)), where=side > 0)
     return np.column_stack([np.ones(len(x)), lean, tps, np.sqrt(tps), cps, share])
+
+
+def fit_lean(done: pd.DataFrame, prev: pd.DataFrame) -> tuple[float, np.ndarray]:
+    """The mean ratio of on-field dropbacks to (snaps x team dropback share), and the ridge's weights."""
+    mean = float(done["routes"].sum() / done["pass_snaps"].sum())
+    X, w = lean_matrix(done, prev, mean), done["pass_snaps"].to_numpy(float)
+    w = w / w.mean()
+    beta = np.linalg.solve(X.T @ (X * w[:, None]) + 1e-3 * np.eye(X.shape[1]),
+                           X.T @ (w * done["lean"].to_numpy(float)))
+    return mean, beta
 
 
 def estimated_routes(rows: pd.DataFrame, seasons: pd.DataFrame) -> pd.Series:
@@ -144,11 +154,7 @@ def estimated_routes(rows: pd.DataFrame, seasons: pd.DataFrame) -> pd.Series:
             te = rows[(rows["group"] == g) & (rows["season"] == s)]
             if len(tr) < MIN_PLAYER_SEASONS or te.empty:
                 continue
-            mean = float(tr["routes"].sum() / tr["pass_snaps"].sum())
-            X, w = _lean_matrix(tr, prev, mean), tr["pass_snaps"].to_numpy(float)
-            w = w / w.mean()
-            beta = np.linalg.solve(X.T @ (X * w[:, None]) + 1e-3 * np.eye(X.shape[1]),
-                                   X.T @ (w * tr["lean"].to_numpy(float)))
+            mean, beta = fit_lean(tr, prev)
             ps = te["pass_snaps"].to_numpy(float)
-            out.loc[te.index] = np.clip(_lean_matrix(te, prev, mean) @ beta, 0.0, 1.5) * ps
+            out.loc[te.index] = np.clip(lean_matrix(te, prev, mean) @ beta, 0.0, 1.5) * ps
     return out

@@ -59,12 +59,16 @@ LOADERS = {
     "bdb_2027_cohort": NONCOMMERCIAL,
 }
 
-# advanced_stats.py (MS-160): nflreadpy calls whose derived season values are shown on the site.
+# advanced_stats.py and play_stats.py (MS-160, MS-161): nflreadpy calls whose derived season values are shown on the site.
 SITE_DISPLAY = {
     "load_nextgen_stats": MODEL_INPUT,
     "load_pfr_advstats": MODEL_INPUT,
     "load_player_stats": CC_BY,
     "load_players": CC_BY,
+    "load_pbp": CC_BY,
+    "load_snap_counts": MODEL_INPUT,
+    "load_participation": SHARE_ALIKE,  # who was on the field for each dropback, counted into routes
+    "load_ftn_charting": SHARE_ALIKE,  # drop, catchable and turnover-worthy rates
 }
 
 # Features and values derived from NONCOMMERCIAL loaders (MS-113, ratings/ms113.py). Anything computed from one of
@@ -74,6 +78,7 @@ NONCOMMERCIAL_DERIVED: tuple[str, ...] = (
     "charted_block_prior",  # F3: predicted pressure-allowed rate minus the group mean, prior of PR offense columns
     "pr_off_ol_eb_penalty",  # F2: the PR:off:OL penalty from the charted rates' split-half reliability
     "te_route_rate",  # H2: predicted TE route rate (r_hat), splits TE value and scales the TE prior
+    "route_factor",  # MS-161 play_stats.ROUTE_FACTOR: TE and RB routes per on-field dropback (2021 charted roles)
     "line_share_protection",  # G2: share of charted pressures charged to linemen (line allocation)
 )
 

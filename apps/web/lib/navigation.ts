@@ -41,7 +41,8 @@ export const NAV_TABS: readonly NavTab[] = [
     sections: [
       { label: "Ratings", href: "/ratings", also: /^\/teams\// },
       { label: "Projections", href: "/projections" },
-      { label: "Players", href: "/players", also: /^\/players\// },
+      { label: "Players", href: "/players", also: /^\/players\/(?!stats$)/ },
+      { label: "Player stats", href: "/players/stats" },
     ],
   },
   {

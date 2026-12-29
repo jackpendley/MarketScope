@@ -51,11 +51,31 @@ test.describe("player value", () => {
     page,
   }) => {
     await page.goto("/players/SYN-BUF-RB-1");
-    const section = page.getByRole("region", { name: `Next Gen Stats, ${SYNTHETIC_SEASON}` });
+    const section = page.getByRole("region", { name: `Advanced stats, ${SYNTHETIC_SEASON}` });
     await expect(section).toContainText("Context, not a forecast");
     const table = section.getByRole("table", { name: `Rushing stats, ${SYNTHETIC_SEASON}` });
-    await expect(table.getByRole("row")).toHaveCount(6); // header + five stats
+    await expect(table.getByRole("row")).toHaveCount(9); // header + eight stats
     await expect(table.getByRole("row").nth(1)).toContainText("1st of");
+  });
+
+  test("the stats page sorts, filters and links to the player", async ({ page }) => {
+    await openSection(page, "Ratings", "Player stats");
+    await expect(page.getByRole("heading", { name: "Player stats", level: 1 })).toBeVisible();
+    const table = page.getByRole("table", { name: `Receiving stats, ${SYNTHETIC_SEASON}` });
+    const first = table.getByRole("row").nth(1);
+    await expect(first).toContainText("Synthetic BUF");
+    const column = table.getByRole("columnheader", { name: "Yds/route" });
+    await expect(column).toHaveAttribute("aria-sort", "descending");
+    await column.getByRole("link").click();
+    await expect(column).toHaveAttribute("aria-sort", "ascending");
+    await expect(first).not.toContainText("Synthetic BUF");
+
+    await page.goto(`/players/stats?role=rushing&season=${SYNTHETIC_SEASON - 1}&min=100`);
+    const rushing = page.getByRole("table", { name: `Rushing stats, ${SYNTHETIC_SEASON - 1}` });
+    await expect(rushing).toContainText("Synthetic BUF RB 1");
+    await expect(rushing).not.toContainText("Synthetic BUF RB 2"); // 60 carries
+    await rushing.getByRole("link", { name: "Synthetic BUF RB 1" }).click();
+    await expect(page.getByRole("heading", { name: "Synthetic BUF RB 1", level: 1 })).toBeVisible();
   });
 
   test("an unknown player is a 404", async ({ page }) => {

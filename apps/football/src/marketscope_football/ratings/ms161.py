@@ -6,6 +6,7 @@ the published MS-106 (A). Pre-registered in design_ms161.py.
 
 The variants don't depend on each other, so they can run at the same time; --score needs all three. MS-106's saved
 plays, penalties, stage-1 targets, role features and player-games are read from fixtures/model/local/ms106 (MS106_DIR).
+The results are written up in reports/ms161-player-value.md.
 """
 
 from __future__ import annotations
@@ -31,7 +32,6 @@ SHARED = Path(os.environ.get("MS106_DIR", m6.CACHE))
 CACHE = SHARED.parent / "ms161"
 CURRENT, LINEUP = m6.CURRENT, m6.LINEUP_SEASONS
 FEATURES = {"A": FEATURES_A, "B": FEATURES_B, "C": FEATURES_C}
-REPORT = Path(__file__).resolve().parents[3] / "reports" / "ms161-player-value.md"
 
 
 def _shared(name: str):

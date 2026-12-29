@@ -442,13 +442,16 @@ Written by `ingest news` (workflow `news.yml`): ESPN's public injuries feed hour
 | `fantasy_status`                | ESPN's fantasy status: `INACTIVE` marks the game-day inactive list (announced 90 minutes before kickoff); also `IR`, `OUT`, `QUESTIONABLE`… (ADR-084) |
 | `first_seen_at`, `last_seen_at` | Our first and latest poll that saw this state                                                                                                         |
 
-### `nfl_advanced_stats`: Next Gen Stats and PFR season stats (MS-160, ADR-168)
+### `nfl_advanced_stats`: advanced season stats (MS-160, MS-161, ADR-168 and 169)
 
-One row per player, regular season (2016+) and `role` (`passing`, `rushing`, `receiving`), written daily by `ingest advanced-stats`. Display only: no model reads it. A player is listed only once Next Gen Stats has enough plays for him, so a missing player isn't a zero.
+One row per player, regular season (2016+) and `role` (`passing`, `rushing`, `receiving`), written daily by `ingest advanced-stats`. Display only: no model reads it. Listed: everyone Next Gen Stats lists, and anyone else with 6 attempts, 3 carries or 2 targets a week. A missing player isn't a zero, and a listed one can lack the Next Gen part.
 
 - `volume`: pass attempts, carries or targets. `position`: the group used for averages and ranks (HB and FB count as RB).
 - `metrics`: JSON by stat, each `{ v, avg, of, rank }`: the value, the average of the `of` listed players at his position, and his rank where more is better. `avg`, `of` and `rank` are left out below 10 listed players.
 - Yards after contact come from Pro Football Reference (2018+), yards per touch from nflverse player statistics.
+- From play-by-play (`play_stats.py`; no spikes, kneels, two-point tries or plays wiped out by a penalty; a scramble is the passer's play): `epaPerDropback`, `epaPerCarry`, `epaPerTarget`, `successRate` (expected points went up), `explosiveRate` (20+ yards on a pass play, 10+ on a carry), `sackRate`, `targetShare` (of team targets in games he played).
+- From FTN charting (2022+): `catchable` (of throws that weren't thrown away), `turnoverWorthy` (of all throws), `dropRate` (of catchable targets).
+- `routes`, `yardsPerRoute`, `targetsPerRoute`, `routeShare`: **our estimate.** Dropbacks he was on the field for (lineups for finished seasons, snap counts for the current one) times 0.998 (WR), 0.866 (TE) or 0.816 (RB). Rates and shares are in percent.
 
 ### `season_projections`: simulated season odds (MS-034)
 

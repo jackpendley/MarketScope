@@ -281,3 +281,12 @@ MS-113 fails, and the site keeps MS-106.
 - **The exact limitation is identification.** It isn't how much the model shrinks linemen.
 
 Report: `apps/football/reports/ms113-player-value.md`.
+
+## 9. MS-161: repaired inputs and every public Next Gen field (ADR-169)
+
+- **Three input errors were found in MS-106:** averages for Pro Football Reference stats and rushing yards over expected were estimated partly on seasons without data (about a third of the true rate, with too little pull toward average); quarterback time to throw and aggressiveness were never used, although the report says so; FTN charting stats were dropped.
+- **Repairing them (B) or also adding nine Next Gen fields and routes (C) fails the pre-registered rule:** team-offense error rises by 0.00009 and 0.00015. **The site keeps MS-106.**
+- **C ranks All-Pros and Pro Bowlers slightly higher** (0.820 against 0.814). The new fields help most for running backs and tight ends.
+- **Next step, if Jack wants it:** repair only the first error as its own registered version at the 2027 rebuild. It is neutral for prediction and mostly moves defensive backs.
+
+Report: `apps/football/reports/ms161-player-value.md`.

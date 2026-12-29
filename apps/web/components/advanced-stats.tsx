@@ -1,4 +1,4 @@
-// Next Gen Stats and Pro Football Reference season stats (MS-160, ADR-168) on the player and game pages.
+// Season stats (MS-160, MS-161, ADR-168 and 169) on the player and game pages.
 import { AppLink as Link } from "@/components/app-link";
 import type { AdvancedStatsRow } from "@marketscope/db";
 import {
@@ -19,7 +19,7 @@ export function PlayerAdvancedStats({ rows }: { rows: AdvancedStatsRow[] }) {
   return (
     <section aria-labelledby="advanced" className="space-y-3">
       <h2 id="advanced" className={HEADING}>
-        Next Gen Stats, {season}
+        Advanced stats, {season}
       </h2>
       <p className="max-w-3xl text-sm text-muted">{NOT_A_FORECAST}</p>
       {tables.map(({ role, row, lines }) => (
@@ -111,13 +111,13 @@ export function GameAdvancedStats({
     <section aria-labelledby="advanced" className="space-y-3">
       <div className="space-y-1">
         <h2 id="advanced" className={HEADING}>
-          Key players: Next Gen Stats, {season} so far
+          Key players: advanced stats, {season} so far
         </h2>
         <p className="max-w-3xl text-sm text-muted">
           {NOT_A_FORECAST} Injuries aren&apos;t considered: a listed player may not play.
         </p>
       </div>
-      {tables.map(({ role, players }) => (
+      {tables.map(({ role, stats, players }) => (
         <div
           key={role.id}
           className="relative overflow-x-auto rounded-lg border border-line bg-surface"
@@ -129,7 +129,7 @@ export function GameAdvancedStats({
                 <th scope="col" className="px-4 py-2 font-medium">
                   {role.label}
                 </th>
-                {role.stats.map((d) => (
+                {stats.map((d) => (
                   <th
                     key={d.key}
                     scope="col"
@@ -155,7 +155,7 @@ export function GameAdvancedStats({
                       {p.team} {p.position} · {p.volume} {role.volume}
                     </span>
                   </th>
-                  {role.stats.map((d) => {
+                  {stats.map((d) => {
                     const s = p.metrics[d.key];
                     const rank = rankText(s);
                     return (

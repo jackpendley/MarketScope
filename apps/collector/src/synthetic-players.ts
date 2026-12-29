@@ -73,7 +73,7 @@ export async function seedSyntheticPlayerValues(db: Database, now: Date): Promis
   return rows.length;
 }
 
-/** SYNTHETIC season stats for the same made-up players (MS-160): QB passing, RB rushing, WR and TE receiving. */
+/** SYNTHETIC season stats for the same made-up players (MS-160, MS-161): QB passing, RB rushing, WR and TE receiving. */
 export async function seedSyntheticAdvancedStats(db: Database, now: Date): Promise<number> {
   const [{ season } = { season: now.getUTCFullYear() }] = await db
     .select({ season: sql<number>`max(${nflGames.season})` })
@@ -81,29 +81,65 @@ export async function seedSyntheticAdvancedStats(db: Database, now: Date): Promi
   const teams = (await db.selectDistinct({ team: nflGames.homeTeam }).from(nflGames))
     .map((r) => r.team)
     .sort();
-  const roles = {
-    QB: { role: "passing", keys: ["timeToThrow", "airYards", "tightWindow", "cpoe"] },
-    RB: {
-      role: "rushing",
-      keys: ["ryoe", "afterContact", "yardsPerTouch", "stackedBox", "timeToLine"],
-    },
-    WR: {
-      role: "receiving",
-      keys: ["separation", "cushion", "airYards", "airShare", "yacOverExpected"],
-    },
-    TE: {
-      role: "receiving",
-      keys: ["separation", "cushion", "airYards", "airShare", "yacOverExpected"],
-    },
-  } as const;
-  const ranked = new Set([
-    "cpoe",
-    "ryoe",
-    "afterContact",
-    "yardsPerTouch",
+  const receiving = [
+    "yardsPerRoute",
+    "targetsPerRoute",
+    "routes",
+    "routeShare",
+    "targetShare",
+    "epaPerTarget",
+    "successRate",
     "separation",
+    "cushion",
+    "airYards",
     "airShare",
     "yacOverExpected",
+    "dropRate",
+  ];
+  const roles: Record<string, { role: string; keys: string[] }> = {
+    QB: {
+      role: "passing",
+      keys: [
+        "epaPerDropback",
+        "successRate",
+        "explosiveRate",
+        "cpoe",
+        "catchable",
+        "turnoverWorthy",
+        "sackRate",
+        "timeToThrow",
+        "airYards",
+        "tightWindow",
+      ],
+    },
+    RB: {
+      role: "rushing",
+      keys: [
+        "ryoe",
+        "epaPerCarry",
+        "successRate",
+        "explosiveRate",
+        "afterContact",
+        "yardsPerTouch",
+        "stackedBox",
+        "timeToLine",
+      ],
+    },
+    WR: { role: "receiving", keys: receiving },
+    TE: { role: "receiving", keys: receiving },
+  };
+  // As the real rows: a rank only where more is better.
+  const unranked = new Set([
+    "timeToThrow",
+    "airYards",
+    "tightWindow",
+    "sackRate",
+    "turnoverWorthy",
+    "stackedBox",
+    "timeToLine",
+    "cushion",
+    "routes",
+    "dropRate",
   ]);
   const of = teams.length * 2;
   const rows: (typeof nflAdvancedStats.$inferInsert)[] = teams.flatMap((team, t) =>
@@ -127,7 +163,7 @@ export async function seedSyntheticAdvancedStats(db: Database, now: Date): Promi
                   v: 3 + i - 0.1 * rank - 0.2 * back,
                   avg: 3 + i - 0.05 * (of + 1),
                   of,
-                  ...(ranked.has(k) && { rank }),
+                  ...(!unranked.has(k) && { rank }),
                 },
               ];
             }),
