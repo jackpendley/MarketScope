@@ -30,6 +30,7 @@ from ..eval.run_benchmarks import prepare
 from ..eval.walkforward import run_models, walk_forward
 from .design import LIKELIHOOD_SEASONS
 from .design_v1_2 import RETROSPECTIVE_SEASON, SEEN_SEASON, VALIDATION_SEASONS, VERSION
+from .design_v5 import QB_FEATURES
 from .engine import FEATURES, GameLayer
 from .factors import RecordingKalman
 from .live import build_model
@@ -44,10 +45,11 @@ RECORDS = ROOT / "reports" / "model_runs"
 COLS = [*FEATURES, "qb", *MEM_FEATURES, PAIRING]
 COLS_V1_4 = [*FEATURES, "qb", AVAIL_VALUE, PAIRING]  # ratings-v1.4: one player-value availability term
 COLS_V4 = [*FEATURES, "qb", *MEM_FEATURES, AVAIL_V4, PAIRING]  # ratings-v4: the value term beside the memory terms
+COLS_V5 = [*FEATURES, *QB_FEATURES, *MEM_FEATURES, PAIRING]  # ratings-v5: expected change, same starter, first start
 
 
 def cols_for(spec) -> list[str]:
-    return COLS_V1_4 if spec.player_value else COLS_V4 if spec.value_v4 else COLS
+    return COLS_V1_4 if spec.player_value else COLS_V4 if spec.value_v4 else COLS_V5 if spec.qb_v5 else COLS
 
 
 def base_params(cols: list[str] = COLS, base: dict | None = None) -> dict:
