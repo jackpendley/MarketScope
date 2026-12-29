@@ -75,7 +75,7 @@ export function namedStarter(note: string | null, name: string): "starts" | "if"
   const m = new RegExp(
     `\\b${escape(lastName(name))}(?: \\([^)]*\\))? (?:will|would|is (?:expected|set|slated|likely|scheduled) to) ` +
       `(?:start\\b(?! (?:\\w+ing\\b|on |the season))|make (?:his|the|a) [^.,;]*?start\\b|` +
-      `(?:be|remain|serve as) [^.,;]*?starting quarterback)([^.;]*)`,
+      `(?:be|remain|serve as|step in as|take over as) [^.,;]*?starting quarterback)([^.;]*)`,
   ).exec((note ?? "").replaceAll("&#39;", "'"));
   if (!m) return null;
   return / would /.test(m[0]) || / if /.test(m[1]!) ? "if" : "starts";
@@ -118,8 +118,9 @@ function espnStatus(n: NewsRow | undefined, c: Context): QbStatus | null {
     const misses = n.returnDate !== null && n.returnDate > usDate(c.kickoffUtc);
     return fresh || misses ? listed("out", "is out") : listed("doubt", "was last listed out");
   }
-  if (n.status === "Questionable" || n.status === "Doubtful")
-    return listed("doubt", `is ${n.status.toLowerCase()}`);
+  // Fewer than 1 in 100 Doubtful players play, and the model's own rule counts them as out.
+  if (n.status === "Doubtful") return listed(fresh ? "out" : "doubt", "is doubtful");
+  if (n.status === "Questionable") return listed("doubt", "is questionable");
   return null;
 }
 
@@ -240,8 +241,11 @@ function teamQb(team: string, input: TeamInput): TeamQb | null {
   });
   const other = says(me) ? undefined : backups.find((q) => says(q));
   let status = listed;
-  if (status?.kind !== "out" && used.reportStatus === "Out")
-    status = { ...doubt("is out", "injury report"), kind: "out" };
+  if (status?.kind !== "out" && (used.reportStatus === "Out" || used.reportStatus === "Doubtful"))
+    status = {
+      ...doubt(`is ${used.reportStatus.toLowerCase()}`, "injury report"),
+      kind: "out",
+    };
   if (!status && used.reportStatus)
     status = doubt(
       `is ${used.reportStatus.toLowerCase()}${active ? ", and ESPN lists him active" : ""}`,
