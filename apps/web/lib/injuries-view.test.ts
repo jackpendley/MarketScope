@@ -7,10 +7,8 @@ import {
   espnText,
   newsSince,
   playsOrOut,
-  qbChangeText,
   returnText,
   scenarioText,
-  sleeperQb1,
   statusText,
   teamAvailability,
   valueBesideText,
@@ -61,6 +59,7 @@ const news = (over: Partial<NewsRow>): NewsRow => ({
   injury: "Knee",
   returnDate: null,
   note: null,
+  fantasyStatus: null,
   sourceUpdatedAt: "2026-12-12T23:12:00.000Z",
   firstSeenAt: "2026-12-12T23:30:00.000Z",
   polledAt: "2026-12-20T21:00:00.000Z",
@@ -115,7 +114,7 @@ describe("injuries view", () => {
     expect(effectText(row({ pMiss: 0.323 }))).toBe("–");
   });
 
-  it("summarizes a team: QB change, starters out, and the estimate's terms", () => {
+  it("summarizes a team: starters out, never a quarterback, and the estimate's terms", () => {
     const rows = [
       row({
         playerName: "Malik Willis",
@@ -143,10 +142,7 @@ describe("injuries view", () => {
     expect(t.startersOut.map((r) => r.playerName)).toEqual(["Left Tackle", "Guard"]);
     expect(t.qbPoints).toBe(-1.4);
     expect(t.absencePoints).toBeCloseTo(-0.9);
-    expect(qbChangeText(t)).toBe("QB Malik Willis (Questionable, 64% to start) for Kyle McCord");
-    expect(cardText(t, 1)).toBe(
-      "QB Malik Willis (Questionable, 64% to start) for Kyle McCord · T Left Tackle · 1 more",
-    );
+    expect(cardText(t, 1)).toBe("T Left Tackle · 1 more");
     expect(cardText(teamAvailability(rows, "NE"))).toBeNull();
   });
 
@@ -188,18 +184,6 @@ describe("injuries view", () => {
     expect(newsSince(feed, "2026-12-20T13:42:00.000Z", "MIA").map((n) => n.playerName)).toEqual([
       "Backup",
     ]);
-    expect(sleeperQb1(feed, "MIA")?.playerName).toBe("Backup");
-    expect(sleeperQb1(feed, "GB")).toBeNull();
-  });
-
-  it("doesn't call an unchanged, certain starter a QB change", () => {
-    const t = teamAvailability(
-      [row({ playerName: "Starter", unit: "qb", qbRole: "expected", impact: 0.3 })],
-      "MIA",
-    );
-    expect(t.qbExpected).toBeNull();
-    expect(t.qbPoints).toBe(0.3);
-    expect(qbChangeText(t)).toBeNull();
   });
 });
 
