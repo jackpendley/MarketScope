@@ -135,9 +135,9 @@ export function TopPrices({
           </p>
           <p>
             <strong className="font-medium text-fg">Why the value shrinks.</strong> Most {PERCENT}%
-            prices appear 3 to 7 days before kickoff, when Pinnacle&apos;s own price is still
-            settling. By the close it has usually moved toward the book&apos;s, and those early
-            prices were worth +0.4% (−0.6% to +1.5%).
+            prices appear 3 to 7 days before kickoff, when Pinnacle&apos;s own price is probably
+            still settling. By the close most of the gap was gone: those early prices were worth
+            +0.4% (−0.6% to +1.5%).
           </p>
           <p>
             The one real test uses the 2025 season, after our other final tests. It has only about

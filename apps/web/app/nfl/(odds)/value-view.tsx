@@ -112,8 +112,8 @@ export async function ValueView({ params }: { params: SearchParams }) {
       <Notice tone="warn" title="Prices from 1%: this rule failed its test.">
         On 2023–24, prices at least 1% better than Pinnacle&apos;s were worth −0.4% per unit by the
         close (−0.8% to −0.1%, 1,304 prices). The earlier +3.3% came from a feed that was often
-        late. Use the lists below to find the best price on a side you already want. It shows no
-        stakes.{" "}
+        late. Use the lists below to find the best price on a side you already want. This page shows
+        no stakes.{" "}
         <Link href="/research" className="underline">
           See the study
         </Link>

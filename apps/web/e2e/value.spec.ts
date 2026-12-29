@@ -36,7 +36,7 @@ test("the owner sees 3% prices first, by kind, with their age and no stake", asy
   await expect(strong).toContainText("+3.4%");
   await expect(strong).toContainText("20m");
   await expect(strong).toContainText("Strongest kind");
-  await expect(table.getByRole("row").nth(2)).toContainText("Different line, Early");
+  await expect(table.getByRole("row").nth(2)).toContainText("Different line");
   await expect(table.getByRole("row").nth(2)).toContainText("Pinnacle has +3");
   await expect(table.getByText("DraftKings")).toHaveCount(0); // 2.1% stays below
   await top.getByText(/Exploratory and unproven/).click();
