@@ -32,10 +32,11 @@ added. Per team side (home minus away, as v3):
   as a change only if exp_qb differs from the previous season's last starter), else 0. No previous starter = same.
 - qb_same = v3's QB side term otherwise. qb_change + qb_same = v3's qb feature exactly.
 - qb_debut = p_exp x 1[exp_qb has no earlier start] + (1 - p_exp) x 1[alt_qb has no earlier start]. An earlier
-  start = he was the actual starter (the passer with the most dropbacks, as the starter tables define it) of any game
-  that kicked off before this one, DEBUT_HISTORY_FROM onward (play-by-play starters 1999-2011, then the starter
-  table). Only completed games count, so it is known before kickoff. An unknown expected starter counts 0. Its
-  weight is in points per first start: the drop beyond the replacement-level rating the QB layer already gives.
+  start = he was the actual starter (the QB who took the team's first dropback, as the starter tables define it) of
+  any game that kicked off before this one, DEBUT_HISTORY_FROM onward (1999-2011: a committed list of the QBs who
+  started then, derived once from nflverse play-by-play the same way; then the starter table). Only completed games
+  count, so it is known before kickoff. An unknown expected starter counts 0. Its weight is in points per first
+  start: the drop beyond the replacement-level rating the QB layer already gives.
 
 Fit: v3's game layer refitted jointly by OLS on actual margins on FIT_SEASONS (2016-22, recorded walk-forward
 features) over v3's features with qb replaced by qb_change and qb_same, plus qb_debut; the margin distribution's
