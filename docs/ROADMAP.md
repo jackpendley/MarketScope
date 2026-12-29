@@ -576,6 +576,13 @@ He chose to use the Big Data Bowl's charted data in the model (ADR-129).
 - [x] **ratings-v4** (ADR-132): fails gate 1. 2023–24 −0.003 MAE, but 2026 +0.030 MAE against v3. The value term (−0.26, SE 0.42) adds little beyond v3's memory terms, so v4 is a published null.
 - [x] **Matchup "if he plays / if he's out"** (ADR-132): under each absence the estimate counts, the same model estimate with his term at zero or at full, as win and cover chances against the consensus spread, from the version's own margin distribution. His MS-106 value and the market's typical move after the opener (MS-114) are shown beside it, labeled separately.
 
+## Phase 24c — Valuing the starting quarterback, and free lineman data (MS-162)
+
+Jack (2026-12-28): a new version with a heavier QB weight and a lower rating for first starts, "yes if you recommend"; start with SIS's free data and look for other free lineman data.
+
+- [ ] **MS-162 ratings-v5** (`design_v5.py`, ADR-170): v3 with its own weight for an expected change of starter (beside the same starter's drift) and a first-start term, all fitted on 2016–22 results; gate 1 against v3 on 2023–24 and 2026 (both seen by MS-157). A close-taught variant is reported as research only (football rule 7).
+- [ ] **Free lineman data:** what SIS's free DataHub and other free sources allow, and a hand-entered validation panel if their terms permit.
+
 ## Phase 24b — Starting quarterbacks, values relative to team, the timed price of a player (MS-156–158)
 
 Jack (2026-12-27): look for free lineman data; make sure team performance isn't inflating linemen's values; run the timed version of MS-114; check that starting QBs are valued properly in matchups (Will Howard's first start, four interceptions).
@@ -625,6 +632,7 @@ Jack will add the site to his Home Screen and test it (2026-12-22). Phones get t
 - [x] **MS-124 The daily pages:** board, best price, value finder, game, replay, matchups, injuries, ratings, projections, teams and players.
 - [x] **MS-125 The rest:** Portfolio and its pages, Research, Systems, Signals, ML Lab, Methods, Scorecard and Data. Long pages get links to their sections. The calculator's price fields now open the full keyboard: the iPhone's number pad has no minus sign.
 - [ ] **Jack's testing on his iPhone,** then a list of fixes.
+  - [x] Ratings on a sideways phone (2026-12-28): records split over two lines, so rows had two heights. Records no longer split on touch screens, and the table uses team abbreviations and tighter cells to fit (`phone-side`).
 
 ## Phase 26 — Player-prop price gaps to a yes or no (MS-126–133, ADR-139)
 

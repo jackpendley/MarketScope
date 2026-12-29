@@ -228,7 +228,7 @@ export default async function ProjectionsPage(props: PageProps<"/projections">) 
                         </Link>{" "}
                         <PlayoffBadge result={outcomes.get(r.team)} />
                       </td>
-                      <td className="px-2 py-1 text-right tabular-nums">
+                      <td className="touch-nowrap px-2 py-1 text-right tabular-nums">
                         {r.wins === null
                           ? "–"
                           : record({ wins: r.wins, losses: r.losses ?? 0, ties: r.ties ?? 0 })}

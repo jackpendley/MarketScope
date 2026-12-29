@@ -257,6 +257,29 @@ test.describe("phone layout", () => {
     expect((await team.boundingBox())!.x).toBeGreaterThan(0);
   });
 
+  test("on a phone turned sideways, every ratings row is one line and the columns fit", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    // The finished season has two-digit records ("16-5"), which used to split at the hyphen.
+    await page.goto(`/ratings?season=${SYNTHETIC_SEASON - 1}`);
+    const table = page.getByRole("table", { name: /^Ratings/ });
+    await expect(table.getByRole("cell", { name: /^\d{2}-\d/ }).first()).toBeVisible();
+    const heights = await table
+      .locator("tbody tr")
+      .evaluateAll((rows) => rows.map((r) => r.getBoundingClientRect().height));
+    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(1);
+    expect(Math.max(...heights)).toBeLessThan(40);
+    await expect(table.getByText("KC", { exact: true })).toBeVisible();
+
+    await page.goto("/ratings");
+    await expect(table).toBeVisible();
+    const hidden = await table.evaluate(
+      ({ parentElement: box }) => box!.scrollWidth - box!.clientWidth,
+    );
+    expect(hidden).toBe(0);
+  });
+
   test("the Home Screen app refreshes when pulled down, and when reopened after a while", async ({
     page,
   }) => {

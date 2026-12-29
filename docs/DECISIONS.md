@@ -3237,6 +3237,7 @@ So Jack's intuition holds in the data: absences move results, and an untimed mar
 **Trade-offs.**
 
 - A phone turned sideways is wider than 640 px and gets the desktop tables. That is also the way to see a whole wide table.
+  - Amended 2026-12-28 after Jack's testing: a table marked `phone-side` (ratings) gets short names and tighter cells there. The rule asks for a touch screen under 31rem (496 px) tall, so tablets and desktop never match. `touch-nowrap` stops a record such as "10-5" splitting at its dash on touch screens; desktop, where it can also split at some widths, is unchanged.
 - iOS reads the status bar setting when the icon is added. After changing it, remove the icon and add it again.
 - Class names now carry both layouts. A new table needs one of the three patterns, and `data-label` on its cells if it becomes cards.
 
