@@ -26,7 +26,7 @@ from .qb import TIMESTAMPED_DEPTH_FROM
 from .study_matrix import player_games
 
 NEWS_COLUMNS = ["source", "gsis_id", "team", "position", "status", "fantasy_status", "depth_order",
-                "source_updated_at", "first_seen_at"]
+                "source_updated_at", "first_seen_at", "return_date"]
 MEM_FEATURES = tuple(f"avail_mem_{g}" for g in GROUPS)
 PAIRING = "qb_hc_new_diff"
 AVAIL_VALUE = "avail_value"  # ratings-v1.4: (p - a) x player value, home minus away
@@ -39,7 +39,7 @@ def load_news(conn, now: pd.Timestamp) -> pd.DataFrame:
         """WITH poll AS (SELECT source, max(polled_at) AS at FROM nfl_news_polls WHERE polled_at <= %(now)s
                          GROUP BY source)
            SELECT n.source, n.gsis_id, n.team, n.position, n.status, n.fantasy_status, n.depth_order,
-                  n.source_updated_at, n.first_seen_at
+                  n.source_updated_at, n.first_seen_at, n.return_date
            FROM nfl_news_status n JOIN poll p ON p.source = n.source AND n.last_seen_at = p.at
            WHERE n.first_seen_at <= %(now)s AND n.gsis_id IS NOT NULL
              AND p.at >= %(now)s - CASE n.source WHEN 'espn' THEN make_interval(hours => %(espn)s)

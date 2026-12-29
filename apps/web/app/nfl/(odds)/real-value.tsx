@@ -64,7 +64,9 @@ export function RealValue({
         </details>
       )}
       <details className="max-w-3xl text-sm">
-        <summary className="cursor-pointer text-accent">How we know, and what we don&apos;t</summary>
+        <summary className="cursor-pointer text-accent">
+          How we know, and what we don&apos;t
+        </summary>
         <div className="mt-2 space-y-2 text-muted">
           <p>
             <strong className="font-medium text-fg">It passed its test.</strong> The rule was locked
@@ -73,7 +75,9 @@ export function RealValue({
             prices).
           </p>
           <p>
-            <strong className="font-medium text-fg">Why the number is smaller than elsewhere.</strong>{" "}
+            <strong className="font-medium text-fg">
+              Why the number is smaller than elsewhere.
+            </strong>{" "}
             A price 3% better than Pinnacle&apos;s is usually worth less, because Pinnacle is partly
             wrong or about to move. We correct for that with BetOnline, the other sportsbooks and
             who just moved.

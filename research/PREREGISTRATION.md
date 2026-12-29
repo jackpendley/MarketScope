@@ -2844,6 +2844,23 @@ Usable if touchdowns over expected is within AQ's limits. If so, it is fitted on
 
 **BG-3, prices seen (a log, no claim).** First-team-touchdown prices the owner reads in an app are saved with the fair chance at that time and, later, the result. Read after the Super Bowl, as counts and averages only.
 
+## Addendum BI (2026-12-29): MS-163 do the boost finder's top touchdown choices score as often as it says? 2023–2024
+
+Committed before the finder's choices were joined to a result. A check of a tool on opened seasons, not a claim. **It reads nothing from 2025 or 2026.**
+
+**Why.** The boost finder (ADR-171) ranks bets by the gap between a book's price and Pinnacle's fair chance. The largest gaps are partly the fair chance's own mistakes, so the choices may score less often than shown. Anytime touchdowns are right on average for all listed players, by construction (`touchdown_rule.json` was fitted on these seasons). That says nothing about the top of the list.
+
+**The choices.** Paid anytime-touchdown prices, regular seasons and playoffs. For each Eastern day and each of DraftKings and FanDuel apart, the finder's rule as built: Pinnacle posts yes and no with a margin of at most 15%; a chance of at least 10%; the book's price at most 20% better than fair; ranked by average profit with the boost. Each game is read at one look before its own kickoff: 1.5 hours is the main one. The share of Pinnacle's margin on "yes" is fitted on the other season. Players without an offensive snap are void and left out after the choice.
+
+**BI-1, the measure.** Touchdowns divided by expected touchdowns, for the top five choices per day and book at a 25% boost, both books together, resampling games.
+
+**The correction, fixed now.** If BI-1's value is below 1, every anytime-touchdown chance in the finder is multiplied by it, rounded to 0.01, whether or not the interval includes 1. If it is 1 or more, nothing changes: the finder doesn't raise chances. Other markets have no such check and get no correction; the page says so.
+As a check on the correction itself, the value from each season is applied to the other.
+
+**Beside it, never claimed:** what a 20%, 25%, 30% and 50% boost returned per dollar staked on the top choice and on the top three and five per day, each book apart and together, ranked with that boost and with the correction applied; the ratio for each book, season, look (24, 6, 1.5 and 0.25 hours), band of chance and band of gap; the sanity limit at 10% and 30%.
+
+**Power.** About 90 days, two books and five choices: roughly 800 bets, often the same player at both books, so an error near 8% on the ratio. A shortfall under about 15% can't be told from luck, which is why the correction doesn't wait for significance.
+
 ## Addendum BH (2026-12-29): MS-164 prices 3% or more better than Pinnacle's, on the sealed 2025 season
 
 **Withdrawn on 2026-12-29, before it ran and before any 2025 game price was compared with a close or a result.** Its 15-minute wait threw away the most valuable prices, and its value was too high. Addendum BJ replaces it and is the only test of 2025's game-line prices. The rest of this addendum is kept as written.
@@ -2912,3 +2929,5 @@ Committed before any 2025 game price was compared with a close or a result. Jack
 **What it can't see.** Stake limits, refused bets, how late a book's app is, and what happens between 15-minute snapshots. About 4 in 10 alerts were gone at the next snapshot, and those were worth more, so a slow bettor earns less than the test shows. Value at the close is an estimate of profit; actual results are too noisy to confirm it in one season.
 
 **What a pass allows.** The page and the alerts may show the predicted value and say that it held on a sealed season. No stake: that is Jack's separate decision. A miss leaves them labeled unproven, and the rule isn't adjusted and rerun on 2025.
+
+**Result (2026-12-29).** BJ-1 passed: +1.58% per unit (+0.49 to +2.66) on 128 prices with an exact close, against +1.51% predicted (`reports/real-value.md`). Unlike 2020–24, prices gone by the next snapshot weren't worth more than those still there (+0.98% against +1.84%, a difference within noise).

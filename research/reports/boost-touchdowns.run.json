@@ -1,0 +1,36 @@
+{
+  "corrections": [],
+  "generated_at": "2026-12-29T14:30:43+00:00",
+  "git_commit": "a63f3a238c0f9ef23fb787a8450be261d0e6600d",
+  "git_dirty": false,
+  "inputs": [
+    {
+      "rows": 570,
+      "table": "nfl_games"
+    },
+    {
+      "rows": 1030599,
+      "table": "the-odds-api props and touchdowns"
+    }
+  ],
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "python": "3.11.6",
+  "scale": 0.96,
+  "study": "ms163-boost-touchdowns",
+  "touchdowns_over_expected": {
+    "clusters": 350,
+    "high": 1.0652983653437633,
+    "low": 0.8493481926517624,
+    "n": 1231,
+    "p": 0.4264,
+    "value": 0.9579209631915754
+  }
+}

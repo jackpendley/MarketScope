@@ -44,7 +44,9 @@ test("the owner sees what prices are worth first, says whether the app still had
   await expect(price).toContainText("-102");
   await price.getByRole("button", { name: "Gone" }).click();
   await expect(price.getByRole("button", { name: "Gone" })).toHaveAttribute("aria-pressed", "true");
-  await expect(top.getByText(/2 alerts sent so far\. At the close, 1 averaged \+1\.2%/)).toBeVisible();
+  await expect(
+    top.getByText(/2 alerts sent so far\. At the close, 1 averaged \+1\.2%/),
+  ).toBeVisible();
   await top.getByText(/Earlier in the last day/).click();
   await expect(top.getByText("Lasted 7m: the book moved")).toBeVisible();
   await top.getByText(/How we know/).click();

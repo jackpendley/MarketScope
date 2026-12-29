@@ -218,18 +218,29 @@ Written nightly by `system-factory.yml`. `factory_runs` keeps one row per run an
 - `estimate` is `mean` shrunk toward similar systems.
 - `stage`: `scored`, `passed` (beats luck early) or `validated` (also holds up later). All hypothetical.
 
-### `price_alerts`, `live_check_days`, `push_subscriptions`: the live checker (MS-117, ADR-134)
+### `price_alerts`, `live_snapshots`, `live_check_days`, `push_subscriptions`: the live checker (MS-117, MS-168, ADR-176)
 
-`price_alerts` has one row for each spell of a price better than Pinnacle's; other quotes from the live checker are not stored.
+`price_alerts` has one row for each spell of a price predicted to be worth 1% or more.
 
 - `first_seen_at`, `last_seen_at`: the price stood at least this long. It went at some moment between `last_seen_at` and `ended_at`.
-- `end_reason`: `price` (the book moved), `value` (no longer 1% better, or under an hour to kickoff), `missing` (a quote left the feed), `unwatched` (checks stopped for over 12 minutes) or `stronger` (the same price first reached 3%, or Pinnacle's line came to it, so a new spell began; ADR-172).
-- `first_value`, `last_value`: expected profit per unit at Pinnacle's fair price, converted to the book's line.
+- `end_reason`: `price` (the book moved), `value` (no longer worth 1%, or under an hour to kickoff), `missing` (a quote left the feed) or `unwatched` (checks stopped for over 12 minutes).
+- `first_value`, `last_value`: predicted profit per unit at Pinnacle's close (`real-value.ts`).
+- `close_value`, `close_pinnacle_point`, `close_at`: what the price was worth at Pinnacle's last price 15 to 40 minutes before kickoff, and its line then. Empty if the checker wasn't running.
 - `pinnacle_point`, `fair_probability`: as of the last check that saw the price.
 - `book_updated_at`, `pinnacle_updated_at`: provider times when first seen.
 - `notified_at`; `app_check`: whether the owner still found the price in the book's app.
 
+`live_snapshots` holds 30 hours of what the checker saw, about every 5 minutes: `games` (JSON) maps each event to each market's Pinnacle line and fair chance (`line`, `p`: home or over) and the other books' chances at that line (`own`). Older rows are deleted.
+
 `live_check_days` counts checks, failures and credits per UTC day. `push_subscriptions` holds the owner's devices; its endpoint and keys can reach that device, so they are never logged.
+
+### `user_boosts`, `boost_price_checks`: the boost finder (MS-163, ADR-171)
+
+`user_boosts` holds one row per profit boost read from the owner's screenshots, unique on `(user_id, match_key)`. No picture is stored. `as_read` is the last reading and `terms` is what is used (the reading plus corrections by hand); both follow `boostSchema` in `packages/shared/src/boosts.ts`.
+
+`boost_price_checks` has one row per paid request from the page: `prices` (odds credits) or `screenshot` (Claude API). The row is written at the request's full price before it is made, so the monthly caps hold after a crash. `prices` (JSON) holds what the check found, for the account's newest check only. `outcome` is a short code, never a message. These credits are not in `ingestion_runs`, so they don't count against the collector's budget.
+
+Both are personal, RLS is enabled, and every query takes the user's id.
 
 ### `system_picks`: what each system selects now (MS-104, ADR-125)
 

@@ -3993,7 +3993,64 @@ A version learning its QB weights from the closing line (ratings-v5m) was scored
 
 **Alternatives.** Feeding news to v1.1: refused, that is a model change and needs its own test. Writing a corrected estimate row: refused, predictions are immutable. Hiding the estimate when a quarterback is out: refused, the model can answer the question.
 
+## ADR-174 — ratings-v1.5: a better rule for who starts at quarterback, now the shown version (MS-166) (2026-12-29)
+
+**Context.** Before week 17 the shown model still expected Drake Maye and Tyler Shough, who had both missed week 16 hurt, because the depth charts listed them first and the week's first report was a day away. It also gave Geno Smith a 100% chance after he left week 16 hurt. ADR-173 corrected the page; the model kept its starter rule (R6).
+
+**Decision.** ratings-v1.5 is ratings-v1.1 with rule R7 and nothing else: same parameters, same ratings.
+
+1. A quarterback who was inactive and hurt last week needs evidence of a return (practice, or a final report that doesn't rule him out).
+2. ESPN's Out and Injured Reserve count as out. An expected return date is used only with those statuses.
+3. A starter who left his last game hurt gets a measured chance, not 100%, until his status is known: 26% (32 of 122 started the next game, 2016–25).
+4. The replacement is the healthy backup who started most recently for the team.
+
+**Test.** Design, measures and decision rule were committed before the code or any result (`ratings/design_v1_5.py`), and the test ran once (`reports/ratings-v1.5.md`). Every input was cut to what was public 6, 4, 2 and 1 days before kickoff; a test changes everything dated later and checks that no estimate moves.
+
+| Days before kickoff | Team-games | Misses, v1.1 → v1.5 | Net starters (95% interval) |
+| ------------------- | ---------- | ------------------- | --------------------------- |
+| 6                   | 4,372      | 454 → 421           | +33 (+13 to +53)            |
+| 4                   | 5,442      | 549 → 511           | +38 (+13 to +64)            |
+| 2                   | 5,648      | 514 → 485           | +29 (+5 to +54)             |
+| 1                   | 5,648      | 414 → 414           | 0 (−8 to +9)                |
+
+Margin error, all leads pooled without 2025: −0.0055 points (−0.0159 to +0.0045). Both halves of the rule were met: at least as many starters at every lead, and a margin error that isn't worse. With this week's roster visible, the net was +22 at 2 days and 0 at 1 day.
+
+**What it doesn't show.** The margin gain is indistinguishable from zero; 2023–24 and 2026 alone are slightly worse (+0.007 and +0.009, both well inside noise). Nearly all the starter gain comes from the third change. The fourth, alone, didn't help. It stays because the rule was tested as a whole and isn't adjusted after seeing results. ESPN's part is untested: its history starts on 2026-12-20, so it can only be judged forward. 2025 counts toward starters (no weight is fitted on it) and is left out of the margin decision; without it the starter result holds (+26, +31, +21 and +1).
+
+**Going live.**
+
+- `ratings-v1.5` is `shown_spec()` and `DEFAULT_MODEL_VERSION`. v1.1 keeps running unchanged, because gate 2 of v1.2 and v3 is judged against it. Stored estimates never change; a game without a v1.5 estimate shows v1.1's, then v1's, labeled.
+- The site switches by itself when v1.5's first daily run is complete (ratings and season projections). Until then it shows v1.1.
+- v1.5's rating rows are v1.1's, and its 2003–15 archive is copied from v1.1's (it has no quarterback term). No migration; about 20 MB more in the database.
+- v1.5 runs last in its build, so a failure in it can't stop the other versions' estimates.
+- ADR-173's restatement works for it (`qbPoints` is v1.1's). When it weighs a hurt starter's chance, the page shows both results, labeled "weighing both quarterbacks".
+
+**Review.** After the season's last game: if v1.5's last estimates before kickoff named fewer starters than v1.1's for the same games, v1.1 is shown again.
+
+**Alternatives.** Changing v1.1's rule in place: refused, versions are frozen. Keeping only the change that helped: refused, that would be choosing after seeing the result.
+
+## ADR-171 — Profit boosts are read from screenshots, and each gets the bet with the highest average (MS-163) (2026-12-29)
+
+**Context.** DraftKings and FanDuel give Jack several percentage boosts most weeks, and which bet a boost goes on decides what it is worth. The bonus page needed each offer typed in. Jack wants to send screenshots and see the best bets, for the NFL only.
+
+**Decision.**
+
+- **The value of a boost.** It multiplies what a bet wins, never the stake: a win pays `S(d − 1) + min(b·S(d − 1), cap)`. The chance comes only from Pinnacle's own two-sided price at the same exact line, without its margin. A bet Pinnacle doesn't price both ways, such as a first touchdown, gets no value.
+- **Which bets.** At least a 10% chance, since the highest averages belong to longshots that almost never win. A price more than 10% better than fair before the boost (20% for touchdowns) is left out as a likely error. Single-bet boosts are assigned together for the highest total, and no result is used twice. Parlay boosts take legs from different games only. Same-game parlays aren't valued: their legs affect each other.
+- **Touchdown chances are lowered by 4%.** On 2023–24 prices the finder's top choices scored 0.96 times as often as Pinnacle's price said (0.85 to 1.07; Addendum BI). Simulated returns with a 25% boost were +12.9% per dollar (−3.0 to +29.8, hypothetical), so this is no claim, and other markets haven't been checked.
+- **Claude reads the pictures** (`claude-opus-5-6`, official SDK, a closed schema). Every term may be null, so a missing one is shown as missing and not guessed. A missing maximum bet is taken as $50 at DraftKings and $25 at FanDuel, labeled "assumed". The picture is shrunk in the browser, sent one per request and stored nowhere here. If a safety check declines a picture, the API may retry it on another Claude model.
+- **A new screenshot updates a boost instead of adding a copy.** We keep what was read beside what is used, so a correction by hand survives the same misreading, and a real change still comes through.
+- **Its own key and limits.** 90 credits a check and 400 a month, 60 screenshots a month, booked in `boost_price_checks` before the request at full price. A crash can then only overcount. None of it touches the collector's budget.
+- **Owner only** (ADR-108), checked in every action. No stake or profit on a price older than 30 minutes; an open page hides them when the time comes.
+- **Without the keys** the page still works, and `collector boosts` does the same from a file.
+
+**Limits.** Reading was tested against a stand-in, not real pictures: check each value against its picture. The price feed doesn't say which team a player is on, so the page asks when an offer names a team. Pinnacle posts player prices about a day ahead.
+
+**Alternatives.** Text recognition with rules: refused, because the layouts change and the terms are sentences. Storing the pictures: refused, nothing needs them. Sharing the collector's key: refused, a busy Sunday could stop collection.
+
 ## ADR-172 — The live checker comes back for prices 3% better than fair, every 5 minutes (MS-164) (2026-12-29)
+
+**Superseded by ADR-176 before it shipped.** The 15-minute wait, the exact-line rule and the raw 3% value are gone. Kept as the record of what was tried.
 
 **Context.** ADR-136 turned the checker off because prices 1% better than Pinnacle's have no shown edge. That stands. On 2026-12-29 Jack asked about the rarer 3% prices and chose to turn the checker back on for those. **It is Jack's choice, not a proven edge.**
 
@@ -4031,3 +4088,39 @@ The +4.4% was picked after seeing the results, so expect less. Actual results ar
 **Trade-offs.** GitHub Actions can drop a run, and the next may start up to 30 minutes later. A gap over 12 minutes ends every spell as `unwatched`, so a price then has to last another 15 minutes. "Every few weeks" is the expected pace: 17 alerts' worth in all of 2023–24.
 
 **Alternatives.** Alerting at once: refused, vanished prices were worth less. Alerting on early or off-line prices: refused, they showed about nothing. A new column for when a price reached 3%: not needed, because a new spell records it without a migration.
+
+## ADR-176 — Alerts use a corrected value that passed a sealed test, and go out at once (MS-168) (2026-12-29)
+
+**Context.** Jack's most important feature: be told of real value in time to bet it. Jack objected, rightly, that ADR-172's alerts waited 15 minutes and that a "3%" nobody had proven was misleading.
+
+**What was wrong**
+
+- **The wait.** "Gone within 15 minutes" mixed two opposites. In the last 3 days of 2023–24, 3% prices whose book then changed its price were worth +3.0%; those Pinnacle moved toward were worth −1.6%. Waiting threw away the best ones.
+- **The number.** Pinnacle isn't a perfect fair price. On 2020–24, prices 3% better than Pinnacle's were worth +0.1% at the close when first seen.
+
+**Decision**
+
+- **A corrected value** (`packages/shared/src/real-value.ts`, twin of `research/.../real_value.py`). Two frozen linear steps: where Pinnacle will close, given BetOnline, the other sportsbooks, the book itself and who just moved; then what prices this good turned out to be worth. Linear, so the live version can match the tested one to nine decimals (`fixtures/real-value-cases.json`).
+- **Tested once, on the sealed 2025 season** (Addendum BJ): **+1.58% per unit (+0.49 to +2.66), 128 prices, +1.51% predicted.** It passed. Jack approved opening 2025's game prices ahead of the January tests, whose rules were already frozen.
+- **An alert goes out at the first check** that predicts 1% or more, from 3 days to 1 hour before kickoff, at the five tested books the owner has marked. Once for each side of a game's spread, total or moneyline. Quiet from 11 pm to 7 am Arizona time.
+- **Every 5 minutes, and every minute in a game's last 6 hours,** when value was highest (+2.2% in both 2023–24 and 2025).
+- **The page shows only the corrected value,** and the price at which it is gone. The older list, by gap to Pinnacle, stays for comparing prices and is no longer called value.
+- **Every alert is scored** at Pinnacle's price 15 to 40 minutes before kickoff, and the page shows the running average beside the prediction.
+- **Prices 3 to 7 days out don't alert.** They were worth about nothing in 2023–24.
+- **No stake is shown.** That is Jack's decision.
+
+**Storage.** `live_snapshots` keeps 30 hours of what the checker saw, one row about every 5 minutes, because the value depends on prices 15 minutes, an hour and a day ago. It is read once per run, then kept in memory, to save database transfer.
+
+**Cost.** About 9,600 credits in a full week (864 a day, plus 180 for each fast hour), roughly 25,000 from January 1 to 22, under the existing cap of 30,000 a month. Bally Bet and Fanatics leave the request and BetOnline joins, so a check still costs 3 credits.
+
+**What it doesn't prove**
+
+- Closing value is a strong sign of profit, not profit. 2025's actual results were +8.2% (−8.4 to +26.3): consistent with the estimate and with much else.
+- It is one season, and small: about six alerts a week at about 1.5% is roughly $50 a season at $25 a bet.
+- Books can limit accounts that beat the close, and a price can be gone before the app opens. The "In the app?" buttons measure that.
+- The test looked every 15 minutes and the live checker looks more often, so it will catch more brief prices. Their average may differ from the test's.
+- FanDuel's prices were weaker than predicted in 2023–24 (+0.5%) and 2025 (−1.9%, −4.6 to +0.6). The tested rule includes it, so it stays; the live record will show whether it should.
+
+**When to stop.** If the average closing value of the first 100 scored alerts is below zero, the alerts are turned off and the rule is reviewed.
+
+**Alternatives.** Boosted trees: about as good in 2023–24, but harder to match exactly in the live checker. Refitting with 2025 included: refused, because that rule would be untested.

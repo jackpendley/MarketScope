@@ -1,12 +1,6 @@
 import type { PriceAlertRow } from "@marketscope/db";
 import { describe, expect, it } from "vitest";
-import {
-  alertSide,
-  alertStatus,
-  isStale,
-  orderAlerts,
-  recordText,
-} from "./live-prices";
+import { alertSide, alertStatus, isStale, orderAlerts, recordText } from "./live-prices";
 import { pushSubscriptionSchema } from "./push-form";
 
 const NOW = new Date("2026-12-27T19:00:00Z");

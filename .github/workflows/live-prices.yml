@@ -1,9 +1,9 @@
 name: Live prices
 
-# The live checker (MS-117, ADR-134, ADR-172): every book's prices every 5 minutes, and phone alerts for the
+# The live checker (MS-117, ADR-134, ADR-176): prices every 1 to 5 minutes, and phone alerts for the
 # owner. The interval and the monthly cap are the checker's own defaults.
 # - It is off unless the repository variable LIVE_CHECKER is `on`. A check costs 3 credits, so it needs a
-#   paid plan (about 27,000 credits a month). It stops with under 5,000 credits left, or at 30,000 a month.
+#   paid plan (about 9,600 credits a week). It stops with under 5,000 credits left, or at 30,000 a month.
 # - One run loops for 5 hours 20 minutes, then starts a fresh one (as kickoff.yml does). The half-hourly
 #   schedule only matters if a run dies.
 # - Logs are public: the checker writes counts there, never prices, keys or device addresses.

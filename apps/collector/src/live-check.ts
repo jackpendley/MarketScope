@@ -2,13 +2,7 @@
 // more, and how long each lasts. What was standing and what earlier checks saw are in the database, so a
 // restart or a hand-over between runs loses nothing.
 
-import {
-  events,
-  liveCheckDays,
-  liveSnapshots,
-  priceAlerts,
-  type Database,
-} from "@marketscope/db";
+import { events, liveCheckDays, liveSnapshots, priceAlerts, type Database } from "@marketscope/db";
 import {
   CLOSE_MINUTES,
   findRealValue,
@@ -258,7 +252,9 @@ export async function checkPrices(deps: LiveDeps): Promise<CheckResult> {
       (!last || Date.parse(now) - Date.parse(last.at) >= REMEMBER_MINUTES * MINUTE);
     if (due) {
       await tx.insert(liveSnapshots).values({ at: now, games: seen }).onConflictDoNothing();
-      await tx.delete(liveSnapshots).where(lt(liveSnapshots.at, minutesBefore(now, MEMORY_MINUTES)));
+      await tx
+        .delete(liveSnapshots)
+        .where(lt(liveSnapshots.at, minutesBefore(now, MEMORY_MINUTES)));
     }
     await record(tx, now, { usage, failed: false, errors });
     return {
@@ -271,8 +267,8 @@ export async function checkPrices(deps: LiveDeps): Promise<CheckResult> {
     };
   });
   if (remember) deps.memory.push({ at: now, games: remember });
-  while (deps.memory[0] && deps.memory[0].at < minutesBefore(now, MEMORY_MINUTES))
-    deps.memory.shift();
+  const oldest = Date.parse(now) - MEMORY_MINUTES * MINUTE;
+  while (deps.memory[0] && Date.parse(deps.memory[0].at) < oldest) deps.memory.shift();
   log.info("live.checked", { ...result, credits: usage.requestsLast });
   if ((usage.requestsLast ?? 0) > CHECK_COST)
     throw new LiveCostError(`a check cost ${usage.requestsLast} credits, not ${CHECK_COST}`);

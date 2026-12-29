@@ -145,3 +145,10 @@ def test_each_season_is_priced_without_itself_or_later_ones():
     assert run.others(2021) == [2020, 2022]
     with pytest.raises(rv.api.HistoryError):
         rv.rows_for(2025, ["g"], pd.Series({"g": KICK}), pd.DataFrame(), False)
+
+
+def test_the_live_checker_uses_the_frozen_rule_and_todays_code():
+    from marketscope_research import export_real_value as ex
+    rule = json.loads(run.RULE.read_text())
+    assert json.loads(ex.OUT.read_text()) == rule and rule["signals"] == list(rv.FIRST) and rule["alert"] == rv.ALERT
+    assert json.loads(ex.CASES.read_text())["cases"] == json.loads(json.dumps(ex.cases(rule)))

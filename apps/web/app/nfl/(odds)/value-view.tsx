@@ -1,4 +1,10 @@
-import { alertRecord, lastLiveCheck, listPriceAlerts, listUserBooks, type GameRow } from "@marketscope/db";
+import {
+  alertRecord,
+  lastLiveCheck,
+  listPriceAlerts,
+  listUserBooks,
+  type GameRow,
+} from "@marketscope/db";
 import { decimalToAmerican, formatAge, formatAmericanOdds, formatPoint } from "@marketscope/shared";
 import { notFound } from "next/navigation";
 import { AppLink as Link } from "@/components/app-link";

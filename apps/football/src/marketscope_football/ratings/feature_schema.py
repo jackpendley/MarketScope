@@ -81,7 +81,8 @@ def schema_sha256(schema: dict | None = None) -> str:
 
 
 def schema_path(spec: ModelSpec = V1) -> Path:
-    return SCHEMA_PATH if spec == V1 else SCHEMA_PATH.with_name(f"feature_schema_{spec.params_path.stem.removeprefix('params_')}.json")
+    return SCHEMA_PATH if spec == V1 else SCHEMA_PATH.with_name(
+        f"feature_schema_{spec.version.removeprefix('ratings-').replace('.', '_')}.json")
 
 
 def write(spec: ModelSpec = V1) -> Path:

@@ -1,4 +1,9 @@
-import type { Market, NormalizedQuote, Selection } from "@marketscope/shared";
+import {
+  meetsMinimum,
+  type Market,
+  type NormalizedQuote,
+  type Selection,
+} from "@marketscope/shared";
 import { describe, expect, it } from "vitest";
 import {
   alonePlans,
@@ -6,7 +11,6 @@ import {
   bonusPlans,
   expectedAlone,
   hedge,
-  meetsMinimum,
   parseMinimum,
   parseOffer,
   typedPlan,

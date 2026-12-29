@@ -55,7 +55,9 @@ export async function alertRecord(db: Database) {
     .select({
       sent: sql<number>`count(*)::int`,
       closed: sql<number>`count(${priceAlerts.closeValue})::int`,
-      predicted: sql<number | null>`avg(${priceAlerts.firstValue}) FILTER (WHERE ${priceAlerts.closeValue} IS NOT NULL)`,
+      predicted: sql<
+        number | null
+      >`avg(${priceAlerts.firstValue}) FILTER (WHERE ${priceAlerts.closeValue} IS NOT NULL)`,
       value: sql<number | null>`avg(${priceAlerts.closeValue})`,
       spread: sql<number | null>`stddev_samp(${priceAlerts.closeValue})`,
     })

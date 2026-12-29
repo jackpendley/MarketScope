@@ -1481,6 +1481,68 @@ export const pushSubscriptions = pgTable(
   (t) => [index("push_subscriptions_user_idx").on(t.userId)],
 ).enableRLS();
 
+/**
+ * Profit boosts read from the owner's screenshots (MS-163, ADR-171). The picture itself is never stored. Both
+ * JSON columns hold `boostSchema` (packages/shared/src/boosts.ts), checked on the way in and out.
+ */
+export const userBoosts = pgTable(
+  "user_boosts",
+  {
+    id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    userId: text()
+      .notNull()
+      .references(() => authUsers.id, { onDelete: "cascade" }),
+    /** Built from what the picture showed, so a new screenshot of the same boost updates its row. */
+    matchKey: text().notNull(),
+    /** As last read. Compared with the next reading, so a correction by hand isn't undone by the same misreading. */
+    asRead: jsonb().notNull(),
+    /** What is used: the reading plus corrections. */
+    terms: jsonb().notNull(),
+    createdAt: tstz().notNull().defaultNow(),
+    updatedAt: tstz().notNull().defaultNow(),
+  },
+  (t) => [
+    unique("user_boosts_match_uq").on(t.userId, t.matchKey),
+    check(
+      "user_boosts_objects",
+      sql`jsonb_typeof(${t.asRead}) = 'object' AND jsonb_typeof(${t.terms}) = 'object'`,
+    ),
+  ],
+).enableRLS();
+
+export const BOOST_CHECK_KINDS = ["prices", "screenshot"] as const;
+export type BoostCheckKind = (typeof BOOST_CHECK_KINDS)[number];
+
+/**
+ * Every paid request the boost page makes: a price check (odds credits) or a screenshot read (Claude API).
+ * A row is written before the request, at its full price, so the monthly caps hold even if it crashes.
+ * Neither counts against the collector's budget.
+ */
+export const boostPriceChecks = pgTable(
+  "boost_price_checks",
+  {
+    id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    userId: text()
+      .notNull()
+      .references(() => authUsers.id, { onDelete: "cascade" }),
+    kind: text({ enum: BOOST_CHECK_KINDS }).notNull(),
+    startedAt: tstz().notNull().defaultNow(),
+    finishedAt: tstz(),
+    /** Odds credits. Zero for a screenshot, which is counted by row. */
+    creditsUsed: integer().notNull(),
+    creditsRemaining: integer(),
+    /** "ok", or a short code for what went wrong. Never a message, which could quote a picture or a key. */
+    outcome: text(),
+    /** Price checks: the prices found (`BoostLeg[]`). Kept for the account's newest check only. */
+    prices: jsonb(),
+  },
+  (t) => [
+    index("boost_price_checks_user_idx").on(t.userId, t.startedAt.desc().nullsFirst()),
+    check("boost_price_checks_kind", sql`${t.kind} IN ('prices', 'screenshot')`),
+    check("boost_price_checks_credits", sql`${t.creditsUsed} >= 0`),
+  ],
+).enableRLS();
+
 export const authSessions = pgTable(
   "auth_sessions",
   {

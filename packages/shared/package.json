@@ -6,7 +6,15 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
-    "./fixtures": "./src/fixtures.ts"
+    "./fixtures": "./src/fixtures.ts",
+    "./boost-prices": {
+      "browser": null,
+      "default": "./src/providers/the-odds-api/boost-prices.ts"
+    },
+    "./odds-api": {
+      "browser": null,
+      "default": "./src/providers/the-odds-api/client.ts"
+    }
   },
   "scripts": {
     "lint": "eslint .",

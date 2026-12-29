@@ -4,6 +4,7 @@ export * from "./odds";
 export * from "./fees";
 export * from "./pricing";
 export * from "./props";
+export * from "./boosts";
 export * from "./good-prices";
 export * from "./live-prices";
 export * from "./real-value";

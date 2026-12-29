@@ -16,3 +16,4 @@ export * from "./user-bets";
 export * from "./weather";
 export * from "./factory";
 export * from "./live-prices";
+export * from "./boosts";
