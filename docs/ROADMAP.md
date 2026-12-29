@@ -671,6 +671,7 @@ Approved by Jack 2026-12-22. Worktree `MarketScope-ev`. Compare prices first and
 - [ ] **MS-153 Passing and rushing unders in rain** (Addendum BE, ADR-161): coded and rehearsed. `run_rain_unders --final` runs once, after the final test.
 - [x] **MS-154 Teams that recently fell short of expectations** (Addendum BF, ADR-162): `run_shortfall`, −0.3% (−4.4 to +4.1) on 2,522 bets, 1999–2024. Closed.
 - [ ] **MS-159 Two public first-touchdown bettors compared** (Addendum BG, ADR-167): neither one's advantage since 2023 is proven, though the second's 2021–22 record probably wasn't luck. `run_short_firsts --final` runs once, last of the sealed tests. `team_first` gives fair prices for a team's first touchdown; Jack compares them with an app, and the saved prices are read after the Super Bowl. The Rundown sells this market's history; buying it is Jack's decision.
+- [x] **MS-160 Next Gen Stats on the player and game pages** (ADR-168): separation, cushion, yards over expected, yards after contact, stacked boxes and more, as context. They didn't improve any forecast, so no model uses the new table.
 
 ### Dated work, January and February 2027
 

@@ -128,6 +128,10 @@ jobs:
         if: env.INJURIES_ONLY != 'true'
         continue-on-error: true
         run: PYTHONPATH=src python -m marketscope_football.ingest player-values
+      - name: Advanced stats (MS-160, ADR-168; Next Gen Stats and PFR season values for the player and game pages)
+        if: env.INJURIES_ONLY != 'true'
+        continue-on-error: true
+        run: PYTHONPATH=src python -m marketscope_football.ingest advanced-stats
       - name: Weather forecasts (Open-Meteo, games from 10 days ago to 8 days ahead)
         if: env.INJURIES_ONLY != 'true'
         run: PYTHONPATH=src python -m marketscope_football.ingest weather --seasons "$SEASONS" --recent

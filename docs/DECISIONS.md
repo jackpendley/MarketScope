@@ -3883,3 +3883,24 @@ MS-114's C5a, that the close prices absences fully on our scale, points to the s
 **Where the market's prices can be found** (checked 2026-12-27). The Odds API and OddsPapi don't list it. The Rundown does ("First Touchdown Scorer of the Team", market 292), with every price change kept, but how far back depends on the plan: 7 days at $69 a month ($19.10 a week), 90 days at $599 ($165.87 a week), 6 months at $999 ($276.64 a week). Weekly plans bill overage automatically, and raw data must be deleted after cancelling; derived results may stay. Which books it has for this market isn't stated. SportsDataIO's business product lists it too; its personal plan has only average game odds. Nothing has been bought.
 
 **Alternatives.** Copying either account: refused, because their advantage since 2023 isn't proven. Changing AR-2 to short prices only: refused, because it was fixed before this look.
+
+## ADR-168 — Next Gen Stats are shown as context on the player and game pages, and stay out of the forecasts (MS-160) (2026-12-27)
+
+**Context.** Jack asked for more of the NFL's Next Gen Stats wherever they help, and for a public account's anytime-touchdown videos to be studied like the first-touchdown accounts (ADR-153, ADR-167).
+
+**Findings** (exploratory; no 2025 or 2026 paid price was matched to a result)
+
+- **The stats don't improve our forecasts.** Separation, cushion, rushing yards over expected, stacked boxes, yards after contact and the like were added to simple player forecasts and tested season by season on 2022–26. Errors: touchdowns and receptions unchanged, receiving yards 0.3% larger, rushing yards 1.2% larger. Beside Pinnacle's touchdown price they add nothing either. MS-066 found the same for player value.
+- **The account's touchdown picks are about break-even.** 180 of 495 named players scored (36.4%), against 163.5 expected by our touchdown model (5.7% chance of luck). Similar players it didn't name also beat the model, by 1.7 points. Its matchup, "due" and coverage ideas add nothing beyond the price.
+- **Estimated return at 2023–24 price levels:** −5% at one book, about +4% at the best of seven, with ranges from about −18% to +19%. Its long shots and tight ends did best, but those are two of several groups looked at. They are priced properly after the final test.
+
+**Decision.**
+
+- **A new table, `nfl_advanced_stats`** (migration 0037): one row per player, regular season and role since 2016, about 2,400 rows and 1.6 MB. `ingest advanced-stats` runs daily, replaces the current season and fills any season the table lacks.
+- **Shown on `/players/[id]`** (this season, the position's average, a rank, last season) **and on a game's page** (each team's passer, two rushers and four receivers) until the game is final. Afterwards the season totals would include the game itself.
+- **A rank appears only where more is better.** Cushion, stacked boxes, time to throw and depth describe a player's use, not his quality. A position with fewer than 10 listed players gets no average or rank.
+- **The pages say it is context, not a forecast.** No model reads the table. MS-106's player values keep the Next Gen inputs they already had.
+
+**License.** Next Gen Stats (NFL terms: personal, non-commercial) and Pro Football Reference are "model input" in `data_licenses.SITE_DISPLAY`: season values are shown with credit, behind the site's sign-in, and the weekly tables are neither stored nor republished.
+
+**Alternatives.** Adding the stats to the props or ratings models: refused, because they didn't help. Weekly rows: refused for size, and because Next Gen lists a player only in weeks with enough plays, which would flatter a "recent form" figure.

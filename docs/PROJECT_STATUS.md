@@ -1,6 +1,6 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-27, after two public first-touchdown bettors were compared (MS-159). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-167; 113–119 are free; ADR-104 was never used)._
+_Rewrite this file at the end of every session. Last updated: 2026-12-27, after Next Gen Stats were added to the player and game pages (MS-160). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-168; 113–119 are free; ADR-104 was never used)._
 
 ## Sessions and ownership (2026-12-21)
 
@@ -16,7 +16,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 ## Current milestone
 
-**Phase 26: player-prop price gaps to a yes or no (MS-126–133, ADR-139), started 2026-12-22.** Worktree `MarketScope-ev`; next free: MS-160, ADR-168, Addendum BH.
+**Phase 26: player-prop price gaps to a yes or no (MS-126–133, ADR-139), started 2026-12-22.** Worktree `MarketScope-ev`; next free: MS-161, ADR-169, Addendum BH.
 
 - **Lead:** prop prices 2% better than Pinnacle's, on Jack's five books: +4.0% (+1.8 to +6.2) on 2023–24, exploratory. The final test is MS-132, on sealed 2025 and 2026.
 - **Paid data:** cap 7.0M credits in total; `lake.theoddsapi plan` lists what isn't bought yet. Credits reset 2027-01-01 (check the balance first). **Cancel before 2027-01-22.**
@@ -31,6 +31,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 - **Recent shortfall against the spread is closed** (MS-154, ADR-162): nothing in 26 seasons.
 - **First touchdowns at +1000 or shorter get their own sealed test** (MS-159, ADR-167): rehearsed at +35.0% on 452 bets, a flattering figure. `run_short_firsts --final` once, after the rain unders.
 - **A team's first touchdown has a fair price** (MS-159): `team_first --hours 24 --cap 48`, then `--seen` for each price Jack reads in an app. Our feeds don't carry that market; The Rundown does (ADR-167), and nothing is bought. It has no saved prices yet.
+- **Next Gen Stats are on the player and game pages** (MS-160, ADR-168): context only, because they didn't improve any forecast. The daily football job fills `nfl_advanced_stats`.
 - **The boost finder is done** (ADR-142): `/portfolio/bonuses` values an offer hedged and not hedged.
 - **First touchdowns are a new lead** (MS-134, ADR-143): +8.9% at the last look, +18.0% (−1.0 to +36.8) in profit, 2023–24. The rule is frozen in `touchdown_rule.json`. 2+ touchdowns are dropped.
 - **Review of 2026-12-23:** findings and order of work are in ROADMAP Phase 26 (MS-135–140). MS-135 is done: Addendum AR and `run_final_test` replace the old design (ADR-144).
@@ -484,7 +485,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 ## Data (production, Supabase)
 
 - **Size:** 452 MB of Supabase's 500 MB on 2026-12-21 before MS-090's exchange thinning (rehearsed: 371 → 252 MB for `line_moves`); see `/data` for the current figure. Earlier: 186 MB (2026-10-22: `line_moves` 69 MB, `odds_observations` 57 MB); earlier breakdown: 181 MB: `line_moves` 69 MB (books 23 MB, exchanges about 46 MB), the other odds tables ≈ 75 MB, football tables ≈ 20 MB, auth and the rest small.
-- **Migrations:** 0000–0036 (0036 props and last prices in `user_bets`; 0031 the `props` run type; 0030 `user_bets`; 0029 owner role and `user_books`; 0028 player values; 0025 ESPN fantasy status; 0026 `model_predictions.estimate_kind`; 0027 `paper_positions.stake`; 0020 adds the `partial` ingestion status; 0021 adds prediction provenance; 0022 adds play-by-play starters to `nfl_games`; 0023 adds `nfl_game_availability`; 0024 adds its value and return-rate columns and the news tables).
+- **Migrations:** 0000–0037 (0037 `nfl_advanced_stats`; 0036 props and last prices in `user_bets`; 0031 the `props` run type; 0030 `user_bets`; 0029 owner role and `user_books`; 0028 player values; 0025 ESPN fantasy status; 0026 `model_predictions.estimate_kind`; 0027 `paper_positions.stake`; 0020 adds the `partial` ingestion status; 0021 adds prediction provenance; 0022 adds play-by-play starters to `nfl_games`; 0023 adds `nfl_game_availability`; 0024 adds its value and return-rate columns and the news tables).
 - **Ratings archive:** `rating_snapshots` holds 2003–2026 for ratings-v1, v1.1 and v1.2 (16,864 rows per version on 2026-12-21); `nfl_games` holds 2003+ (2003–15 for the archive and studies; football context, weather and injuries stay 2016+).
 - **Research lake (local):** core dataset `lake-d8c16c6a2c57a5d7` (211 files) plus the Polymarket add-on `polymarket-0233646d9adc1971` (209 games, moneylines; `addons/polymarket/`, not in snapshots; rebuild with `lake addon-build --venue polymarket`), backed up to the private `lake-snapshots` bucket and restore-verified on 2026-12-20; `lake verify` checks every file hash. The confirmation records cite `lake-587e825f59f93bd9`. Discovery cards cite `lake-2d40bfbafd04b8f2` (93 fixtures).
 

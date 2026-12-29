@@ -442,6 +442,14 @@ Written by `ingest news` (workflow `news.yml`): ESPN's public injuries feed hour
 | `fantasy_status`                | ESPN's fantasy status: `INACTIVE` marks the game-day inactive list (announced 90 minutes before kickoff); also `IR`, `OUT`, `QUESTIONABLE`… (ADR-084) |
 | `first_seen_at`, `last_seen_at` | Our first and latest poll that saw this state                                                                                                         |
 
+### `nfl_advanced_stats`: Next Gen Stats and PFR season stats (MS-160, ADR-168)
+
+One row per player, regular season (2016+) and `role` (`passing`, `rushing`, `receiving`), written daily by `ingest advanced-stats`. Display only: no model reads it. A player is listed only once Next Gen Stats has enough plays for him, so a missing player isn't a zero.
+
+- `volume`: pass attempts, carries or targets. `position`: the group used for averages and ranks (HB and FB count as RB).
+- `metrics`: JSON by stat, each `{ v, avg, of, rank }`: the value, the average of the `of` listed players at his position, and his rank where more is better. `avg`, `of` and `rank` are left out below 10 listed players.
+- Yards after contact come from Pro Football Reference (2018+), yards per touch from nflverse player statistics.
+
 ### `season_projections`: simulated season odds (MS-034)
 
 Written by the daily job (`ingest projections`), replaced per model version: every team before week 1 (week 0) and after every completed regular-season week of every season since 2016, from the same point-in-time state as `rating_snapshots` (the week matches). 10,000 simulated seasons for the current season, 2,000 for history. PK `(model_version, season, week, team)`; a CHECK keeps the probabilities in [0, 1]. Model estimates, never picks.
