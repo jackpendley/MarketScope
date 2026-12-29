@@ -2843,3 +2843,39 @@ Committed before the code. Jack asked for a second public account to be studied 
 Usable if touchdowns over expected is within AQ's limits. If so, it is fitted on both seasons, frozen, and shown to the owner as a number to compare with a price seen in an app. It says nothing about whether any book's price is good, because no price history exists.
 
 **BG-3, prices seen (a log, no claim).** First-team-touchdown prices the owner reads in an app are saved with the fair chance at that time and, later, the result. Read after the Super Bowl, as counts and averages only.
+
+## Addendum BH (2026-12-29): MS-164 prices 3% or more better than Pinnacle's, on the sealed 2025 season
+
+Committed before the code and before any 2025 game price was compared with a close or a result. Jack asked for it on 2026-12-29. **The existing final tests run first and don't change.**
+
+**What was seen.** AK-1, the same rule at 1%, failed on 2023–24 and stays failed. Its reports listed a 3% cutoff, never claimed: +1.67% on 2020–22 and +1.23% on 2023–24. An exploratory look on 2026-12-29, 2020–24 at Jack's five books, gave the numbers below: value at Pinnacle's exact close, 95% ranges.
+
+- All 3% prices still there at the next snapshot: +1.2% (+0.4 to +2.1), 373 prices. Found 3 to 7 days out +0.4%, 1 to 3 days +3.3%, in the last day +3.0%. Moneylines +2.6%.
+- In the last 3 days and at Pinnacle's exact line: +4.4% (+2.6 to +6.4) on 66 that lasted, +1.2% (−0.3 to +2.6) on 109 that were gone by the next snapshot.
+
+The timing, line and lasting cuts were chosen after seeing them, so they flatter. That is why the test takes every lasting 3% price and not the best-looking group.
+
+**A price** is Addendum AK's good price with two changes: worth **3% to 10%** at Pinnacle's fair price, and only at DraftKings, FanDuel, BetMGM, Caesars and Hard Rock. Odds −200 to +200, within 3 points of Pinnacle's line, both quotes updated in the last 20 minutes, 7 days to 1 hour before kickoff.
+It counts when the same line and price are still there and still worth 3% at the next snapshot (at most 20 minutes later). One per game, market and side: the first, at the best-valued book. `good_prices.positions` unchanged.
+
+**The value** is AK's exact value: Pinnacle's no-vig price at the bet's own line 15 minutes before kickoff, from its main and alternate lines. Prices without one are counted and left out.
+
+**BH-1 (the only claim).** All games of the 2025 season, playoffs included. It passes if the lower 95% limit of the mean exact value is above zero, resampling games (5,000 draws, seed 2026). Otherwise it is **not proven**.
+
+**When.** `--final` refuses until the final test, its follow-ups, the next tests, the rain unders and the short first touchdowns have each written their record, and it runs once. `--rehearse` reads 2020–24 only, at any time.
+
+**Beside it, never claimed:**
+
+- days to kickoff: under 1, 1 to 3, 3 to 7
+- moneylines, against spreads and totals
+- Pinnacle's exact line, or another
+- the first 3% price seen on each game, market and side, by whether it lasted to the next snapshot. A price with no snapshot in the next 20 minutes is left out
+- the phone alert's own kind: lasted, exact line, within 3 days
+- **who moved.** Between the last snapshot before the price first showed 3% (at most 20 minutes earlier) and that one: Pinnacle's line or price changed and the book's didn't, the book's changed and Pinnacle's didn't, both, or unknown
+- the converted value and actual results
+
+**Power.** About 90 prices with an exact close are expected. With the spread seen on 2020–24 the standard error is near 0.9 points, so it passes about 1 time in 4 if the true value is +1.2%, and 4 times in 5 only from about +2.5%. **"Not proven" is the likely answer, and it would not show that the value is zero.**
+
+**What it can't see.** Stake limits, refused bets, how late a book's app is, and exchanges, whose fees aren't counted.
+
+**What a pass allows.** The page and the alerts may say the 3% rule held on a sealed season. No stake: that is Jack's separate decision. A miss leaves them labeled unproven.
