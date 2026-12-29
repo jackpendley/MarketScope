@@ -105,6 +105,47 @@ def test_quarterbacks_carry_the_qb_term_and_flag_a_changed_or_uncertain_starter(
     assert alt["qb_role"] == "alternate" and alt["p_miss"] == pytest.approx(0.637) and alt["impact"] == 0
 
 
+def test_every_qb_on_the_roster_is_stored_with_his_rating(monkeypatch):
+    *_, rows = setup(monkeypatch)
+    qbs = rows[rows["qb_role"].notna()]
+    assert qbs["qb_rating"].notna().all()
+    # The model's own alternate keeps the role; KC's other QB is on injured reserve and isn't offered.
+    assert dict(zip(qbs.index, qbs["qb_role"])) == {
+        ("KC", "QB2"): "expected", ("KC", "QB1"): "previous starter", ("NE", "NQB"): "expected",
+        ("NE", "NQB2"): "alternate"}
+
+
+def test_the_alternate_is_the_healthy_backup_who_started_last_else_the_depth_chart():
+    healthy = ["B", "C", "D"]
+    assert av.backup_qb(healthy, ["C", "B", "A"], ["A", "D"]) == "B"  # A isn't available
+    assert av.backup_qb(healthy, ["A"], ["A", "D"]) == "D"
+    assert av.backup_qb(healthy, [], []) is None
+
+
+def test_a_certain_starters_backups_are_stored(monkeypatch):
+    """Geno Smith's case: the estimate is sure of him, and the site needs the others when he gets hurt."""
+    g, *_ = setup(monkeypatch)
+    detail = pd.DataFrame([(2026, 5, "NE", p, p, "QB", "ACT", "A01") for p in ("NQB", "NQB2", "NQB3")]
+                          + [(2026, 5, "NE", "HURT", "HURT", "QB", "RES", "R01")],
+                          columns=["season", "week", "team", "gsis_id", "name", "position", "status", "code"])
+    monkeypatch.setattr(av, "load_roster_detail", lambda *a, **k: detail)
+    monkeypatch.setattr(av, "load_roster_status",
+                        lambda *a, **k: detail[["season", "week", "team", "gsis_id", "status"]])
+    model = SimpleNamespace(layer=SimpleNamespace(w=W), qb=SimpleNamespace(
+        tracker=SimpleNamespace(rating=lambda pid, t: RATING.get(pid, -0.1)),
+        side=lambda game_id, team, t: SIDE[team]))
+    cols = ["game_id", "team", "exp_qb", "alt_qb", "p_exp", "prev_qb", "dc1", "dc2", "actual_qb"]
+    starters = pd.DataFrame(
+        [("2026_03_NE_KC", "NE", "NQB3", None, 1.0, "NQB", "NQB", "NQB2", "NQB3"),
+         ("2026_04_NE_KC", "NE", "NQB", None, 1.0, "NQB3", "NQB", "NQB2", "NQB"),
+         ("2026_05_NE_KC", "NE", "NQB", "NQB2", 1.0, "NQB", "NQB", "NQB2", None)], columns=cols)
+    rows = pd.DataFrame(av.view_rows(model, g, g.iloc[[4]], starters, V1_1))
+    ne = rows[(rows["team"] == "NE")].set_index("player_id")
+    assert ne["qb_role"].dropna().to_dict() == {"NQB": "expected", "NQB3": "alternate", "NQB2": "backup"}
+    assert ne.loc["NQB3", "p_miss"] == 1.0 and ne.loc["NQB3", "impact"] == 0  # the estimate gave him no weight
+    assert not ne.loc[["NQB2", "NQB3", "HURT"], "significant"].any()
+
+
 def test_codes_without_a_documented_meaning_are_shown_as_codes():
     assert av.reserve_label("R04") == "Physically unable to perform"
     assert av.reserve_label("R59") == "Reserve list (R59)"

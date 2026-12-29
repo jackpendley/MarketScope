@@ -21,6 +21,7 @@ const STATIC_PAGES = [
   "/players/stats",
   "/players/SYN-BUF-QB-1",
   `/matchups/${syntheticGameId(4, "LV", "LAC")}/injuries`,
+  `/matchups/${syntheticGameId(4, "PHI", "DAL")}/injuries`,
   "/model",
   "/projections",
   "/research",

@@ -4,7 +4,7 @@
 
 import { sql, type SQL } from "drizzle-orm";
 import type { Database } from "../client";
-import { estimateVersionList, type RatingWeek } from "./ratings";
+import { estimateVersionList, estimateVersionOrder, type RatingWeek } from "./ratings";
 
 const iso = (col: string) =>
   sql.raw(`to_char(${col} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`);
@@ -112,7 +112,7 @@ function matchupSql(version: string, where: SQL): SQL {
       SELECT * FROM model_predictions mp
       WHERE mp.model_version IN (${estimateVersionList(version)}) AND mp.game_id = g.game_id
         AND mp.predicted_at < mp.kickoff_utc
-      ORDER BY (mp.model_version = ${version}) DESC, mp.predicted_at DESC LIMIT 1
+      ORDER BY ${estimateVersionOrder(version)}, mp.predicted_at DESC LIMIT 1
     ) p ON true
     WHERE ${where}
     ORDER BY g.kickoff_utc, g.game_id

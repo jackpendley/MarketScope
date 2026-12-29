@@ -1,6 +1,6 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-29, after the player stats page and the Next Gen Stats test of player value (MS-161). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-169, with ADR-170 taken by MS-162; 113–119 are free; ADR-104 was never used)._
+_Rewrite this file at the end of every session. Last updated: 2026-12-29, after the player stats page and the Next Gen Stats test of player value (MS-161). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-170; ADR-171–174 are taken by Phase 27; 113–119 are free; ADR-104 was never used)._
 
 ## Sessions and ownership (2026-12-21)
 
@@ -33,6 +33,8 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 - **A team's first touchdown has a fair price** (MS-159): `team_first --hours 24 --cap 48`, then `--seen` for each price Jack reads in an app. Our feeds don't carry that market; The Rundown does (ADR-167), and nothing is bought. It has no saved prices yet.
 - **Next Gen Stats are on the player and game pages** (MS-160, ADR-168): context only, because they didn't improve any forecast. The daily football job fills `nfl_advanced_stats`.
 - **TruMedia-style stats are rebuilt from free data** (MS-161, ADR-169): `/players/stats`, seasons since 2016, with routes labeled an estimate. After the merge, the first `football-data` run refills every season by itself (about 3,400 rows, 2 MB); check it.
+- **ratings-v5 failed gate 1** (MS-162, ADR-170; ROADMAP Phase 24c). Valuing an expected QB change and first starts with weights fitted on results didn't help. Learned from the close, a QB change is worth about twice v3's weight and a first start about 0.8 points less; that variant is research only (football rule 7) and wasn't better on 2026. No live version changed.
+- **Free lineman data** (ROADMAP Phase 24c, `docs/DATA_SOURCES.md`): SIS DataHub's free blown-block tables are view-only, and we don't pull them. Jack's choice: ask SIS for a research license, hand-copy a local validation panel, or pay for PFF/SIS.
 - **Player value stays MS-106** (MS-161): repairing its input errors or adding all public Next Gen fields doesn't predict better. A narrow repair for the 2027 rebuild needs its own registration.
 - **The boost finder is done** (ADR-142): `/portfolio/bonuses` values an offer hedged and not hedged.
 - **First touchdowns are a new lead** (MS-134, ADR-143): +8.9% at the last look, +18.0% (−1.0 to +36.8) in profit, 2023–24. The rule is frozen in `touchdown_rule.json`. 2+ touchdowns are dropped.

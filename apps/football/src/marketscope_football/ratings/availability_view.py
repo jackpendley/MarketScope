@@ -2,8 +2,9 @@
 does with him.
 
 For each upcoming team-game, one row per player who is on the week's injury report, on a reserve
-list, gone from a roster he started for, or counted by the availability layer, plus the expected,
-previous and alternate QBs. Each row carries the inputs the estimate used (report status, roster
+list, gone from a roster he started for, or counted by the availability layer, plus the team's QBs
+(expected, previous starter, alternate, other backups), each with his rating, so the site can restate
+the estimate for whichever of them starts (MS-165). Each row carries the inputs the estimate used (report status, roster
 status, recent snap share, probability of missing) and his term in the estimate, in points of his own
 team's margin: availability weight x P(miss) x recent share (availability_adj.py), or for the QB the
 QB layer's weight x the expected starter's rating against the team's recent QB play (qb.py). The terms
@@ -128,6 +129,12 @@ def starter_share(hist: dict, team: str, player: str, before, n: int = 3) -> flo
     return float(sum(played) / len(played)) if played else None
 
 
+def backup_qb(healthy: list[str], started: list[str], depth: list[str]) -> str | None:
+    """The QB to show beside the expected starter (display only, MS-165): the healthy backup who started
+    most recently for this team this season, else the first healthy one on the depth chart."""
+    return next((q for q in [*reversed(started), *depth] if q in healthy), None)
+
+
 def view_rows(model, games: pd.DataFrame, upcoming: pd.DataFrame, starters: pd.DataFrame, spec: ModelSpec,
               refresh: bool | set[int] = False) -> list[dict]:
     """The injuries view for `upcoming` games under `spec`'s inputs (model: a replayed KalmanRatings)."""
@@ -148,7 +155,12 @@ def view_rows(model, games: pd.DataFrame, upcoming: pd.DataFrame, starters: pd.D
     w = model.layer.w
     hist = starter_shares(snaps, g)
     st = starters.set_index(["game_id", "team"])
+    kicks = g.set_index("game_id")["kickoff_utc"]
     report = inj.set_index(["season", "week", "team", "gsis_id"])
+
+    def rep_status(*key) -> str | None:
+        return report.at[key, "report_status"] if key in report.index else None
+
     reported: dict[tuple, list[str]] = {k: list(v["gsis_id"]) for k, v in inj.groupby(["season", "week", "team"])}
     rates = json.loads(RETURN_RATES.read_text())
     rows = []
@@ -230,8 +242,22 @@ def view_rows(model, games: pd.DataFrame, upcoming: pd.DataFrame, starters: pd.D
                 prev = s.get("prev_qb") if isinstance(s.get("prev_qb"), str) else None
                 p_exp = float(s["p_exp"])
                 alt = s["alt_qb"] if isinstance(s["alt_qb"], str) and p_exp < 1 else None
+                # Every other QB on the roster, with his rating. The alternate is the one the estimate weighed
+                # in, or when it was certain of the starter, the likeliest replacement (backup_qb).
+                depth = [q for q in (s.get("dc1"), s.get("dc2")) if isinstance(q, str)]
+                others = [q for q in dict.fromkeys([*depth, *on_roster.index[on_roster["position"] == "QB"]])
+                          if q != s["exp_qb"] and not roster.unavailable(game.season, game.week, team, q)]
+                shown = alt
+                if shown is None and "actual_qb" in starters:
+                    mine_st = starters[(starters["team"] == team) & starters["actual_qb"].notna()]
+                    before = mine_st.assign(kick=mine_st["game_id"].map(kicks)).dropna(subset=["kick"])
+                    before = before[before["kick"] < t].sort_values("kick")
+                    healthy = [q for q in others if rep_status(game.season, game.week, team, q)
+                               not in ("Out", "Doubtful")]
+                    shown = backup_qb(healthy, list(before["actual_qb"]), depth)
                 seen = set()
-                for role, pid in (("expected", s["exp_qb"]), ("previous starter", prev), ("alternate", alt)):
+                for role, pid in (("expected", s["exp_qb"]), ("previous starter", prev), ("alternate", shown),
+                                  *(("backup", q) for q in others)):
                     if not isinstance(pid, str) or pid in seen:
                         continue
                     seen.add(pid)
