@@ -61,6 +61,7 @@ V4 = ModelSpec("ratings-v4", PARAMS_PATH.with_name("params_v4.json"), PARAMS_PAT
                "R6", True, inactives=True, depth_lead_minutes=75, memory=True, news=True, pbp_build="7", value_v4=True)
 V5 = ModelSpec("ratings-v5", PARAMS_PATH.with_name("params_v5.json"), PARAMS_PATH.with_name("simulation_v5.json"),
                "R6", True, inactives=True, depth_lead_minutes=75, memory=True, news=True, pbp_build="7", qb_v5=True)
+V1_5 = ModelSpec("ratings-v1.5", V1_1.params_path, V1_1.sim_path, "R7", True)  # v1.1's parameters, starter rule R7
 FROZEN_PARAMS_V3_SHA256 = "4ba7380d2550b8593fd4ba88b6a98c0a7db5cc2c75dceab6ff7493d28a305df5"  # fitted 2026-12-22; candidate after the retrospective check (reports/ratings-v3.md)
 FROZEN_PARAMS_V1_4_SHA256: str | None = None  # pinned once fitted (reports/ratings-v1.4.md)
 FROZEN_PARAMS_V1_3_SHA256: str | None = None  # pinned once fitted (reports/ratings-v1.3.md)
