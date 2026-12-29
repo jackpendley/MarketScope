@@ -1,7 +1,13 @@
 import type { PriceAlertRow } from "@marketscope/db";
-import { decimalToAmerican, formatAge, formatAmericanOdds, LIVE_BOOKS } from "@marketscope/shared";
+import {
+  decimalToAmerican,
+  formatAge,
+  formatAmericanOdds,
+  LIVE_BOOKS,
+  LIVE_EVERY_MINUTES,
+} from "@marketscope/shared";
 import { AppLink as Link } from "@/components/app-link";
-import { alertSide, orderAlerts, STALE_MINUTES } from "@/lib/live-prices";
+import { alertSide, isStale, orderAlerts } from "@/lib/live-prices";
 import { formatKickoff } from "@/lib/time";
 import { markAlert } from "./live-actions";
 
@@ -18,6 +24,7 @@ export function LivePrices({
   now: Date;
 }) {
   const age = lastCheck === null ? null : (now.getTime() - Date.parse(lastCheck)) / 60_000;
+  const stale = isStale(lastCheck, now);
   const { there, earlier } = orderAlerts(rows, now);
   return (
     <section
@@ -31,12 +38,12 @@ export function LivePrices({
       <p className="max-w-3xl text-sm text-muted">
         {age === null
           ? "The live checker hasn't run yet."
-          : age > STALE_MINUTES
+          : stale
             ? `The live checker isn't running. It last checked ${formatAge(age)} ago.`
-            : "Checked every minute, at nine sportsbooks. A price at another line is converted to Pinnacle's. Prices like these showed no edge on 2023–24, so treat this as price shopping."}
+            : `Everything from 1%, checked every ${LIVE_EVERY_MINUTES} minutes at nine sportsbooks. A price at another line is converted to Pinnacle's. Prices from 1% showed no edge on 2023–24, so treat this as price shopping.`}
       </p>
       {there.length > 0 && <LiveTable caption="Better than Pinnacle now" items={there} />}
-      {there.length === 0 && age !== null && age <= STALE_MINUTES && (
+      {there.length === 0 && !stale && (
         <p className="text-sm">No price is better than Pinnacle&apos;s right now.</p>
       )}
       {earlier.length > 0 && (

@@ -1376,7 +1376,7 @@ export const userBets = pgTable(
   ],
 ).enableRLS();
 
-export const ALERT_END_REASONS = ["price", "value", "missing", "unwatched"] as const;
+export const ALERT_END_REASONS = ["price", "value", "missing", "unwatched", "stronger"] as const;
 export type AlertEndReason = (typeof ALERT_END_REASONS)[number];
 
 /**
@@ -1397,7 +1397,7 @@ export const priceAlerts = pgTable(
     /** The line as this side sees it. Null for moneylines. */
     point: numeric({ precision: 5, scale: 1, mode: "number" }),
     americanPrice: integer().notNull(),
-    /** Pinnacle's main line from this side, and this side's fair chance (pushes aside), when first seen. */
+    /** Pinnacle's main line from this side, and this side's fair chance (pushes aside), when last seen. */
     pinnaclePoint: numeric({ precision: 5, scale: 1, mode: "number" }),
     fairProbability: doublePrecision().notNull(),
     /** Expected profit per unit at the fair chance, when first and last seen. */
@@ -1411,7 +1411,7 @@ export const priceAlerts = pgTable(
     /** Checks that saw it. */
     checks: integer().notNull().default(1),
     endedAt: tstz(),
-    /** price: the book moved. value: no longer good, or kickoff is under an hour away. missing: a quote left the feed. unwatched: checks stopped. */
+    /** price: the book moved. value: no longer good, or kickoff is under an hour away. missing: a quote left the feed. unwatched: checks stopped. stronger: a new spell began at 3% or more, or at Pinnacle's own line (MS-164). */
     endReason: text({ enum: ALERT_END_REASONS }),
     notifiedAt: tstz(),
     /** What the owner saw in the book's own app. */

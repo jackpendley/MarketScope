@@ -12,8 +12,8 @@ import {
   userBooks,
 } from "../schema";
 
-/** Prices still standing, and those first seen since `since`, newest first. */
-export async function listPriceAlerts(db: Database, since: string, limit = 50) {
+/** Prices still standing, best value first, then those first seen since `since`, newest first. */
+export async function listPriceAlerts(db: Database, since: string, limit = 100) {
   return db
     .select({
       id: priceAlerts.id,
@@ -39,7 +39,11 @@ export async function listPriceAlerts(db: Database, since: string, limit = 50) {
     .from(priceAlerts)
     .innerJoin(events, eq(events.id, priceAlerts.eventId))
     .where(or(isNull(priceAlerts.endedAt), gte(priceAlerts.firstSeenAt, since)))
-    .orderBy(desc(priceAlerts.firstSeenAt), desc(priceAlerts.id))
+    .orderBy(
+      sql`CASE WHEN ${priceAlerts.endedAt} IS NULL THEN ${priceAlerts.lastValue} END DESC NULLS LAST`,
+      desc(priceAlerts.firstSeenAt),
+      desc(priceAlerts.id),
+    )
     .limit(limit);
 }
 export type PriceAlertRow = Awaited<ReturnType<typeof listPriceAlerts>>[number];

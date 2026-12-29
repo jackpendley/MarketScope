@@ -7,9 +7,11 @@ import {
   findGoodPrices,
   LIVE_BOOKS,
   LIVE_FEED_KEYS,
+  LIVE_GAP_MINUTES,
   MARKETS,
   normalizeEventOdds,
   parseOddsResponse,
+  STRONG_PRICE,
   type GoodPrice,
   type NormalizedQuote,
 } from "@marketscope/shared";
@@ -24,8 +26,6 @@ import {
 } from "./providers/the-odds-api/client";
 
 export const CHECK_COST = estimateOddsCost(MARKETS, LIVE_FEED_KEYS);
-/** After a longer silence nobody knows whether a price stood, so its spell is closed. */
-export const GAP_MINUTES = 5;
 
 export interface LiveDeps {
   db: Database;
@@ -41,6 +41,16 @@ type EndReason = NonNullable<OpenAlert["endReason"]>;
 const key = (x: { eventId: string; bookId: string; market: string; selection: string }) =>
   [x.eventId, x.bookId, x.market, x.selection].join("|");
 
+/**
+ * An alert needs 15 minutes at 3% or more on Pinnacle's own line. So the clock restarts when an unchanged
+ * price first gets there: Pinnacle has just moved, and more than half of new 3% prices are soon gone.
+ */
+function becameStronger(a: OpenAlert, g: Seen): boolean {
+  if (g.value < STRONG_PRICE.minValue) return false;
+  const newLine = g.point === g.pinnaclePoint && a.point !== a.pinnaclePoint;
+  return a.lastValue < STRONG_PRICE.minValue || newLine;
+}
+
 /** What this check changes: spells that go on, spells that ended and why, and new ones. */
 export function reconcile(
   open: readonly OpenAlert[],
@@ -49,16 +59,19 @@ export function reconcile(
   now: string,
 ) {
   const seen = new Map(good.map((g) => [key(g), g]));
-  const standing: { id: number; value: number }[] = [];
+  const standing: { id: number; price: Seen }[] = [];
   const ended: { id: number; reason: EndReason }[] = [];
   for (const a of open) {
     const k = key({ ...a, market: a.marketType });
     const g = seen.get(k);
-    if (Date.parse(now) - Date.parse(a.lastSeenAt) > GAP_MINUTES * 60_000) {
+    if (Date.parse(now) - Date.parse(a.lastSeenAt) > LIVE_GAP_MINUTES * 60_000) {
       ended.push({ id: a.id, reason: "unwatched" });
     } else if (g && g.point === a.point && g.americanPrice === a.americanPrice) {
-      standing.push({ id: a.id, value: g.value });
-      seen.delete(k);
+      if (becameStronger(a, g)) ended.push({ id: a.id, reason: "stronger" });
+      else {
+        standing.push({ id: a.id, price: g });
+        seen.delete(k);
+      }
     } else {
       const quoted = isQuoted(a);
       ended.push({
@@ -180,7 +193,13 @@ export async function checkPrices(deps: LiveDeps): Promise<CheckResult> {
     for (const s of changes.standing)
       await tx
         .update(priceAlerts)
-        .set({ lastSeenAt: now, lastValue: s.value, checks: sql`${priceAlerts.checks} + 1` })
+        .set({
+          lastSeenAt: now,
+          lastValue: s.price.value,
+          pinnaclePoint: s.price.pinnaclePoint,
+          fairProbability: s.price.fairProbability,
+          checks: sql`${priceAlerts.checks} + 1`,
+        })
         .where(sql`${priceAlerts.id} = ${s.id}`);
     for (const e of changes.ended)
       await tx

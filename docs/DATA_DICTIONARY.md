@@ -223,8 +223,9 @@ Written nightly by `system-factory.yml`. `factory_runs` keeps one row per run an
 `price_alerts` has one row for each spell of a price better than Pinnacle's; other quotes from the live checker are not stored.
 
 - `first_seen_at`, `last_seen_at`: the price stood at least this long. It went at some moment between `last_seen_at` and `ended_at`.
-- `end_reason`: `price` (the book moved), `value` (no longer 1% better, or under an hour to kickoff), `missing` (a quote left the feed) or `unwatched` (checks stopped for over 5 minutes).
+- `end_reason`: `price` (the book moved), `value` (no longer 1% better, or under an hour to kickoff), `missing` (a quote left the feed), `unwatched` (checks stopped for over 12 minutes) or `stronger` (the same price first reached 3%, or Pinnacle's line came to it, so a new spell began; ADR-172).
 - `first_value`, `last_value`: expected profit per unit at Pinnacle's fair price, converted to the book's line.
+- `pinnacle_point`, `fair_probability`: as of the last check that saw the price.
 - `book_updated_at`, `pinnacle_updated_at`: provider times when first seen.
 - `notified_at`; `app_check`: whether the owner still found the price in the book's app.
 

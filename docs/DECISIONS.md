@@ -3931,3 +3931,42 @@ MS-114's C5a, that the close prices absences fully on our scale, points to the s
 **License.** Lineups since 2023 and the charting flags are FTN's (CC-BY-SA 4.0), so the rates derived from them and `route_rates.json` carry that license. The route rates by position come from the Big Data Bowl (non-commercial) and are listed in `data_licenses.NONCOMMERCIAL_DERIVED`: remove them if the site ever earns money.
 
 **Alternatives.** Importing ESPN's or SumerSports' numbers: refused, their terms forbid it. Counting on-field dropbacks as routes for everyone: refused, it overstates tight ends by about 15% and backs by about 23%. Shipping the extended values because they rank stars better: refused, the rule was fixed first.
+
+## ADR-172 — The live checker comes back for prices 3% better than fair, every 5 minutes (MS-164) (2026-12-29)
+
+**Context.** ADR-136 turned the checker off because prices 1% better than Pinnacle's have no shown edge. That stands. On 2026-12-29 Jack asked about the rarer 3% prices and chose to turn the checker back on for those. **It is Jack's choice, not a proven edge.**
+
+**Evidence** (exploratory, 2020–24, five books, value at Pinnacle's exact close; `reports/three-percent-rehearsal.md`)
+
+| Prices 3% or more better than fair                                  | Exact closes | Value (95% range)    |
+| ------------------------------------------------------------------- | ------------ | -------------------- |
+| All that lasted to the next 15-minute snapshot                      | 373          | +1.2% (+0.4 to +2.1) |
+| Found 3 to 7 days before kickoff                                    | 263          | +0.4% (−0.6 to +1.5) |
+| Lasted, Pinnacle's exact line, within 3 days (**the alert's kind**) | 66           | +4.4% (+2.6 to +6.4) |
+| The same, gone by the next snapshot                                 | 100          | +1.6% (+0.0 to +3.1) |
+| Lasted, and Pinnacle's move made the gap                            | 213          | +1.6% (+0.5 to +2.7) |
+| Lasted, and the book's move made the gap                            | 49           | −1.2% (−3.2 to +0.8) |
+
+The +4.4% was picked after seeing the results, so expect less. Actual results are too noisy to check it: −3.8% (−25 to +18).
+
+**Decision.**
+
+- **Every 5 minutes.** Four stored collections a day see about 15% of these prices. Every minute would cost five times as much to catch prices that vanish, which are the weaker ones.
+- **An alert needs all of this:** 3% to 10% better than fair, on Pinnacle's exact line (a moneyline always is), at a book the owner marked as registered, kickoff within 3 days, and there for 15 minutes at that value, including the latest check.
+  - The 15 minutes start again when an unchanged price first reaches 3%, or Pinnacle's line comes to it. The price then has to prove itself like any other new one: more than half of them are gone by the next snapshot. The old spell ends as `stronger`.
+  - A price first seen earlier can alert once kickoff is 3 days away.
+- **Once per bet:** one alert for each side of a game's spread, total or moneyline, ever.
+- **Quiet from 11 pm to 7 am Arizona time.** A price still there at 7 is sent then; one that went is not.
+- **The message** gives the bet, book, price, value, "Estimate, unproven" and when it was last seen. No stake.
+- **Exchanges are left out,** because the checker doesn't count their fees.
+- **The value finder** opens with a "3% and up" group: price, age, how long it lasted, and its kind. Early and off-line prices are listed there without an alert. With no check in 12 minutes the page says the checker is off and uses the last stored prices, with their age.
+- **Prices from 1% are still tracked** for the page. They cost nothing extra and never alert.
+- **One test, Addendum BH:** all lasting 3% prices of the sealed 2025 season, once, after the existing final tests. About 90 prices, so "not proven" is likely.
+
+**Cost.** 3 credits a check: 864 a day, 26,784 in a 31-day month. The checker's own cap falls from 400,000 to 30,000 a month. It still stops when fewer than 5,000 credits remain, and still needs the repository variable `LIVE_CHECKER`.
+
+**When the paid plan ends (2027-01-22).** The free plan never has 5,000 credits, so the checker stops by itself and the page falls back to stored prices. To keep it, the $30 plan (20,000 credits) covers `--every 600`, about 13,400 a month. Jack decides near that date; otherwise set `LIVE_CHECKER` to `off`.
+
+**Trade-offs.** GitHub Actions can drop a run, and the next may start up to 30 minutes later. A gap over 12 minutes ends every spell as `unwatched`, so a price then has to last another 15 minutes. "Every few weeks" is the expected pace: 17 alerts' worth in all of 2023–24.
+
+**Alternatives.** Alerting at once: refused, vanished prices were worth less. Alerting on early or off-line prices: refused, they showed about nothing. A new column for when a price reached 3%: not needed, because a new spell records it without a migration.

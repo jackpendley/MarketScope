@@ -15,6 +15,7 @@ import {
 } from "@marketscope/db";
 import { resetDatabase, TEST_DATABASE_URL } from "@marketscope/db/testing";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { loadConfig } from "./config";
 import { alertMessage, isQuiet, sendDueAlerts } from "./live-alerts";
 import { CHECK_COST, checkPrices, LiveCostError, liveRefusal } from "./live-check";
 import { ProviderError } from "./providers/the-odds-api/client";
@@ -24,17 +25,17 @@ afterAll(() => close());
 
 const START = Date.parse("2026-12-27T19:00:00Z"); // noon in Arizona
 const KICKOFF = "2026-12-28T01:15:00Z";
-const config = { LIVE_CREDIT_CAP: 400_000, LIVE_MIN_REMAINING: 5_000 };
+const config = loadConfig({}); // the defaults the workflow runs with
 const at = (minute: number) => new Date(START + minute * 60_000).toISOString();
 
 type Prices = Record<string, [line: number, home: number, away: number]>;
-function client(minute: number, prices: Prices, cost = 3) {
+function client(minute: number, prices: Prices, cost = 3, kickoff = KICKOFF) {
   const now = at(minute);
   const data = [
     {
       id: "synthetic-1",
       sport_key: "americanfootball_nfl",
-      commence_time: KICKOFF,
+      commence_time: kickoff,
       home_team: "Synthetic Hawks",
       away_team: "Synthetic Owls",
       bookmakers: Object.entries(prices).map(([key, [line, home, away]]) => ({
@@ -118,7 +119,8 @@ describe("the live checker", () => {
     await check(0, GOOD);
     await check(1, PIN);
     await check(2, GOOD);
-    await check(20, GOOD);
+    await check(14, GOOD); // 12 minutes later: one failed check or a hand-over
+    await check(27, GOOD);
     expect((await alerts()).map((a) => a.endReason)).toEqual(["missing", "unwatched", null]);
   });
 
@@ -136,8 +138,8 @@ describe("the live checker", () => {
     expect(await liveRefusal(db, config, 359)).toMatch(/359 credits remain/);
     expect(await liveRefusal(db, config, null)).toMatch(/didn't say/);
     const today = new Date().toISOString().slice(0, 10);
-    await db.insert(liveCheckDays).values({ day: today, creditsUsed: 399_998 });
-    expect(await liveRefusal(db, config, 4_000_000)).toMatch(/399998 of 400000/);
+    await db.insert(liveCheckDays).values({ day: today, creditsUsed: 29_998 });
+    expect(await liveRefusal(db, config, 4_000_000)).toMatch(/29998 of 30000/);
     await expect(checkPrices({ db, client: client(0, GOOD, 9), config })).rejects.toThrow(
       LiveCostError,
     );
@@ -167,40 +169,111 @@ describe("phone alerts", () => {
     return id;
   };
   const sender = () => vi.fn(async (_device: { endpoint: string }, _payload: string) => {});
-  const stand = async (from: number, to: number, prices: Prices = GOOD) => {
-    for (let m = from; m <= to; m++) await check(m, prices);
+  const body = (send: ReturnType<typeof sender>) =>
+    JSON.parse(send.mock.calls[0]![1]).body as string;
+  /** Checks every 5 minutes, each followed by the alert step, as the watcher does. Returns when it sent. */
+  const replay = async (
+    send: ReturnType<typeof sender>,
+    from: number,
+    to: number,
+    prices: Prices | ((minute: number) => Prices),
+    kickoff = KICKOFF,
+  ) => {
+    const sentAt: number[] = [];
+    for (let m = from; m <= to; m += 5) {
+      const now = typeof prices === "function" ? prices(m) : prices;
+      await checkPrices({ db, client: client(m, now, 3, kickoff), config });
+      if ((await sendDueAlerts(db, at(m), send)) > 0) sentAt.push(m);
+    }
+    return sentAt;
   };
+  // Worth 3.08% and 2.91% at Pinnacle's fair price.
+  const STRONG = { pinnacle: [-3.5, -111, -115], draftkings: [-3.5, 108, -130] } satisfies Prices;
+  const NEARLY = { pinnacle: [-3.5, -114, -110], draftkings: [-3.5, 104, -126] } satisfies Prices;
 
-  it("tells the owner once, after five minutes, and never a member", async () => {
+  it("tells the owner once, after fifteen minutes at 3.1%, and never a member", async () => {
     await user("owner", { draftkings: "registered" });
     await user("member", { draftkings: "registered" });
     const send = sender();
-    await stand(0, 4);
-    expect(await sendDueAlerts(db, at(4), send)).toBe(0);
-    await stand(5, 5);
-    expect(await sendDueAlerts(db, at(5), send)).toBe(1);
+    expect(await replay(send, 0, 120, STRONG)).toEqual([15]);
     expect(send).toHaveBeenCalledTimes(1);
     expect(send.mock.calls[0]![0].endpoint).toBe("https://push.example.test/owner");
-    expect(JSON.parse(send.mock.calls[0]![1])).toMatchObject({
+    expect(JSON.parse(send.mock.calls[0]![1])).toEqual({
       title: "Price worth checking",
-      body: expect.stringMatching(
-        /^Hawks -3, \+105 at DraftKings: about \d\.\d% better than fair$/,
-      ),
-      url: "/nfl?view=value#live",
+      body: "Hawks -3.5, +108 at DraftKings: about 3.1% better than fair\nEstimate, unproven. Still there at 12:15 PM.",
+      url: "/nfl?view=value#three-percent",
     });
-    // The same side again within a day, at a new price, stays quiet.
-    await stand(6, 12, { ...PIN, draftkings: [-3, 107, -128] });
-    expect(await sendDueAlerts(db, at(12), send)).toBe(0);
+    // The same bet at another price or book, even a day later, stays quiet.
+    const again = { ...STRONG, draftkings: [-3.5, 109, -131] } satisfies Prices;
+    expect(await replay(send, 125, 200, again)).toEqual([]);
+    expect(await replay(send, 205, 260, { ...STRONG, fanduel: [-3.5, 110, -132] })).toEqual([]);
+  });
+
+  it("counts fifteen minutes to the nearest one, because checks drift by a second", async () => {
+    await user("owner", { draftkings: "registered" });
+    const send = sender();
+    for (const m of [0.02, 5, 10, 15]) await check(m, STRONG);
+    expect(await sendDueAlerts(db, at(15), send)).toBe(1);
+  });
+
+  it("stays quiet at 2.9%, after ten minutes, on another line and at an exchange", async () => {
+    await user("owner", { draftkings: "registered", kalshi: "registered" });
+    const send = sender();
+    const { pinnacle } = STRONG;
+    expect(await replay(send, 0, 60, NEARLY)).toEqual([]);
+    expect(await replay(send, 65, 120, (m) => (m <= 75 ? STRONG : PIN))).toEqual([]);
+    const offLine: Prices = { pinnacle, draftkings: [-3, 100, -120] };
+    expect(await replay(send, 125, 180, offLine)).toEqual([]);
+    const spells = await alerts();
+    expect(spells.at(-1)).toMatchObject({ point: -3, pinnaclePoint: -3.5, endedAt: null });
+    expect(spells.at(-1)!.lastValue).toBeGreaterThan(0.03); // it was the line that kept it quiet
+    expect(await replay(send, 185, 240, { pinnacle, kalshi: [-3.5, 108, -130] })).toEqual([]);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("stays quiet four days out, and speaks if the price is still there at three", async () => {
+    await user("owner", { draftkings: "registered" });
+    const send = sender();
+    const kickoff = at(3 * 24 * 60 + 32); // 3 days away 32 minutes in
+    await sql`UPDATE events SET commence_time_utc = ${kickoff}`;
+    expect(await replay(send, 0, 60, STRONG, kickoff)).toEqual([35]);
+  });
+
+  it("starts the fifteen minutes when an old price first reaches 3% on Pinnacle's line", async () => {
+    await user("owner", { draftkings: "registered" });
+    const send = sender();
+    const { draftkings } = STRONG;
+    // Good for half an hour, then Pinnacle moves and leaves the same price worth 3%.
+    const before: Prices = { pinnacle: [-3.5, -109, -117], draftkings };
+    expect(await replay(send, 0, 60, (m) => (m < 30 ? before : STRONG))).toEqual([45]);
+    expect((await alerts()).map((a) => a.endReason)).toEqual(["stronger", null]);
+  });
+
+  it("holds an alert through quiet hours and sends it at 7 am if the price is still there", async () => {
+    await user("owner", { draftkings: "registered" });
+    const kickoff = at(3 * 24 * 60);
+    await sql`UPDATE events SET commence_time_utc = ${kickoff}`;
+    const send = sender();
+    const night = 11 * 60; // 11 pm in Arizona
+    expect(await replay(send, night - 10, night + 8 * 60, STRONG, kickoff)).toEqual([night + 480]);
+    expect(body(send)).toContain("Still there at 7:00 AM");
+  });
+
+  it("forgets a price that went during quiet hours", async () => {
+    await user("owner", { draftkings: "registered" });
+    const kickoff = at(3 * 24 * 60);
+    await sql`UPDATE events SET commence_time_utc = ${kickoff}`;
+    const [send, night] = [sender(), 11 * 60];
+    const gone = (m: number) => (m < night + 475 ? STRONG : PIN);
+    expect(await replay(send, night, night + 540, gone, kickoff)).toEqual([]);
   });
 
   it("skips books the owner doesn't use, quiet hours, and prices that just went", async () => {
     const id = await user("owner", { fanduel: "registered" });
     const send = sender();
-    await stand(0, 6);
-    expect(await sendDueAlerts(db, at(6), send)).toBe(0);
+    expect(await replay(send, 0, 20, STRONG)).toEqual([]);
     await replaceUserBooks(db, id, { draftkings: "registered" });
-    await check(7, PIN);
-    expect(await sendDueAlerts(db, at(7), send)).toBe(0);
+    expect(await replay(send, 25, 25, PIN)).toEqual([]);
     expect(send).not.toHaveBeenCalled();
     expect(["05:59", "06:00", "13:59", "14:00"].map((t) => isQuiet(`2026-12-27T${t}:00Z`))).toEqual(
       [false, true, true, false],
@@ -209,13 +282,13 @@ describe("phone alerts", () => {
 
   it("forgets a device that unsubscribed, and tries again after other failures", async () => {
     await user("owner", { draftkings: "registered" });
-    await stand(0, 5);
+    for (const m of [0, 5, 10, 15]) await check(m, STRONG);
     const send = sender();
     send.mockRejectedValueOnce({ statusCode: 500 });
-    expect(await sendDueAlerts(db, at(5), send)).toBe(0);
+    expect(await sendDueAlerts(db, at(15), send)).toBe(0);
     expect(await db.select().from(pushSubscriptions)).toHaveLength(1);
     send.mockRejectedValueOnce({ statusCode: 410 });
-    expect(await sendDueAlerts(db, at(5), send)).toBe(0);
+    expect(await sendDueAlerts(db, at(15), send)).toBe(0);
     expect(await db.select().from(pushSubscriptions)).toEqual([]);
   });
 
@@ -229,17 +302,19 @@ describe("phone alerts", () => {
       value: 0.021,
       homeTeam: "Synthetic Hawks",
       awayTeam: "Synthetic Owls",
+      lastSeenAt: at(0),
     };
     const m = alertMessage([a, a, a, a, a]);
     expect(m.title).toBe("5 prices worth checking");
     expect(m.body.split("\n")).toEqual([
       ...Array(3).fill("Owls at Hawks under 44.5, -102 at Caesars: about 2.1% better than fair"),
       "and 2 more",
+      "Estimate, unproven. Still there at 12:00 PM.",
     ]);
   });
 
   it("lists prices for the page and keeps what the owner saw in the app", async () => {
-    await stand(0, 1);
+    for (const m of [0, 1]) await check(m, GOOD);
     const [row] = await listPriceAlerts(db, at(0));
     expect(row).toMatchObject({
       homeTeam: "Synthetic Hawks",
@@ -250,5 +325,9 @@ describe("phone alerts", () => {
     expect((await listPriceAlerts(db, at(0)))[0]!.appCheck).toBe("gone");
     // A price that is still standing is listed however long ago it started.
     expect(await listPriceAlerts(db, at(500))).toHaveLength(1);
+    // However many ended since, a standing one is never cut off by the limit.
+    await check(2, { ...GOOD, fanduel: [-3, 103, -124] });
+    await check(3, GOOD);
+    expect((await listPriceAlerts(db, at(0), 1))[0]).toMatchObject({ id: row!.id, endedAt: null });
   });
 });

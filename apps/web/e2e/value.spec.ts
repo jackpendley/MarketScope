@@ -13,7 +13,7 @@ test("the owner finds prices better than fair, filtered like the other odds view
     "aria-current",
     "page",
   );
-  await expect(page.getByText("Evidence so far: this rule failed its test.")).toBeVisible();
+  await expect(page.getByText("Prices from 1%: this rule failed its test.")).toBeVisible();
 
   // The demo's Pinnacle prices one home spread 15 cents dearer than DraftKings.
   const found = page.getByRole("table", { name: "Prices better than fair" });
@@ -27,10 +27,26 @@ test("the owner finds prices better than fair, filtered like the other odds view
   await expect(page.getByText("Nothing to compare.")).toBeVisible();
 });
 
+test("the owner sees 3% prices first, by kind, with their age and no stake", async ({ page }) => {
+  await page.goto("/nfl?view=value");
+  const top = page.getByRole("region", { name: /^3% and up/ });
+  const table = top.getByRole("table", { name: "Prices 3% or more better than fair" });
+  const strong = table.getByRole("row").nth(1);
+  await expect(strong).toContainText("+120 BetMGM");
+  await expect(strong).toContainText("+3.4%");
+  await expect(strong).toContainText("20m");
+  await expect(strong).toContainText("Strongest kind");
+  await expect(table.getByRole("row").nth(2)).toContainText("Different line, Early");
+  await expect(table.getByRole("row").nth(2)).toContainText("Pinnacle has +3");
+  await expect(table.getByText("DraftKings")).toHaveCount(0); // 2.1% stays below
+  await top.getByText(/Exploratory and unproven/).click();
+  await expect(top.getByText(/"not proven" is the likely answer/)).toBeVisible();
+});
+
 test("the owner sees live prices and says whether the app still had one", async ({ page }) => {
   await page.goto("/nfl?view=value");
   const live = page.getByRole("region", { name: "Live prices" });
-  await expect(live.getByText(/live checker|Checked every minute/)).toBeVisible();
+  await expect(live.getByText(/live checker|checked every 5 minutes/)).toBeVisible();
   const price = live.getByRole("row").filter({ hasText: "+102 DraftKings" }).first();
   await expect(price).toContainText("+2.1%");
   await price.getByRole("button", { name: "Gone" }).click();
@@ -109,6 +125,7 @@ test.describe("a member who isn't the owner", () => {
     await page.goto("/nfl?view=value");
     await expect(page.getByText(/could not be found/)).toBeVisible();
     await expect(page.getByText("Better than fair")).toHaveCount(0);
+    await expect(page.getByText("3% and up")).toHaveCount(0);
     await expect(page.getByText("Live prices")).toHaveCount(0);
     await expect(page.getByText("of bankroll")).toHaveCount(0);
 

@@ -1,6 +1,6 @@
-// MS-117: check every book's prices once a minute and alert the owner's devices.
+// MS-117, MS-164: check every book's prices every 5 minutes and alert the owner's devices.
 //
-//   pnpm --filter @marketscope/collector watch:prices [--minutes 320] [--every 60] [--once]
+//   pnpm --filter @marketscope/collector watch:prices [--minutes 320] [--every 300] [--once]
 //   pnpm --filter @marketscope/collector watch:prices --test-push    (no credits)
 //
 // Each check costs 3 credits, so it starts only on a plan with thousands left (LIVE_MIN_REMAINING) and
@@ -9,7 +9,7 @@
 import { appendFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { createDb, listPushOwners } from "@marketscope/db";
-import { GOOD_PRICE } from "@marketscope/shared";
+import { GOOD_PRICE, LIVE_EVERY_MINUTES, LIVE_GAP_MINUTES } from "@marketscope/shared";
 import { NFL_SPORT_KEY } from "../collect";
 import { ConfigError, loadConfig, requireDatabaseUrl, requireOddsApiKey } from "../config";
 import { ALERT_PATH, push, pushSender, sendDueAlerts } from "../live-alerts";
@@ -23,14 +23,18 @@ async function main() {
   const { values: args } = parseArgs({
     options: {
       minutes: { type: "string", default: "320" },
-      every: { type: "string", default: "60" },
+      every: { type: "string", default: String(60 * LIVE_EVERY_MINUTES) },
       once: { type: "boolean", default: false },
       "test-push": { type: "boolean", default: false },
     },
   });
   const minutes = Number(args.minutes);
   const every = Number(args.every);
-  if (!(minutes > 0) || !(every >= 30)) throw new ConfigError("--minutes > 0 and --every >= 30");
+  // Checks further apart than the gap would never see a price last.
+  if (!(minutes > 0) || !(every >= 30 && every < 60 * LIVE_GAP_MINUTES))
+    throw new ConfigError(
+      `--minutes > 0 and --every from 30 to ${60 * LIVE_GAP_MINUTES - 1} seconds`,
+    );
   const config = loadConfig();
   const { db, close } = createDb(requireDatabaseUrl(config));
   const send = pushSender(config);
@@ -49,7 +53,7 @@ async function main() {
       apiKey: requireOddsApiKey(config),
       baseUrl: config.ODDS_API_BASE_URL,
       timeoutMs: config.HTTP_TIMEOUT_MS,
-      maxAttempts: 1, // the next check is a minute away
+      maxAttempts: 1, // the next check is minutes away, and a retry could be charged too
     });
     if (!send) log.warn("live.alerts_off", { reason: "push keys are not set" });
 

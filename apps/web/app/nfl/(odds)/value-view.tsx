@@ -12,9 +12,11 @@ import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
 import { hasSyntheticData, loadGamesWithQuotes } from "@/lib/server/games";
 import { currentOwnerId } from "@/lib/server/owner";
+import { isStale, topLive, topStored } from "@/lib/live-prices";
 import { formatKickoff } from "@/lib/time";
 import { findValue, MIN_VALUE, RECHECK_MINUTES, type ValueRow } from "@/lib/value-finder";
 import { LivePrices } from "./live-prices";
+import { TopPrices } from "./top-prices";
 
 const HOUR = 3_600_000;
 const OTHERS_SHOWN = 20;
@@ -51,7 +53,7 @@ export async function ValueView({ params }: { params: SearchParams }) {
         listPriceAlerts(db, new Date(now.getTime() - 24 * HOUR).toISOString()),
         lastLiveCheck(db),
       ]);
-      data = { filters, games, live, lastCheck };
+      data = { filters, games, live, lastCheck, mine: new Set(mine) };
     }
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
@@ -59,7 +61,17 @@ export async function ValueView({ params }: { params: SearchParams }) {
     throw err;
   }
   if (!data) notFound();
-  const { filters, games, live, lastCheck } = data;
+  const { filters, games, live, lastCheck, mine } = data;
+  const stale = isStale(lastCheck, now);
+  const top = stale
+    ? topStored(
+        games.map(({ game, quotes }) => ({
+          game,
+          quotes: quotes.map((x) => toNormalizedQuote(game, x)),
+        })),
+        mine,
+      )
+    : topLive(live, mine, now);
 
   const matching = games.filter(({ game }) => matchesTeamSearch(game, filters.q));
   const rows: Row[] = matching
@@ -95,10 +107,13 @@ export async function ValueView({ params }: { params: SearchParams }) {
         </Notice>
       )}
 
-      <Notice tone="warn" title="Evidence so far: this rule failed its test.">
+      <TopPrices prices={top} lastCheck={lastCheck} stale={stale} now={now} />
+
+      <Notice tone="warn" title="Prices from 1%: this rule failed its test.">
         On 2023–24, prices at least 1% better than Pinnacle&apos;s were worth −0.4% per unit by the
         close (−0.8% to −0.1%, 1,304 prices). The earlier +3.3% came from a feed that was often
-        late. Use this page to find the best price on a side you already want. It shows no stakes.{" "}
+        late. Use the lists below to find the best price on a side you already want. It shows no
+        stakes.{" "}
         <Link href="/research" className="underline">
           See the study
         </Link>
