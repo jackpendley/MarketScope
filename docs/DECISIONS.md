@@ -3931,3 +3931,22 @@ MS-114's C5a, that the close prices absences fully on our scale, points to the s
 **License.** Lineups since 2023 and the charting flags are FTN's (CC-BY-SA 4.0), so the rates derived from them and `route_rates.json` carry that license. The route rates by position come from the Big Data Bowl (non-commercial) and are listed in `data_licenses.NONCOMMERCIAL_DERIVED`: remove them if the site ever earns money.
 
 **Alternatives.** Importing ESPN's or SumerSports' numbers: refused, their terms forbid it. Counting on-field dropbacks as routes for everyone: refused, it overstates tight ends by about 15% and backs by about 23%. Shipping the extended values because they rank stars better: refused, the rule was fixed first.
+
+## ADR-173 — Quarterbacks get their own line, and a stored estimate is restated when its starter is out (MS-165) (2026-12-29)
+
+**Context.** Before week 17 the site showed New England favored with a quarterback ESPN had ruled out the day before, and did the same for New Orleans. The shown model (ratings-v1.1) reads the official injury report and rosters, not news, and the week's first report comes on Wednesday. A backup who was about to start could also appear under "Significant absences". Stored estimates are append-only and stay as they are.
+
+**Decision.**
+
+- **Quarterbacks leave "Significant absences".** The week card, the matchup page, the owner's brief and the injuries page show one line per team: who starts, what is reported about him, from which source and when.
+- **The site restates the estimate; no model changes.** In v1 and v1.1 the margin is linear in the starter's rating, so with another quarterback entered it is the stored margin plus `qbPoints` × the difference in ratings (`qbPoints` = the QB weight × the pass-play count, exported to `margin-distributions.json`). The total doesn't depend on the quarterback. The win chance comes from the same margin distribution. `test_qb_restatement.py` checks this against the model itself, and the site's test reads the same cases. Versions with a coach-pairing term (v1.2 on) have no `qbPoints`, so they are never restated.
+- **In doubt: both results.** The stored estimate still leads, labeled with the quarterback it assumes.
+- **Out: the replacement's result leads,** including beside the consensus. The stored estimate stays below it, labeled with the quarterback it was made with. If the replacement is unclear or his rating isn't stored, no number is shown beside the market.
+- **What counts as news.** Only entries published and polled before the page's time, and never after kickoff. ESPN outranks the injury report; Sleeper counts only when ESPN has nothing on the player. An entry older than the team's last game is dropped if he started that game. Finished games keep their stored estimate.
+- **Who replaces him,** in order: the backup ESPN says will start; the healthy backup who started most recently for this team; the depth chart. If the evidence conflicts, both are named and the page says it is unclear. The evidence used is always shown.
+- **`nfl_game_availability` now has every rostered quarterback with his rating** (`backup` is a new `qb_role`), so a replacement can be restated before the model itself doubts the starter. No migration.
+- **ESPN is polled right before the estimates** in `football-data.yml` and `postgame.yml`, with news.yml's hourly key and the `NEWS_ESPN` switch. ratings-v1.2 and v3 read news up to six hours old, and GitHub often drops hourly runs. A failed poll doesn't stop the estimates.
+
+**Limits.** Reading who an ESPN note names is pattern matching on English sentences; an unusual sentence is ignored, not guessed. The scorecard still scores the stored estimates, so the forward test is unchanged.
+
+**Alternatives.** Feeding news to v1.1: refused, that is a model change and needs its own test. Writing a corrected estimate row: refused, predictions are immutable. Hiding the estimate when a quarterback is out: refused, the model can answer the question.
