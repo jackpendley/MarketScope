@@ -183,6 +183,27 @@ License class in code: `apps/football/src/marketscope_football/data_licenses.py`
 
 **Still not available free:** a downloadable per-lineman pressure or blown-block dataset. PFF, SIS and Sumer charting is paid or view-only, and articles cite single players.
 
+### SIS DataHub's free tier (checked 2026-12-28, MS-162)
+
+Jack (2026-12-28): start with SIS's free data and look for other free sources.
+
+- **What's free to view.**
+  - `sisdatahub.com` shows SIS's blocking table for every OL and TE: games, starts, snaps, blown blocks (total, on passes, on runs), blown-block rate, penalties and holds.
+  - It shows them by season (player page and the position leaderboard) and by game (player game logs).
+  - This is the same charting SIS sells.
+- **What isn't free.**
+  - The Pro tier adds sorting, filtering and downloads.
+  - The free site fetches its tables from SIS's API with an access token issued to the web app. There is no public API and no download.
+  - No SIS terms we could find allow automated collection. SIS's syndication terms (as reproduced by a licensee) forbid copying or redistributing its content without written permission.
+- **What we won't do.** Pull the free site's API or scrape its pages. That would take, for nothing, the download SIS sells (our rule: never get around a paywall).
+- **What we can do, in order of preference.**
+  1. **Ask SIS** (`sales@sportsinfosolutions.com`) for a non-commercial research license to the blocking table, 2016–26. If granted, it becomes a charted label like the Big Data Bowl's, under ADR-129's conditions.
+  2. **A hand-copied validation panel, local only:** Jack reads the free leaderboard for chosen seasons and copies the OL rows into `fixtures/sis/local/` (gitignored, never committed, aggregates only in reports, like the ESPN table). It could check MS-106's OL values against charted blown-block rates; it would never feed the model or the site.
+- **Other free signals, already in or near the model.**
+  - PFR's per-defender pressures, hurries and knockdowns (SIS-charted, via nflverse) are in MS-106's defensive SPM.
+  - With the depth charts' edge sides (LDE/RDE, complete from 2025), a tackle can be matched to the rushers he faced, giving a side-matched pressure-allowed proxy for 2025–26 tackles. It is exploratory: sides are sparse before 2025.
+  - Holding and false starts by lineman (play-by-play) are already free and in MS-113's prior.
+
 ## Historical openers (MS-068, ADR-089; checked 2026-12-21, free sources re-surveyed 2026-12-21)
 
 No free source gives systematic 2022–25 NFL openers under terms that allow automated collection. Two free sources cover them with Jack's help (2026-12-21): AusSportsBetting's spreadsheet, downloaded by hand, and a one-time ESPN pull he approved (Addendum AA).
