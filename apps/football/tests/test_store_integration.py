@@ -465,20 +465,20 @@ def test_an_ordinary_estimate_before_the_inactives_does_not_close_the_window(con
 def test_only_a_post_inactives_estimate_closes_the_window_and_retries_skip_it(conn):
     from datetime import timedelta
 
-    from marketscope_football.kickoff import due
+    from marketscope_football.kickoff import SHOWN_VERSION, due
     from marketscope_football.store import insert_predictions, post_inactives_done
 
     kick = _kickoff_setup(conn)
     t = kick - timedelta(minutes=80)
-    # A partial run: v1 wrote its post-inactives estimate, v1.1 (the shown version) didn't.
+    # A partial run: v1 wrote its post-inactives estimate, the shown version didn't.
     insert_predictions(conn, [_estimate(kick)], "ratings-v1", t, estimate_kind="post_inactives")
     assert [g[0] for g in due(conn, t)] == ["2026_01_SF_LA"]
     assert post_inactives_done(conn, "ratings-v1", ["2026_01_SF_LA"]) == {"2026_01_SF_LA"}  # the retry skips v1
-    assert post_inactives_done(conn, "ratings-v1.1", ["2026_01_SF_LA"]) == set()
-    insert_predictions(conn, [_estimate(kick)], "ratings-v1.1", t + timedelta(minutes=10), estimate_kind="post_inactives")
+    assert post_inactives_done(conn, SHOWN_VERSION, ["2026_01_SF_LA"]) == set()
+    insert_predictions(conn, [_estimate(kick)], SHOWN_VERSION, t + timedelta(minutes=10), estimate_kind="post_inactives")
     assert due(conn, t + timedelta(minutes=10)) == []
     kinds = conn.execute("SELECT model_version, estimate_kind FROM model_predictions ORDER BY 1").fetchall()
-    assert kinds == [("ratings-v1", "post_inactives"), ("ratings-v1.1", "post_inactives")]
+    assert kinds == [("ratings-v1", "post_inactives"), (SHOWN_VERSION, "post_inactives")]
 
 
 def test_the_latest_fallback_and_nothing_at_or_after_kickoff(conn):
@@ -564,3 +564,24 @@ def test_kickoffs_minutes_apart_share_their_odds_collections(conn):
     stamp = f"live:kickoff:{kick:%Y-%m-%dT%H:%MZ}"
     assert odds_due(conn, kick - timedelta(minutes=15)) == f"{stamp}:last"
     assert odds_due(conn, kick + timedelta(minutes=2)) is None  # not a second run for the game 20 minutes later
+
+
+def test_a_version_with_the_same_parameters_gets_the_others_archive_once(conn):
+    """ratings-v1.5 has ratings-v1.1's ratings, so the 2003-15 archive is copied, never recent seasons."""
+    from marketscope_football.ingest import _share_archive
+    from marketscope_football.store import copy_archive, replace_season_projections
+    import pandas as pd
+
+    upsert_teams(conn, TEAMS)
+    row = {"week": 6, "sims": 2000, "games_played": 90, "strength": 2.5, "mean_wins": 10.4, "win_dist": [0.25, 0.75],
+           "playoff_p": 0.8, "division_p": 0.5, "seed1_p": 0.2, "conf_p": 0.15, "sb_p": 0.08, "team": "LA"}
+    replace_season_projections(conn, pd.DataFrame([{**row, "season": s} for s in (2007, 2015, 2016)]), "ratings-v1.1")
+    replace_season_projections(conn, pd.DataFrame([{**row, "season": 2016, "sb_p": 0.5}]), "ratings-v1.5")
+    assert _share_archive(conn, "season_projections", "ratings-v1.1") == 0  # v1.1 has its own
+    assert _share_archive(conn, "season_projections", "ratings-v1.5") == 2
+    assert copy_archive(conn, "season_projections", "ratings-v1.1", "ratings-v1.5") == 0
+    assert copy_archive(conn, "rating_snapshots", "ratings-v1.1", "ratings-v1.5") == 0  # none stored
+    rows = conn.execute("""SELECT season, sb_p, win_dist FROM season_projections WHERE model_version = 'ratings-v1.5'
+                           ORDER BY season""").fetchall()
+    assert rows == [(2007, 0.08, [0.25, 0.75]), (2015, 0.08, [0.25, 0.75]), (2016, 0.5, [0.25, 0.75])]
+    conn.rollback()

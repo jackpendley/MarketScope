@@ -1,5 +1,12 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { modelPredictions, nflCoachingStaff, nflGames, nflTeams, ratingSnapshots } from "../schema";
+import {
+  modelPredictions,
+  nflCoachingStaff,
+  nflGames,
+  nflTeams,
+  ratingSnapshots,
+  seasonProjections,
+} from "../schema";
 import { openTestDb, resetDatabase } from "../testing";
 import {
   ratingFreshness,
@@ -231,6 +238,26 @@ describe("ratings queries", () => {
     // Once ratings-v1.1 has snapshots, it is the shown version (ADR-077).
     await db.insert(ratingSnapshots).values(snapshot("ratings-v1.1", 2019, 1, "KC", 1));
     expect(await ratingVersion(db)).toBe("ratings-v1.1");
+    // ratings-v1.5 takes over when its first run is complete: ratings, then season projections (ADR-174).
+    await db.insert(ratingSnapshots).values(snapshot("ratings-v1.5", 2019, 1, "KC", 1));
+    expect(await ratingVersion(db)).toBe("ratings-v1.1");
+    await db.insert(seasonProjections).values({
+      modelVersion: "ratings-v1.5",
+      season: 2019,
+      week: 1,
+      team: "KC",
+      sims: 100,
+      gamesPlayed: 16,
+      strength: 1,
+      meanWins: 10,
+      winDist: [1],
+      playoffP: 0.5,
+      divisionP: 0.4,
+      seed1P: 0.1,
+      confP: 0.1,
+      sbP: 0.05,
+    });
+    expect(await ratingVersion(db)).toBe("ratings-v1.5");
   });
 
   it("shows the newest other version when neither known one is stored", async () => {

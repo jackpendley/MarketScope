@@ -371,10 +371,11 @@ export default async function MatchupsPage(props: PageProps<"/matchups">) {
           </li>
           <li>
             <strong className="text-fg">Quarterbacks</strong>: the model reads the official reports
-            and depth charts, not the news. When ESPN has since ruled out the quarterback it used,
-            the score and win probability above are the same model with the likely replacement
-            entered, and the stored estimate is shown under it, unchanged. When a starter is in
-            doubt, both results are listed.
+            and depth charts, and ESPN&apos;s word that a quarterback is out. A starter who left his
+            last game hurt gets the measured chance that such starters play the next one. When ESPN
+            has ruled out the quarterback since the estimate, the score and win probability above
+            are the same model with the likely replacement entered, and the stored estimate is shown
+            under it, unchanged. When a starter is in doubt, both results are listed.
           </li>
           <li>
             <strong className="text-fg">Quality</strong> (0–100) is the average league percentile of

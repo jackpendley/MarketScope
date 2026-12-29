@@ -440,8 +440,8 @@ export default async function InjuriesPage(props: PageProps<"/matchups/[gameId]/
             out&rdquo; restates the same model estimate with his term at zero or at full, as win and
             cover chances against the current consensus spread (ADR-132). His player value is shown
             beside it, separate from the estimate, with how far news like this has moved the line
-            after the opener (MS-114). ESPN and Sleeper notes are shown, attributed, and not used by
-            the stored estimate.
+            after the opener (MS-114). ESPN and Sleeper notes are shown, attributed; the stored
+            estimate uses only ESPN&apos;s word that a quarterback is out.
           </PhoneIntro>
 
           {qbs && (
