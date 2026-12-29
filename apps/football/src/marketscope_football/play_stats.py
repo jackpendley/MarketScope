@@ -8,7 +8,7 @@ ROUTES are an estimate. Lineups say who was on the field for each dropback (nflv
 season). Against charted roles from 2021 (NFL Big Data Bowl), a wide receiver on the field ran a route 99.8% of the
 time, a tight end 87% and a back 82%; ROUTE_FACTOR applies those rates to everyone. In season there are no lineups, so
 on-field dropbacks come from snap counts through the frozen ROUTE_FILE, fitted on earlier seasons only. Rebuild it once
-a year, when nflverse has published the finished season's lineups:
+a year, when nflverse has published the finished season's lineups, and run Prettier on it:
 
     cd apps/football && PYTHONPATH=src .venv/bin/python -m marketscope_football.play_stats
 """
