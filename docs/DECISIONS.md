@@ -3932,6 +3932,47 @@ MS-114's C5a, that the close prices absences fully on our scale, points to the s
 
 **Alternatives.** Importing ESPN's or SumerSports' numbers: refused, their terms forbid it. Counting on-field dropbacks as routes for everyone: refused, it overstates tight ends by about 15% and backs by about 23%. Shipping the extended values because they rank stars better: refused, the rule was fixed first.
 
+## ADR-170 — ratings-v5 failed gate 1: QB weights fitted on results don't help; the market's heavier QB scale stays research (MS-162) (2026-12-29)
+
+**Context.** Jack asked for a version that values the starting QB more heavily and rates first starts lower (MS-157, ADR-164). `design_v5.py` was merged (711522d) before any v5 number was computed. It keeps ratings-v3 and changes only the QB part of its game layer:
+
+- v3's QB feature is split into an **expected change** of starter (the expected starter isn't last game's) and the **same starter's** drift, each with its own weight;
+- a **first-start** term is added;
+- everything is fitted on 2016–22 results.
+
+The idea behind the split: v3's single weight is pulled toward 0 by games where the model didn't know who would start. MS-157's slope of +1.4 used only games where it did know, so that slope alone doesn't justify a heavier weight everywhere.
+
+A version learning its QB weights from the closing line (ratings-v5m) was scored beside it as research only. Football rule 7 keeps market inputs out of the model.
+
+**Results** (`apps/football/reports/ratings-v5.md`, code b505b1d)
+
+- **Fitted on results, the weights barely moved.**
+  - An expected change was worth 1.04, the same starter's drift 0.87; v3 has 0.87 for both.
+  - The first-start term came out **+1.47 points** per first start (t 0.9). That is the opposite of the hypothesis, and it is noise from about 70 debuts in 2016–22.
+- **Gate 1 failed** (rule: Δ margin MAE ≤ 0 and Δ log loss ≤ 0 against v3 in both periods; the harness reproduced the fitted layer).
+  - 2023–24: Δ MAE +0.008 (−0.011 to +0.028), Δ log loss +0.0006.
+  - 2026 to date: Δ MAE +0.037 (+0.005 to +0.074), Δ log loss +0.0026 (+0.0007 to +0.0047).
+- **Where it lost:** expected changes (137 games, Δ MAE +0.11) and first starts (26 games, +0.45). The wrong-signed first-start weight did most of the damage.
+- **MS-157's slope fell** from +1.42 (v3) to +0.29 (−1.30 to +1.87) on the same 189 anticipated changes. That fall comes only from the reweighting, which is too small to move the scores.
+- **The market's scale (ratings-v5m, research only).**
+  - Learned from the close on 2016–22, an expected change is worth 1.97 (SE 0.17), about twice v3's weight. The same starter's drift is worth 1.00, and a first start −0.81 points (SE 0.41).
+  - 2023–24: Δ MAE −0.012 (−0.068 to +0.042), Δ log loss −0.0016 (−0.0047 to +0.0015).
+  - 2026 to date: Δ MAE +0.056 (−0.033 to +0.152), Δ log loss +0.0016.
+  - In expected changes: Δ log loss −0.0042; in first starts: −0.021, on 26 games.
+  - All of its intervals include 0.
+
+**Decision.**
+
+- **ratings-v5 is a published null.** Its params and simulation files were removed by the runner, as with v1.3, v1.4 and v4. The code and the report stay as the record.
+- **No QB change to any live version.** Outcome data can't size a QB term more finely than v3 already does: about 260 expected-change team-games and 70 debuts in 2016–22.
+- **What the market says is still useful.** The close values an expected change of starter about twice as heavily as v3, and first starts about 0.8 points lower; MS-157 found the same (+0.54 to +0.71 points further per point). Reading the market's line beside the model estimate on a QB-change game is the right way to use it. It isn't put into the model.
+
+**Alternatives.**
+
+- Adopting v5m as a candidate: refused (football rule 7). It also isn't better than v3 in 2026.
+- A fixed heavier weight without a fit: refused. It would be chosen on the seen seasons, and v5's own results show that a heavier weight on expected changes didn't help.
+- Dropping the first-start term and refitting: refused. It would be a second look at the same gate; a new version needs its own pre-registration.
+
 ## ADR-171 — Profit boosts are read from screenshots, and each gets the bet with the highest average (MS-163) (2026-12-29)
 
 **Context.** DraftKings and FanDuel give Jack several percentage boosts most weeks, and which bet a boost goes on decides what it is worth. The bonus page needed each offer typed in. Jack wants to send screenshots and see the best bets, for the NFL only.
