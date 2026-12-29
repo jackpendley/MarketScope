@@ -2901,6 +2901,8 @@ Committed before any 2025 game price was compared with a close or a result. Jack
 
 **BJ-1 (the only claim).** All games of the 2025 season, playoffs included. The value is Pinnacle's no-vig price at the alert's own line 15 minutes before kickoff, from its main and alternate lines (AK's exact value). Prices without one are counted and left out. **It passes if the lower 95% limit of the mean exact value is above zero,** resampling games (5,000 draws, seed 2026). Otherwise it is not proven. It runs once.
 
+**Coverage, checked before the run by book names and times only:** LowVig is in the files for 2020–22 only, so from 2023 on, 2025 included, BetOnline is the only one of the two. All five books, Pinnacle and BetOnline are in at least 93% of 2025's snapshots. The code and the frozen rule are unchanged.
+
 **Beside it, never claimed:** the predicted value, prices gone or still there at the next snapshot, market, time to kickoff, predicted value, raw value, book, the converted value and actual results.
 
 **Order.** It runs before the final test (Addendum AR) and the tests that follow it, which until now opened 2025 first. Their rules are committed and frozen, none of them reads a number from this one, and none changes whatever it shows.
