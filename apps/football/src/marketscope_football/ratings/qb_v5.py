@@ -87,7 +87,7 @@ def build() -> None:
         print(s, len(st), len(starters), flush=True)
     EARLY_STARTS_PATH.write_text(json.dumps({
         "source": "nflverse play-by-play (CC-BY 4.0), the QB on each team's first dropback",
-        "seasons": f"{DEBUT_HISTORY_FROM}-{BURN_IN_FROM - 1}", "starters": sorted(starters)}, indent=1) + "\n")
+        "seasons": f"{DEBUT_HISTORY_FROM}-{BURN_IN_FROM - 1}", "starters": sorted(starters)}, indent=2) + "\n")
 
 
 if __name__ == "__main__":
