@@ -14,6 +14,7 @@
     "users": "node --env-file-if-exists=.env.local --import tsx scripts/users.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@marketscope/db": "workspace:*",
     "@marketscope/shared": "workspace:*",
     "@vercel/functions": "^4.0.7",

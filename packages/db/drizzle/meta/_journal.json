@@ -267,6 +267,13 @@
       "when": 1798437743626,
       "tag": "0037_advanced_stats",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1798554829355,
+      "tag": "0038_boosts",
+      "breakpoints": true
     }
   ]
 }

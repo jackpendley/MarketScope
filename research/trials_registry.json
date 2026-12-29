@@ -52,6 +52,10 @@
     {
       "addendum": "AU",
       "reason": "Changes the order and level of the final test's follow-ups; no new rule."
+    },
+    {
+      "addendum": "BI",
+      "reason": "MS-163: checks whether the boost finder's touchdown choices score as often as it estimates, on opened seasons. A correction to a tool, no claim rule."
     }
   ],
   "tests": [

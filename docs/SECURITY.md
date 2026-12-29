@@ -41,6 +41,11 @@ How MarketScope protects its secrets, its data and its users, and the results of
 - **Provider data.** Raw responses go only to `fixtures/the-odds-api/local/`, which is gitignored.
   Committed docs and reports contain coverage summaries and aggregates, never raw prices.
   Screenshots are taken from the synthetic e2e database.
+- **Boost screenshots (ADR-171).** Only the owner's account can send one, and every server action
+  checks that itself. A picture goes to Claude and is never stored or logged here. Its text is
+  treated as data: the answer can only fill fixed fields, which are checked again before use, and
+  nothing it says can place a bet or spend a credit. Both keys stay on the server, and monthly
+  limits are booked in the database before a request is made.
 - **Continuous checks.** GitGuardian scans every PR. CI runs migrations against a fresh database,
   and `migrate-production.yml` is the only path that changes the production schema.
 

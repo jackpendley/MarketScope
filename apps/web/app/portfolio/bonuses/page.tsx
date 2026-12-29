@@ -1,16 +1,16 @@
 import { listUserBooks, type GameRow } from "@marketscope/db";
-import { formatAge, formatAmericanOdds, formatPoint } from "@marketscope/shared";
+import { formatAge, formatAmericanOdds, formatPoint, meetsMinimum } from "@marketscope/shared";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { AppLink as Link } from "@/components/app-link";
+import { BoostFinder } from "@/components/boost-finder";
 import { DataUnavailable, Notice } from "@/components/data-states";
 import { FilterForm } from "@/components/filter-form";
 import {
   alonePlans,
   bonusForm,
   bonusPlans,
-  meetsMinimum,
   OFFER_TYPES,
   parseMinimum,
   parseOffer,
@@ -24,6 +24,8 @@ import { toNormalizedQuote } from "@/lib/game-data";
 import { myBookIds } from "@/lib/my-books";
 import { MAX_GAMES } from "@/lib/params";
 import { isConnectionError } from "@/lib/server/api";
+import { readerConfigured } from "@/lib/server/boost-reader";
+import { BOOST_LIMITS, boostPage, pricesConfigured } from "@/lib/server/boosts";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
 import { hasSyntheticData, loadGamesWithQuotes } from "@/lib/server/games";
 import { currentOwnerId } from "@/lib/server/owner";
@@ -49,7 +51,10 @@ function describe(p: Pick<Plan, "game" | "market">, side: ShopSide): string {
   return p.market === "h2h" ? `${team} to win` : `${team} ${formatPoint(side.point!, "spreads")}`;
 }
 
-/** Hedging a sign-up offer across the owner's books, so the profit is fixed (MS-095, ADR-108). */
+/**
+ * The owner's profit boosts from screenshots (MS-163, ADR-171), then any one offer worked out by hand and
+ * hedged across the owner's books, so the profit is fixed (MS-095, ADR-108).
+ */
 export default async function BonusesPage(props: PageProps<"/portfolio/bonuses">) {
   await connection();
   const form = bonusForm(await props.searchParams);
@@ -59,15 +64,16 @@ export default async function BonusesPage(props: PageProps<"/portfolio/bonuses">
     const db = getDb();
     const owner = await currentOwnerId();
     if (owner) {
-      const [marked, games] = await Promise.all([
+      const [marked, games, boosts] = await Promise.all([
         listUserBooks(db, owner),
         loadGamesWithQuotes(db, {
           from: now.toISOString(),
           to: new Date(now.getTime() + DAYS * 24 * 3_600_000).toISOString(),
           limit: MAX_GAMES,
         }),
+        boostPage(db, owner, now),
       ]);
-      data = { mine: new Set(myBookIds(marked)), games };
+      data = { mine: new Set(myBookIds(marked)), games, boosts };
     }
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
@@ -75,7 +81,7 @@ export default async function BonusesPage(props: PageProps<"/portfolio/bonuses">
     throw err;
   }
   if (!data) notFound();
-  const { mine, games } = data;
+  const { mine, games, boosts } = data;
 
   const offer = parseOffer(form);
   const minimum = parseMinimum(form);
@@ -106,12 +112,8 @@ export default async function BonusesPage(props: PageProps<"/portfolio/bonuses">
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Boost and Bonus Finder</h1>
         <p className="max-w-3xl text-sm text-muted">
-          Where a boost, bonus bet or sign-up offer is worth the most. Hedge it at another of{" "}
-          <Link href="/account#my-books" className="underline">
-            your books
-          </Link>{" "}
-          for the same profit whichever side wins, or leave it unhedged for a higher average and a
-          real chance of losing. Only your account can see this page.
+          Where a boost, bonus bet or sign-up offer is worth the most. Only your account can see
+          this page.
         </p>
       </div>
 
@@ -120,6 +122,33 @@ export default async function BonusesPage(props: PageProps<"/portfolio/bonuses">
           This database contains generated demo history for development and testing.
         </Notice>
       )}
+
+      <BoostFinder
+        boosts={boosts.boosts}
+        legs={boosts.legs}
+        checkedAt={boosts.checkedAt}
+        now={now}
+        reads={{
+          ready: readerConfigured(),
+          left: Math.max(0, BOOST_LIMITS.readsPerMonth - boosts.usage.reads),
+        }}
+        prices={{
+          ready: pricesConfigured(),
+          left: Math.max(0, BOOST_LIMITS.creditsPerMonth - boosts.usage.credits),
+        }}
+      />
+
+      <div>
+        <h2 className="font-medium">One offer, worked out by hand</h2>
+        <p className="max-w-3xl text-sm text-muted">
+          Hedge it at another of{" "}
+          <Link href="/account#my-books" className="underline">
+            your books
+          </Link>{" "}
+          for the same profit whichever side wins, or leave it unhedged for a higher average and a
+          real chance of losing.
+        </p>
+      </div>
 
       <OfferForm form={form} />
 

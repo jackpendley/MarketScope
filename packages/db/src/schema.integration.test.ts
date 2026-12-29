@@ -154,6 +154,7 @@ describe("Data API lock-down (ADR-018)", () => {
       "auth_users",
       "auth_verifications",
       "bookmakers",
+      "boost_price_checks",
       "events",
       "factory_runs",
       "factory_systems",
@@ -189,6 +190,7 @@ describe("Data API lock-down (ADR-018)", () => {
       "system_picks",
       "user_bets",
       "user_books",
+      "user_boosts",
     ]);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
   });
