@@ -217,7 +217,7 @@ export default function SystemsPage() {
                 <th scope="col" className="px-3 py-2 font-medium">
                   Win rate (95% CI)
                 </th>
-                <th scope="col" className="px-3 py-2 text-right font-medium">
+                <th scope="col" className="touch-nowrap px-3 py-2 text-right font-medium">
                   2024–25
                 </th>
                 <th scope="col" className="px-3 py-2 text-right font-medium">
