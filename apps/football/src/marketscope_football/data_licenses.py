@@ -46,6 +46,9 @@ LOADERS = {
     "ngs_pass_rec": MODEL_INPUT,
     "receptions": CC_BY,
     "draft_and_birth": CC_BY,
+    # MS-161
+    "ngs_extra": MODEL_INPUT,
+    "receiving_yards": CC_BY,
     # MS-113
     "depth_slots": CC_BY,
     "pbp_direction": CC_BY,
