@@ -1435,6 +1435,18 @@
       "claim": false,
       "confirmation": "none",
       "note": "Runs once, after the final test. The cutoff came from 2023–24."
+    },
+    {
+      "id": "BH-1",
+      "addendum": "BH",
+      "milestone": "MS-164",
+      "name": "Sportsbook prices 3% or more better than Pinnacle's that last to the next snapshot, 2025",
+      "kind": "primary",
+      "phase": "confirmation",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Runs once, after the final test and its followers. The cutoff came from 2020–24; the same rule at 1% failed (AK-1)."
     }
   ],
   "best_of": [
