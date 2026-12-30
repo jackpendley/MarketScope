@@ -4136,3 +4136,29 @@ The +4.4% was picked after seeing the results, so expect less. Actual results ar
 **When to stop.** If the average closing value of the first 100 scored alerts is below zero, the alerts are turned off and the rule is reviewed.
 
 **Alternatives.** Boosted trees: about as good in 2023–24, but harder to match exactly in the live checker. Refitting with 2025 included: refused, because that rule would be untested.
+
+## ADR-177 — Alerts keep the last 3 days and odds of −200 to +200 (MS-169) (2026-12-30)
+
+**Context.** Jack asked whether the 3-day window misses value, such as the Colts at +215 four days out, and whether only large values (3% or 5%) should count earlier.
+
+**What was tried.** About 50 versions on 2020–24, then one, with BJ-1's rule unchanged, locked in Addendum BK and run once on 2025 prices it had never been scored on. Jack approved that run.
+
+| Prices the alerts now ignore                              | 2023–24 (chosen there) | 2025 (the test)          |
+| --------------------------------------------------------- | ---------------------- | ------------------------ |
+| Both kinds together                                       | +1.3% (+0.0 to +2.6)   | **−0.1% (−2.1 to +1.9)** |
+| Last 3 days, odds from ±200 to ±400, predicted 1% or more | +2.4% (+0.1 to +4.8)   | −2.9% (−7.2 to +0.6)     |
+| 3 to 7 days out, predicted 2% or more                     | +0.8% (−0.8 to +2.2)   | +1.4% (−0.7 to +3.6)     |
+
+**Decision**
+
+- **The alerts don't change.** Neither kind is proven. Longer odds stay out.
+- **Early prices stay a lead.** They were above zero in both periods, but never clearly. They go into the 2026 test after the final test, registered first and counting this look. 2025 isn't searched again.
+- **A bigger early gap isn't a better one.** On 2023–24, early prices 5% better than Pinnacle's were worth −1.9% (−4.0 to +0.1) at the close: a large gap that early is more often a price about to be proven right.
+- **The cutoff stays at 1%.** At 0.5% there are more alerts, but over five seasons no more total profit.
+- **The value finder says why a price isn't an alert:** when its alerts open, or that the book or the odds are outside the rule. One short reason per price, in the column that held notes.
+
+**How long alerts last** (2023–24, 242 alerts): the same price or better was still there 15 minutes later for 67% and an hour later for 44%; in the last 6 hours, 51% and 19%. Snapshots 15 minutes apart miss the briefest ones.
+
+**Trade-offs.** The test was small. If early prices are truly worth +1.2%, it had about a 3 in 10 chance to show it, so good early prices may be passing by. An alert the evidence doesn't support would cost more trust than those are worth.
+
+**Next lead.** The same rule at BetRivers and ESPN BET was worth +1.6% (+1.0 to +2.2) on 2023–24 with the five books, with about 17% more alerts. Jack has no account at either, so it isn't built.

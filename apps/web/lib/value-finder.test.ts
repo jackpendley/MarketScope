@@ -1,7 +1,7 @@
 import { devig, type Market, type NormalizedQuote, type Selection } from "@marketscope/shared";
 import { describe, expect, it } from "vitest";
 import { SHOP_BOOKS } from "./shop";
-import { findValue } from "./value-finder";
+import { alertNote, findValue } from "./value-finder";
 
 const AT = "2026-12-24T12:00:00.000Z";
 const KICKOFF = "2026-12-26T18:00:00.000Z";
@@ -79,5 +79,40 @@ describe("findValue", () => {
       q("fanduel", "AWAY", null, 260, ml),
     ]);
     expect(rows[0]).toMatchObject({ status: "excluded", reason: "odds outside −200 to +200" });
+  });
+});
+
+describe("alertNote", () => {
+  const MINE = new Set(["draftkings", "fanduel", "betrivers"]);
+  const note = (quotes: NormalizedQuote[], now: string, kickoff = KICKOFF) =>
+    alertNote(find(quotes, ALL, kickoff)[0]!, kickoff, MINE, new Date(now));
+  const good = q("fanduel", "HOME", -3, -105);
+
+  it("says when alerts open for a game more than 3 days away, and not after", () => {
+    const now = "2026-12-24T12:00:00.000Z";
+    expect(note([...SHARP, good], now, "2026-12-27T18:00:00.000Z")).toBe("Opens Thu, 1:00 PM EST");
+    expect(note([...SHARP, good], "2026-12-24T18:00:00.000Z", "2026-12-27T18:00:00.000Z")).toBe(
+      "Checked live above",
+    );
+    expect(note([...SHARP, good], "2026-12-26T17:30:00.000Z")).toBe("Too close to kickoff");
+  });
+
+  it("names the book or the odds first, because those don't change with time", () => {
+    const far = "2026-12-24T12:00:00.000Z";
+    const at = (book: string) => note([...SHARP, q(book, "HOME", -3, -105)], far);
+    expect(at("prophetx")).toBe("Not one of your books");
+    expect(at("betrivers")).toBe("Book not tested");
+    const long = [
+      q("pinnacle", "HOME", null, -222, { market: "h2h" }),
+      q("pinnacle", "AWAY", null, 191, { market: "h2h" }),
+      q("fanduel", "AWAY", null, 215, { market: "h2h" }),
+    ];
+    expect(note(long, far)).toBe("Odds beyond ±200");
+  });
+
+  it("keeps the reasons for errors, and says nothing about small gaps", () => {
+    const now = "2026-12-24T12:00:00.000Z";
+    expect(note([...SHARP, q("fanduel", "HOME", -3, 130)], now)).toContain("probably an error");
+    expect(note([...SHARP, q("fanduel", "HOME", -3, -140)], now)).toBe("—");
   });
 });

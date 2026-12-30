@@ -674,13 +674,14 @@ Approved by Jack 2026-12-22. Worktree `MarketScope-ev`. Compare prices first and
 - [x] **MS-160 Next Gen Stats on the player and game pages** (ADR-168): separation, cushion, yards over expected, yards after contact, stacked boxes and more, as context. They didn't improve any forecast, so no model uses the new table.
 - [x] **MS-161 Player value and Next Gen Stats; TruMedia-style stats rebuilt** (ADR-169): repairing MS-106's three input errors or adding every public Next Gen field doesn't predict better, so the site keeps MS-106. Routes, yards per route, expected points and charting rates since 2016 are on `/players/stats`.
 
-## Phase 27 — Real value alerts, boosts and the right quarterback (MS-163–168, ADR-171–176)
+## Phase 27 — Real value alerts, boosts and the right quarterback (MS-163–169, ADR-171–177)
 
 - [x] **MS-168 A corrected value that passed a sealed test** (Addendum BJ, ADR-176): +1.58% per unit (+0.49 to +2.66) on 2025, +1.51% predicted. The first rule here to hold at the close on a season kept sealed.
 - [x] **MS-164 Alerts at the first check that sees such a price** (ADR-176; ADR-172 is superseded): every 5 minutes, every minute in a game's last 6 hours. The page shows only the corrected value and scores every alert at the close.
 - [x] **Turn the alerts on** (2026-12-29): the checker runs, and a test notification reached Jack's phone.
 - [ ] **Read the live record** after 100 scored alerts: below zero, turn them off.
-- [ ] **A second test on 2026's prices,** registered first, after the final test. They were bought hourly, so the rule's 15-minute inputs are missing and the design must say how it copes.
+- [ ] **A second test on 2026's prices,** registered first, after the final test. They were bought hourly, so the rule's 15-minute inputs are missing and the design must say how it copes. It includes early prices (3 to 7 days, predicted 2% or more), counting MS-169's look.
+- [x] **MS-169 Earlier prices and longer odds** (Addendum BK, ADR-177): the same rule on 2025, once: −0.1% (−2.1 to +1.9) on 108 prices, not proven. The alerts don't change; the value finder says why a price isn't one.
 - [x] **MS-163 Boost finder** (ADR-171): `/portfolio/bonuses` reads DraftKings and FanDuel NFL profit boosts from screenshots and names the bet with the highest average for each. A first real screenshot is still to be checked.
 - [x] **MS-165 Quarterbacks have their own line** (ADR-173): if the starter is out or doubtful, the likely replacement's result leads.
 - [x] **MS-166 ratings-v1.5** (ADR-174): v1.1's weights with a better starter rule, the shown version since 2026-12-29. After the season's last game, compare its last starters with v1.1's: if it named fewer, v1.1 is shown again.

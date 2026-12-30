@@ -2968,3 +2968,5 @@ It runs once. **Beside them, never claimed:** both kinds by market, book and tim
 **What it can't see.** As in BJ: limits, refused bets and how late an app is. Limits are usually lower early in the week, and a bet placed 6 days out ties up its stake for longer.
 
 **Order.** Like BJ-1, it opens some 2025 game prices before the final test (Addendum AR). Those rules are frozen and none reads a number from this one.
+
+**Result (2026-12-30).** BK-1 missed: −0.07% per unit (−2.13 to +1.88) on 108 prices with an exact close, against +2.28% predicted (`reports/wider-value.md`). Longer odds were worth −2.90% (−7.16 to +0.63, 37 prices) and early prices +1.41% (−0.66 to +3.55, 71 prices). Neither is claimed, and the alerts stay as they are.
