@@ -1463,6 +1463,42 @@
       "claim": true,
       "confirmation": "none",
       "note": "+1.58% (+0.49 to +2.66) on 128 prices, +1.51% predicted: passes, on a season kept sealed until this run. The live record is the next check."
+    },
+    {
+      "id": "BK-1",
+      "addendum": "BK",
+      "milestone": "MS-169",
+      "name": "BJ-1's rule widened to early prices and longer odds, 2025",
+      "kind": "primary",
+      "phase": "confirmation",
+      "run": true,
+      "claim": false,
+      "confirmation": "none",
+      "note": "-0.07% (-2.13 to +1.88) on 108 prices, +2.28% predicted: not proven. The version was chosen from about 50 on 2020-24."
+    },
+    {
+      "id": "BK-2",
+      "addendum": "BK",
+      "milestone": "MS-169",
+      "name": "Longer odds (beyond 200, up to 400) in the last 3 days, 2025",
+      "kind": "secondary",
+      "phase": "confirmation",
+      "run": true,
+      "claim": false,
+      "confirmation": "none",
+      "note": "-2.90% (-7.16 to +0.63) on 37 prices."
+    },
+    {
+      "id": "BK-3",
+      "addendum": "BK",
+      "milestone": "MS-169",
+      "name": "Early prices (3 to 7 days) predicted to be worth 2% or more, 2025",
+      "kind": "secondary",
+      "phase": "confirmation",
+      "run": true,
+      "claim": false,
+      "confirmation": "none",
+      "note": "+1.41% (-0.66 to +3.55) on 71 prices. Any later test must count this look."
     }
   ],
   "best_of": [

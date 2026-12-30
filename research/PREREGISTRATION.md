@@ -2931,3 +2931,42 @@ Committed before any 2025 game price was compared with a close or a result. Jack
 **What a pass allows.** The page and the alerts may show the predicted value and say that it held on a sealed season. No stake: that is Jack's separate decision. A miss leaves them labeled unproven, and the rule isn't adjusted and rerun on 2025.
 
 **Result (2026-12-29).** BJ-1 passed: +1.58% per unit (+0.49 to +2.66) on 128 prices with an exact close, against +1.51% predicted (`reports/real-value.md`). Unlike 2020–24, prices gone by the next snapshot weren't worth more than those still there (+0.98% against +1.84%, a difference within noise).
+
+## Addendum BK (2026-12-30): MS-169 the same corrected value, earlier in the week and at longer odds, tested once on 2025
+
+Committed before the test's code, and before any 2025 price outside BJ-1's range was compared with a close or a result.
+
+**Why.** BJ-1's rule looks only at the last 3 days and at odds from −200 to +200. Jack asked whether that misses value, such as a moneyline at +215 four days out, and whether early prices should count only when the value is large.
+
+**The rule.** BJ's frozen `real_value_rule.json`, with no number refitted, at the same five books and with BJ's other conditions (kickoff at least 1 hour away, quotes updated in the last 20 minutes, within 3 points of Pinnacle's line, no value above 10%). It may also count:
+
+- **A. Longer odds:** the last 3 days, odds beyond −200 or +200 and up to −400 or +400, predicted value **1% or more**.
+- **B. Early prices:** more than 3 and up to 7 days before kickoff, odds −200 to +200, predicted value **2% or more**. They use the rule's weights for 1 to 3 days.
+
+The first such moment counts, once per game, market and side, BJ-1's own alerts included, at the best such book. **New alerts** are those of kind A or B.
+
+**What was seen, on 2020–24 only (2026-12-30).** About 50 versions: early prices by predicted value (0.5% to 5%), by plain gap to Pinnacle (1% to 5%), with their own fitted weights and with the live rule's, by season, market, book and day; cutoffs of 0% to 2% in the last 3 days; odds to 400; two more books; without FanDuel. In short:
+
+- With their own fitted weights, early prices were worth about nothing in 2023–24. A plain gap of 5% early was worth less than one of 1%.
+- With the live rule's weights and a 2% bar they were positive. A 3% bar was no better in 2023–24.
+- A lower cutoff in the last 3 days added alerts but no total profit over five seasons.
+- **The rule above, in 2023–24, each season priced from earlier ones only: new alerts +1.28% (+0.03 to +2.58), 195 prices, predicted +2.32%** (`reports/wider-value-rehearsal.md`). Each season priced from the other four: +2.11% (+1.34 to +2.93), 541 prices, positive in all five. _(Corrected 2026-12-30, before the 2025 run: the first version said +1.05% on 231 and +1.97% on 625, which wrongly counted early prices at longer odds. The rule itself is unchanged.)_
+
+It was chosen after seeing these, so expect less than they show, and less than it predicts.
+
+**The claims,** on all games of the 2025 season, playoffs included. The value is BJ's: Pinnacle's no-vig price at the alert's own line 15 minutes before kickoff. Prices without one are counted and left out. 95% intervals, resampling games (5,000 draws, seed 2026).
+
+1. **BK-1:** the mean value of the new alerts. It passes if the lower limit is above zero.
+2. **BK-2 (kind A) and BK-3 (kind B),** each the same way, and claimed only if BK-1 passes.
+
+It runs once. **Beside them, never claimed:** both kinds by market, book and time, the whole rule with BJ-1's alerts, prices gone or still there at the next snapshot, converted values and actual results.
+
+**Power.** About 100 to 125 new alerts, standard error near 0.85 points. If their true value is +1.2%, BK-1 passes about 3 times in 10; at +2%, about 6 in 10. So a miss would be weak evidence against the rule, and is likely even if the rule is good.
+
+**What a pass allows.** The page and the alerts may include the new kinds, with their own measured value, except a kind whose own mean is below zero. A miss leaves the alerts as they are. The rule isn't changed and rerun on 2025. Later evidence, from 2026's prices or the live record, needs its own registration and must count this look.
+
+**What it can't see.** As in BJ: limits, refused bets and how late an app is. Limits are usually lower early in the week, and a bet placed 6 days out ties up its stake for longer.
+
+**Order.** Like BJ-1, it opens some 2025 game prices before the final test (Addendum AR). Those rules are frozen and none reads a number from this one.
+
+**Result (2026-12-30).** BK-1 missed: −0.07% per unit (−2.13 to +1.88) on 108 prices with an exact close, against +2.28% predicted (`reports/wider-value.md`). Longer odds were worth −2.90% (−7.16 to +0.63, 37 prices) and early prices +1.41% (−0.66 to +3.55, 71 prices). Neither is claimed, and the alerts stay as they are.

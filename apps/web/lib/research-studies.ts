@@ -1226,6 +1226,27 @@ export const MARKET_STUDIES: Study[] = [
     report: `${REPO}/research/reports/real-value.md`,
   },
   {
+    id: "BK-1",
+    title: "The corrected value earlier in the week and at longer odds",
+    question:
+      "Does the same locked rule also hold 3 to 7 days before kickoff, at a predicted value of 2% or more, or in the last 3 days at odds from ±200 to ±400?",
+    window: "Rule from BJ-1 unchanged, run once on 2025 prices it had not been scored on",
+    status: "no claim",
+    primary: {
+      label: "Mean value at the close of the added prices, 2025 (% per unit)",
+      estimate: "−0.07",
+      interval: "−2.13 to +1.88",
+    },
+    finding:
+      "Not proven. The longer odds were worth −2.9% (−7.2% to +0.6%, 37 prices) and the early prices +1.4% (−0.7% to +3.6%, 71 prices). On 2023–24, where the version was chosen, the two together had looked worth +1.3%.",
+    exploratory: [
+      "Early in the week a bigger gap to Pinnacle was not a better one: on 2023–24, gaps of 5% or more were worth −1.9% (−4.0% to +0.1%) at the close.",
+      "The test was small: a true value of +1.2% would have passed only about 3 times in 10.",
+    ],
+    sample: { n: 108, unit: "prices" },
+    report: `${REPO}/research/reports/wider-value.md`,
+  },
+  {
     id: "BB-1",
     title: "Situations on player props",
     question:

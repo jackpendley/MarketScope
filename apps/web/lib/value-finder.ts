@@ -5,11 +5,14 @@
 import {
   americanToImpliedProbability,
   devig,
+  LIVE_BOOKS,
+  REAL_VALUE,
   type Market,
   type NormalizedQuote,
   type Selection,
 } from "@marketscope/shared";
 import { shopLines, type Offer, type ShopLine } from "./shop";
+import { formatKickoff } from "./time";
 
 export const MIN_VALUE = 0.01;
 /** Above this a price is more likely an error than an opportunity, and books void obvious errors. */
@@ -22,6 +25,7 @@ const MIN_LEAD_MINUTES = 10;
 /** Past this age a price must be rechecked. No stake is shown at any age: the rule failed its test (ADR-136). */
 export const RECHECK_MINUTES = 30;
 const EXCHANGES = new Set(["kalshi", "prophetx"]);
+const LONG_ODDS = "odds outside −200 to +200";
 
 export type ValueStatus = "value" | "error" | "below" | "excluded";
 
@@ -99,7 +103,7 @@ export function findValue(
       const reason =
         windowReason ??
         (Math.abs(offer.americanPrice) > MAX_ODDS
-          ? "odds outside −200 to +200"
+          ? LONG_ODDS
           : ageMinutes > SHARP_STALE_MINUTES
             ? "Pinnacle's price is over an hour older than the snapshot"
             : !offer.bookUpdatedAt || minutes(offer.bookUpdatedAt, newest) > BOOK_STALE_MINUTES
@@ -126,4 +130,27 @@ export function findValue(
     });
   }
   return rows.sort((x, y) => y.value - x.value);
+}
+
+/**
+ * Why a price better than Pinnacle's isn't an alert (MS-169): one short reason, the most lasting first. Alerts cover the
+ * owner's tested books, odds of −200 to +200, and the last 3 days; earlier and longer prices failed their test (ADR-177).
+ */
+export function alertNote(
+  row: Pick<ValueRow, "status" | "reason" | "offer">,
+  kickoff: string,
+  mine: ReadonlySet<string>,
+  now: Date,
+): string {
+  if (row.status === "below") return "—";
+  const { bookId } = row.offer;
+  if (!mine.has(bookId)) return "Not one of your books";
+  if (!LIVE_BOOKS.some((b) => b.id === bookId)) return "Book not tested";
+  if (row.reason === LONG_ODDS) return "Odds beyond ±200";
+  if (row.reason) return row.reason;
+  const lead = minutes(now.toISOString(), kickoff);
+  if (lead < REAL_VALUE.minLeadMinutes) return "Too close to kickoff";
+  if (lead <= REAL_VALUE.maxLeadMinutes) return "Checked live above";
+  const opens = new Date(Date.parse(kickoff) - REAL_VALUE.maxLeadMinutes * 60_000);
+  return `Opens ${formatKickoff(opens.toISOString())}`;
 }

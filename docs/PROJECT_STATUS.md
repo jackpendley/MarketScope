@@ -1,6 +1,6 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-29, after Phase 27: real value alerts, boosts, quarterbacks and tabs (MS-163–168). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-176; 113–119 are free; ADR-104 was never used)._
+_Rewrite this file at the end of every session. Last updated: 2026-12-30, after MS-169 (earlier prices and longer odds: not proven). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-177; 113–119 are free; ADR-104 was never used)._
 
 ## Sessions and ownership (2026-12-21)
 
@@ -16,10 +16,11 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 ## Current milestone
 
-**Phase 27: real value alerts, boosts and quarterbacks (MS-163–168, ADR-171–176), 2026-12-29.** Next free: Phase 28, MS-169, ADR-177, Addendum BK, migration 0040.
+**Phase 27: real value alerts, boosts and quarterbacks (MS-163–169, ADR-171–177), 2026-12-30.** Next free: Phase 28, MS-170, ADR-178, Addendum BL, migration 0040.
 
 - **Real value alerts passed their sealed test** (MS-168, ADR-176, Addendum BJ): prices predicted to be worth 1% or more in the last 3 days were worth +1.58% per unit at Pinnacle's close in 2025 (+0.49 to +2.66, 128 prices). The live checker, the alerts and the value finder use exactly that rule. **2025's game-line prices are now opened; its props and touchdown prices stay sealed for MS-132.**
 - **The live checker is on** (since 2026-12-29), and a test notification reached Jack's phone. Alerts are quiet from midnight to 4 am Arizona time. To stop it, see `docs/DEPLOYMENT.md`.
+- **Earlier prices and longer odds aren't proven** (MS-169, ADR-177, Addendum BK): −0.1% (−2.1 to +1.9) on 108 prices in 2025. Longer odds are out; early prices (+1.4%, −0.7 to +3.6) go into the 2026 test. Don't search 2025's game lines again.
 - **Boost finder** (MS-163, ADR-171): touchdown chances are lowered 4% after a check on 2023–24 prices; no claim. The page waits on `ANTHROPIC_API_KEY` and `ODDS_API_KEY_BOOSTS` in Vercel and a first real screenshot. The `collector boosts` command works without them.
 - **Quarterbacks** (MS-165, ADR-173): ESPN is polled right before each estimate, and a starter who is out or doubtful no longer leads the page. The scorecard still scores the stored estimates.
 - **ratings-v1.5 is the shown version** (MS-166, ADR-174). Review it after the season's last game.

@@ -83,6 +83,13 @@ export function RealValue({
             who just moved.
           </p>
           <p>
+            <strong className="font-medium text-fg">
+              Why not earlier in the week, or at longer odds.
+            </strong>{" "}
+            We tested both on 2025. Early prices averaged +1.4% (−0.7% to +3.6%), which isn&apos;t
+            clear enough to rely on, and odds beyond ±200 averaged −2.9%.
+          </p>
+          <p>
             <strong className="font-medium text-fg">What it can&apos;t promise.</strong> Closing
             value is the best early sign of profit, not profit itself. Actual results in 2025 were
             +8% per unit, but anything from −8% to +26% fits. Books may also limit accounts that

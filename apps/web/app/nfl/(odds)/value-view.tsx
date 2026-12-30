@@ -19,7 +19,13 @@ import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
 import { hasSyntheticData, loadGamesWithQuotes } from "@/lib/server/games";
 import { currentOwnerId } from "@/lib/server/owner";
 import { formatKickoff } from "@/lib/time";
-import { findValue, MIN_VALUE, RECHECK_MINUTES, type ValueRow } from "@/lib/value-finder";
+import {
+  alertNote,
+  findValue,
+  MIN_VALUE,
+  RECHECK_MINUTES,
+  type ValueRow,
+} from "@/lib/value-finder";
 import { RealValue } from "./real-value";
 
 const HOUR = 3_600_000;
@@ -30,6 +36,7 @@ const pct = (x: number, digits = 1) =>
 interface Row extends ValueRow {
   game: GameRow;
   ageMinutes: number;
+  note: string;
 }
 
 function side(r: Row): string {
@@ -77,6 +84,7 @@ export async function ValueView({ params }: { params: SearchParams }) {
         ...r,
         game,
         ageMinutes,
+        note: alertNote(r, game.commenceTime, mine, now),
       }));
     })
     .filter((r) => !filters.market || r.market === filters.market)
@@ -190,7 +198,7 @@ function ValueTable({ caption, rows }: { caption: string; rows: Row[] }) {
               Gap to Pinnacle
             </th>
             <th scope="col" className="px-4 py-2 text-right font-medium">
-              Note
+              Alert
             </th>
           </tr>
         </thead>
@@ -230,12 +238,8 @@ function ValueTable({ caption, rows }: { caption: string; rows: Row[] }) {
               >
                 {pct(r.value)}
               </td>
-              <td data-label="Note" className="px-4 py-2 text-right">
-                {r.status === "value" && r.ageMinutes > RECHECK_MINUTES ? (
-                  <span className="text-xs text-warn">Recheck price</span>
-                ) : (
-                  <span className="text-xs text-muted">{r.reason ?? "—"}</span>
-                )}
+              <td data-label="Alert" className="px-4 py-2 text-right text-xs text-muted">
+                {r.note}
               </td>
             </tr>
           ))}
