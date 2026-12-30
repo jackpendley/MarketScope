@@ -678,7 +678,8 @@ Approved by Jack 2026-12-22. Worktree `MarketScope-ev`. Compare prices first and
 
 - [x] **MS-168 A corrected value that passed a sealed test** (Addendum BJ, ADR-176): +1.58% per unit (+0.49 to +2.66) on 2025, +1.51% predicted. The first rule here to hold at the close on a season kept sealed.
 - [x] **MS-164 Alerts at the first check that sees such a price** (ADR-176; ADR-172 is superseded): every 5 minutes, every minute in a game's last 6 hours. The page shows only the corrected value and scores every alert at the close.
-- [ ] **Turn the alerts on:** the steps are in `docs/DEPLOYMENT.md`. Then read the live record after 100 scored alerts: below zero, turn them off.
+- [x] **Turn the alerts on** (2026-12-29): the checker runs, and a test notification reached Jack's phone.
+- [ ] **Read the live record** after 100 scored alerts: below zero, turn them off.
 - [ ] **A second test on 2026's prices,** registered first, after the final test. They were bought hourly, so the rule's 15-minute inputs are missing and the design must say how it copes.
 - [x] **MS-163 Boost finder** (ADR-171): `/portfolio/bonuses` reads DraftKings and FanDuel NFL profit boosts from screenshots and names the bet with the highest average for each. A first real screenshot is still to be checked.
 - [x] **MS-165 Quarterbacks have their own line** (ADR-173): if the starter is out or doubtful, the likely replacement's result leads.

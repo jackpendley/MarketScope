@@ -25,15 +25,15 @@ import webpush from "web-push";
 import type { CollectorConfig } from "./config";
 import { silentLogger, type Logger } from "./log";
 
-/** Arizona has no daylight saving. No alerts from 11 pm to 7 am; a price still there at 7 is sent then. */
+/** Arizona has no daylight saving. No alerts from midnight to 4 am; a price still there at 4 is sent then. */
 const ARIZONA_OFFSET_HOURS = -7;
-const QUIET_FROM = 23;
-const QUIET_TO = 7;
+const QUIET_FROM = 0;
+const QUIET_TO = 4;
 export const ALERT_PATH = "/nfl?view=value#real-value";
 
 export function isQuiet(now: string): boolean {
   const hour = (new Date(now).getUTCHours() + 24 + ARIZONA_OFFSET_HOURS) % 24;
-  return hour >= QUIET_FROM || hour < QUIET_TO;
+  return hour >= QUIET_FROM && hour < QUIET_TO;
 }
 
 export interface AlertLine {
