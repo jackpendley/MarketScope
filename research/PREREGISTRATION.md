@@ -2950,7 +2950,7 @@ The first such moment counts, once per game, market and side, BJ-1's own alerts 
 - With their own fitted weights, early prices were worth about nothing in 2023–24. A plain gap of 5% early was worth less than one of 1%.
 - With the live rule's weights and a 2% bar they were positive. A 3% bar was no better in 2023–24.
 - A lower cutoff in the last 3 days added alerts but no total profit over five seasons.
-- **The rule above, in 2023–24, each season priced from earlier ones only: new alerts +1.05% (−0.24 to +2.35), 231 prices, predicted +2.41%.** Each season priced from the other four: +1.97% (+1.24 to +2.74), 625 prices, positive in all five.
+- **The rule above, in 2023–24, each season priced from earlier ones only: new alerts +1.28% (+0.03 to +2.58), 195 prices, predicted +2.32%** (`reports/wider-value-rehearsal.md`). Each season priced from the other four: +2.11% (+1.34 to +2.93), 541 prices, positive in all five. _(Corrected 2026-12-30, before the 2025 run: the first version said +1.05% on 231 and +1.97% on 625, which wrongly counted early prices at longer odds. The rule itself is unchanged.)_
 
 It was chosen after seeing these, so expect less than they show, and less than it predicts.
 
@@ -2961,7 +2961,7 @@ It was chosen after seeing these, so expect less than they show, and less than i
 
 It runs once. **Beside them, never claimed:** both kinds by market, book and time, the whole rule with BJ-1's alerts, prices gone or still there at the next snapshot, converted values and actual results.
 
-**Power.** About 120 to 140 new alerts, standard error near 0.85 points. If their true value is +1.2%, BK-1 passes about 3 times in 10; at +2%, about 6 in 10. So a miss would be weak evidence against the rule, and is likely even if the rule is good.
+**Power.** About 100 to 125 new alerts, standard error near 0.85 points. If their true value is +1.2%, BK-1 passes about 3 times in 10; at +2%, about 6 in 10. So a miss would be weak evidence against the rule, and is likely even if the rule is good.
 
 **What a pass allows.** The page and the alerts may include the new kinds, with their own measured value, except a kind whose own mean is below zero. A miss leaves the alerts as they are. The rule isn't changed and rerun on 2025. Later evidence, from 2026's prices or the live record, needs its own registration and must count this look.
 

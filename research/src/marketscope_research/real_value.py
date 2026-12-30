@@ -58,7 +58,7 @@ def pinnacle_rows(q: pd.DataFrame, market: str, conv: gp.Converter, kickoff: pd.
     return pin
 
 
-def known(q: pd.DataFrame, conv: gp.Converter, kickoff: pd.Series | None = None) -> pd.DataFrame:
+def known(q: pd.DataFrame, conv: gp.Converter, kickoff: pd.Series | None = None, days: float = DAYS) -> pd.DataFrame:
     """One row per snapshot, game, market and bettable book: everybody's opinion at Pinnacle's line. Nothing later than the snapshot, except `target`."""
     q = q.assign(p=gp.fair(q["d1"], q["d2"])).dropna(subset=["p"])
     out = []
@@ -67,7 +67,7 @@ def known(q: pd.DataFrame, conv: gp.Converter, kickoff: pd.Series | None = None)
         o = q[(q["market"] == market) & (q["book"] != "pinnacle")].merge(pin.drop(columns="commence"), on=ON, suffixes=("", "_pin"))
         lead = o["commence"] - o["at"]
         o = o[((o["point"] - o["point_pin"]).abs() <= gp.MAX_FROM_PINNACLE) & (o["at"] - o["updated"] <= gp.FRESH) & (o["at"] - o["updated_pin"] <= gp.FRESH)
-              & (lead <= pd.Timedelta(days=DAYS)) & (lead >= gp.TO)].reset_index(drop=True)
+              & (lead <= pd.Timedelta(days=days)) & (lead >= gp.TO)].reset_index(drop=True)
         if o.empty:
             continue
         o["own"] = chance(conv, market, o["point"], o["p"], o["point_pin"])
@@ -114,7 +114,7 @@ def fair_price(d: pd.DataFrame, first: dict[str, list[float]]) -> np.ndarray:
     return np.clip(d["p_pin"].to_numpy(float) + (signals(d).clip(-CLIP1, CLIP1).to_numpy() * w).sum(axis=1), 0.01, 0.99)
 
 
-def sides(d: pd.DataFrame, first: dict[str, list[float]], conv: gp.Converter) -> pd.DataFrame:
+def sides(d: pd.DataFrame, first: dict[str, list[float]], conv: gp.Converter, odds: tuple[float, float] = (gp.LEAST, gp.MOST)) -> pd.DataFrame:
     """Both sides of every quote: `raw`, its value at Pinnacle's price, and `corrected`, at step 1's."""
     p, parts = fair_price(d, first), []
     for market, m in d.assign(corrected_p=p).groupby("market"):
@@ -125,7 +125,7 @@ def sides(d: pd.DataFrame, first: dict[str, list[float]], conv: gp.Converter) ->
                 v[name] = gp.value(win, push, np.full(len(m), side1), dec)
             parts.append(m.assign(side1=side1, decimal=dec, stays=m["stays1"] if side1 else m["stays2"], **v))
     s = pd.concat(parts, ignore_index=True).drop(columns=["stays1", "stays2", "d1", "d2"])
-    return s[s["decimal"].between(gp.LEAST - 1e-6, gp.MOST + 1e-6) & s["corrected"].between(POOL, MOST_VALUE) & (s["raw"] <= MOST_VALUE)].reset_index(drop=True)
+    return s[s["decimal"].between(odds[0] - 1e-6, odds[1] + 1e-6) & s["corrected"].between(POOL, MOST_VALUE) & (s["raw"] <= MOST_VALUE)].reset_index(drop=True)
 
 
 # --- step 2: what such prices turned out to be worth ------------------------------------------------------------------------
@@ -161,10 +161,10 @@ def alerts(s: pd.DataFrame, least: float = ALERT) -> pd.DataFrame:
 
 # --- one season of files ------------------------------------------------------------------------------------------------------
 
-def rows_for(year: int, ids: list[str], kickoff: pd.Series, history: pd.DataFrame, final: bool) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def rows_for(year: int, ids: list[str], kickoff: pd.Series, history: pd.DataFrame, final: bool, days: float = DAYS) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """`known` rows, all two-sided Pinnacle quotes of the last 3 hours, and its quotes 15 minutes before kickoff, for some of a season's games."""
     d = api.load("main", [year], final_test=final, columns=READ)
-    d = d[d["game_id"].astype(str).isin(ids) & (d["commence"] - d["at"] <= pd.Timedelta(days=DAYS + 1.5))]
+    d = d[d["game_id"].astype(str).isin(ids) & (d["commence"] - d["at"] <= pd.Timedelta(days=days + 1.5))]
     x = api.load("extra", [year], final_test=final, columns=READ)
     if len(x):
         lead = x["game_id"].astype(str).map(kickoff) - x["at"]
@@ -175,4 +175,4 @@ def rows_for(year: int, ids: list[str], kickoff: pd.Series, history: pd.DataFram
     pin = q[q["book"] == "pinnacle"]
     main = pin[(pin["game_id"].map(kickoff) - pin["at"]).between(pd.Timedelta(minutes=15), pd.Timedelta(minutes=35))]
     e = pd.concat([e, main.sort_values("at").drop_duplicates(["game_id", "market"], keep="last")], ignore_index=True)
-    return known(q, conv, kickoff), pin[pin["game_id"].map(kickoff) - pin["at"] <= pd.Timedelta(hours=3)], e
+    return known(q, conv, kickoff, days), pin[pin["game_id"].map(kickoff) - pin["at"] <= pd.Timedelta(hours=3)], e
