@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { betSizes } from "@marketscope/shared";
 import {
   authUsers,
+  bookmakers,
   createDb,
   currentQuotesForEvents,
   events,
@@ -196,6 +197,10 @@ describe("the live checker", () => {
         status: "completed",
       })
       .returning({ id: ingestionRuns.id });
+    await db
+      .insert(bookmakers)
+      .values(["ballybet", "draftkings"].map((key) => ({ key, displayName: key })))
+      .onConflictDoNothing();
     const observe = (bookmakerKey: string, minute: number) =>
       db.insert(oddsObservations).values({
         ingestionRunId: run!.id,
