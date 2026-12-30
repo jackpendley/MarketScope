@@ -206,3 +206,14 @@ function rowLabel(selection: Selection, home: string, away: string): string {
       return "Under";
   }
 }
+
+/** When the board's newest prices were seen: often by the live checker, after the last collection (ADR-179). */
+export function newestPrices(
+  collectedAt: string | null,
+  boards: readonly Pick<EventBoard, "latestObservedAt">[],
+): string | null {
+  return boards.reduce<string | null>(
+    (max, { latestObservedAt: t }) => (t !== null && (max === null || t > max) ? t : max),
+    collectedAt,
+  );
+}

@@ -7,7 +7,7 @@ import {
 import { SYNTHETIC_NFL_ODDS, SYNTHETIC_OBSERVED_AT } from "@marketscope/shared/fixtures";
 import { describe, expect, it } from "vitest";
 import type { NormalizedQuote } from "@marketscope/shared";
-import { buildEventBoard, type BoardCell } from "./odds-board";
+import { buildEventBoard, newestPrices, type BoardCell } from "./odds-board";
 
 const { events } = parseOddsResponse(SYNTHETIC_NFL_ODDS);
 function board(id: string) {
@@ -186,5 +186,20 @@ describe("buildEventBoard — stale books across snapshots", () => {
 
   it("carries the internal game id", () => {
     expect(b.gameId).toBe("game-1");
+  });
+});
+
+describe("newestPrices", () => {
+  const at = (latestObservedAt: string | null) => ({ latestObservedAt });
+  const collected = "2026-12-30T14:04:00.000Z";
+
+  it("follows the live checker when it is ahead of the last collection", () => {
+    const live = "2026-12-30T17:38:58.285Z";
+    expect(newestPrices(collected, [at(collected), at(live), at(null)])).toBe(live);
+  });
+
+  it("falls back to the last collection, or to nothing", () => {
+    expect(newestPrices(collected, [at("2026-12-29T20:00:00.000Z")])).toBe(collected);
+    expect(newestPrices(null, [at(null)])).toBeNull();
   });
 });

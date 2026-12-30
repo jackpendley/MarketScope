@@ -241,8 +241,7 @@ describe("the last starter left hurt (ratings-v1.5, NYJ)", () => {
       margin: 1.2,
     });
     expect(qbNote(g.home)).toBe(
-      "is the likely starter: Ben Backup left the last game hurt, and 26% of such starters play the next one. " +
-        "Likely starter if he sits: Ben Backup (started the last game).",
+      "is the likely starter: Ben Backup left the last game hurt, and 26% of such starters play the next one.",
     );
     // Undoing the weighing: 0.262 of the gap between the two ratings, and the two results average to the estimate.
     const [used, next] = [g.home.used.result!, g.home.next[0]!.result!];
