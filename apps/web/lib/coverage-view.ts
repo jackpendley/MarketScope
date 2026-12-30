@@ -35,7 +35,8 @@ const bookColumn = (b: (typeof BOARD_BOOKS)[number], consensus: boolean): Covera
 /** Board books in display order, then shopping and reference books (both outside consensus). */
 export const COVERAGE_COLUMNS: readonly CoverageColumn[] = [
   ...BOARD_BOOKS.map((b) => bookColumn(b, true)),
-  ...SHOPPING_BOOKS.map((b) => bookColumn(b, false)),
+  // Fanatics has no stored snapshots or imports, only current prices, so it has no history to cover.
+  ...SHOPPING_BOOKS.filter((b) => b.id !== "fanatics").map((b) => bookColumn(b, false)),
   ...REFERENCE_BOOKMAKERS.map((b) => ({
     key: b.key,
     label: b.displayName.replace(/ \(reference\)$/, ""),

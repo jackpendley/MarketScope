@@ -18,7 +18,7 @@ import {
 } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import type { Database } from "../client";
-import { events, ingestionRuns, oddsObservations } from "../schema";
+import { events, ingestionRuns, liveQuotes, oddsObservations } from "../schema";
 import type { ingestionStatus } from "../schema";
 
 const isoUtc = (value: AnyPgColumn | SQL) =>
@@ -122,6 +122,45 @@ export async function latestQuotesForEvents(
     .from(o)
     .where(inArray(o.eventId, [...eventIds]))
     .orderBy(o.eventId, o.marketType, o.selection, o.bookmakerKey, desc(o.observedAt));
+}
+
+/**
+ * Each book's current price: the newest stored observation, or the live checker's if that is newer (ADR-179). A game's
+ * quotes then share the checker's time, and a book it didn't return keeps its older one, which callers show as stale.
+ */
+export async function currentQuotesForEvents(
+  db: Database,
+  eventIds: readonly string[],
+): Promise<LatestQuoteRow[]> {
+  if (eventIds.length === 0) return [];
+  const [stored, live] = await Promise.all([
+    latestQuotesForEvents(db, eventIds),
+    db
+      .select({
+        eventId: liveQuotes.eventId,
+        observedAt: isoUtc(liveQuotes.observedAt),
+        quotes: liveQuotes.quotes,
+      })
+      .from(liveQuotes)
+      .where(inArray(liveQuotes.eventId, [...eventIds])),
+  ]);
+  const newest = new Map<string, string>();
+  for (const q of stored)
+    if (q.observedAt > (newest.get(q.eventId) ?? "")) newest.set(q.eventId, q.observedAt);
+  const fresh = live.filter((g) => g.observedAt > (newest.get(g.eventId) ?? ""));
+  const key = (q: Pick<LatestQuoteRow, "eventId" | "bookmakerKey" | "market" | "selection">) =>
+    [q.eventId, q.bookmakerKey, q.market, q.selection].join("|");
+  const rows = fresh.flatMap(({ eventId, observedAt, quotes }) =>
+    quotes.map((q): LatestQuoteRow => ({
+      ...q,
+      eventId,
+      observedAt,
+      isLive: false,
+      source: "the-odds-api",
+    })),
+  );
+  const replaced = new Set(rows.map(key));
+  return [...stored.filter((q) => !replaced.has(key(q))), ...rows];
 }
 
 export interface GameObservationStats {

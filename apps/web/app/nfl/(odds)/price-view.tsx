@@ -94,7 +94,8 @@ export async function PriceView({ params }: { params: SearchParams }) {
         Exchange prices are ranked after an assumed fee: Kalshi, {FEE_NOTES.kalshi}; ProphetX,{" "}
         {FEE_NOTES.prophetx}. The posted price is shown. Our data source doesn&apos;t say whether
         its exchange prices already include fees, so exchanges may be slightly better than ranked.
-        Caesars, bet365 and Fanatics have no live prices on the current data plan.
+        bet365, Desert Diamond and BetCris have no feed. Desert Diamond&apos;s odds usually match
+        Bally Bet&apos;s.
       </p>
     </div>
   );

@@ -288,6 +288,13 @@
       "when": 1798644945488,
       "tag": "0040_bankroll",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1798647864617,
+      "tag": "0041_live_quotes",
+      "breakpoints": true
     }
   ]
 }

@@ -271,7 +271,8 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
                       colSpan={LEAD_BUCKET_LABELS.length}
                       className="px-3 py-1.5 text-center text-xs text-muted"
                     >
-                      Not on our live data plan. History is imported after each game.
+                      Not in these snapshots. Current prices come from the live checker, and history
+                      is imported after each game.
                     </td>
                   )}
                   <td className="px-3 py-1.5 text-right tabular-nums">

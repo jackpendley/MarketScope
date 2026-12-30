@@ -33,9 +33,14 @@ test("the owner sees what prices are worth first, and says whether the app still
   await expect(top.getByText(/live checker|every 5 minutes/)).toBeVisible();
   const table = top.getByRole("table", { name: "Prices worth more than they cost" });
   const first = table.getByRole("row").nth(1);
-  await expect(first).toContainText("+100 BetMGM");
+  // The best price is at a book the owner isn't registered with; the same side at BetMGM makes it proven.
+  await expect(first).toContainText("+103 theScore Bet (no account)");
   await expect(first).toContainText("Pinnacle has +3");
-  await expect(first).toContainText("+4.1%");
+  await expect(first).toContainText("Also +100 BetMGM");
+  await expect(first).toContainText("+4.8%");
+  await expect(first).not.toContainText("Not proven yet");
+  await expect(table.getByRole("row").last()).toContainText("+104 Bally Bet");
+  await expect(table.getByRole("row").last()).toContainText("Not proven yet");
   // At +102 with a 50% chance, 2.1% is gone at about −102.
   const price = table.getByRole("row").filter({ hasText: "+102 DraftKings" }).first();
   await expect(price).toContainText("+2.1%");

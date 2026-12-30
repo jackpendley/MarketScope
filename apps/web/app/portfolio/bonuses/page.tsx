@@ -277,7 +277,7 @@ function OfferForm({ form }: { form: BonusForm }) {
         </button>
       </div>
       <p className="text-xs text-muted">
-        We have no live prices for bet365, Fanatics or Caesars: type both prices in for those.
+        We have no prices for bet365, Desert Diamond or BetCris: type both prices in for those.
         &ldquo;Refund worth&rdquo;, &ldquo;Boost&rdquo; and &ldquo;Price before the boost&rdquo;
         apply only to those offer types.
       </p>

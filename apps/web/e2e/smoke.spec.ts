@@ -249,7 +249,9 @@ test.describe("data coverage", () => {
 
     // Live coverage by time to kickoff: the plan's gap is explained, and markets switch by link.
     const books = page.getByRole("table", { name: /per book and time to kickoff/ });
-    await expect(books.getByRole("row", { name: /Caesars/ })).toContainText("Not on our live data");
+    await expect(books.getByRole("row", { name: /Caesars/ })).toContainText(
+      "Not in these snapshots",
+    );
     await expect(books.getByRole("row", { name: /DraftKings/ })).toContainText("%");
     await page.getByRole("navigation", { name: "Market" }).getByRole("link").nth(1).click();
     await expect(page).toHaveURL(/market=/);

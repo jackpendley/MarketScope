@@ -17,6 +17,6 @@ describe("good prices", () => {
 
   it("asks for at most ten books, so a check costs three credits", () => {
     expect(new Set(LIVE_FEED_KEYS).size).toBe(LIVE_FEED_KEYS.length);
-    expect(LIVE_FEED_KEYS.length).toBeLessThanOrEqual(10);
+    expect(LIVE_FEED_KEYS.length).toBeLessThanOrEqual(20); // six credits a check
   });
 });

@@ -14,7 +14,7 @@ import {
 } from "../schema";
 
 /** Prices still standing, best value first, then those first seen since `since`, newest first. */
-export async function listPriceAlerts(db: Database, since: string, limit = 100) {
+export async function listPriceAlerts(db: Database, since: string, limit = 300) {
   return db
     .select({
       id: priceAlerts.id,

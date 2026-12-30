@@ -218,7 +218,7 @@ Written nightly by `system-factory.yml`. `factory_runs` keeps one row per run an
 - `estimate` is `mean` shrunk toward similar systems.
 - `stage`: `scored`, `passed` (beats luck early) or `validated` (also holds up later). All hypothetical.
 
-### `price_alerts`, `live_snapshots`, `live_check_days`, `push_subscriptions`: the live checker (MS-117, MS-168, ADR-176)
+### `price_alerts`, `live_quotes`, `live_snapshots`, `live_check_days`, `push_subscriptions`: the live checker (MS-117, MS-168, ADR-176)
 
 `price_alerts` has one row for each spell of a price predicted to be worth 1% or more.
 
@@ -229,6 +229,8 @@ Written nightly by `system-factory.yml`. `factory_runs` keeps one row per run an
 - `pinnacle_point`, `fair_probability`: as of the last check that saw the price.
 - `book_updated_at`, `pinnacle_updated_at`: provider times when first seen.
 - `notified_at`; `app_check`: whether the owner still found the price in the book's app.
+
+`live_quotes` has one row per game: every book's prices at the newest check (`quotes`, JSON), replaced each time. For display only (ADR-179).
 
 `live_snapshots` holds 30 hours of what the checker saw, about every 5 minutes: `games` (JSON) maps each event to each market's Pinnacle line and fair chance (`line`, `p`: home or over) and the other books' chances at that line (`own`). Older rows are deleted.
 

@@ -79,6 +79,30 @@ export async function seedSyntheticLivePrices(db: Database, now: Date): Promise<
       firstSeenAt: ago(95),
       checks: 20,
     },
+    {
+      ...base,
+      bookId: "thescore",
+      selection: "AWAY",
+      point: 3.5,
+      pinnaclePoint: 3,
+      americanPrice: 103,
+      fairProbability: 0.52,
+      firstValue: 0.048,
+      lastValue: 0.048,
+      firstSeenAt: ago(15),
+      checks: 4,
+    },
+    {
+      ...base,
+      bookId: "ballybet",
+      marketType: "totals",
+      selection: "OVER",
+      point: 44.5,
+      pinnaclePoint: 44.5,
+      americanPrice: 104,
+      firstSeenAt: ago(6),
+      checks: 2,
+    },
   ]);
   await db.insert(liveCheckDays).values({
     day: now.toISOString().slice(0, 10),
@@ -87,5 +111,5 @@ export async function seedSyntheticLivePrices(db: Database, now: Date): Promise<
     creditsRemaining: 4_000_000,
     lastCheckAt: ago(0),
   });
-  return 4;
+  return 6;
 }

@@ -1,6 +1,14 @@
 import type { PriceAlertRow } from "@marketscope/db";
 import { describe, expect, it } from "vitest";
-import { alertSide, alertStatus, isStale, orderAlerts, recordText } from "./live-prices";
+import {
+  alertSide,
+  alertStatus,
+  bySide,
+  isStale,
+  orderAlerts,
+  othersText,
+  recordText,
+} from "./live-prices";
 import { pushSubscriptionSchema } from "./push-form";
 
 const NOW = new Date("2026-12-27T19:00:00Z");
@@ -53,6 +61,37 @@ describe("live prices", () => {
     const { there, earlier } = orderAlerts(rows, NOW);
     expect(there.map((x) => x.row.id)).toEqual([3, 2]);
     expect(earlier.map((x) => x.row.id)).toEqual([1]);
+  });
+
+  it("shows one line per side at its best price, and calls it proven only with a tested book", () => {
+    const sides = bySide(
+      orderAlerts(
+        [
+          row({ id: 1, bookId: "fanatics", market: "h2h", point: null, lastValue: 0.05 }),
+          row({ id: 2, bookId: "draftkings", lastValue: 0.012 }),
+          row({ id: 3, bookId: "thescore", americanPrice: 100, lastValue: 0.03 }),
+          row({ id: 4, bookId: "betmgm", point: 3, americanPrice: 112, lastValue: 0.02 }),
+        ],
+        NOW,
+      ).there,
+    );
+    expect(sides.map((s) => [s.row.id, s.proven, s.others.map((o) => o.id)])).toEqual([
+      [3, true, [4, 2]],
+      [1, false, []],
+    ]);
+    expect(othersText(sides[0]!, new Set(["draftkings"]))).toBe(
+      "Also -105 DraftKings, +3 at +112 BetMGM",
+    );
+    expect(othersText(sides[1]!, new Set())).toBeNull();
+  });
+
+  it("moves on to the next book when the best price was gone in the app", () => {
+    const rows = [
+      row({ id: 1, bookId: "caesars", lastValue: 0.04, appCheck: "gone" }),
+      row({ id: 2, bookId: "betmgm", lastValue: 0.02 }),
+    ];
+    const [side] = bySide(orderAlerts(rows, NOW).there);
+    expect([side!.row.id, side!.others]).toEqual([2, []]);
   });
 
   it("names each side as that side sees it", () => {

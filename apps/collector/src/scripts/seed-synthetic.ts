@@ -39,7 +39,7 @@ await runMigrations(url);
 const { db, sql, close } = createDb(url, { max: 2 });
 try {
   if (values.reset) {
-    await sql`TRUNCATE live_check_days, live_snapshots, odds_observations, ingestion_payloads, ingestion_runs, events RESTART IDENTITY CASCADE`;
+    await sql`TRUNCATE live_check_days, live_quotes, live_snapshots, odds_observations, ingestion_payloads, ingestion_runs, events RESTART IDENTITY CASCADE`;
   }
   const snapshots = generateSyntheticHistory({
     now: new Date(),

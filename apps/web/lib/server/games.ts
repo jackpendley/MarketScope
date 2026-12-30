@@ -3,7 +3,7 @@ import {
   gameObservationStats,
   getGame,
   getGames,
-  latestQuotesForEvents,
+  currentQuotesForEvents,
   listGames,
   type Database,
   type GameObservationStats,
@@ -32,7 +32,7 @@ export async function loadGamesWithQuotes(
 ): Promise<GameWithQuotes[]> {
   const games = await listGames(db, window);
   const quotes = groupByEvent(
-    await latestQuotesForEvents(
+    await currentQuotesForEvents(
       db,
       games.map((g) => g.id),
     ),
@@ -65,7 +65,7 @@ export async function loadGameDetail(db: Database, id: string): Promise<GameDeta
   const game = await getGame(db, id);
   if (!game) return null;
   const [quotes, stats] = await Promise.all([
-    latestQuotesForEvents(db, [game.id]),
+    currentQuotesForEvents(db, [game.id]),
     gameObservationStats(db, game.id),
   ]);
   const withQuotes = { game, quotes };
@@ -80,7 +80,7 @@ export async function loadConsensus(
   if (eventIds.length === 0) return new Map();
   const [games, quotes] = await Promise.all([
     getGames(db, eventIds),
-    latestQuotesForEvents(db, eventIds),
+    currentQuotesForEvents(db, eventIds),
   ]);
   const byEvent = groupByEvent(quotes);
   return new Map(

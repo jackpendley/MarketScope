@@ -7,35 +7,45 @@ import {
   formatAge,
   formatAmericanOdds,
   formatPoint,
-  LIVE_BOOKS,
   LIVE_EVERY_MINUTES,
   LIVE_FAST_HOURS,
   REAL_VALUE,
   worthlessAt,
 } from "@marketscope/shared";
 import { AppLink as Link } from "@/components/app-link";
-import { alertSide, isStale, orderAlerts, recordText } from "@/lib/live-prices";
+import {
+  alertSide,
+  bookName,
+  bySide,
+  isStale,
+  orderAlerts,
+  othersText,
+  recordText,
+  type SideItem,
+} from "@/lib/live-prices";
 import { formatKickoff } from "@/lib/time";
 import { markAlert } from "./live-actions";
-
-type Item = ReturnType<typeof orderAlerts>["there"][number];
 
 /** Prices predicted to be worth 1% or more, now and in the last day (MS-168, ADR-176). Owner only: the page has checked. */
 export function RealValue({
   rows,
+  mine,
   record,
   lastCheck,
   bankroll,
   now,
 }: {
   rows: readonly PriceAlertRow[];
+  /** Books the owner has an account at. */
+  mine: ReadonlySet<string>;
   record: Awaited<ReturnType<typeof alertRecord>>;
   lastCheck: string | null;
   bankroll: number | null;
   now: Date;
 }) {
   const stale = isStale(lastCheck, now);
-  const { there, earlier } = orderAlerts(rows, now);
+  const ordered = orderAlerts(rows, now);
+  const [there, earlier] = [bySide(ordered.there), bySide(ordered.earlier)];
   const percent = 100 * REAL_VALUE.minValue;
   return (
     <section
@@ -51,7 +61,7 @@ export function RealValue({
           ? "The live checker hasn't run yet."
           : stale
             ? `The live checker isn't running. It last checked ${formatAge((now.getTime() - Date.parse(lastCheck)) / 60_000)} ago.`
-            : `Prices at your books that we predict are worth at least ${percent}% per dollar, from 3 days to 1 hour before kickoff. Checked every ${LIVE_EVERY_MINUTES} minutes, and every minute in the last ${LIVE_FAST_HOURS} hours. Each new one alerts your phone at once.`}
+            : `The best price at any Arizona book we can read, where we predict it is worth at least ${percent}% per dollar. From 3 days to 1 hour before kickoff, checked every ${LIVE_EVERY_MINUTES} minutes, and every minute in the last ${LIVE_FAST_HOURS} hours. A proven one at your books alerts your phone at once.`}
         {bankroll === null && (
           <>
             {" "}
@@ -63,7 +73,12 @@ export function RealValue({
         )}
       </p>
       {there.length > 0 ? (
-        <ValueTable caption="Prices worth more than they cost" items={there} bankroll={bankroll} />
+        <ValueTable
+          caption="Prices worth more than they cost"
+          items={there}
+          mine={mine}
+          bankroll={bankroll}
+        />
       ) : (
         !stale && <p className="text-sm">None right now. Expect about six a week.</p>
       )}
@@ -73,7 +88,7 @@ export function RealValue({
           <summary className="cursor-pointer text-sm text-accent">
             Earlier in the last day ({earlier.length})
           </summary>
-          <ValueTable caption="Earlier prices" items={earlier} bankroll={null} />
+          <ValueTable caption="Earlier prices" items={earlier} mine={mine} bankroll={null} />
         </details>
       )}
       <details className="max-w-3xl text-sm">
@@ -86,6 +101,14 @@ export function RealValue({
             on 2020–24, then run once on the 2025 season it had never seen. It predicted +1.5% per
             unit, and the prices were worth +1.6% at Pinnacle&apos;s close (+0.5% to +2.7%, 128
             prices).
+          </p>
+          <p>
+            <strong className="font-medium text-fg">What &quot;not proven yet&quot; means.</strong>{" "}
+            The test used DraftKings, FanDuel, BetMGM, Caesars and Hard Rock. When only another book
+            has the price, the same rule applies but hasn&apos;t been tested there, so it gets no
+            bet size and no alert. A better price elsewhere on a proven side counts as proven.
+            bet365 and BetCris have no feed. Desert Diamond has none either, but its odds matched
+            Bally Bet&apos;s on 91 of 92 lines when we compared.
           </p>
           <p>
             <strong className="font-medium text-fg">
@@ -124,15 +147,17 @@ export function RealValue({
 function ValueTable({
   caption,
   items,
+  mine,
   bankroll,
 }: {
   caption: string;
-  items: readonly Item[];
+  items: readonly SideItem[];
+  mine: ReadonlySet<string>;
   /** Null shows no bet sizes: none is set, or the prices are gone. */
   bankroll: number | null;
 }) {
-  // A price Jack found gone in the app takes no share of the stake, and gets none.
-  const open = items.filter(({ row }) => row.appCheck !== "gone").map(({ row }) => row);
+  // An unproven price, or one found gone in the app, takes no share of the stake and gets none.
+  const open = items.filter((x) => x.proven && x.row.appCheck !== "gone").map((x) => x.row);
   const sizes =
     bankroll === null
       ? null
@@ -171,7 +196,9 @@ function ValueTable({
           </tr>
         </thead>
         <tbody>
-          {items.map(({ row, text }) => {
+          {items.map((item) => {
+            const { row, text, proven } = item;
+            const also = othersText(item, mine);
             const zero = worthlessAt(
               americanToDecimal(row.americanPrice),
               row.lastValue,
@@ -190,7 +217,10 @@ function ValueTable({
                 </th>
                 <td data-label="Price" className="px-3 py-2 phone-2">
                   <span className="tabular-nums">{formatAmericanOdds(row.americanPrice)}</span>{" "}
-                  {LIVE_BOOKS.find((b) => b.id === row.bookId)?.displayName ?? row.bookId}
+                  {bookName(row.bookId)}
+                  {!mine.has(row.bookId) && (
+                    <span className="text-xs text-muted"> (no account)</span>
+                  )}
                   <span className="block text-xs text-muted">{text}</span>
                   {row.point !== row.pinnaclePoint && row.pinnaclePoint !== null && (
                     <span className="block text-xs text-muted">
@@ -200,6 +230,7 @@ function ValueTable({
                         : row.pinnaclePoint}
                     </span>
                   )}
+                  {also && <span className="block text-xs text-muted">{also}</span>}
                 </td>
                 <td data-label="No value at" className="px-3 py-2 text-right tabular-nums">
                   {formatAmericanOdds(Math.round(decimalToAmerican(zero)))}
@@ -209,6 +240,9 @@ function ValueTable({
                   className="px-3 py-2 text-right font-semibold tabular-nums phone-key"
                 >
                   +{(100 * row.lastValue).toFixed(1)}%
+                  {!proven && (
+                    <span className="block text-xs font-normal text-warn">Not proven yet</span>
+                  )}
                 </td>
                 {sizes && (
                   <td

@@ -18,6 +18,7 @@ import {
   formatPoint,
   LIVE_BOOKS,
   myBookIds,
+  TESTED_BOOKS,
   worthlessAt,
   type Market,
   type Selection,
@@ -134,7 +135,8 @@ export async function push(
 
 /**
  * One push for the prices this check found or still sees (ADR-176), at the owner's books, and once for each side
- * of a game's spread, total or moneyline. Nothing waits: waiting 15 minutes cost about a third of the value.
+ * of a game's spread, total or moneyline. A side needs an alert at a book the rule was tested at; the owner may have
+ * a better price on it elsewhere (ADR-179). Nothing waits: waiting 15 minutes cost about a third of the value.
  */
 export async function sendDueAlerts(
   db: Database,
@@ -185,13 +187,14 @@ export async function sendDueAlerts(
   const side = (a: { eventId: string; market: string; selection: string }) =>
     `${a.eventId}|${a.market}|${a.selection}`;
   const told = new Set(before.map(side));
+  const proven = new Set(standing.filter((a) => TESTED_BOOKS.has(a.bookId)).map(side));
 
   const notified = new Set<number>();
   for (const owner of owners) {
     const books = new Set(myBookIds(owner.books));
     const sides = new Set(told);
     // Sized beside everything still standing: a spread and moneyline on one game share a stake.
-    const mine = standing.filter((a) => books.has(a.bookId));
+    const mine = standing.filter((a) => books.has(a.bookId) && proven.has(side(a)));
     const sizes = owner.bankroll === null ? null : betSizes(owner.bankroll, mine);
     const sized = mine.map((a, i) => ({ ...a, betSize: sizes && sizes[i]! }));
     const due = sized.filter((a) => {

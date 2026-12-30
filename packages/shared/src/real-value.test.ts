@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import contract from "../fixtures/real-value-cases.json";
-import { LIVE_BOOKS } from "./bookmakers";
+import { LIVE_BOOKS, RULE_FEEDS, TESTED_BOOKS } from "./bookmakers";
 import type { Market, NormalizedQuote, Selection } from "./domain";
 import { findRealValue, rememberGame, valueNow, worthlessAt, type PastCheck } from "./real-value";
 
@@ -52,7 +52,9 @@ describe("findRealValue", () => {
       const past: PastCheck[] = [...checks]
         .filter(([age]) => age > 0)
         .map(([age, q]) => ({ at: iso(now - age * 60_000), game: rememberGame(q) }));
-      const got = findRealValue(checks.get(0)!, c.kickoff, past).found;
+      const got = findRealValue(checks.get(0)!, c.kickoff, past).found.filter((g) =>
+        TESTED_BOOKS.has(g.bookId),
+      );
       const name = (market: string, feed: string, first: boolean) => `${market}|${feed}|${first}`;
       const byName = new Map(
         got.map((g) => [
@@ -102,6 +104,23 @@ describe("findRealValue", () => {
     expect(but("fanduel", pair("fanduel", "h2h", 0, [112, -132]).slice(0, 1))).toEqual([]);
     expect(but("pinnacle", pair("pinnacle", "h2h", 0, [-102, -108], NOW, 21))).toEqual([]);
     expect(but("pinnacle", [])).toEqual([]);
+  });
+
+  it("values every other Arizona book by the same rule, and none of the new ones moves the answer", () => {
+    const at = (feed: string, price: [number, number] = [118, -138]) =>
+      findRealValue([...good, ...pair(feed, "h2h", 0, price)], KICKOFF, []).found;
+    const alone = findRealValue(good, KICKOFF, []).found[0]!;
+    for (const feed of ["fanatics", "ballybet", "kalshi", "prophetx"]) {
+      expect(RULE_FEEDS).not.toContain(feed);
+      const found = at(feed);
+      expect(found.find((g) => g.bookId === "fanduel")).toEqual(alone);
+      expect(found.map((g) => g.bookId)).toContain(LIVE_BOOKS.find((b) => b.feed === feed)!.id);
+    }
+    // Kalshi's fee comes off: +118 there is worth less than +118 at a sportsbook.
+    const [kalshi, bally] = ["kalshi", "ballybet"].map(
+      (id) => at(id).find((g) => g.bookId === id)!.value,
+    );
+    expect(kalshi!).toBeLessThan(bally! - 0.01);
   });
 
   it("counts a price that is too good as an error, not a find", () => {

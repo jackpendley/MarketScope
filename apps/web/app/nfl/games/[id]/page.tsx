@@ -197,7 +197,8 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
         </div>
         <p className="text-xs text-subtle">
           A feed missing from a snapshot means the provider didn&apos;t return it, not necessarily
-          that the sportsbook stopped offering the market. Caesars requires a paid data plan.
+          that the sportsbook stopped offering the market. Caesars and Fanatics come only from the
+          live checker.
         </p>
       </section>
 
