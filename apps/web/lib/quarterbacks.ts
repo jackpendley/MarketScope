@@ -410,6 +410,9 @@ export function qbNote(t: TeamQb): string | null {
     const named = t.namedAt ? ` ESPN reports he starts (${formatTimestamp(t.namedAt)}).` : "";
     return `starts for ${t.previous.name}${why ? `, who ${why.text}${sourceText(why)}` : ""}.${named}`;
   }
+  // The status already said the last starter left hurt, and how often such starters play.
+  if (t.status.text.startsWith("is the likely starter") && t.next.length === 1)
+    if (t.next[0]!.name === t.previous?.name) return `${t.status.text}${sourceText(t.status)}.`;
   const named = t.next.map((q) => `${q.name} (${q.why})`);
   const then =
     named.length === 0

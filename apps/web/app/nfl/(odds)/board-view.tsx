@@ -3,7 +3,7 @@ import { DataUnavailable, Notice, SnapshotMeta } from "@/components/data-states"
 import { EventOddsTable } from "@/components/event-odds-table";
 import { OddsFilters } from "@/components/odds-filters";
 import { PhoneIntro } from "@/components/phone-intro";
-import type { EventBoard } from "@/lib/odds-board";
+import { type EventBoard, newestPrices } from "@/lib/odds-board";
 import { matchesTeamSearch, parseOddsFilters, type SearchParams } from "@/lib/odds-filters";
 import { MAX_GAMES } from "@/lib/params";
 import { isConnectionError } from "@/lib/server/api";
@@ -23,7 +23,9 @@ async function loadBoard(days: number, now: Date) {
     }),
     latestCompletedRun(db),
   ]);
-  return { boards: games.map(toBoard), latestRun, synthetic: hasSyntheticData(games) };
+  const boards = games.map(toBoard);
+  const newest = newestPrices(latestRun?.startedAt ?? null, boards);
+  return { boards, newest, synthetic: hasSyntheticData(games) };
 }
 
 function groupByDate(boards: EventBoard[]): [string, EventBoard[]][] {
@@ -58,9 +60,9 @@ export async function BoardView({ params }: { params: SearchParams }) {
         <div>
           <h1 className="text-xl font-semibold tracking-tight">NFL Odds Board</h1>
           <p className="text-sm text-muted">
-            {data.latestRun ? (
+            {data.newest ? (
               <SnapshotMeta
-                observedAt={data.latestRun.startedAt}
+                observedAt={data.newest}
                 recentMinutes={quoteFreshnessMinutes()}
                 now={now}
               />
@@ -85,7 +87,7 @@ export async function BoardView({ params }: { params: SearchParams }) {
 
       <OddsFilters filters={filters} hasMine={false} />
 
-      {!data.latestRun ? (
+      {!data.newest ? (
         <Notice title="No odds collected yet.">
           Run <code>pnpm collect:nfl</code> to store the first snapshot.
         </Notice>
