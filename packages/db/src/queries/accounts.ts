@@ -6,6 +6,7 @@ import type { Database } from "../client";
 import {
   authSessions,
   authUsers,
+  userBankrolls,
   userBooks,
   type AccountRole,
   type UserBookStatus,
@@ -94,4 +95,32 @@ export async function replaceUserBooks(
     const rows = Object.entries(books).map(([bookId, status]) => ({ userId, bookId, status }));
     if (rows.length > 0) await tx.insert(userBooks).values(rows);
   });
+}
+
+/** What the owner says they have to bet with, or null until they enter it (ADR-178). */
+export async function getBankroll(db: Database, userId: string): Promise<number | null> {
+  const [row] = await db
+    .select({ dollars: userBankrolls.dollars })
+    .from(userBankrolls)
+    .where(eq(userBankrolls.userId, userId));
+  return row?.dollars ?? null;
+}
+
+/** Null forgets it. */
+export async function setBankroll(
+  db: Database,
+  userId: string,
+  dollars: number | null,
+): Promise<void> {
+  if (dollars === null) {
+    await db.delete(userBankrolls).where(eq(userBankrolls.userId, userId));
+    return;
+  }
+  await db
+    .insert(userBankrolls)
+    .values({ userId, dollars })
+    .onConflictDoUpdate({
+      target: userBankrolls.userId,
+      set: { dollars, updatedAt: new Date() },
+    });
 }

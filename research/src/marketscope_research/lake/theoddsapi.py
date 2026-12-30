@@ -56,6 +56,8 @@ BOOKS_EARLY = ("pinnacle", "betonlineag", "lowvig", "draftkings", "fanduel", "wi
                "pointsbetus", "barstool")
 BOOKS = ("pinnacle", "circasports", "betonlineag", "draftkings", "fanduel", "williamhill_us", "betmgm", "betrivers",
          "hardrockbet", "espnbet")
+# Addendum BL: the other books and exchanges Arizona has, and books that may price better than most. 2026 only.
+BOOKS_ARIZONA = ("fanatics", "ballybet", "prophetx", "kalshi", "novig", "lowvig", "matchbook", "betfair_ex_eu", "bovada", "betus")
 MAIN = ("h2h", "spreads", "totals")
 PROPS = ("player_receptions", "player_reception_yds", "player_rush_yds", "player_rush_attempts", "player_pass_yds",
          "player_pass_attempts", "player_pass_completions", "player_pass_tds", "player_anytime_td", "player_reception_longest")
@@ -128,15 +130,26 @@ def main_times(kickoffs: pd.Series, step: int = STEP_MINUTES) -> list[pd.Timesta
     return sorted(set(near) | set(k - pd.Timedelta(minutes=1)))
 
 
-def snapshot_job(pull: str, season: int, t: pd.Timestamp) -> Job:
+def snapshot_job(pull: str, season: int, t: pd.Timestamp, books: tuple[str, ...] | None = None) -> Job:
     """Every listed game's main lines as they stood at `t`."""
     return Job(pull, season, stamp(t), "/odds", (
-        ("bookmakers", ",".join(books_for(season))), ("markets", ",".join(MAIN)), ("oddsFormat", "decimal"),
+        ("bookmakers", ",".join(books or books_for(season))), ("markets", ",".join(MAIN)), ("oddsFormat", "decimal"),
         ("date", iso(t)), ("commenceTimeFrom", iso(t)), ("commenceTimeTo", iso(t + AHEAD))), PER_MARKET * len(MAIN))
 
 
 def main_jobs(games: pd.DataFrame, pull: str = "main", step: int = STEP_MINUTES) -> list[Job]:
     return [snapshot_job(pull, int(season), t) for season, g in games.groupby("season") for t in main_times(g["kickoff"], step)]
+
+
+def arizona_jobs(games: pd.DataFrame) -> list[Job]:
+    """Addendum BL: `BOOKS_ARIZONA` at every time the other seasons have."""
+    return [snapshot_job("arizona", int(season), t, BOOKS_ARIZONA) for season, g in games.groupby("season") for t in main_times(g["kickoff"])]
+
+
+def quarter_jobs(games: pd.DataFrame) -> list[Job]:
+    """Addendum BL: the 15-minute times that `main` leaves out of its hourly season. A pull of its own, so `main` stays what other tests read."""
+    have = {j.name for j in main_jobs(games, step=60)}
+    return [j for j in main_jobs(games, "quarter") if j.name not in have]
 
 
 def event_jobs(games: pd.DataFrame, ids: pd.DataFrame, pull: str, markets: tuple[str, ...], hours: tuple[float, ...]) -> list[Job]:
@@ -477,6 +490,8 @@ def jobs_for(pull: str, games: pd.DataFrame, root: Path | None = None, step: int
     past = played(games, now)
     if pull == "main":
         return main_jobs(past[past["season"] <= SEALED_SEASON], step=step) + main_jobs(past[past["season"] == LAST_SEASON], step=max(step, 60))
+    if pull in ("quarter", "arizona"):
+        return {"quarter": quarter_jobs, "arizona": arizona_jobs}[pull](past[past["season"] == LAST_SEASON])
     ids = event_ids(root) if ids is None else ids
     if pull == "props":
         return event_jobs(past, ids, "props", PROPS, PROP_HOURS)
@@ -495,7 +510,7 @@ def jobs_for(pull: str, games: pd.DataFrame, root: Path | None = None, step: int
     raise ValueError(f"unknown pull: {pull}")
 
 
-PULLS = ("pilot", "main", "props", "hourly", "extra", "probe", "tdprobe", "touchdowns", "minutes")
+PULLS = ("pilot", "main", "props", "hourly", "extra", "probe", "tdprobe", "touchdowns", "minutes", "quarter", "arizona")
 
 
 def planned(games: pd.DataFrame, step: int = STEP_MINUTES, done: set[str] = frozenset(), now: pd.Timestamp | None = None) -> list[dict]:

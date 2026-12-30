@@ -2970,3 +2970,44 @@ It runs once. **Beside them, never claimed:** both kinds by market, book and tim
 **Order.** Like BJ-1, it opens some 2025 game prices before the final test (Addendum AR). Those rules are frozen and none reads a number from this one.
 
 **Result (2026-12-30).** BK-1 missed: −0.07% per unit (−2.13 to +1.88) on 108 prices with an exact close, against +2.28% predicted (`reports/wider-value.md`). Longer odds were worth −2.90% (−7.16 to +0.63, 37 prices) and early prices +1.41% (−0.66 to +3.55, 71 prices). Neither is claimed, and the alerts stay as they are.
+
+## Addendum BL (2026-12-30): MS-170 the corrected value at every Arizona book, longer odds and early prices, tested once on 2026
+
+Committed before the test's code, before its prices were bought, and before any 2026 paid game price was compared with a close or a result.
+
+**Why.** Jack asked for more books, longer odds and earlier prices in the list of prices worth more than they cost. BK tested the last two on 2025 and missed, with little power. 2026 is the only season left that no version of this rule has seen.
+
+**The rule.** BJ's frozen `real_value_rule.json`, with no number refitted, and BJ's other conditions. Inputs come from the nine feeds the live checker reads, and no others. Besides BJ's own alerts it counts:
+
+- **A. Longer odds:** the last 3 days, odds beyond ±200 and up to ±400, predicted value **1% or more**.
+- **B. Early prices:** more than 3 and up to 7 days before kickoff, odds within ±200, predicted value **2% or more**.
+- **C. Other Arizona sportsbooks:** BetRivers, theScore Bet, Bally Bet and Fanatics, under BJ's rule and under A and B. A book is priced as one of the five would be; it isn't an input unless the live checker already reads it.
+
+The first such moment counts, once per game, market and side, at the best such book. **New alerts** are those BJ's rule couldn't have sent at that moment: kind A or B at any of the nine books, or any alert at a kind C book. An alert at a kind C book under A or B belongs to C.
+
+**What was seen, on 2020–24 only (2026-12-30), each season priced from the other four.** Seven books, without Bally and Fanatics, which have no history there:
+
+|                  | New alerts' exact value             | All alerts                 | BJ's rule alone            |
+| ---------------- | ----------------------------------- | -------------------------- | -------------------------- |
+| All five seasons | +1.93% (+1.36 to +2.50), 809 prices | +1.74%, about 386 a season | +1.57%, about 222 a season |
+| 2020, 2021, 2022 | +1.89%, +2.84%, +2.39%              |                            |                            |
+| 2023, 2024       | +1.15%, +1.77%                      |                            |                            |
+
+Also seen: odds from −500 to +500 in nine bands (−500 to −300 was worth nothing); early cutoffs of 1% to 3%, by day, market and season; five refits of step 2 on wider prices (no clear gain, so none is used); each book alone. Counting only sides that BJ's rule never alerts at any time, long odds were worth +1.8% (+0.7 to +2.9), early prices +0.5% (−0.5 to +1.5) and the two extra books +0.7% (−0.2 to +1.5). **So early prices and more books mostly get the same sides sooner or cheaper, and add few new ones.** All of this shaped the rule, so expect about +1.0% to +1.5%.
+
+**The data.** 2026 game lines every 15 minutes from the paid history, as in 2020–25, with the other books in a second pull. Games of weeks 1 to 17. Until now 2026 was bought hourly, which lacks two of the rule's inputs. Bought when the plan's credits renew, about 715,000 credits, inside the 7,000,000 already approved for the month. If a book is missing from the history for part of the season, it is counted for the rest.
+
+**The claims.** The value is BJ's: Pinnacle's no-vig price at the alert's own line 15 minutes before kickoff, after which prices without one are counted and left out. 95% intervals, resampling games (5,000 draws, seed 2026).
+
+1. **BL-1:** the mean value of all new alerts. It passes if the lower limit is above zero.
+2. **BL-2 (A), BL-3 (B) and BL-4 (C),** each the same way, claimed only if BL-1 passes.
+
+It runs once. **Beside them, never claimed:** BJ's own alerts on 2026, which are a second season for the live rule; both together, in units a season; market, book and days before kickoff; ProphetX and Kalshi after fees, valued the same way but kept out of every row above; converted values; actual results.
+
+**Power.** About 180 to 220 new alerts, standard error near 0.6 points. BL-1 passes about 5 times in 10 at a true +1.2% and 7 in 10 at +1.5%.
+
+**What a pass allows.** The page and the alerts may include the kinds whose own mean is above zero, each with its measured value. A miss leaves them out. Neither is rerun on 2026. BK's 2025 result is shown beside this one wherever either is quoted.
+
+**What it can't see.** As in BJ and BK. Fanatics and Bally Bet can only be checked by their feeds, and a quote in the feed may not be the price in Arizona.
+
+**Order.** It opens 2026 game lines before the final test (Addendum AR). Those rules are frozen, they are about player props and Monday totals, and none reads a number from this one. **It runs only after Jack approves opening 2026.**

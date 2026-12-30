@@ -1,5 +1,6 @@
 import {
   alertRecord,
+  getBankroll,
   lastLiveCheck,
   listPriceAlerts,
   listUserBooks,
@@ -55,7 +56,7 @@ export async function ValueView({ params }: { params: SearchParams }) {
     if (owner) {
       const mine = myBookIds(await listUserBooks(db, owner));
       const filters = parseOddsFilters(params, mine);
-      const [games, live, lastCheck, record] = await Promise.all([
+      const [games, live, lastCheck, record, bankroll] = await Promise.all([
         loadGamesWithQuotes(db, {
           from: now.toISOString(),
           to: new Date(now.getTime() + filters.days * 24 * HOUR).toISOString(),
@@ -64,8 +65,9 @@ export async function ValueView({ params }: { params: SearchParams }) {
         listPriceAlerts(db, new Date(now.getTime() - 24 * HOUR).toISOString()),
         lastLiveCheck(db),
         alertRecord(db),
+        getBankroll(db, owner),
       ]);
-      data = { filters, games, live, lastCheck, record, mine: new Set(mine) };
+      data = { filters, games, live, lastCheck, record, bankroll, mine: new Set(mine) };
     }
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
@@ -73,7 +75,7 @@ export async function ValueView({ params }: { params: SearchParams }) {
     throw err;
   }
   if (!data) notFound();
-  const { filters, games, live, lastCheck, record, mine } = data;
+  const { filters, games, live, lastCheck, record, bankroll, mine } = data;
   const matching = games.filter(({ game }) => matchesTeamSearch(game, filters.q));
   const rows: Row[] = matching
     .flatMap(({ game, quotes }) => {
@@ -113,6 +115,7 @@ export async function ValueView({ params }: { params: SearchParams }) {
         rows={live.filter((p) => mine.has(p.bookId))}
         record={record}
         lastCheck={lastCheck}
+        bankroll={bankroll}
         now={now}
       />
 
