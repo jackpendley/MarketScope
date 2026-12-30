@@ -1,5 +1,6 @@
 // Phone alerts for the owner's own devices (MS-117, MS-168, ADR-176). A push says a price is worth checking
-// and opens the site; it never suggests a stake. The message is encrypted end to end by the push protocol.
+// and opens the site. It names a bet size only if the owner has set a bankroll (ADR-178). The message is
+// encrypted end to end by the push protocol.
 
 import {
   deletePushSubscriptions,
@@ -11,6 +12,7 @@ import {
 } from "@marketscope/db";
 import {
   americanToDecimal,
+  betSizes,
   decimalToAmerican,
   formatAmericanOdds,
   formatPoint,
@@ -47,6 +49,8 @@ export interface AlertLine {
   homeTeam: string;
   awayTeam: string;
   lastSeenAt: string;
+  /** Dollars, or null without a bankroll. */
+  betSize: number | null;
 }
 
 const clock = new Intl.DateTimeFormat("en-US", {
@@ -66,7 +70,7 @@ function describe(a: AlertLine): string {
         : `${team} ${formatPoint(a.point!, "spreads")}`;
   const book = LIVE_BOOKS.find((b) => b.id === a.bookId)?.displayName ?? a.bookId;
   const zero = worthlessAt(americanToDecimal(a.americanPrice), a.value, a.fairProbability);
-  return `${side}, ${formatAmericanOdds(a.americanPrice)} at ${book}: worth about +${(100 * a.value).toFixed(1)}%, nothing at ${formatAmericanOdds(Math.round(decimalToAmerican(zero)))}`;
+  return `${side}, ${formatAmericanOdds(a.americanPrice)} at ${book}: worth about +${(100 * a.value).toFixed(1)}%, nothing at ${formatAmericanOdds(Math.round(decimalToAmerican(zero)))}${a.betSize ? `. Bet size: $${a.betSize.toLocaleString("en-US")}` : ""}`;
 }
 
 export function alertMessage(alerts: readonly AlertLine[]) {
@@ -155,18 +159,13 @@ export async function sendDueAlerts(
       homeTeam: events.homeTeam,
       awayTeam: events.awayTeam,
       lastSeenAt: priceAlerts.lastSeenAt,
+      notifiedAt: priceAlerts.notifiedAt,
     })
     .from(priceAlerts)
     .innerJoin(events, eq(events.id, priceAlerts.eventId))
-    .where(
-      and(
-        isNull(priceAlerts.endedAt),
-        isNull(priceAlerts.notifiedAt),
-        eq(priceAlerts.lastSeenAt, now),
-      ),
-    )
+    .where(and(isNull(priceAlerts.endedAt), eq(priceAlerts.lastSeenAt, now)))
     .orderBy(sql`${priceAlerts.lastValue} DESC`);
-  if (standing.length === 0) return 0;
+  if (standing.every((a) => a.notifiedAt !== null)) return 0;
   const before = await db
     .select({
       eventId: priceAlerts.eventId,
@@ -191,8 +190,12 @@ export async function sendDueAlerts(
   for (const owner of owners) {
     const books = new Set(myBookIds(owner.books));
     const sides = new Set(told);
-    const due = standing.filter((a) => {
-      if (!books.has(a.bookId) || sides.has(side(a))) return false;
+    // Sized beside everything still standing: a spread and moneyline on one game share a stake.
+    const mine = standing.filter((a) => books.has(a.bookId));
+    const sizes = owner.bankroll === null ? null : betSizes(owner.bankroll, mine);
+    const sized = mine.map((a, i) => ({ ...a, betSize: sizes && sizes[i]! }));
+    const due = sized.filter((a) => {
+      if (a.notifiedAt !== null || sides.has(side(a))) return false;
       sides.add(side(a)); // the best-valued book speaks for the side
       return true;
     });

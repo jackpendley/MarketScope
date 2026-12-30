@@ -9,6 +9,7 @@ import {
   liveCheckDays,
   priceAlerts,
   pushSubscriptions,
+  userBankrolls,
   userBooks,
 } from "../schema";
 
@@ -128,9 +129,11 @@ export async function listPushOwners(db: Database) {
       endpoint: pushSubscriptions.endpoint,
       p256dh: pushSubscriptions.p256dh,
       auth: pushSubscriptions.auth,
+      bankroll: userBankrolls.dollars,
     })
     .from(pushSubscriptions)
     .innerJoin(authUsers, eq(authUsers.id, pushSubscriptions.userId))
+    .leftJoin(userBankrolls, eq(userBankrolls.userId, pushSubscriptions.userId))
     .where(eq(authUsers.role, "owner"));
   const users = [...new Set(devices.map((d) => d.userId))];
   if (users.length === 0) return [];
@@ -140,6 +143,9 @@ export async function listPushOwners(db: Database) {
     books: Object.fromEntries(
       books.filter((b) => b.userId === userId).map((b) => [b.bookId, b.status as string]),
     ),
-    devices: devices.filter((d) => d.userId === userId) as PushTarget[],
+    bankroll: devices.find((d) => d.userId === userId)!.bankroll,
+    devices: devices
+      .filter((d) => d.userId === userId)
+      .map(({ endpoint, p256dh, auth }): PushTarget => ({ endpoint, p256dh, auth })),
   }));
 }

@@ -1309,6 +1309,19 @@ export const userBooks = pgTable(
   ],
 ).enableRLS();
 
+/** The owner's bankroll, typed in on the account page and used only to size bets (ADR-178). Personal, like the bets. */
+export const userBankrolls = pgTable(
+  "user_bankrolls",
+  {
+    userId: text()
+      .primaryKey()
+      .references(() => authUsers.id, { onDelete: "cascade" }),
+    dollars: integer().notNull(),
+    updatedAt: authTs().notNull().defaultNow(),
+  },
+  (t) => [check("user_bankrolls_dollars", sql`${t.dollars} BETWEEN 1 AND 10000000`)],
+).enableRLS();
+
 /**
  * The owner's real bets, typed in by hand (ADR-109). Personal: read and written only through queries that
  * take the user's id. Nothing is graded here; results are worked out from the game's final score.

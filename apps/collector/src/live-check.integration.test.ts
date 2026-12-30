@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { betSizes } from "@marketscope/shared";
 import {
   authUsers,
   createDb,
@@ -14,6 +15,7 @@ import {
   replaceUserBooks,
   savePushSubscription,
   setAccountRole,
+  setBankroll,
 } from "@marketscope/db";
 import { resetDatabase, TEST_DATABASE_URL } from "@marketscope/db/testing";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -326,6 +328,7 @@ describe("phone alerts", () => {
       homeTeam: "Synthetic Hawks",
       awayTeam: "Synthetic Owls",
       lastSeenAt: at(0),
+      betSize: null,
     };
     const m = alertMessage([a, a, a, a, a]);
     expect(m.title).toBe("5 prices worth checking");
@@ -336,6 +339,17 @@ describe("phone alerts", () => {
       "and 2 more",
       "Estimate. Seen at 12:00 PM: check the app's price first.",
     ]);
+  });
+
+  it("names a bet size once the owner has a bankroll", async () => {
+    const id = await user("owner", { draftkings: "registered" });
+    await setBankroll(db, id, 10_000);
+    const send = sender();
+    await replay(send, 0, 0, GOOD);
+    const [row] = await listPriceAlerts(db, at(0));
+    const [dollars] = betSizes(10_000, [{ ...row!, value: row!.lastValue }]);
+    expect(dollars).toBeGreaterThan(0);
+    expect(body(send)).toContain(`. Bet size: $${dollars}\n`);
   });
 
   it("lists prices for the page, keeps what the owner saw, and averages how alerts closed", async () => {

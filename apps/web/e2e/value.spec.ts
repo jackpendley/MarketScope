@@ -18,8 +18,6 @@ test("the owner finds prices better than fair, filtered like the other odds view
   // The demo's Pinnacle prices one home spread 15 cents dearer than DraftKings.
   const found = page.getByRole("table", { name: "Prices better than Pinnacle's" });
   await expect(found.getByRole("row").nth(1)).toContainText(/\+\d+\.\d%/);
-  // Stakes are the owner's own decision, so none is shown (ADR-176).
-  await expect(page.getByText("of bankroll")).toHaveCount(0);
 
   // Pinnacle is a reference, never a book to choose.
   await expect(page.getByRole("checkbox", { name: "Pinnacle" })).toHaveCount(0);
@@ -27,7 +25,7 @@ test("the owner finds prices better than fair, filtered like the other odds view
   await expect(page.getByText("Nothing to compare.")).toBeVisible();
 });
 
-test("the owner sees what prices are worth first, says whether the app still had one, and no stake", async ({
+test("the owner sees what prices are worth first, and says whether the app still had one", async ({
   page,
 }) => {
   await page.goto("/nfl?view=value");
@@ -54,6 +52,36 @@ test("the owner sees what prices are worth first, says whether the app still had
 
   await page.goto("/account");
   await expect(page.getByRole("heading", { name: "Price alerts" })).toBeVisible();
+});
+
+test("a bankroll adds a bet size to each price, and clearing it takes them away", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "desktop", "one account: the two projects would fight over it");
+  const field = page.getByLabel("Bankroll in dollars");
+  const save = page.getByRole("button", { name: "Save bankroll" });
+  await page.goto("/account");
+  await field.fill("lots");
+  await save.click();
+  await expect(page.getByText("Not saved. Enter dollars, such as 10,000.")).toBeVisible();
+  await field.fill("10000");
+  await save.click();
+  await expect(page.getByText("✓ Saved")).toBeVisible();
+  await expect(field).toHaveValue("10,000");
+
+  await page.goto("/nfl?view=value");
+  const top = page.getByRole("region", { name: /^Worth more than they cost/ });
+  await expect(top.getByRole("columnheader", { name: "Bet size" })).toBeVisible();
+  // 3.4% at +120 is 1.4% of the bankroll, shared with the spread on the same game.
+  await expect(top.getByRole("row").filter({ hasText: "Dolphins to win" })).toContainText(/\$\d+/);
+
+  await page.goto("/account");
+  await field.fill("");
+  await save.click();
+  await expect(page.getByText("✓ Saved")).toBeVisible();
+  await page.goto("/nfl?view=value");
+  await expect(top.getByRole("link", { name: "Set your bankroll" })).toBeVisible();
+  await expect(top.getByRole("columnheader", { name: "Bet size" })).toHaveCount(0);
 });
 
 test("a phone can fetch the Home Screen files without signing in", async ({

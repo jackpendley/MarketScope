@@ -281,6 +281,13 @@
       "when": 1798568747259,
       "tag": "0039_live_real_value",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1798644945488,
+      "tag": "0040_bankroll",
+      "breakpoints": true
     }
   ]
 }

@@ -221,3 +221,14 @@ def test_two_fetches_never_run_at_once(tmp_path):
         with pytest.raises(api.HistoryError, match="another fetch"):
             api.fetch([], None, 100, root=tmp_path)
     assert api.fetch([], None, 100, root=tmp_path)["asked"] == 0
+
+
+def test_the_quarter_hours_and_other_books_of_2026_never_repeat_main():
+    g, k = season_2026()
+    now = k + pd.Timedelta(hours=1)
+    main, quarter, arizona = ([j for j in api.jobs_for(p, g, now=now) if j.season == 2026] for p in ("main", "quarter", "arizona"))
+    assert not {j.name for j in main} & {j.name for j in quarter}
+    assert {j.name for j in main} | {j.name for j in quarter} == {j.name for j in arizona}
+    assert {j.season for j in api.jobs_for("quarter", g, now=now) + api.jobs_for("arizona", g, now=now)} == {2026}
+    assert len(set(api.BOOKS_ARIZONA)) == 10 and not set(api.BOOKS_ARIZONA) & set(api.BOOKS)
+    assert dict(arizona[0].params)["bookmakers"] == ",".join(api.BOOKS_ARIZONA)

@@ -5,9 +5,11 @@ import {
   authAccounts,
   authSessions,
   createPooledDb,
+  getBankroll,
   listUserBooks,
   replaceUserBooks,
   setAccountRole,
+  setBankroll,
 } from "@marketscope/db";
 import { openTestDb, resetDatabase, TEST_DATABASE_URL } from "@marketscope/db/testing";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -248,5 +250,16 @@ describe("the owner role (ADR-108)", () => {
     expect(await listUserBooks(db, userId)).toEqual({ kalshi: "limited" });
     await replaceUserBooks(db, userId, {});
     expect(await listUserBooks(db, userId)).toEqual({});
+  });
+
+  it("keeps one bankroll per account until it is cleared", async () => {
+    expect(await getBankroll(db, userId)).toBeNull();
+    await setBankroll(db, userId, 5_000);
+    await setBankroll(db, userId, 10_000);
+    expect(await getBankroll(db, userId)).toBe(10_000);
+    expect(await getBankroll(db, "someone else")).toBeNull();
+    await expect(setBankroll(db, userId, 0)).rejects.toThrow();
+    await setBankroll(db, userId, null);
+    expect(await getBankroll(db, userId)).toBeNull();
   });
 });

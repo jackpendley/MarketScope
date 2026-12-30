@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { listUserBooks } from "@marketscope/db";
-import { MY_BOOK_OPTIONS } from "@marketscope/shared";
+import { getBankroll, listUserBooks } from "@marketscope/db";
+import { BET_SIZE, MY_BOOK_OPTIONS } from "@marketscope/shared";
 import { ChangePasswordForm } from "@/components/change-password-form";
 import { PhoneAlerts } from "@/components/phone-alerts";
 import { SaveForm } from "@/components/save-form";
@@ -11,7 +11,7 @@ import { formStatuses, STATUS_LABELS } from "@/lib/my-books";
 import { currentSession } from "@/lib/server/session";
 import { getDb } from "@/lib/server/db";
 import { currentOwnerId } from "@/lib/server/owner";
-import { saveMyBooks } from "./actions";
+import { saveBankroll, saveMyBooks } from "./actions";
 
 export const metadata: Metadata = { title: "Account" };
 
@@ -23,7 +23,12 @@ export default async function AccountPage() {
     displayUsername?: string;
   };
   const owner = await currentOwnerId();
-  const statuses = owner ? formStatuses(await listUserBooks(getDb(), owner)) : null;
+  const [statuses, bankroll] = owner
+    ? await Promise.all([
+        listUserBooks(getDb(), owner).then(formStatuses),
+        getBankroll(getDb(), owner),
+      ])
+    : [null, null];
 
   return (
     <div className="space-y-6">
@@ -44,6 +49,39 @@ export default async function AccountPage() {
         </p>
         <SignOutButton className="phone-button border border-line sm:hidden" />
       </section>
+      {owner && (
+        <section aria-labelledby="bankroll" className="space-y-3">
+          <h2 id="bankroll" className="text-sm font-medium uppercase tracking-wide text-muted">
+            Bankroll
+          </h2>
+          <p className="max-w-2xl text-sm text-muted">
+            Money set aside for betting that you can afford to lose. Each suggested price then shows
+            a bet size, never more than {100 * BET_SIZE.maxShare}% of it. Update it about once a
+            week. Only you can see this.
+          </p>
+          <SaveForm action={saveBankroll} className="flex flex-wrap items-center gap-2 text-sm">
+            <label className="flex items-center gap-2">
+              <span>$</span>
+              <span className="sr-only">Bankroll in dollars</span>
+              <input
+                key={bankroll}
+                name="bankroll"
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder="10,000"
+                defaultValue={bankroll?.toLocaleString("en-US") ?? ""}
+                className="w-32 rounded border border-line bg-canvas px-2 py-1 text-fg"
+              />
+            </label>
+            <button
+              type="submit"
+              className="rounded bg-accent px-3 py-1 text-sm font-medium text-canvas hover:bg-accent/90 phone-button"
+            >
+              Save bankroll
+            </button>
+          </SaveForm>
+        </section>
+      )}
       {statuses && (
         <section aria-labelledby="my-books" className="space-y-3">
           <h2 id="my-books" className="text-sm font-medium uppercase tracking-wide text-muted">

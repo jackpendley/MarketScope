@@ -1,6 +1,8 @@
 import type { alertRecord, PriceAlertRow } from "@marketscope/db";
 import {
   americanToDecimal,
+  BET_SIZE,
+  betSizes,
   decimalToAmerican,
   formatAge,
   formatAmericanOdds,
@@ -23,11 +25,13 @@ export function RealValue({
   rows,
   record,
   lastCheck,
+  bankroll,
   now,
 }: {
   rows: readonly PriceAlertRow[];
   record: Awaited<ReturnType<typeof alertRecord>>;
   lastCheck: string | null;
+  bankroll: number | null;
   now: Date;
 }) {
   const stale = isStale(lastCheck, now);
@@ -48,9 +52,18 @@ export function RealValue({
           : stale
             ? `The live checker isn't running. It last checked ${formatAge((now.getTime() - Date.parse(lastCheck)) / 60_000)} ago.`
             : `Prices at your books that we predict are worth at least ${percent}% per dollar, from 3 days to 1 hour before kickoff. Checked every ${LIVE_EVERY_MINUTES} minutes, and every minute in the last ${LIVE_FAST_HOURS} hours. Each new one alerts your phone at once.`}
+        {bankroll === null && (
+          <>
+            {" "}
+            <Link href="/account#bankroll" className="text-accent">
+              Set your bankroll
+            </Link>{" "}
+            to see bet sizes.
+          </>
+        )}
       </p>
       {there.length > 0 ? (
-        <ValueTable caption="Prices worth more than they cost" items={there} />
+        <ValueTable caption="Prices worth more than they cost" items={there} bankroll={bankroll} />
       ) : (
         !stale && <p className="text-sm">None right now. Expect about six a week.</p>
       )}
@@ -60,7 +73,7 @@ export function RealValue({
           <summary className="cursor-pointer text-sm text-accent">
             Earlier in the last day ({earlier.length})
           </summary>
-          <ValueTable caption="Earlier prices" items={earlier} />
+          <ValueTable caption="Earlier prices" items={earlier} bankroll={null} />
         </details>
       )}
       <details className="max-w-3xl text-sm">
@@ -90,6 +103,13 @@ export function RealValue({
             clear enough to rely on, and odds beyond ±200 averaged −2.9%.
           </p>
           <p>
+            <strong className="font-medium text-fg">How bets are sized.</strong> Half of the Kelly
+            formula, which weighs value against odds: about 0.8% of your bankroll on a typical one,
+            and never above {100 * BET_SIZE.maxShare}%. A game&apos;s spread and moneyline share one
+            bet, and the same side at two books is one bet. Even if the value is real, about 4 in 10
+            seasons would lose money.
+          </p>
+          <p>
             <strong className="font-medium text-fg">What it can&apos;t promise.</strong> Closing
             value is the best early sign of profit, not profit itself. Actual results in 2025 were
             +8% per unit, but anything from −8% to +26% fits. Books may also limit accounts that
@@ -101,7 +121,27 @@ export function RealValue({
   );
 }
 
-function ValueTable({ caption, items }: { caption: string; items: readonly Item[] }) {
+function ValueTable({
+  caption,
+  items,
+  bankroll,
+}: {
+  caption: string;
+  items: readonly Item[];
+  /** Null shows no bet sizes: none is set, or the prices are gone. */
+  bankroll: number | null;
+}) {
+  // A price Jack found gone in the app takes no share of the stake, and gets none.
+  const open = items.filter(({ row }) => row.appCheck !== "gone").map(({ row }) => row);
+  const sizes =
+    bankroll === null
+      ? null
+      : new Map(
+          betSizes(
+            bankroll,
+            open.map((row) => ({ ...row, value: row.lastValue })),
+          ).map((dollars, i) => [open[i]!.id, dollars]),
+        );
   return (
     <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
       <table className="w-full text-sm sm:min-w-[680px] phone-cards">
@@ -120,6 +160,11 @@ function ValueTable({ caption, items }: { caption: string; items: readonly Item[
             <th scope="col" className="px-3 py-2 text-right font-medium">
               Value (estimate)
             </th>
+            {sizes && (
+              <th scope="col" className="px-3 py-2 text-right font-medium">
+                Bet size
+              </th>
+            )}
             <th scope="col" className="px-4 py-2 text-right font-medium">
               In the app?
             </th>
@@ -165,6 +210,18 @@ function ValueTable({ caption, items }: { caption: string; items: readonly Item[
                 >
                   +{(100 * row.lastValue).toFixed(1)}%
                 </td>
+                {sizes && (
+                  <td
+                    data-label="Bet size"
+                    className="px-3 py-2 text-right font-semibold tabular-nums"
+                  >
+                    {!sizes.has(row.id)
+                      ? "–"
+                      : sizes.get(row.id) === 0
+                        ? "Under $1"
+                        : `$${sizes.get(row.id)!.toLocaleString("en-US")}`}
+                  </td>
+                )}
                 <td data-label="In the app?" className="px-4 py-2 phone-wide">
                   <form
                     action={markAlert}

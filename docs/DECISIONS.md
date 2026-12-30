@@ -4137,6 +4137,23 @@ The +4.4% was picked after seeing the results, so expect less. Actual results ar
 
 **Alternatives.** Boosted trees: about as good in 2023–24, but harder to match exactly in the live checker. Refitting with 2025 included: refused, because that rule would be untested.
 
+## ADR-178 — A bankroll on the account page, and bet sizes on the tested prices (MS-170) (2026-12-30)
+
+**Context.** ADR-176 showed no stake, because sizing was Jack's separate decision. He has now asked for it: a bankroll in the account settings, and a size for each suggested bet that follows its value.
+
+**Decision.**
+
+- **`user_bankrolls`**: one whole-dollar amount per account, row security on, read and written only after the owner check. Clearing the field deletes the row.
+- **Half Kelly, at most 2% of the bankroll** (`betSizes`, `packages/shared/src/bet-size.ts`): predicted value ÷ (decimal odds − 1) ÷ 2. So more value means a bigger bet, and longer odds a smaller one. Whole dollars, in fives from $20.
+- **One stake for one result:** a game's spread and moneyline split a stake, because they win and lose together. A total is separate, and one side at two books is one bet.
+- **Only the tested list gets sizes**, on the page and in the phone alert. The comparison with Pinnacle below it gets none: those gaps aren't proven value. Earlier prices and prices marked gone get none either, and the list is empty when the checker stops, so no size stands on an old price (ADR-108).
+
+**Why half.** Full Kelly is best only if the value is exactly right. In 20,000 simulated seasons (`research/reports/bet-size.md`), half Kelly earned about as much as a flat $100 on $10,000 with smaller typical losses, and full Kelly's worst drop in five seasons was typically 38% against 20%. If the true value is half of what we predict, half Kelly is exactly the right size.
+
+**Also decided.** Addendum BL tests longer odds, early prices and four more Arizona sportsbooks on 2026, the last season this rule hasn't seen. The page doesn't change unless it passes. Its prices go into two new pulls, `quarter` and `arizona`, so `main` stays exactly what the final test reads.
+
+**Consequences.** Migration 0040. The bankroll is typed in, not worked out from logged bets, so it goes stale unless Jack updates it.
+
 ## ADR-177 — Alerts keep the last 3 days and odds of −200 to +200 (MS-169) (2026-12-30)
 
 **Context.** Jack asked whether the 3-day window misses value, such as the Colts at +215 four days out, and whether only large values (3% or 5%) should count earlier.

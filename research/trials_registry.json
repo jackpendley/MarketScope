@@ -1499,6 +1499,54 @@
       "claim": false,
       "confirmation": "none",
       "note": "+1.41% (-0.66 to +3.55) on 71 prices. Any later test must count this look."
+    },
+    {
+      "id": "BL-1",
+      "addendum": "BL",
+      "milestone": "MS-170",
+      "name": "BJ-1's rule widened to longer odds, early prices and four more Arizona sportsbooks, 2026",
+      "kind": "primary",
+      "phase": "confirmation",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Registered 2026-12-30, before its prices were bought. Runs once, after week 17 and Jack's yes."
+    },
+    {
+      "id": "BL-2",
+      "addendum": "BL",
+      "milestone": "MS-170",
+      "name": "Longer odds (beyond 200, up to 400) in the last 3 days, 2026",
+      "kind": "secondary",
+      "phase": "confirmation",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Claimed only if BL-1 passes. BK-2 missed on 2025."
+    },
+    {
+      "id": "BL-3",
+      "addendum": "BL",
+      "milestone": "MS-170",
+      "name": "Early prices (3 to 7 days) predicted to be worth 2% or more, 2026",
+      "kind": "secondary",
+      "phase": "confirmation",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Claimed only if BL-1 passes. BK-3 wasn't proven on 2025."
+    },
+    {
+      "id": "BL-4",
+      "addendum": "BL",
+      "milestone": "MS-170",
+      "name": "BetRivers, theScore Bet, Bally Bet and Fanatics under the same rule, 2026",
+      "kind": "secondary",
+      "phase": "confirmation",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Claimed only if BL-1 passes."
     }
   ],
   "best_of": [
