@@ -4179,3 +4179,25 @@ The +4.4% was picked after seeing the results, so expect less. Actual results ar
 **Trade-offs.** The test was small. If early prices are truly worth +1.2%, it had about a 3 in 10 chance to show it, so good early prices may be passing by. An alert the evidence doesn't support would cost more trust than those are worth.
 
 **Next lead.** The same rule at BetRivers and ESPN BET was worth +1.6% (+1.0 to +2.2) on 2023–24 with the five books, with about 17% more alerts. Jack has no account at either, so it isn't built.
+
+## ADR-179 — Every Arizona book we have a feed for is valued live (MS-171) (2026-12-30)
+
+**Context.** The top list covered only Jack's five books, and the odds pages read snapshots taken four times a day on the free plan, which has no Caesars or Fanatics. Jack asked for all books, for Caesars everywhere, and about bet365, Desert Diamond and BetCris.
+
+**What we found** (`research/reports/book-prices-2026.md`, 209 games, prices only)
+
+- **Caesars and Fanatics** are in the paid feed for every game, seconds old. Only the pages were missing them.
+- **theScore Bet adds the most** to Jack's five: the best price on 15% more sides. It has or ties the best price on 21% of all sides, the most of any book.
+- **bet365 adds almost nothing:** it has the best price on 3% of sides, and improves the best of nine by 0.02%. The cheapest feeds that list it cost about $10 to $100 a month. Not bought.
+- **Desert Diamond posts Bally Bet's and BetRivers' odds.** Read once from its public page, 91 of 92 prices at the same line were the same as Bally Bet's. So its price is known without a feed. We don't copy its page on a schedule.
+- **BetCris is unknown.** Its Arizona site shows odds only after a login, and no feed we found lists it. OddsPapi sells Bookmaker.eu's odds under its name; if the Arizona app matches those, it would add the best price on 11% of sides.
+
+**Decision**
+
+- **One request for thirteen feeds, six credits instead of three.** The live checker's monthly cap goes from 30,000 to 100,000 credits, out of the plan's 5 million, and it still stops with 5,000 left. Merging this is Jack's approval of that cap.
+- **The frozen rule is untouched** (ADR-176). It judges every price from the same nine feeds (`RULE_FEEDS`); Bally Bet, Fanatics, Kalshi and ProphetX are valued but never move another book's answer. Exchange prices are valued after fees.
+- **Proven or not is shown, not hidden.** The list has one line per side, at its best price. A side is proven if one of the five tested books has it too: a better price on the same bet can't be worth less. When only an untested book has it, the line says "Not proven yet" and gets no bet size and no alert, until Addendum BL's test (BL-4).
+- **Phone alerts** still cover only books marked Registered, now including a better price at an untested book on a proven side.
+- **`live_quotes`** keeps each game's newest prices, replaced at every check. The board, best price, value finder, game and bonus pages use it when it is newer than the last snapshot. History, signals and every registered study still read `odds_observations`, where nothing changes.
+
+**Consequences.** Migration 0041. Pages are at most 5 minutes old while a game is within 3 days, and fall back to snapshots when the checker is off, as it will be if the paid plan ends. Alerts at the added books before Addendum BL's test are recorded but not read as evidence; BL's rule was locked first.

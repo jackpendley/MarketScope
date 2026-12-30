@@ -45,7 +45,7 @@ describe("coverage columns", () => {
       "pinnacle",
     ]);
     expect(COVERAGE_COLUMNS.filter((c) => c.consensus)).toHaveLength(5);
-    // Caesars needs a paid plan, so only its imported history exists.
+    // Caesars needs a paid plan: the live checker has its current prices, but no snapshot does.
     expect(COVERAGE_COLUMNS.filter((c) => !c.live).map((c) => c.key)).toEqual(["caesars"]);
     expect(COVERAGE_COLUMNS.at(-1)).toMatchObject({ label: "Pinnacle", reference: true });
   });

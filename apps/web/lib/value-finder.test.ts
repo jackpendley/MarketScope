@@ -83,9 +83,8 @@ describe("findValue", () => {
 });
 
 describe("alertNote", () => {
-  const MINE = new Set(["draftkings", "fanduel", "betrivers"]);
   const note = (quotes: NormalizedQuote[], now: string, kickoff = KICKOFF) =>
-    alertNote(find(quotes, ALL, kickoff)[0]!, kickoff, MINE, new Date(now));
+    alertNote(find(quotes, ALL, kickoff)[0]!, kickoff, new Date(now));
   const good = q("fanduel", "HOME", -3, -105);
 
   it("says when alerts open for a game more than 3 days away, and not after", () => {
@@ -100,8 +99,7 @@ describe("alertNote", () => {
   it("names the book or the odds first, because those don't change with time", () => {
     const far = "2026-12-24T12:00:00.000Z";
     const at = (book: string) => note([...SHARP, q(book, "HOME", -3, -105)], far);
-    expect(at("prophetx")).toBe("Not one of your books");
-    expect(at("betrivers")).toBe("Book not tested");
+    expect(at("betrivers")).toBe("Checked live above");
     const long = [
       q("pinnacle", "HOME", null, -222, { market: "h2h" }),
       q("pinnacle", "AWAY", null, 191, { market: "h2h" }),

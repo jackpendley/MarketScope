@@ -3,10 +3,13 @@ import { betSizes } from "@marketscope/shared";
 import {
   authUsers,
   createDb,
+  currentQuotesForEvents,
   events,
   alertRecord,
+  ingestionRuns,
   liveCheckDays,
   liveSnapshots,
+  oddsObservations,
   listPriceAlerts,
   lastLiveCheck,
   markPriceAlert,
@@ -40,7 +43,7 @@ const config = loadConfig({}); // the defaults the workflow runs with
 const at = (minute: number) => new Date(START + minute * 60_000).toISOString();
 
 type Prices = Record<string, [line: number, home: number, away: number]>;
-function client(minute: number, prices: Prices, cost = 3, kickoff = KICKOFF) {
+function client(minute: number, prices: Prices, cost = CHECK_COST, kickoff = KICKOFF) {
   const now = at(minute);
   const data = [
     {
@@ -79,7 +82,7 @@ function client(minute: number, prices: Prices, cost = 3, kickoff = KICKOFF) {
 }
 let memory: LiveMemory = [];
 const check = (minute: number, prices: Prices, kickoff = KICKOFF) =>
-  checkPrices({ db, client: client(minute, prices, 3, kickoff), config, memory });
+  checkPrices({ db, client: client(minute, prices, CHECK_COST, kickoff), config, memory });
 const PIN = {
   pinnacle: [-3, -108, -108],
   betonlineag: [-3, -110, -110],
@@ -119,7 +122,7 @@ describe("the live checker", () => {
     expect(Date.parse(rows[0]!.lastSeenAt)).toBe(Date.parse(at(2)));
     expect(Date.parse(rows[0]!.endedAt!)).toBe(Date.parse(at(3)));
     const [day] = await db.select().from(liveCheckDays);
-    expect(day).toMatchObject({ day: "2026-12-27", checks: 4, creditsUsed: 12 });
+    expect(day).toMatchObject({ day: "2026-12-27", checks: 4, creditsUsed: 24 });
     expect(Date.parse((await lastLiveCheck(db))!)).toBe(Date.parse(at(3)));
   });
 
@@ -157,11 +160,67 @@ describe("the live checker", () => {
     expect(await liveRefusal(db, config, 359)).toMatch(/359 credits remain/);
     expect(await liveRefusal(db, config, null)).toMatch(/didn't say/);
     const today = new Date().toISOString().slice(0, 10);
-    await db.insert(liveCheckDays).values({ day: today, creditsUsed: 29_998 });
-    expect(await liveRefusal(db, config, 4_000_000)).toMatch(/29998 of 30000/);
+    await db.insert(liveCheckDays).values({ day: today, creditsUsed: 99_995 });
+    expect(await liveRefusal(db, config, 4_000_000)).toMatch(/99995 of 100000/);
     await expect(checkPrices({ db, client: client(0, GOOD, 9), config, memory })).rejects.toThrow(
       LiveCostError,
     );
+  });
+
+  it("asks for every Arizona book in one six-credit request, and keeps the newest prices for the pages", async () => {
+    expect(CHECK_COST).toBe(6);
+    const c = client(0, { ...GOOD, williamhill_us: [-3, -110, -110] });
+    await checkPrices({ db, client: c, config, memory });
+    const asked = (c.fetchOdds.mock.calls[0] as unknown as [{ bookmakers: string[] }])[0];
+    expect(asked.bookmakers).toEqual(expect.arrayContaining(["williamhill_us", "fanatics"]));
+    const [game] = await db.select({ id: events.id }).from(events);
+    const now = async () =>
+      (await currentQuotesForEvents(db, [game!.id]))
+        .filter((q) => q.selection === "HOME")
+        .map((q) => [q.bookmakerKey, q.americanPrice, Date.parse(q.observedAt)])
+        .sort();
+    const first = Date.parse(at(0));
+    expect(await now()).toEqual([
+      ["betrivers", -110, first],
+      ["draftkings", 110, first],
+      ["pinnacle", -108, first],
+      ["williamhill_us", -110, first],
+    ]);
+    // A newer stored snapshot wins; an older one only fills in books the checker didn't return.
+    const [run] = await db
+      .insert(ingestionRuns)
+      .values({
+        jobKey: "t",
+        provider: "the-odds-api",
+        requestType: "live",
+        status: "completed",
+      })
+      .returning({ id: ingestionRuns.id });
+    const observe = (bookmakerKey: string, minute: number) =>
+      db.insert(oddsObservations).values({
+        ingestionRunId: run!.id,
+        eventId: game!.id,
+        bookmakerKey,
+        marketType: "spreads",
+        selection: "HOME",
+        point: -3,
+        americanPrice: -101,
+        observedAt: at(minute),
+        isLive: false,
+        source: "the-odds-api",
+      });
+    await observe("ballybet", -60);
+    await observe("draftkings", -60);
+    expect((await now()).slice(0, 3)).toEqual([
+      ["ballybet", -101, Date.parse(at(-60))],
+      ["betrivers", -110, first],
+      ["draftkings", 110, first],
+    ]);
+    await observe("draftkings", 10);
+    expect(await now()).toEqual([
+      ["ballybet", -101, Date.parse(at(-60))],
+      ["draftkings", -101, Date.parse(at(10))],
+    ]);
   });
 
   it("counts a request that failed without a price at the full cost", async () => {
@@ -271,6 +330,15 @@ describe("phone alerts", () => {
     const send = sender();
     expect(await replay(send, 0, 0, { ...PIN, draftkings: [-2.5, -102, -118] })).toEqual([0]);
     expect(body(send)).toContain("Hawks -2.5, -102 at DraftKings");
+  });
+
+  it("names a better price at an untested book only once a tested book has the side", async () => {
+    await user("owner", { thescore: "registered" });
+    const send = sender();
+    const better = { espnbet: [-3, 114, -136] } satisfies Prices;
+    expect(await replay(send, 0, 5, { ...PIN, ...better })).toEqual([]);
+    expect(await replay(send, 10, 15, { ...GOOD, ...better })).toEqual([10]);
+    expect(body(send)).toContain("Hawks -3, +114 at theScore Bet");
   });
 
   it("stays quiet at books the owner hasn't marked, and at books the rule wasn't tested on", async () => {

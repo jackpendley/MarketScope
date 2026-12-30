@@ -86,7 +86,7 @@ export async function ValueView({ params }: { params: SearchParams }) {
         ...r,
         game,
         ageMinutes,
-        note: alertNote(r, game.commenceTime, mine, now),
+        note: alertNote(r, game.commenceTime, now),
       }));
     })
     .filter((r) => !filters.market || r.market === filters.market)
@@ -112,7 +112,8 @@ export async function ValueView({ params }: { params: SearchParams }) {
       )}
 
       <RealValue
-        rows={live.filter((p) => mine.has(p.bookId))}
+        rows={live}
+        mine={mine}
         record={record}
         lastCheck={lastCheck}
         bankroll={bankroll}
@@ -122,9 +123,10 @@ export async function ValueView({ params }: { params: SearchParams }) {
       <div>
         <h2 className="font-medium">Compare any price with Pinnacle</h2>
         <p className="max-w-3xl text-sm text-muted">
-          For finding the best price on a side you already want, from our last snapshot, at the same
-          exact line. A gap to Pinnacle is not proven value: on 2023–24, prices with a gap of 1% or
-          more were worth −0.4% per unit by the close (−0.8% to −0.1%, 1,304 prices).{" "}
+          For finding the best price on a side you already want, at the same exact line. Prices are
+          at most 5 minutes old while a game is within 3 days, and from our last snapshot otherwise.
+          A gap to Pinnacle is not proven value: on 2023–24, prices with a gap of 1% or more were
+          worth −0.4% per unit by the close (−0.8% to −0.1%, 1,304 prices).{" "}
           <Link href="/research" className="underline">
             See the study
           </Link>
@@ -173,9 +175,8 @@ export async function ValueView({ params }: { params: SearchParams }) {
       <p className="max-w-4xl text-xs text-subtle">
         Fair price: Pinnacle&apos;s two prices with the margin removed (Shin&apos;s method), an
         estimate and not a certainty. On whole-number lines, values are per bet decided. Kalshi and
-        ProphetX are valued after fees; they are not part of the forward test, and our data
-        doesn&apos;t show how much money is available at their prices. Pinnacle isn&apos;t available
-        in Arizona and is used only as a reference.
+        ProphetX are valued after fees, and our data doesn&apos;t show how much money is available
+        at their prices. Pinnacle isn&apos;t available in Arizona and is used only as a reference.
       </p>
     </div>
   );

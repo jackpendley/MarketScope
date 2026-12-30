@@ -4,7 +4,7 @@
 //   pnpm --filter @marketscope/collector watch:prices [--minutes 320] [--once]
 //   pnpm --filter @marketscope/collector watch:prices --test-push    (no credits)
 //
-// Each check costs 3 credits, so it starts only on a plan with thousands left (LIVE_MIN_REMAINING) and
+// Each check costs 6 credits, so it starts only on a plan with thousands left (LIVE_MIN_REMAINING) and
 // stops at LIVE_CREDIT_CAP a month. In Actions it writes handover=yes when time runs out with work left.
 
 import { appendFileSync } from "node:fs";

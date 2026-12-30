@@ -1,6 +1,6 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-30, after MS-170 (bankroll and bet sizes; the 2026 test registered). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-178; 113–119 are free; ADR-104 was never used)._
+_Rewrite this file at the end of every session. Last updated: 2026-12-30, after MS-171 (every Arizona book valued live). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-179; 113–119 are free; ADR-104 was never used)._
 
 ## Sessions and ownership (2026-12-21)
 
@@ -16,12 +16,14 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 ## Current milestone
 
-**Phase 27: real value alerts, boosts and quarterbacks (MS-163–170, ADR-171–178), 2026-12-30.** Next free: Phase 28, MS-171, ADR-179, Addendum BM, migration 0041.
+**Phase 27: real value alerts, boosts and quarterbacks (MS-163–171, ADR-171–179), 2026-12-30.** Next free: Phase 28, MS-172, ADR-180, Addendum BM, migration 0042.
 
 - **Real value alerts passed their sealed test** (MS-168, ADR-176, Addendum BJ): prices predicted to be worth 1% or more in the last 3 days were worth +1.58% per unit at Pinnacle's close in 2025 (+0.49 to +2.66, 128 prices). The live checker, the alerts and the value finder use exactly that rule. **2025's game-line prices are now opened; its props and touchdown prices stay sealed for MS-132.**
 - **The live checker is on** (since 2026-12-29), and a test notification reached Jack's phone. Alerts are quiet from midnight to 4 am Arizona time. To stop it, see `docs/DEPLOYMENT.md`.
 - **Earlier prices and longer odds aren't proven** (MS-169, ADR-177, Addendum BK): −0.1% (−2.1 to +1.9) on 108 prices in 2025. Longer odds are out; early prices averaged +1.4% (−0.7 to +3.6). Don't search 2025's game lines again.
-- **Next: Addendum BL** (MS-170) tests both on 2026, with BetRivers, theScore Bet, Bally Bet and Fanatics. Buy its two pulls on January 1, rehearse, then run once after week 17 with Jack's yes.
+- **Next: Addendum BL** (MS-170) tests both on 2026, with BetRivers, theScore Bet, Bally Bet and Fanatics. Buy its two pulls on January 1, rehearse, then run once after week 17.
+- **Every Arizona book with a feed is valued live** (MS-171, ADR-179): six credits a check, monthly cap 100,000. A side only an untested book has is marked "Not proven yet", with no size or alert, until Addendum BL. bet365 isn't worth a feed; Desert Diamond posts Bally Bet's odds; BetCris needs a login.
+- **Jack approved opening 2026's game lines for Addendum BL** (2026-12-30), once, after week 17's last game on January 4.
 - **Bet sizes** (MS-170, ADR-178): half Kelly on the bankroll Jack enters in Account, on the tested list and its alerts only.
 - **Boost finder** (MS-163, ADR-171): touchdown chances are lowered 4% after a check on 2023–24 prices; no claim. The page waits on `ANTHROPIC_API_KEY` and `ODDS_API_KEY_BOOSTS` in Vercel and a first real screenshot. The `collector boosts` command works without them.
 - **Quarterbacks** (MS-165, ADR-173): ESPN is polled right before each estimate, and a starter who is out or doubtful no longer leads the page. The scorecard still scores the stored estimates.
@@ -501,7 +503,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 ## Data (production, Supabase)
 
 - **Size:** 452 MB of Supabase's 500 MB on 2026-12-21 before MS-090's exchange thinning (rehearsed: 371 → 252 MB for `line_moves`); see `/data` for the current figure. Earlier: 186 MB (2026-10-22: `line_moves` 69 MB, `odds_observations` 57 MB); earlier breakdown: 181 MB: `line_moves` 69 MB (books 23 MB, exchanges about 46 MB), the other odds tables ≈ 75 MB, football tables ≈ 20 MB, auth and the rest small.
-- **Migrations:** 0000–0040 (0040 `user_bankrolls`; 0039 `live_snapshots` and closing values in `price_alerts`; 0038 boosts; 0037 `nfl_advanced_stats`; 0036 props and last prices in `user_bets`; 0031 the `props` run type; 0030 `user_bets`; 0029 owner role and `user_books`; 0028 player values; 0025 ESPN fantasy status; 0026 `model_predictions.estimate_kind`; 0027 `paper_positions.stake`; 0020 adds the `partial` ingestion status; 0021 adds prediction provenance; 0022 adds play-by-play starters to `nfl_games`; 0023 adds `nfl_game_availability`; 0024 adds its value and return-rate columns and the news tables).
+- **Migrations:** 0000–0041 (0041 `live_quotes`; 0040 `user_bankrolls`; 0039 `live_snapshots` and closing values in `price_alerts`; 0038 boosts; 0037 `nfl_advanced_stats`; 0036 props and last prices in `user_bets`; 0031 the `props` run type; 0030 `user_bets`; 0029 owner role and `user_books`; 0028 player values; 0025 ESPN fantasy status; 0026 `model_predictions.estimate_kind`; 0027 `paper_positions.stake`; 0020 adds the `partial` ingestion status; 0021 adds prediction provenance; 0022 adds play-by-play starters to `nfl_games`; 0023 adds `nfl_game_availability`; 0024 adds its value and return-rate columns and the news tables).
 - **Ratings archive:** `rating_snapshots` holds 2003–2026 for ratings-v1, v1.1 and v1.2 (16,864 rows per version on 2026-12-21); `nfl_games` holds 2003+ (2003–15 for the archive and studies; football context, weather and injuries stay 2016+).
 - **Research lake (local):** core dataset `lake-d8c16c6a2c57a5d7` (211 files) plus the Polymarket add-on `polymarket-0233646d9adc1971` (209 games, moneylines; `addons/polymarket/`, not in snapshots; rebuild with `lake addon-build --venue polymarket`), backed up to the private `lake-snapshots` bucket and restore-verified on 2026-12-20; `lake verify` checks every file hash. The confirmation records cite `lake-587e825f59f93bd9`. Discovery cards cite `lake-2d40bfbafd04b8f2` (93 fixtures).
 

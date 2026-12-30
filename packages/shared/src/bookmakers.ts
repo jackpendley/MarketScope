@@ -66,11 +66,12 @@ export const RETIRED_BOOKMAKERS: readonly BookmakerInfo[] = [
 ];
 
 /**
- * Books the live feed can't give us on the free plan. Their history comes from OddsPapi. Caesars was
- * requested until 2026-12-21, but the free plan never returned it (ADR-107).
+ * Books the free plan can't give us, so our snapshots lack them. The live checker's paid plan has their current
+ * prices (ADR-179), and their history comes from OddsPapi.
  */
 export const HISTORY_ONLY_BOOKMAKERS: readonly BookmakerInfo[] = [
   { key: "williamhill_us", displayName: "Caesars", regionHint: "us", paidPlanOnly: true },
+  { key: "fanatics", displayName: "Fanatics", regionHint: "us", paidPlanOnly: true },
 ];
 
 /**
@@ -120,6 +121,7 @@ export const SHOPPING_BOOKS: readonly BoardBook[] = [
   { id: "thescore", displayName: "theScore Bet", feeds: ["espnbet"] },
   { id: "betrivers", displayName: "BetRivers", feeds: ["betrivers"] },
   { id: "ballybet", displayName: "Bally Bet", feeds: ["ballybet"] },
+  { id: "fanatics", displayName: "Fanatics", feeds: ["fanatics"] },
   { id: "kalshi", displayName: "Kalshi", feeds: ["kalshi"] },
   { id: "prophetx", displayName: "ProphetX", feeds: ["prophetx"] },
 ];
@@ -128,32 +130,58 @@ export const SHOPPING_FEED_KEYS: ReadonlySet<string> = new Set(
   SHOPPING_BOOKS.flatMap((b) => b.feeds),
 );
 
-/** The books whose live prices are valued and alerted on: the five the rule was tested at (MS-168, ADR-176). */
-export const LIVE_BOOKS: readonly { id: string; displayName: string; feed: string }[] = [
-  { id: "draftkings", displayName: "DraftKings", feed: "draftkings" },
-  { id: "fanduel", displayName: "FanDuel", feed: "fanduel" },
-  { id: "betmgm", displayName: "BetMGM", feed: "betmgm" },
-  { id: "caesars", displayName: "Caesars", feed: "williamhill_us" },
-  { id: "hardrock", displayName: "Hard Rock Bet", feed: "hardrockbet" },
+export interface LiveBook {
+  id: string;
+  displayName: string;
+  feed: string;
+  /** The value rule was tested at this book (BJ-1, ADR-176). The others wait for BL-4 (ADR-179). */
+  tested: boolean;
+}
+
+/** Every book an Arizona bettor can use that our paid feed carries. Their live prices are valued (ADR-179). */
+export const LIVE_BOOKS: readonly LiveBook[] = [
+  { id: "draftkings", displayName: "DraftKings", feed: "draftkings", tested: true },
+  { id: "fanduel", displayName: "FanDuel", feed: "fanduel", tested: true },
+  { id: "betmgm", displayName: "BetMGM", feed: "betmgm", tested: true },
+  { id: "caesars", displayName: "Caesars", feed: "williamhill_us", tested: true },
+  { id: "hardrock", displayName: "Hard Rock Bet", feed: "hardrockbet", tested: true },
+  { id: "thescore", displayName: "theScore Bet", feed: "espnbet", tested: false },
+  { id: "betrivers", displayName: "BetRivers", feed: "betrivers", tested: false },
+  { id: "ballybet", displayName: "Bally Bet", feed: "ballybet", tested: false },
+  { id: "fanatics", displayName: "Fanatics", feed: "fanatics", tested: false },
+  { id: "kalshi", displayName: "Kalshi", feed: "kalshi", tested: false },
+  { id: "prophetx", displayName: "ProphetX", feed: "prophetx", tested: false },
 ];
-/** Those five and what their value is judged from. Up to ten named books cost one region: three credits a check. */
-export const LIVE_FEED_KEYS: readonly string[] = [
-  ...LIVE_BOOKS.map((b) => b.feed),
+export const TESTED_BOOKS: ReadonlySet<string> = new Set(
+  LIVE_BOOKS.filter((b) => b.tested).map((b) => b.id),
+);
+
+/** The nine feeds the frozen rule judges a price from. No other feed may move its answer (ADR-176). */
+export const RULE_FEEDS: readonly string[] = [
+  ...LIVE_BOOKS.filter((b) => b.tested).map((b) => b.feed),
   "espnbet",
   "betrivers",
   "betonlineag",
   "pinnacle",
 ];
+/** What the live checker requests. Every ten named books cost three credits, so these cost six a check. */
+export const LIVE_FEED_KEYS: readonly string[] = [
+  ...new Set([...RULE_FEEDS, ...LIVE_BOOKS.map((b) => b.feed)]),
+];
 
-/** Every book a user can mark as theirs. The last group has no live prices on our plan yet. */
+/** Books with no feed of their own that post another book's odds. Desert Diamond matched Bally Bet at 91 of 92 lines on 2026-12-30. */
+export const SAME_ODDS: Readonly<Record<string, string>> = { desertdiamond: "ballybet" };
+
+/** Every book a user can mark as theirs. The last group has no feed. */
 export const MY_BOOK_OPTIONS: readonly { id: string; displayName: string; live: boolean }[] = [
   ...[...BOARD_BOOKS, ...SHOPPING_BOOKS].map((b) => ({
     id: b.id,
     displayName: b.displayName,
-    live: b.feeds.some((f) => COLLECTED_BOOKMAKER_KEYS.includes(f)),
+    live: b.feeds.some((f) => LIVE_FEED_KEYS.includes(f)),
   })),
   { id: "bet365", displayName: "bet365", live: false },
-  { id: "fanatics", displayName: "Fanatics", live: false },
+  { id: "desertdiamond", displayName: "Desert Diamond", live: false },
+  { id: "betcris", displayName: "BetCris", live: false },
   { id: "polymarket_us", displayName: "Polymarket US", live: false },
 ];
 
@@ -173,6 +201,7 @@ export const ARIZONA_STATUS: Readonly<Record<string, ArizonaStatus>> = {
   thescore: "reported",
   betrivers: "reported",
   ballybet: "reported",
+  fanatics: "reported",
   kalshi: "contested",
   prophetx: "contested",
 };

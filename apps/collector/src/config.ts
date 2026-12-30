@@ -20,10 +20,10 @@ const envSchema = z.object({
   /** Scheduled runs share one job key per slot; 360 min = 4 slots per day. */
   COLLECT_SLOT_MINUTES: z.coerce.number().int().positive().default(360),
   /**
-   * The live checker's own monthly cap (ADR-134, ADR-172): a check every 5 minutes uses 26,784 in a 31-day
-   * month. It never counts against the collector's budget.
+   * The live checker's own monthly cap (ADR-134, ADR-179). A check costs 6 credits: about 54,000 in a 31-day
+   * month, and 25,000 more for the last 6 hours before games. It never counts against the collector's budget.
    */
-  LIVE_CREDIT_CAP: z.coerce.number().int().nonnegative().default(30_000),
+  LIVE_CREDIT_CAP: z.coerce.number().int().nonnegative().default(100_000),
   /** Below this the live checker stops. The free plan never has this many, so it can't be drained. */
   LIVE_MIN_REMAINING: z.coerce.number().int().positive().default(5_000),
   /** Phone alerts (Web Push). Without all three, prices are recorded and nothing is sent. */

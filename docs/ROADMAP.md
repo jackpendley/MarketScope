@@ -680,6 +680,8 @@ Approved by Jack 2026-12-22. Worktree `MarketScope-ev`. Compare prices first and
 - [x] **MS-164 Alerts at the first check that sees such a price** (ADR-176; ADR-172 is superseded): every 5 minutes, every minute in a game's last 6 hours. The page shows only the corrected value and scores every alert at the close.
 - [x] **Turn the alerts on** (2026-12-29): the checker runs, and a test notification reached Jack's phone.
 - [ ] **Read the live record** after 100 scored alerts: below zero, turn them off.
+- [x] **MS-171 Every Arizona book with a feed is valued live** (ADR-179): eleven books and exchanges in the top list, Caesars and Fanatics included; the odds pages use the live prices. bet365 isn't worth a feed, and Desert Diamond posts Bally Bet's odds.
+- [ ] **BetCris:** compare its Arizona app with Bookmaker.eu's odds if Jack opens an account.
 - [x] **MS-170 Bankroll and bet sizes** (ADR-178): a bankroll on the account page; half Kelly, at most 2%, on the tested prices only, on the page and in alerts (`research/reports/bet-size.md`).
 - [ ] **MS-170 Every Arizona book, longer odds and early prices, tested once on 2026** (Addendum BL): when credits renew on January 1, buy the `quarter` and `arizona` pulls (about 715,000 credits, inside the 7.0M cap); write and rehearse the runner on 2020–24; after week 17's last game (January 4) and **Jack's yes to opening 2026's game lines**, run it once. Until then the page doesn't change.
 - [x] **MS-169 Earlier prices and longer odds** (Addendum BK, ADR-177): the same rule on 2025, once: −0.1% (−2.1 to +1.9) on 108 prices, not proven. The alerts don't change; the value finder says why a price isn't one.

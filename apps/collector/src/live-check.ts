@@ -2,7 +2,14 @@
 // more, and how long each lasts. What was standing and what earlier checks saw are in the database, so a
 // restart or a hand-over between runs loses nothing.
 
-import { events, liveCheckDays, liveSnapshots, priceAlerts, type Database } from "@marketscope/db";
+import {
+  events,
+  liveCheckDays,
+  liveQuotes,
+  liveSnapshots,
+  priceAlerts,
+  type Database,
+} from "@marketscope/db";
 import {
   CLOSE_MINUTES,
   findRealValue,
@@ -246,6 +253,7 @@ export async function checkPrices(deps: LiveDeps): Promise<CheckResult> {
         })),
       );
     if (closing.length > 0) await recordClose(tx, closing, quotes, now);
+    await showNow(tx, games, quotes, now);
     const last = deps.memory.at(-1);
     const due =
       Object.keys(seen).length > 0 &&
@@ -273,6 +281,39 @@ export async function checkPrices(deps: LiveDeps): Promise<CheckResult> {
   if ((usage.requestsLast ?? 0) > CHECK_COST)
     throw new LiveCostError(`a check cost ${usage.requestsLast} credits, not ${CHECK_COST}`);
   return result;
+}
+
+/** Keep each upcoming game's newest prices for the odds pages (ADR-179). BetOnline is only an input to the rule. */
+async function showNow(
+  tx: Pick<Database, "insert">,
+  games: readonly { event: { commenceTime: string }; quotes: NormalizedQuote[] }[],
+  stored: ReadonlyMap<string, NormalizedQuote[]>,
+  now: string,
+) {
+  const upcoming = new Set(
+    games.filter((g) => Date.parse(g.event.commenceTime) > Date.parse(now)).map((g) => g.quotes),
+  );
+  const rows = [...stored].flatMap(([eventId, all]) => {
+    const quotes = all
+      .filter((q) => !q.isLive && q.bookmakerKey !== "betonlineag")
+      .map(({ bookmakerKey, market, selection, point, americanPrice, bookmakerUpdatedAt }) => ({
+        bookmakerKey,
+        market,
+        selection,
+        point,
+        americanPrice,
+        bookmakerUpdatedAt,
+      }));
+    return upcoming.has(all) && quotes.length > 0 ? [{ eventId, observedAt: now, quotes }] : [];
+  });
+  if (rows.length > 0)
+    await tx
+      .insert(liveQuotes)
+      .values(rows)
+      .onConflictDoUpdate({
+        target: liveQuotes.eventId,
+        set: { observedAt: sql`excluded.observed_at`, quotes: sql`excluded.quotes` },
+      });
 }
 
 /** Six decimals are plenty, and keep a stored check small. */

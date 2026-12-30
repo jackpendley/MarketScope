@@ -1,7 +1,15 @@
 // How the live checker's prices read on the page (MS-117, MS-168). Pure.
 
 import type { alertRecord, PriceAlertRow } from "@marketscope/db";
-import { formatAge, formatPoint, LIVE_GAP_MINUTES, minutesStood } from "@marketscope/shared";
+import {
+  formatAge,
+  formatAmericanOdds,
+  formatPoint,
+  LIVE_BOOKS,
+  LIVE_GAP_MINUTES,
+  minutesStood,
+  TESTED_BOOKS,
+} from "@marketscope/shared";
 
 /** Without a check for this long, nobody knows what is still there. */
 export const isStale = (lastCheck: string | null, now: Date) =>
@@ -34,6 +42,56 @@ export function alertSide(
   if (row.market === "totals") return `${row.selection === "OVER" ? "Over" : "Under"} ${row.point}`;
   const team = (row.selection === "HOME" ? row.homeTeam : row.awayTeam).split(" ").at(-1);
   return row.market === "h2h" ? `${team} to win` : `${team} ${formatPoint(row.point!, "spreads")}`;
+}
+
+export const bookName = (id: string) => LIVE_BOOKS.find((b) => b.id === id)?.displayName ?? id;
+
+type Item = { row: PriceAlertRow; status: LiveStatus; text: string };
+export interface SideItem extends Item {
+  /** A book the rule was tested at has this side too. Without one, the value isn't proven (ADR-179). */
+  proven: boolean;
+  /** The same side at other books, best first. */
+  others: PriceAlertRow[];
+}
+
+/** One line per side of a game, led by its best price; proven sides first. A price seen gone in the app never leads another. */
+export function bySide(items: readonly Item[]): SideItem[] {
+  const sides = new Map<string, Item[]>();
+  for (const x of items) {
+    const key = [x.row.eventId, x.row.market, x.row.selection].join("|");
+    sides.set(key, [...(sides.get(key) ?? []), x]);
+  }
+  const gone = (x: Item) => Number(x.row.appCheck === "gone");
+  return [...sides.values()]
+    .map((all) => {
+      const [lead, ...rest] = [...all].sort(
+        (a, b) => gone(a) - gone(b) || b.row.lastValue - a.row.lastValue,
+      );
+      return {
+        ...lead!,
+        proven: all.some((x) => TESTED_BOOKS.has(x.row.bookId)),
+        others: rest.filter((x) => !gone(x)).map((x) => x.row),
+      };
+    })
+    .sort((a, b) => Number(b.proven) - Number(a.proven) || b.row.lastValue - a.row.lastValue);
+}
+
+const MOST_OTHERS = 3;
+/** "Also +102 DraftKings, −2 +105 Caesars": the owner's own books first, with the line where it differs. */
+export function othersText(item: SideItem, mine: ReadonlySet<string>): string | null {
+  if (item.others.length === 0) return null;
+  const sorted = [...item.others].sort(
+    (a, b) => Number(mine.has(b.bookId)) - Number(mine.has(a.bookId)),
+  );
+  const shown = sorted.slice(0, MOST_OTHERS).map((o) => {
+    const line =
+      o.point === item.row.point || o.point === null
+        ? ""
+        : `${o.market === "spreads" ? formatPoint(o.point, "spreads") : o.point} at `;
+    return `${line}${formatAmericanOdds(o.americanPrice)} ${bookName(o.bookId)}`;
+  });
+  const more = sorted.length - shown.length;
+  return `Also ${shown.join(", ")}${more > 0 ? ` and ${more} more` : ""}`;
 }
 
 /** Standing prices first, best value first; then the rest, newest first. */

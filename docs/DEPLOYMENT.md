@@ -78,7 +78,7 @@ The limits are in `BOOST_LIMITS` (`apps/web/lib/server/boosts.ts`): 60 screensho
 
 ## Live checker and phone alerts (MS-117, ADR-134, ADR-176)
 
-Needs a paid Odds API plan: 3 credits every 5 minutes, and every minute in a game's last 6 hours. That is about 9,600 a week in the season, capped at 30,000 a month. To turn it on, in this order:
+Needs a paid Odds API plan: 6 credits every 5 minutes, and every minute in a game's last 6 hours. That is about 18,000 a week in the season, capped at 100,000 a month. To turn it on, in this order:
 
 1. **Keys:** `pnpm --filter @marketscope/collector exec web-push generate-vapid-keys` prints a pair. Don't paste the private one anywhere but the secret.
 2. **GitHub:** secrets `ODDS_API_KEY_PAID` (the paid plan's key; `ODDS_API_KEY` stays the free one) and `VAPID_PRIVATE_KEY`; variables `VAPID_PUBLIC_KEY` and `VAPID_SUBJECT` (the site's https address).

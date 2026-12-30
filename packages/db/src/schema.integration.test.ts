@@ -163,6 +163,7 @@ describe("Data API lock-down (ADR-018)", () => {
       "line_move_fixes",
       "line_moves",
       "live_check_days",
+      "live_quotes",
       "live_snapshots",
       "market_signals",
       "model_predictions",

@@ -4,6 +4,8 @@
 
 **Update, 2026-12-21 (ADR-107):** a live run also returned theScore Bet (`espnbet`), BetRivers and Bally Bet for all 17 listed games, and Kalshi and ProphetX for 16, on the free plan. Caesars is no longer requested. Fanatics and Circa returned nothing in a moneyline probe (paid plans only), and neither did Novig.
 
+**Update, 2026-12-30 (ADR-179):** on the paid plan, Caesars, Fanatics, theScore Bet, BetRivers, Bally Bet, Hard Rock and ProphetX returned all three markets for all 16 listed games and Kalshi for 15, typically updated within a minute. `hardrockbet_az` and `bet365` returned nothing. No vendor found lists Bet Desert Diamond or BetCris Arizona.
+
 ## Live findings (2026-10-16T01:21Z, one /odds call)
 
 - **Cost confirmed:** `x-requests-last: 3` for `h2h,spreads,totals` × 5 named books. `/sports` and `/events` cost 0.

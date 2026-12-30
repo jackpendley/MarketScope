@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getBankroll, listUserBooks } from "@marketscope/db";
-import { BET_SIZE, MY_BOOK_OPTIONS } from "@marketscope/shared";
+import { BET_SIZE, MY_BOOK_OPTIONS, SAME_ODDS } from "@marketscope/shared";
 import { ChangePasswordForm } from "@/components/change-password-form";
 import { PhoneAlerts } from "@/components/phone-alerts";
 import { SaveForm } from "@/components/save-form";
@@ -97,7 +97,11 @@ export default async function AccountPage() {
                 <label key={b.id} className="flex items-center justify-between gap-3 text-sm">
                   <span>
                     {b.displayName}
-                    {!b.live && <span className="ml-2 text-xs text-subtle">no live prices</span>}
+                    {!b.live && (
+                      <span className="ml-2 text-xs text-subtle">
+                        {SAME_ODDS[b.id] ? "same odds as Bally Bet" : "no live prices"}
+                      </span>
+                    )}
                   </span>
                   <select
                     // Remount after saving, so the select shows what was stored.

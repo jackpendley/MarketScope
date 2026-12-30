@@ -1467,6 +1467,27 @@ export const liveSnapshots = pgTable("live_snapshots", {
     .notNull(),
 }).enableRLS();
 
+/**
+ * Each game's prices at the live checker's newest look, replaced every time (ADR-179). For display only: history,
+ * the consensus studies and signals read odds_observations, so nothing registered depends on this table.
+ */
+export const liveQuotes = pgTable("live_quotes", {
+  eventId: uuid()
+    .primaryKey()
+    .references(() => events.id, { onDelete: "cascade" }),
+  observedAt: tstz().notNull(),
+  quotes: jsonb().$type<LiveQuote[]>().notNull(),
+}).enableRLS();
+
+export interface LiveQuote {
+  bookmakerKey: string;
+  market: "h2h" | "spreads" | "totals";
+  selection: "HOME" | "AWAY" | "OVER" | "UNDER";
+  point: number | null;
+  americanPrice: number;
+  bookmakerUpdatedAt: string | null;
+}
+
 /** The live checker's work and credits, one row per UTC day. Its cap is separate from the collector's (ADR-134). */
 export const liveCheckDays = pgTable("live_check_days", {
   day: date({ mode: "string" }).primaryKey(),

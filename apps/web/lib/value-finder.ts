@@ -133,19 +133,17 @@ export function findValue(
 }
 
 /**
- * Why a price better than Pinnacle's isn't an alert (MS-169): one short reason, the most lasting first. Alerts cover the
- * owner's tested books, odds of −200 to +200, and the last 3 days; earlier and longer prices failed their test (ADR-177).
+ * Why a price better than Pinnacle's isn't in the list above (MS-169): one short reason, the most lasting first. That
+ * list covers odds of −200 to +200 and the last 3 days; earlier and longer prices failed their test (ADR-177).
  */
 export function alertNote(
   row: Pick<ValueRow, "status" | "reason" | "offer">,
   kickoff: string,
-  mine: ReadonlySet<string>,
   now: Date,
 ): string {
   if (row.status === "below") return "—";
   const { bookId } = row.offer;
-  if (!mine.has(bookId)) return "Not one of your books";
-  if (!LIVE_BOOKS.some((b) => b.id === bookId)) return "Book not tested";
+  if (!LIVE_BOOKS.some((b) => b.id === bookId)) return "Book not checked live";
   if (row.reason === LONG_ODDS) return "Odds beyond ±200";
   if (row.reason) return row.reason;
   const lead = minutes(now.toISOString(), kickoff);

@@ -2,7 +2,7 @@
 
 import { REAL_VALUE } from "./real-value";
 
-/** Minutes between checks. At 3 credits each that is about 860 a day. */
+/** Minutes between checks. At 6 credits each that is about 1,730 a day. */
 export const LIVE_EVERY_MINUTES = 5;
 /** Every minute while a game is this close: on 2023–25 that is when value was highest and went fastest. */
 export const LIVE_FAST_HOURS = 6;

@@ -3,7 +3,7 @@
 // this good turned out to be worth. The Python version is research/src/marketscope_research/real_value.py;
 // both must reproduce fixtures/real-value-cases.json. Pure, no I/O.
 
-import { LIVE_BOOKS } from "./bookmakers";
+import { LIVE_BOOKS, RULE_FEEDS } from "./bookmakers";
 import {
   MARKETS,
   SELECTIONS_BY_MARKET,
@@ -12,6 +12,7 @@ import {
   type Selection,
 } from "./domain";
 import rule from "./generated/real-value-rule.json";
+import { decimalAfterFees } from "./fees";
 import { convertLine, GOOD_PRICE, valueAt } from "./good-prices";
 import { americanToDecimal } from "./odds";
 
@@ -170,7 +171,9 @@ export function findRealValue(
       pinMove(LOOKBACK.pin60),
       pinMove(LOOKBACK.pin24),
     ] as const;
-    const soft = Object.entries(own).filter(([feed]) => feed !== SECOND);
+    const soft = Object.entries(own).filter(
+      ([feed]) => feed !== SECOND && RULE_FEEDS.includes(feed),
+    );
     const first = rule.first[`${market}|${lead <= 24 * 60 ? 0 : 1}`];
 
     for (const book of LIVE_BOOKS) {
@@ -202,7 +205,7 @@ export function findRealValue(
 
       for (const [i, q] of pair.sides.entries()) {
         if (Math.abs(q.americanPrice) > GOOD_PRICE.maxOdds) continue;
-        const decimal = americanToDecimal(q.americanPrice);
+        const decimal = decimalAfterFees(book.id, q.americanPrice);
         const better = valueAt(chance, i === 0, decimal);
         const rawValue = valueAt(plain, i === 0, decimal);
         if (better > GOOD_PRICE.maxValue || rawValue > GOOD_PRICE.maxValue) {
@@ -244,7 +247,14 @@ const clipChance = (p: number) => Math.min(Math.max(p, 0.01), 0.99);
 
 /** What a position is worth at this check's Pinnacle price: near kickoff, its closing value. Null without a fair price. */
 export function valueNow(
-  position: { market: Market; selection: Selection; point: number | null; americanPrice: number },
+  position: {
+    market: Market;
+    selection: Selection;
+    point: number | null;
+    americanPrice: number;
+    /** An exchange's fee comes off first. */
+    bookId?: string;
+  },
   quotes: readonly NormalizedQuote[],
 ): { value: number; pinnaclePoint: number | null } | null {
   const pin = pairOf(quotes, PINNACLE, position.market);
@@ -253,7 +263,11 @@ export function valueNow(
   const line = position.market === "spreads" && i === 1 ? -position.point! : position.point;
   const chance = convertLine(position.market, lineOf(position.market, pin.line), pin.p, line);
   return {
-    value: valueAt(chance, i === 0, americanToDecimal(position.americanPrice)),
+    value: valueAt(
+      chance,
+      i === 0,
+      decimalAfterFees(position.bookId ?? "", position.americanPrice),
+    ),
     pinnaclePoint: pin.sides[i]!.point,
   };
 }
