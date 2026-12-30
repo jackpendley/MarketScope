@@ -4114,7 +4114,7 @@ The +4.4% was picked after seeing the results, so expect less. Actual results ar
 
 - **A corrected value** (`packages/shared/src/real-value.ts`, twin of `research/.../real_value.py`). Two frozen linear steps: where Pinnacle will close, given BetOnline, the other sportsbooks, the book itself and who just moved; then what prices this good turned out to be worth. Linear, so the live version can match the tested one to nine decimals (`fixtures/real-value-cases.json`).
 - **Tested once, on the sealed 2025 season** (Addendum BJ): **+1.58% per unit (+0.49 to +2.66), 128 prices, +1.51% predicted.** It passed. Jack approved opening 2025's game prices ahead of the January tests, whose rules were already frozen.
-- **An alert goes out at the first check** that predicts 1% or more, from 3 days to 1 hour before kickoff, at the five tested books the owner has marked. Once for each side of a game's spread, total or moneyline. Quiet from 11 pm to 7 am Arizona time.
+- **An alert goes out at the first check** that predicts 1% or more, from 3 days to 1 hour before kickoff, at the five tested books the owner has marked. Once for each side of a game's spread, total or moneyline. Quiet from midnight to 4 am Arizona time (Jack, 2026-12-30; first set to 11 pm to 7 am).
 - **Every 5 minutes, and every minute in a game's last 6 hours,** when value was highest (+2.2% in both 2023–24 and 2025).
 - **The page shows only the corrected value,** and the price at which it is gone. The older list, by gap to Pinnacle, stays for comparing prices and is no longer called value.
 - **Every alert is scored** at Pinnacle's price 15 to 40 minutes before kickoff, and the page shows the running average beside the prediction.

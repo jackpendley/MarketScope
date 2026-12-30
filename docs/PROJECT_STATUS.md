@@ -19,7 +19,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 **Phase 27: real value alerts, boosts and quarterbacks (MS-163–168, ADR-171–176), 2026-12-29.** Next free: Phase 28, MS-169, ADR-177, Addendum BK, migration 0040.
 
 - **Real value alerts passed their sealed test** (MS-168, ADR-176, Addendum BJ): prices predicted to be worth 1% or more in the last 3 days were worth +1.58% per unit at Pinnacle's close in 2025 (+0.49 to +2.66, 128 prices). The live checker, the alerts and the value finder use exactly that rule. **2025's game-line prices are now opened; its props and touchdown prices stay sealed for MS-132.**
-- **The live checker is off** until Jack approves the paid key as a GitHub secret, `VAPID_PUBLIC_KEY` in Vercel and `LIVE_CHECKER=on` (`docs/DEPLOYMENT.md`).
+- **The live checker is on** (since 2026-12-29), and a test notification reached Jack's phone. Alerts are quiet from midnight to 4 am Arizona time. To stop it, see `docs/DEPLOYMENT.md`.
 - **Boost finder** (MS-163, ADR-171): touchdown chances are lowered 4% after a check on 2023–24 prices; no claim. The page waits on `ANTHROPIC_API_KEY` and `ODDS_API_KEY_BOOSTS` in Vercel and a first real screenshot. The `collector boosts` command works without them.
 - **Quarterbacks** (MS-165, ADR-173): ESPN is polled right before each estimate, and a starter who is out or doubtful no longer leads the page. The scorecard still scores the stored estimates.
 - **ratings-v1.5 is the shown version** (MS-166, ADR-174). Review it after the season's last game.

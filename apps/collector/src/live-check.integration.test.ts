@@ -287,19 +287,19 @@ describe("phone alerts", () => {
     expect(await replay(send, 0, 60, GOOD, kickoff)).toEqual([35]);
   });
 
-  it("holds an alert through quiet hours, and sends it at 7 am only if the price is still there", async () => {
+  it("holds an alert through quiet hours, and sends it at 4 am only if the price is still there", async () => {
     await user("owner", { draftkings: "registered" });
     const kickoff = at(3 * 24 * 60);
     await sql`UPDATE events SET commence_time_utc = ${kickoff}`;
-    const [gone, kept, night] = [sender(), sender(), 11 * 60]; // 11 pm in Arizona
-    const prices = (m: number) => (m < night + 475 ? GOOD : PIN);
-    expect(await replay(gone, night, night + 490, prices, kickoff)).toEqual([]);
+    const [gone, kept, night] = [sender(), sender(), 12 * 60]; // midnight in Arizona
+    const prices = (m: number) => (m < night + 235 ? GOOD : PIN);
+    expect(await replay(gone, night, night + 250, prices, kickoff)).toEqual([]);
     const next = night + 24 * 60;
-    expect(await replay(kept, next, next + 490, GOOD, kickoff)).toEqual([next + 480]);
-    expect(body(kept)).toContain("Seen at 7:00 AM");
-    expect(["05:59", "06:00", "13:59", "14:00"].map((t) => isQuiet(`2026-12-27T${t}:00Z`))).toEqual(
-      [false, true, true, false],
-    ); // 10:59 pm, 11 pm, 6:59 am and 7 am in Arizona
+    expect(await replay(kept, next, next + 250, GOOD, kickoff)).toEqual([next + 240]);
+    expect(body(kept)).toContain("Seen at 4:00 AM");
+    expect(
+      ["06:59", "07:00", "10:59", "11:00", "19:00"].map((t) => isQuiet(`2026-12-27T${t}:00Z`)),
+    ).toEqual([false, true, true, false, false]); // 11:59 pm, midnight, 3:59 am, 4 am and noon in Arizona
   });
 
   it("forgets a device that unsubscribed, and tries again after other failures", async () => {

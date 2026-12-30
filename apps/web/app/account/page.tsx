@@ -93,8 +93,8 @@ export default async function AccountPage() {
           </h2>
           <p className="max-w-2xl text-sm text-muted">
             A notification the moment one of your books has a price we predict is worth 1% or more,
-            in the last 3 days before kickoff. Expect about six a week. None from 11 pm to 7 am
-            Arizona time; a price still there at 7 is sent then.
+            in the last 3 days before kickoff. Expect about six a week. None from midnight to 4 am
+            Arizona time; a price still there at 4 is sent then.
           </p>
           {process.env.VAPID_PUBLIC_KEY ? (
             <PhoneAlerts publicKey={process.env.VAPID_PUBLIC_KEY} />
