@@ -1247,6 +1247,49 @@ export const MARKET_STUDIES: Study[] = [
     report: `${REPO}/research/reports/wider-value.md`,
   },
   {
+    id: "BN-1",
+    title: "Following Pinnacle's move by noon",
+    question:
+      "Is the side Pinnacle has moved toward since our first stored price worth taking at noon Eastern on game day, if the move never flipped?",
+    window: "2020–24, spreads, totals and moneylines, best price at five sportsbooks",
+    status: "no claim",
+    primary: {
+      label: "Mean value at Pinnacle's last pregame price (% per unit)",
+      estimate: "−3.19",
+      interval: "−3.40 to −2.99",
+    },
+    finding:
+      "No. The side Pinnacle moved toward was worth no more than the other side (−3.09%), or than moves dealt to the wrong games (−3.26%). By noon the move is already in the price.",
+    exploratory: [
+      "With 4 or more other books having moved the same way: −3.14% (−3.35% to −2.93%, 1,174 prices).",
+      "When the best price also beat Pinnacle's fair price: −0.10% (−0.94% to +0.67%), on only 79 prices. A larger check of the move beside our value rule runs on 2026 (MS-179).",
+    ],
+    sample: { n: 1328, unit: "prices" },
+    report: `${REPO}/research/reports/pinnacle-leans.md`,
+  },
+  {
+    id: "BO-1",
+    title: "Live prices during games",
+    question:
+      "During a game, is a sportsbook price 2% or more better than Pinnacle's, still there 30 seconds later, really worth more than it costs?",
+    window: "2026 weeks 1–9, 136 games, game lines at five sportsbooks",
+    status: "no claim",
+    primary: {
+      label: "Mean value at Pinnacle's price five minutes later (% per unit)",
+      estimate: "+3.6",
+      interval: "+1.8 to +5.4",
+    },
+    finding:
+      "Not accepted. The number looks good, but the same prices did as well with other games' final scores (+4.8%), where they should earn nothing. Other sportsbooks valued them at +0.1% when they appeared, so Pinnacle was mostly grading itself. No live value is shown on the site.",
+    exploratory: [
+      "At halftime only: +1.6% (−2.2% to +5.1%, 189 prices).",
+      "Half of these prices lasted 9 seconds or less, and 4% lasted a minute.",
+      "Before kickoff, the average of Pinnacle, Novig and Kalshi was a little closer than Pinnacle alone to where nine other books ended: a typical miss of 0.87 points against 0.95.",
+    ],
+    sample: { n: 4534, unit: "prices" },
+    report: `${REPO}/research/reports/live-betting.md`,
+  },
+  {
     id: "BB-1",
     title: "Situations on player props",
     question:
