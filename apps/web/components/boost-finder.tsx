@@ -1,14 +1,19 @@
 import {
   BOOST_RULE,
+  findParlays,
+  findParlaysForEach,
   formatAge,
   formatAmericanOdds,
   legText,
   LINE_MARKETS,
   rankBoosts,
+  slotOf,
   type Boost,
   type BoostBet,
   type BoostLeg,
   type BoostResult,
+  type ParlayLeg,
+  type ParlayResult,
 } from "@marketscope/shared";
 import { correctBoost, removeBoost } from "@/app/portfolio/bonuses/actions";
 import { AppLink as Link } from "@/components/app-link";
@@ -17,6 +22,7 @@ import { BoostScreenshots } from "@/components/boost-screenshots";
 import { BoostTerms } from "@/components/boost-terms";
 import { CheckPrices } from "@/components/check-prices";
 import { Notice } from "@/components/data-states";
+import { ParlayChoices, ParlayNotes } from "@/components/parlay-finder";
 import { RefreshAt } from "@/components/refresh-at";
 import { dollars } from "@/lib/boosts-view";
 import { EVIDENCE_LEVELS } from "@/lib/evidence";
@@ -31,6 +37,7 @@ const betKey = (b: BoostBet) => b.legs.map((l) => `${l.eventId}|${legText(l)}`).
 export function BoostFinder({
   boosts,
   legs,
+  live,
   checkedAt,
   now,
   reads,
@@ -38,6 +45,8 @@ export function BoostFinder({
 }: {
   boosts: Boost[];
   legs: BoostLeg[];
+  /** Live prices already stored, for parlays. */
+  live: ParlayLeg[];
   checkedAt: string | null;
   now: Date;
   /** Whether each service is set up, and what is left of its month. */
@@ -45,6 +54,7 @@ export function BoostFinder({
   prices: { ready: boolean; left: number };
 }) {
   const results = rankBoosts(boosts, legs, now);
+  const parlays = parlaysFor(boosts, results, live, now);
   const shown = results.flatMap((r) => [...(r.best ? [r.best] : []), ...r.next]);
   const fresh = shown.filter((b) => !tooOld(b, now));
   const nextStale = Math.min(...fresh.map((b) => Date.parse(b.pricedAt)));
@@ -113,7 +123,12 @@ export function BoostFinder({
                     </button>
                   </form>
                 </div>
-                <Bets result={r} now={now} checked={checkedAt !== null} />
+                <Bets
+                  result={r}
+                  parlay={parlays.get(r.boost.id)}
+                  now={now}
+                  checked={checkedAt !== null}
+                />
               </li>
             ))}
           </ul>
@@ -128,13 +143,95 @@ export function BoostFinder({
             explains the levels. Most of these bets lose: the average only shows over many boosts.
             Make sure the app has the same line and a price no worse than &ldquo;Worst price&rdquo;.
           </p>
+          {parlays.size > 0 && <ParlayNotes />}
         </>
       )}
     </section>
   );
 }
 
-function Bets({ result, now, checked }: { result: BoostResult; now: Date; checked: boolean }) {
+/** The live parlays for every boost that can go on game lines. Parlay boosts don't share a result with others. */
+function parlaysFor(
+  boosts: readonly Boost[],
+  results: readonly BoostResult[],
+  live: readonly ParlayLeg[],
+  now: Date,
+): Map<string, ParlayResult> {
+  const able = boosts.filter(
+    (b) =>
+      b.players.length === 0 &&
+      (b.markets.length === 0 || b.markets.some((m) => m in LINE_MARKETS)),
+  );
+  const only = able.filter((b) => b.kind === "parlay");
+  const taken = results.flatMap((r) =>
+    r.boost.kind === "single" && r.status === "bet" ? r.best!.legs.map(slotOf) : [],
+  );
+  const found = findParlaysForEach(only, live, now, taken);
+  return new Map([
+    ...only.map((b, i) => [b.id, found[i]!] as const),
+    ...able
+      .filter((b) => b.kind === "single")
+      .map((b) => [b.id, findParlays(b, live, now)] as const)
+      .filter(([, r]) => r.best),
+  ]);
+}
+
+/** A boost's best single bet or, for a parlay boost, its best parlay from live prices first. */
+function Bets({
+  result,
+  parlay,
+  now,
+  checked,
+}: {
+  result: BoostResult;
+  parlay: ParlayResult | undefined;
+  now: Date;
+  checked: boolean;
+}) {
+  const { boost } = result;
+  const answer = <CheckedBets result={result} now={now} checked={checked} />;
+  if (!parlay || result.status === "expired") return answer;
+  const choices = (
+    <ParlayChoices result={parlay} name={boost.title || "this boost"} book={boost.book} now={now} />
+  );
+  if (boost.kind === "single")
+    return (
+      <>
+        {answer}
+        <details className="mt-2">
+          <summary className="cursor-pointer text-sm text-accent">
+            If the offer allows parlays
+          </summary>
+          <div className="mt-2">{choices}</div>
+        </details>
+      </>
+    );
+  return (
+    <div className="mt-2">
+      {choices}
+      {parlay.best && result.best ? (
+        <details className="mt-2">
+          <summary className="cursor-pointer text-sm text-accent">
+            With touchdown scorers too, from your last price check
+          </summary>
+          {answer}
+        </details>
+      ) : (
+        !parlay.best && answer
+      )}
+    </div>
+  );
+}
+
+function CheckedBets({
+  result,
+  now,
+  checked,
+}: {
+  result: BoostResult;
+  now: Date;
+  checked: boolean;
+}) {
   const { boost, status, reason, best, next } = result;
   if (!checked && status === "none")
     return <p className="mt-2 text-sm text-muted">Check prices to see its best bet.</p>;

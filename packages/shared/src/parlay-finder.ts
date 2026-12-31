@@ -10,6 +10,7 @@ import {
   isExpired,
   LINE_MARKETS,
   meetsMinimum,
+  resultOf,
   sameTeam,
   type Boost,
   type BoostBook,
@@ -25,7 +26,7 @@ const ASSUMED_STAKE = 25;
 
 /** A saved boost, at any book with live prices. */
 export type ParlayOffer = Omit<Boost, "book"> & { book: string };
-export type ParlayLeg = LegChance & BoostGame;
+export type ParlayLeg = Omit<LegChance, "closeValue" | "ruleValue"> & BoostGame;
 
 export interface ParlayChoice {
   legs: ParlayLeg[];
@@ -68,7 +69,7 @@ interface State {
 }
 
 const older = (a: string, b: string) => (Date.parse(a) < Date.parse(b) ? a : b);
-const decimalOf = (l: LegChance) => decimalAfterFees(l.bookId, l.americanPrice);
+const decimalOf = (l: ParlayLeg) => decimalAfterFees(l.bookId, l.americanPrice);
 const fewest = (o: ParlayOffer) =>
   o.kind === "single" ? 1 : (o.minLegs ?? BOOST_RULE.assumedLegs);
 
@@ -124,9 +125,45 @@ function allows(offer: ParlayOffer, leg: ParlayLeg, now: Date): boolean {
       leg.selection === "HOME" ? leg.homeTeam : leg.selection === "AWAY" ? leg.awayTeam : null;
     if (!team || !offer.teams.some((t) => sameTeam(t, team))) return false;
   }
-  return offer.kind === "single" || meetsMinimum(leg.americanPrice, offer.minLegOdds);
+  return meetsMinimum(leg.americanPrice, offer.minLegOdds);
 }
 const LINES: Partial<Record<string, string>> = LINE_MARKETS;
+
+/** A game's winner (moneyline or spread) or its total: one result, which two boosts shouldn't both back. */
+const slot = (l: ParlayLeg) => resultOf(l.eventId, l.market === "totals" ? "total" : "winner");
+
+/**
+ * The best parlays for several offers, no result used by two of them. The offer with the most to gain chooses
+ * first. `taken`: results other boosts already use, as `slotOf` names them.
+ */
+export function findParlaysForEach(
+  offers: readonly ParlayOffer[],
+  legs: readonly ParlayLeg[],
+  now: Date,
+  taken: Iterable<string> = [],
+): ParlayResult[] {
+  const used = new Set(taken);
+  const search = (o: ParlayOffer) =>
+    findParlays(
+      o,
+      legs.filter((l) => !used.has(slot(l))),
+      now,
+    );
+  const results = offers.map(search);
+  const waiting = new Set(offers.keys());
+  while (waiting.size > 0) {
+    const worth = (i: number) => results[i]!.best?.average ?? -Infinity;
+    const next = [...waiting].reduce((a, b) => (worth(b) > worth(a) ? b : a));
+    waiting.delete(next);
+    const mine = new Set(results[next]!.best?.legs.map(slot));
+    if (mine.size === 0) break; // the rest have nothing either
+    for (const s of mine) used.add(s);
+    for (const i of waiting)
+      if (results[i]!.choices.some((c) => c.legs.some((l) => mine.has(slot(l)))))
+        results[i] = search(offers[i]!);
+  }
+  return results;
+}
 
 /** The best set of legs for each number of legs from 1 to 4: every combination is tried. */
 export function findParlays(
@@ -153,7 +190,7 @@ export function findParlays(
     return none(
       stale > 0
         ? "Every price is more than 30 minutes old."
-        : "No live price this boost allows can be valued. Prices are valued from 3 days to 1 hour before kickoff.",
+        : "No live price this boost allows can be valued, or another boost already uses it. Prices are valued from 3 days to 1 hour before kickoff.",
       stale,
     );
 
@@ -172,7 +209,6 @@ export function findParlays(
     { length: MAX_PARLAY_LEGS },
     () => null,
   );
-  const upTo = offer.kind === "single" ? 1 : MAX_PARLAY_LEGS;
 
   const walk = (from: number, chosen: ParlayLeg[], states: readonly State[]) => {
     const n = chosen.length + 1;
@@ -187,7 +223,7 @@ export function findParlays(
           if (worth > (top[n - 1]?.average ?? -Infinity))
             top[n - 1] = { average: worth, legs: all, states: next };
         }
-        if (n < upTo) walk(g + 1, all, next);
+        if (n < MAX_PARLAY_LEGS) walk(g + 1, all, next);
       }
   };
   walk(0, [], [{ p: 1, decimal: 1, legs: 0 }]);

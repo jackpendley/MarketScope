@@ -5,6 +5,7 @@ import {
   bookmakers,
   createDb,
   currentQuotesForEvents,
+  liveGames,
   events,
   alertRecord,
   ingestionRuns,
@@ -227,6 +228,22 @@ describe("the live checker", () => {
       ["ballybet", -101, Date.parse(at(-60))],
       ["draftkings", -101, Date.parse(at(10))],
     ]);
+  });
+
+  it("stores what each price is worth for the owner's parlays, and keeps it off the pages' own quotes", async () => {
+    await check(0, { ...GOOD, bovada: [-3, -110, -110] });
+    const [game] = await liveGames(db, at(0));
+    const home = (feed: string) =>
+      game!.quotes.find((q) => q.bookmakerKey === feed && q.selection === "HOME")!;
+    const { value, win, push } = home("draftkings");
+    expect(value).toBeGreaterThan(0);
+    expect(win! * 2.1 + push! - 1).toBeCloseTo(value!, 5);
+    expect(home("betrivers").value).toBeLessThan(0);
+    expect(home("pinnacle")).not.toHaveProperty("value"); // no one here can bet there
+    const [event] = await db.select({ id: events.id }).from(events);
+    for (const q of await currentQuotesForEvents(db, [event!.id]))
+      expect(Object.keys(q)).not.toEqual(expect.arrayContaining(["value"]));
+    expect(await liveGames(db, KICKOFF)).toEqual([]);
   });
 
   it("counts a request that failed without a price at the full cost", async () => {

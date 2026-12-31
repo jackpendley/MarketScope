@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { boostSchema } from "./boosts";
 import { americanToDecimal } from "./odds";
-import { findParlays, type ParlayLeg, type ParlayOffer } from "./parlay-finder";
+import { findParlays, findParlaysForEach, type ParlayLeg, type ParlayOffer } from "./parlay-finder";
 
 // Synthetic prices throughout.
 const NOW = new Date("2027-01-03T15:00:00Z");
@@ -21,8 +21,6 @@ const leg = (game: number, over: Partial<ParlayLeg> = {}): ParlayLeg => ({
   point: null,
   americanPrice: 100,
   value: 0,
-  closeValue: 0,
-  ruleValue: 0,
   win: 0.5,
   push: 0,
   pricedAt: "2027-01-03T14:55:00Z",
@@ -151,6 +149,22 @@ describe("findParlays", () => {
     expect(got.best).toBeNull();
     expect(got.reason).toMatch(/loses on average/);
     expect(got.choices).toHaveLength(3);
+  });
+
+  it("lets a boost for any bet go on one bet or several", () => {
+    const got = find(offer({ kind: "single", minLegs: null }), [1, 2, 3].map((g) => leg(g)));
+    expect(got.choices.map((c) => c.allowed)).toEqual([true, true, true]);
+  });
+
+  it("never gives two boosts the same result, and the bigger one chooses first", () => {
+    const legs = [1, 2, 3, 4, 5].map((g) => leg(g, { win: 0.5 - g / 200 }));
+    const small = offer({ percent: 20, maxStake: 10 });
+    const [a, b, c] = findParlaysForEach([small, offer(), offer()], legs, NOW, ["g1|winner"]);
+    const games = (r: typeof a) => r!.best!.legs.map((l) => l.eventId);
+    expect(games(b)).toEqual(["g2", "g3"]);
+    expect(games(c)).toEqual(["g4", "g5"]);
+    expect(a!.best).toBeNull();
+    expect(a!.reason).toMatch(/No live price/);
   });
 
   it("is quick on a full Sunday", () => {

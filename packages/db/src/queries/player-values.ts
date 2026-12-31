@@ -59,6 +59,17 @@ export async function playerValueBoard(
     ORDER BY rank_in_group, player_name LIMIT ${opts.limit ?? 50}`);
 }
 
+/** Who can be on a same-game slip: the skill players of two teams, by the odds feed's team names (ADR-185). */
+export async function skillPlayers(db: Database, teams: readonly [string, string]) {
+  return db.execute<{ name: string; position: "QB" | "RB" | "WR" | "TE"; team: string }>(sql`
+    SELECT DISTINCT ON (v.gsis_id) v.player_name AS name, v.position_group AS position, t.odds_api_name AS team
+    FROM nfl_player_values v JOIN nfl_teams t ON t.abbr = v.team
+    WHERE v.season = (SELECT max(season) FROM nfl_player_values)
+      AND v.kind IN ('current', 'season') AND v.position_group IN ('QB', 'RB', 'WR', 'TE')
+      AND t.odds_api_name IN (${teams[0]}, ${teams[1]})
+    ORDER BY v.gsis_id, v.kind`);
+}
+
 /** Every value we hold for one player, newest season first (current before season within a season). */
 export async function playerValueHistory(db: Database, gsisId: string): Promise<PlayerValueRow[]> {
   return db.execute<PlayerValueRow>(sql`SELECT ${COLUMNS} FROM nfl_player_values WHERE gsis_id = ${gsisId}

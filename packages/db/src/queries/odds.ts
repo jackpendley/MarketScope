@@ -9,6 +9,7 @@ import {
   countDistinct,
   desc,
   eq,
+  gt,
   gte,
   inArray,
   lt,
@@ -151,8 +152,14 @@ export async function currentQuotesForEvents(
   const key = (q: Pick<LatestQuoteRow, "eventId" | "bookmakerKey" | "market" | "selection">) =>
     [q.eventId, q.bookmakerKey, q.market, q.selection].join("|");
   const rows = fresh.flatMap(({ eventId, observedAt, quotes }) =>
+    // Without the finder's own fields: these rows reach members' pages.
     quotes.map((q): LatestQuoteRow => ({
-      ...q,
+      bookmakerKey: q.bookmakerKey,
+      market: q.market,
+      selection: q.selection,
+      point: q.point,
+      americanPrice: q.americanPrice,
+      bookmakerUpdatedAt: q.bookmakerUpdatedAt,
       eventId,
       observedAt,
       isLive: false,
@@ -162,6 +169,24 @@ export async function currentQuotesForEvents(
   const replaced = new Set(rows.map(key));
   return [...stored.filter((q) => !replaced.has(key(q))), ...rows];
 }
+
+/** Games that haven't started, soonest first, with the live checker's newest look at each (ADR-179, ADR-185). */
+export async function liveGames(db: Database, now: string) {
+  return db
+    .select({
+      providerEventId: events.providerEventId,
+      homeTeam: events.homeTeam,
+      awayTeam: events.awayTeam,
+      kickoff: isoUtc(events.commenceTimeUtc),
+      observedAt: isoUtc(liveQuotes.observedAt),
+      quotes: liveQuotes.quotes,
+    })
+    .from(liveQuotes)
+    .innerJoin(events, eq(events.id, liveQuotes.eventId))
+    .where(gt(events.commenceTimeUtc, now))
+    .orderBy(events.commenceTimeUtc, events.id);
+}
+export type LiveGameRow = Awaited<ReturnType<typeof liveGames>>[number];
 
 export interface GameObservationStats {
   observations: number;
