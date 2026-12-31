@@ -4302,3 +4302,37 @@ Smaller changes that don't touch our numbers: a failed download is tried three t
 - **PrizePicks is tested on 2024 (Addendum BR)** against Pinnacle's chance at its own line, only where that line is the same or harder. Nothing is converted, so the chance can only be understated.
 
 **Consequences.** No code reads the move to choose an alert. A PrizePicks result on 2024 would be a lead that needs unopened seasons.
+
+## ADR-183 — Pinnacle's move is shown as context, because following it was worth nothing (MS-175) (2026-12-31)
+
+**Context.** A public account lists, around noon Eastern, the sides Pinnacle has moved toward since opening. Jack asked what to use from it. We tested its rule once, as it describes it (Addendum BN), on 2020–24.
+
+**What we found** (`research/reports/pinnacle-leans.md`; expected profit per unit at Pinnacle's last pregame price, best price at Jack's five books)
+
+| Steady leans at noon                           | Prices | Value (95% range)    | Actual profit (95% range) |
+| ---------------------------------------------- | ------ | -------------------- | ------------------------- |
+| All (the test)                                 | 1,328  | −3.2% (−3.4 to −3.0) | −2.5% (−8.4 to +3.3)      |
+| 4 or more other books followed                 | 1,174  | −3.1% (−3.4 to −2.9) | −2.2% (−8.4 to +4.3)      |
+| The best price also beat Pinnacle's fair price | 79     | −0.1% (−0.9 to +0.7) | +0.4% (−20.5 to +22.1)    |
+| The other side of the same games               | 1,328  | −3.1% (−3.3 to −2.9) | −3.5% (−9.8 to +3.1)      |
+
+- The leaned side was worth no more than the other side, or than leans dealt to the wrong games (−3.3%). By noon the move is already in the price.
+- Circa agreeing couldn't be tested: there is no Circa price for those seasons. Neither could the account's public-betting labels or its strength labels.
+
+**Decision**
+
+- **No alert, filter, order or stake uses the move.** The live rule already reads Pinnacle's last 24 hours, together with the price, and that is unchanged (ADR-176).
+- **The game page gets a "Why this price" panel** that shows the move and says what the test found. It explains a price; it doesn't recommend a side.
+- **One calculation, `pinnacleMove`** (`packages/shared/src/pinnacle-move.ts`), measures it as the study did: every price becomes a no-vig chance at Pinnacle's line now, so a line move and a price move are in the same unit.
+
+**The panel**
+
+- **For each market:** the side Pinnacle moved toward and by how many points of chance; its first line we saw and its line now; the biggest step and the two looks it lies between; whether the side ever switched; and how many of the other books followed, naming those that haven't, moved the other way or have no price at Pinnacle's latest look. A book first seen after the move is named as that, not as one that stayed put.
+- **Under 0.05 points of chance is no move.** It would print as 0.0, and the live checker's memory is rounded.
+- **Books are measured from Pinnacle's first price we saw**, not from their own earlier ones. Exchanges aren't compared, and no book here enters the consensus or a signal (ADR-107).
+- **Data the site already stores, no new table.** Upcoming games: `odds_observations` (Pinnacle since 2026-12-22, a few looks a day), `live_snapshots` (every few minutes for the last 30 hours) and the prices on the page. A price its book hadn't updated for 20 minutes is left out. Finished games: `line_moves`, to the minute, once imported; until then the same looks as before kickoff.
+- **Circa only on finished games.** Its moves are imported after the game, and we have no live source for it: the paid feed returned no Circa price when we asked for 2023–24. Upcoming games say so.
+- **Words:** "the first price we saw", never "opening line"; "at all 18 looks" beside "yes, it held", since looks a few hours apart can miss a switch.
+- **The synthetic data has one finished game**, so the browser tests cover that version of the panel too.
+
+**Trade-offs.** The panel can make a move look like a reason to act, so it carries the test's result in one line. An early week game may have only a few looks, and then "never flipped" says little; the number of looks is shown.

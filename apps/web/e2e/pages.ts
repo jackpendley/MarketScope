@@ -1,11 +1,15 @@
 import type { Page } from "@playwright/test";
 import { SYNTHETIC_SEASON, syntheticGameId } from "./synthetic-season";
 
+/** The seed's one finished game (apps/collector/src/synthetic-line-moves.ts), which no list shows. */
+export const FINISHED_GAME = "/nfl/games/00000000-0000-4000-8000-000000000175";
+
 /** Every page of the site, for tests that check a rule on all of them. */
 export const PAGES = [
   "/nfl",
   "/nfl?view=price",
   "/nfl?view=value&days=14",
+  FINISHED_GAME,
   "/replay",
   "/matchups",
   `/matchups/${syntheticGameId(4, "LV", "LAC")}/injuries`,

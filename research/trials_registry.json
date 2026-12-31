@@ -1583,6 +1583,18 @@
       "claim": false,
       "confirmation": "none",
       "note": "Registered before any PrizePicks line was bought."
+    },
+    {
+      "id": "BN-1",
+      "addendum": "BN",
+      "milestone": "MS-175",
+      "name": "The side Pinnacle has moved toward by noon on game day, never flipped, 2020–24",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "none",
+      "note": "−3.19% (−3.40 to −2.99) on 1,328 prices: fails. The other side was worth −3.09%. A public account's rule, not tuned; Circa agreeing could not be tested."
     }
   ],
   "best_of": [

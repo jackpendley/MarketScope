@@ -719,6 +719,7 @@ The one list of what is due and when. Commands are in CLAUDE.md. Week 17 ends Ja
 
 - [x] **MS-172 Times in the reader's own zone** (ADR-180): every time follows the browser's zone, and phone alerts and their quiet hours follow the last one saved. The bet log can note the most a book allowed.
 - [x] **MS-173 Projections in one column, and tables that fit** (ADR-181): columns line up through the whole page, no row wraps, and the conferences sit side by side only where both fit. A browser test checks every table page for cut-off or wrapped values.
+- [x] **MS-175 Pinnacle leans** (Addendum BN, ADR-183): a public account's rule, tested once. The side Pinnacle had moved toward by noon on game day was worth −3.2%, no better than the other side. The game page shows the move as context.
 - [ ] **MS-179 Pinnacle's move as a second look at the value rule** (Addendum BQ, ADR-187): registered before 2026's prices were bought; runs once with BL. On 2020–24 it added little (+1.97% an alert against +1.74%, but fewer units), so it stays context unless 2026 says otherwise.
 - [ ] **MS-180 PrizePicks against Pinnacle, 2024** (Addendum BR, ADR-187): registered; up to 23,000 credits approved, spent once January's credits arrive.
 
