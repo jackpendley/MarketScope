@@ -3070,3 +3070,6 @@ Committed before the code, before any in-play price was downloaded for this stud
 **The measure** is the squared error in points, averaged over games and markets, Pinnacle's less the average's, with a 95% interval resampling games. The average is better if the interval is above zero. By market, by exchange, by hour, and log loss against actual results beside it. **Polymarket** (moneylines only) is compared the same way, for research on this computer and never on the site (ADR-102).
 
 **What it allows.** Nothing changes from this alone: it is one half-season. A clear result would be written up as a rule to test on later games.
+
+**Results, weeks 1–9 (2026-12-31).** BO-1: +3.6% (+1.8 to +5.4) on 4,534 gaps, +3.6% (+1.6 to +5.7) with the clocks moved. BO-2: +1.6% (−2.2 to +5.1) on 189. BO-1 meets rows 1 and 3, but **the registered check on other games' results failed** (+4.8%, where it must show no profit), so the result isn't accepted and weeks 10–17 stay closed.
+Checks written afterward found that Pinnacle, not the book, usually stood apart from the market, and that some prices were leftovers in the feed (`reports/live-betting.md`). BO-3: the average was closer than Pinnacle alone by 0.13 squared points (+0.06 to +0.21) on 258 lines (`reports/sharp-average.md`).

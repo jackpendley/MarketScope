@@ -4291,3 +4291,19 @@ Smaller changes that don't touch our numbers: a failed download is tried three t
 **In two fonts.** The site uses each computer's own font, and Linux's is about 8% wider than the Mac's. The first version fit on a Mac and failed in CI on Linux. The check now runs every width in the default font and again in a wide one (`Verdana, "DejaVu Sans"`), and lists every problem instead of stopping at the first. Every time in a table is first swapped for the widest one, so the result does not depend on the hour the test data was made. A failed check is fixed in the layout, never by choosing a font for the test. The bet log also keeps room for a profit from the start: in the wide font, saving a prop's result used to put the row on two lines and move the page 24 px.
 
 **Consequences.** A new page goes in `e2e/pages.ts`, and its tables are checked from then on. A new table gets a phone pattern as before, which also gives it the tablet rules. Use `wide-scroll` only when a table truly can't fit.
+
+## ADR-184 — Live betting isn't pursued on game lines (MS-176) (2026-12-31)
+
+**Context.** Jack asked whether betting during games could add value. It had never been tested, because the research lake drops every price from kickoff on. OddsPapi's free history has them.
+
+**Decision.** No live betting alerts, page or paper record for game lines, and weeks 10–17 of the in-play history stay unopened. Study: Addendum BO, `research/reports/live-betting.md`.
+
+- **The headline passed and isn't accepted.** Prices 2% or more better than Pinnacle's that lasted 30 seconds were worth +3.6% (+1.8 to +5.4) by Pinnacle's price five minutes later. But the same bets "won" as much with other games' final scores, which the registered check forbids.
+- **Judge a price by a source that didn't create the gap.** The other sportsbooks valued the same prices at +0.1% when they appeared, and at +1.8% five minutes later against Pinnacle's own +4.4%. A gap measured by Pinnacle and graded by Pinnacle flatters itself.
+- **The feed can't tell a slow book from a late feed.** Its times are when the collector heard a price. Some prices stay marked open long after the book has moved.
+
+**What was built.** `lake/in_play.py` keeps the in-play part of the history in `fixtures/oddspapi/local/inplay/` (gitignored), apart from the lake, so the lake's dataset ID doesn't change. It costs no billable request for weeks 1–9 and about 47 seconds a game. `in_play.py` holds the rules for suspended lines, silent feeds, counting once and judging.
+
+**Also found.** Before kickoff, the average of Pinnacle, Novig and Kalshi was slightly closer than Pinnacle alone to where nine other books ended (a typical miss of 0.87 points against 0.95). One half-season, so no rule changes.
+
+**What would reopen it.** Our own record of in-play prices from a paid feed, with our receipt times, checked against what an app shows. That needs credits and Jack's yes.
