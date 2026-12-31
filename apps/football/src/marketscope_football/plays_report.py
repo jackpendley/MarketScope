@@ -15,6 +15,7 @@ from pathlib import Path
 import nflreadpy as nfl
 import polars as pl
 
+from . import snap_source
 from .availability import GROUP_ORDER, STATUSES, rate_table, snap_rows, status_outcomes
 from .design import FIT_SEASONS
 

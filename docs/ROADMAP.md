@@ -713,6 +713,10 @@ The one list of what is due and when. Commands are in CLAUDE.md. Week 17 ends Ja
 - [ ] **September 2027, before week 1:** `play_stats` (the route file for 2027), then `ingest advanced-stats --seasons 2026` to replace 2026's snap-count routes with lineups. Both need nflverse's current season to be 2027.
 - [ ] `pick_log report`; the champion lens with 2026 added (MS-077); archive the season's odds snapshots, since the database is over 60% full.
 
+## Phase 28 — Crossed prices, live betting, parlays and local times (MS-172–178, ADR-180–186)
+
+- [x] **MS-178 nflverse upkeep** (ADR-186): `nflreadpy` 0.2.1. 177 of 183 table loads are the same as before and the other six are explained; published ratings don't move. One snap-count loader takes both today's file and the NFL game-book file nflverse switches to in the offseason, and the daily job fails if counts stop arriving.
+
 ## Out of scope until the core works
 
 Props, alternate lines, live betting, bet placement, other leagues, betting splits, CLV tracking, and alerts. (Sharp-book references are done: Pinnacle is a reference book since MS-022.) See spec §5 "Future releases".
