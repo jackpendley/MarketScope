@@ -17,11 +17,13 @@ import {
 } from "@/lib/players-view";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
+import { viewerZone } from "@/lib/server/zone";
 import { formatTimestamp } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Player value" };
 
 export default async function PlayersPage(props: PageProps<"/players">) {
+  const zone = await viewerZone();
   await connection();
   const sp = await props.searchParams;
   let rows: PlayerValueRow[] = [];
@@ -172,7 +174,7 @@ export default async function PlayersPage(props: PageProps<"/players">) {
               {rows.map((r) => (
                 <tr key={r.gsisId} className="border-t border-line">
                   <td className="px-3 py-2 tabular-nums">{r.rankInGroup}</td>
-                  <td className="px-3 py-2">
+                  <td className="whitespace-nowrap px-3 py-2">
                     <Link href={`/players/${r.gsisId}`} className="hover:text-accent">
                       {r.playerName}
                     </Link>
@@ -215,7 +217,7 @@ export default async function PlayersPage(props: PageProps<"/players">) {
             {q.kind === "season"
               ? "Players with at least 200 plays that season, ranked by WAR."
               : "Players who played in one of their team's last three games."}{" "}
-            As of {formatTimestamp(rows[0]!.asOf)}.
+            As of {formatTimestamp(rows[0]!.asOf, zone)}.
           </p>
         </div>
       )}

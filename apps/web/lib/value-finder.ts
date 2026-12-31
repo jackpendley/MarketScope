@@ -140,6 +140,7 @@ export function alertNote(
   row: Pick<ValueRow, "status" | "reason" | "offer">,
   kickoff: string,
   now: Date,
+  zone: string,
 ): string {
   if (row.status === "below") return "—";
   const { bookId } = row.offer;
@@ -150,5 +151,5 @@ export function alertNote(
   if (lead < REAL_VALUE.minLeadMinutes) return "Too close to kickoff";
   if (lead <= REAL_VALUE.maxLeadMinutes) return "Checked live above";
   const opens = new Date(Date.parse(kickoff) - REAL_VALUE.maxLeadMinutes * 60_000);
-  return `Opens ${formatKickoff(opens.toISOString())}`;
+  return `Opens ${formatKickoff(opens.toISOString(), zone)}`;
 }

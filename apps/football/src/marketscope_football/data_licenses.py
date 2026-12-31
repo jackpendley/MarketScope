@@ -25,7 +25,7 @@ NONCOMMERCIAL = "noncommercial"
 
 LOADERS = {
     # ratings/player_data.py (MS-066)
-    "snap_counts": MODEL_INPUT,  # PFR snap counts via nflverse
+    "snap_counts": MODEL_INPUT,  # PFR snap counts via nflverse; the NFL's game books once nflverse switches (ADR-186)
     "pfr_defense": MODEL_INPUT,
     "pfr_passing": MODEL_INPUT,
     "pfr_rushing": MODEL_INPUT,

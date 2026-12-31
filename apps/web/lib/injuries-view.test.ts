@@ -177,7 +177,7 @@ describe("injuries view", () => {
       news({ source: "sleeper", gsisId: "qb3", playerName: "Third", depthOrder: 3 }),
       news({ source: "sleeper", gsisId: "qb2", playerName: "Backup", depthOrder: 1 }),
     ];
-    expect(espnText(espnFor(feed, row({}))!)).toBe(
+    expect(espnText(espnFor(feed, row({}))!, "America/New_York")).toBe(
       "ESPN: Injured Reserve, estimated return Jan 10 (Dec 12)",
     );
     expect(espnFor(feed, row({ playerId: "nobody" }))).toBeNull();

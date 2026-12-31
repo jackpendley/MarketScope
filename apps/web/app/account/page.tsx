@@ -11,12 +11,16 @@ import { formStatuses, STATUS_LABELS } from "@/lib/my-books";
 import { currentSession } from "@/lib/server/session";
 import { getDb } from "@/lib/server/db";
 import { currentOwnerId } from "@/lib/server/owner";
+import { viewerZone } from "@/lib/server/zone";
+import { zoneName } from "@/lib/time";
 import { saveBankroll, saveMyBooks } from "./actions";
 
 export const metadata: Metadata = { title: "Account" };
 
 export default async function AccountPage() {
   const session = await currentSession();
+  const zone = await viewerZone();
+  const now = new Date();
   if (!session) redirect("/login?next=/account");
   const user = session.user as typeof session.user & {
     username?: string;
@@ -136,7 +140,8 @@ export default async function AccountPage() {
           <p className="max-w-2xl text-sm text-muted">
             A notification the moment one of your books has a price we predict is worth 1% or more,
             in the last 3 days before kickoff. Expect about six a week. None from midnight to 4 am
-            Arizona time; a price still there at 4 is sent then.
+            where you last opened the site ({zoneName(zone, now.getTime())} now); a price still
+            there at 4 is sent then.
           </p>
           {process.env.VAPID_PUBLIC_KEY ? (
             <PhoneAlerts publicKey={process.env.VAPID_PUBLIC_KEY} />

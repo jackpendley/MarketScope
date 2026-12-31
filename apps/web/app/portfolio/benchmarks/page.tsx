@@ -61,6 +61,7 @@ import {
 } from "@/lib/portfolio-risk";
 import { systemGuide } from "@/lib/systems-guide";
 import { DEFAULT_TEASER_PRICE, parseTeaserPrice } from "@/lib/teasers";
+import { viewerZone } from "@/lib/server/zone";
 import { formatTimestamp } from "@/lib/time";
 import { positionText } from "@/lib/game-brief";
 
@@ -115,7 +116,7 @@ export default async function PortfolioPage(props: PageProps<"/portfolio/benchma
   const teaserPrice = parseTeaserPrice(first(sp.teaser));
   const book: PaperBook = { rows: rows.filter(evaluable), teasers, teaserPrice };
   const summaries = summarize(book);
-  const { points, strategies } = equityByDay(book);
+  const { points, strategies } = equityByDay(book, await viewerZone());
   const risks = strategyRisks(book);
   const guide = strategy ? systemGuide(strategy) : undefined;
   const labels = Object.fromEntries(STRATEGIES.map((s) => [s.id, s.label]));
@@ -358,7 +359,10 @@ export default async function PortfolioPage(props: PageProps<"/portfolio/benchma
                           {s.info.label}
                         </Link>
                       </th>
-                      <td data-label="Backtest" className="px-3 py-2 text-xs text-muted phone-wide">
+                      <td
+                        data-label="Backtest"
+                        className="whitespace-nowrap px-3 py-2 text-xs text-muted phone-wide"
+                      >
                         {s.info.backtest}
                       </td>
                       <td data-label="Positions" className="px-3 py-2 text-right tabular-nums">
@@ -449,7 +453,8 @@ export default async function PortfolioPage(props: PageProps<"/portfolio/benchma
   );
 }
 
-function PositionTable({ title, rows }: { title: string; rows: PaperPositionRow[] }) {
+async function PositionTable({ title, rows }: { title: string; rows: PaperPositionRow[] }) {
+  const zone = await viewerZone();
   return (
     <div className="space-y-1">
       <h3 className="text-sm font-medium">{title}</h3>
@@ -462,7 +467,7 @@ function PositionTable({ title, rows }: { title: string; rows: PaperPositionRow[
           aria-label={title}
           className="relative max-h-[28rem] overflow-auto rounded-lg border border-line bg-surface"
         >
-          <table className="w-full min-w-[760px] text-sm phone-cards">
+          <table className="w-full min-w-[760px] text-sm phone-cards tight tighter">
             <caption className="sr-only">{title}</caption>
             <thead className="sticky top-0 bg-surface">
               <tr className="text-left text-xs text-muted">
@@ -496,12 +501,15 @@ function PositionTable({ title, rows }: { title: string; rows: PaperPositionRow[
               {rows.map((p) => (
                 <tr key={p.id} className="border-t border-line/60">
                   <td className="whitespace-nowrap px-4 py-1.5 text-xs text-muted">
-                    {formatTimestamp(p.kickoffUtc)}
+                    {formatTimestamp(p.kickoffUtc, zone)}
                   </td>
                   <td data-label="Game" className="whitespace-nowrap px-3 py-1.5">
                     {p.awayTeam} <span className="text-muted">@</span> {p.homeTeam}
                   </td>
-                  <td data-label="Strategy" className="px-3 py-1.5 text-muted">
+                  <td
+                    data-label="Strategy"
+                    className="whitespace-nowrap px-3 py-1.5 text-muted sm:max-lg:text-[0.6875rem]"
+                  >
                     {p.strategy}
                   </td>
                   <td
@@ -515,10 +523,12 @@ function PositionTable({ title, rows }: { title: string; rows: PaperPositionRow[
                   </td>
                   <td
                     data-label="Book (quote time)"
-                    className="whitespace-nowrap px-3 py-1.5 text-xs text-muted phone-2"
+                    className="whitespace-nowrap px-3 py-1.5 text-xs text-muted phone-2 sm:max-lg:text-[0.6875rem]"
                   >
-                    {getBookmakerInfo(p.bookmakerKey)?.displayName ?? p.bookmakerKey} (
-                    {formatTimestamp(p.quoteObservedAt)})
+                    {getBookmakerInfo(p.bookmakerKey)?.displayName ?? p.bookmakerKey}{" "}
+                    <span className="sm:max-lg:block">
+                      ({formatTimestamp(p.quoteObservedAt, zone)})
+                    </span>
                   </td>
                   <td data-label="Result" className="px-3 py-1.5">
                     {p.result ?? <span className="text-muted">open</span>}
@@ -586,7 +596,7 @@ function RiskSection({ risks, teaserPrice }: { risks: StrategyRisk[]; teaserPric
         label="Sizing by strategy"
         className="relative overflow-x-auto rounded-lg border border-line bg-surface"
       >
-        <table className="w-full min-w-[860px] text-sm phone-sticky">
+        <table className="w-full min-w-[860px] text-sm phone-sticky wide-scroll">
           <caption className="sr-only">Hypothetical sizing and bootstrap range by strategy</caption>
           <thead>
             <tr className="text-left text-xs text-muted">

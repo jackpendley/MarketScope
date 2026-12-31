@@ -39,6 +39,7 @@ import {
 import { groupLabel, POSITION_GROUPS, ppg } from "@/lib/players-view";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
+import { viewerZone } from "@/lib/server/zone";
 import { formatTimestamp } from "@/lib/time";
 
 export async function generateMetadata(props: PageProps<"/teams/[abbr]">): Promise<Metadata> {
@@ -129,6 +130,7 @@ function Stat({
 }
 
 export default async function TeamPage(props: PageProps<"/teams/[abbr]">) {
+  const zone = await viewerZone();
   await connection();
   const { abbr } = await props.params;
   const team = abbr.toUpperCase();
@@ -442,7 +444,7 @@ export default async function TeamPage(props: PageProps<"/teams/[abbr]">) {
                         `${res} ${g.teamScore}–${g.opponentScore}`
                       ) : (
                         <time dateTime={g.kickoffUtc} className="text-muted">
-                          {formatTimestamp(g.kickoffUtc)}
+                          {formatTimestamp(g.kickoffUtc, zone)}
                         </time>
                       )}
                     </td>

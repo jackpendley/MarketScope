@@ -28,17 +28,17 @@ import { createTheOddsApiClient, ProviderError } from "../providers/the-odds-api
 const dollars = (x: number) => `${x < 0 ? "-" : ""}$${Math.abs(x).toFixed(2)}`;
 const kickoff = (iso: string) =>
   new Date(iso).toLocaleString("en-US", {
-    timeZone: "America/Phoenix",
     weekday: "short",
     hour: "numeric",
     minute: "2-digit",
+    timeZoneName: "short", // this computer's own zone
   });
 
 function describe(b: BoostBet, now: Date): string[] {
   const age = Math.max(0, Math.round((now.getTime() - Date.parse(b.pricedAt)) / 60_000));
   const legs = b.legs.map(
     (l) =>
-      `${legText(l)} ${formatAmericanOdds(l.price)} (${l.awayTeam} @ ${l.homeTeam}, ${kickoff(l.kickoff)} Arizona)`,
+      `${legText(l)} ${formatAmericanOdds(l.price)} (${l.awayTeam} @ ${l.homeTeam}, ${kickoff(l.kickoff)})`,
   );
   return [
     legs.join("\n     + "),

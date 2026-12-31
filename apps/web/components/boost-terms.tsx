@@ -1,18 +1,19 @@
 "use client";
 
 import { BOOST_BOOKS, BOOST_MARKETS, type Boost } from "@marketscope/shared";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { SaveForm, type SaveResult } from "@/components/save-form";
+import { useZone } from "@/components/time-zone";
 import {
   boostName,
   clockIn,
-  EASTERN,
   FIELD_LABELS,
   KIND_LABELS,
   MARKET_LABELS,
   termsText,
   type BoostDraft,
 } from "@/lib/boosts-view";
+import { zoneName } from "@/lib/time";
 
 const FIELD = "mt-1 block w-full rounded border border-line bg-canvas px-2 py-1 text-sm text-fg";
 const LABEL = "text-xs text-muted";
@@ -28,6 +29,8 @@ export function BoostTerms({
   /** Hidden fields for the form. */
   children?: ReactNode;
 }) {
+  const zone = useZone();
+  const [opened] = useState(Date.now);
   return (
     // A new key closes the form and starts it over once a correction is in.
     <details key={JSON.stringify(boost)} className="min-w-0 grow">
@@ -35,7 +38,7 @@ export function BoostTerms({
         <span className="font-medium">{boostName(boost)}</span>
         {boost.title && <span className="block text-sm text-muted">{boost.title}</span>}
         <span className="mt-1 flex flex-wrap gap-1.5 text-xs">
-          {termsText(boost).map((t) => (
+          {termsText(boost, zone).map((t) => (
             <span
               key={t.text}
               className={`rounded border px-1.5 py-0.5 ${t.missing ? "border-warn/40 bg-warn/10 text-warn" : "border-line text-fg"}`}
@@ -47,6 +50,7 @@ export function BoostTerms({
         </span>
       </summary>
       <SaveForm action={save} className="mt-3 space-y-3 border-t border-line/60 pt-3">
+        <input type="hidden" name="zone" value={zone} />
         {children}
         <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-4">
           <label className={LABEL}>
@@ -89,11 +93,11 @@ export function BoostTerms({
             />
           </label>
           <label className={`${LABEL} max-sm:col-span-2`}>
-            {FIELD_LABELS.expiresAt}
+            {FIELD_LABELS.expiresAt} ({zoneName(zone, boost.expiresAt ?? opened)})
             <input
               type="datetime-local"
               name="expiresAt"
-              defaultValue={boost.expiresAt ? clockIn(boost.expiresAt, EASTERN) : ""}
+              defaultValue={boost.expiresAt ? clockIn(boost.expiresAt, zone) : ""}
               className={FIELD}
             />
           </label>

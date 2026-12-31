@@ -9,6 +9,7 @@ import { MAX_GAMES } from "@/lib/params";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb, quoteFreshnessMinutes } from "@/lib/server/db";
 import { hasSyntheticData, loadGamesWithQuotes, toBoard } from "@/lib/server/games";
+import { viewerZone } from "@/lib/server/zone";
 import { formatDateHeading } from "@/lib/time";
 
 const HOUR = 3_600_000;
@@ -28,10 +29,10 @@ async function loadBoard(days: number, now: Date) {
   return { boards, newest, synthetic: hasSyntheticData(games) };
 }
 
-function groupByDate(boards: EventBoard[]): [string, EventBoard[]][] {
+function groupByDate(boards: EventBoard[], zone: string): [string, EventBoard[]][] {
   const groups = new Map<string, EventBoard[]>();
   for (const board of boards) {
-    const heading = formatDateHeading(board.commenceTime);
+    const heading = formatDateHeading(board.commenceTime, zone);
     groups.set(heading, [...(groups.get(heading) ?? []), board]);
   }
   return [...groups];
@@ -39,6 +40,7 @@ function groupByDate(boards: EventBoard[]): [string, EventBoard[]][] {
 
 /** The board books side by side for every game (MS-007). */
 export async function BoardView({ params }: { params: SearchParams }) {
+  const zone = await viewerZone();
   const filters = parseOddsFilters(params, null);
   const now = new Date();
 
@@ -96,8 +98,8 @@ export async function BoardView({ params }: { params: SearchParams }) {
       ) : visible.length === 0 ? (
         <Notice title={`No games match “${filters.q}”.`} />
       ) : (
-        groupByDate(visible).map(([heading, group]) => (
-          <section key={heading} className="space-y-3">
+        groupByDate(visible, zone).map(([heading, group]) => (
+          <section key={heading} data-day className="space-y-3">
             <h2 className="text-sm font-medium uppercase tracking-wide text-muted">{heading}</h2>
             {group.map((board) => (
               <EventOddsTable

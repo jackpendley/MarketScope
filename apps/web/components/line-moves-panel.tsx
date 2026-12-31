@@ -11,6 +11,8 @@ import {
   YAxis,
   type TooltipContentProps,
 } from "recharts";
+import { ChartZone, useZone } from "@/components/time-zone";
+import { formatTime, zoneName, type TimeFormat } from "@/lib/time";
 import type { LineMoveRow } from "@marketscope/db";
 import { formatPoint, type Market, type Selection } from "@marketscope/shared";
 import {
@@ -38,24 +40,8 @@ export interface LineMoveBook {
   exchange?: boolean;
 }
 
-const ET = "America/New_York";
-const axisFormat = (hours: number) =>
-  new Intl.DateTimeFormat("en-US", {
-    timeZone: ET,
-    ...(hours > 48 ? { month: "short", day: "numeric" } : { weekday: "short" }),
-    hour: "numeric",
-    ...(hours <= 6 ? { minute: "2-digit" } : {}),
-  });
-const exactFormat = new Intl.DateTimeFormat("en-US", {
-  timeZone: ET,
-  weekday: "short",
-  month: "short",
-  day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-  second: "2-digit",
-  timeZoneName: "short",
-});
+const axisFormat = (hours: number): TimeFormat =>
+  hours > 48 ? "axisHours" : hours > 6 ? "axisDay" : "axisMinutes";
 const LOG_LIMIT = 60;
 
 function formatLag(ms: number): string {
@@ -84,6 +70,7 @@ export function LineMovesPanel({
   pointLabel: string;
   priceLabel: string;
 }) {
+  const zone = useZone();
   const [range, setRange] = useState<LineMoveRange>("48h");
   const [hidden, setHidden] = useState<ReadonlySet<string>>(
     () => new Set(books.filter((b) => b.exchange).map((b) => b.key)),
@@ -220,7 +207,7 @@ export function LineMovesPanel({
                 <thead className="sticky top-0 bg-surface">
                   <tr className="text-left text-xs text-muted">
                     <th scope="col" className="px-4 py-2 font-medium">
-                      Time (ET)
+                      Time ({zoneName(zone, until)})
                     </th>
                     <th scope="col" className="px-3 py-2 font-medium">
                       Book
@@ -241,7 +228,7 @@ export function LineMovesPanel({
                     <tr key={`${m.bookmakerKey}-${m.t}`} className="border-t border-line/60">
                       <td className="whitespace-nowrap px-4 py-1.5 text-xs text-muted">
                         <time dateTime={new Date(m.t).toISOString()}>
-                          {exactFormat.format(m.t)}
+                          {formatTime("exact", m.t, zone)}
                         </time>
                       </td>
                       <td data-label="Book" className="px-3 py-1.5">
@@ -307,6 +294,7 @@ function MovesChart({
   until: number;
   hours: number;
 }) {
+  const zone = useZone();
   const keys = useMemo(() => [...byBook.keys()], [byBook]);
   const data = useMemo(
     () => lineMoveChartRows(byBook, field, from, until),
@@ -323,7 +311,9 @@ function MovesChart({
 
   return (
     <figure className="rounded-lg border border-line bg-surface px-3 pb-2 pt-3">
-      <figcaption className="mb-2 px-1 text-sm font-medium">{title}</figcaption>
+      <figcaption className="mb-2 px-1 text-sm font-medium">
+        {title} <ChartZone at={until} />
+      </figcaption>
       <p className="sr-only">{lineMoveSummary(byBook, names, field, from, until, format)}</p>
       <div className="h-64 w-full max-sm:-mx-1.5 max-sm:w-[calc(100%+0.75rem)]" data-no-pull>
         <ResponsiveContainer width="100%" height="100%">
@@ -334,7 +324,7 @@ function MovesChart({
               type="number"
               scale="time"
               domain={[from, until]}
-              tickFormatter={(t: number) => tickFormat.format(t)}
+              tickFormatter={(t: number) => formatTime(tickFormat, t, zone)}
               stroke="#5d6b7d"
               tick={{ fill: "#8b98a9", fontSize: 11 }}
               minTickGap={40}
@@ -389,12 +379,13 @@ function MovesTooltip({
   names: Record<string, string>;
   format: (v: number) => string;
 }) {
+  const zone = useZone();
   if (!active || !payload?.length || typeof label !== "number") return null;
   const row = payload[0]?.payload as ChartRow | undefined;
   if (!row) return null;
   return (
     <div className="rounded border border-line bg-canvas px-3 py-2 text-xs shadow-lg">
-      <div className="mb-1 text-muted">{exactFormat.format(label)}</div>
+      <div className="mb-1 text-muted">{formatTime("exact", label, zone)}</div>
       <table>
         <tbody>
           {keys.map((key) => {

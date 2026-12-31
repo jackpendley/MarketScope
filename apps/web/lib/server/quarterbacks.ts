@@ -26,6 +26,7 @@ export async function loadGamePeople(
   db: Database,
   matchups: Matchup[],
   now: Date,
+  zone: string,
 ): Promise<Map<string, GamePeople>> {
   const games = matchups.filter((m) => m.estimate !== null);
   const ids = games.map((m) => m.gameId);
@@ -57,6 +58,7 @@ export async function loadGamePeople(
         news: news.get(m.gameId)!,
         games: earlier.get(m.gameId)!,
         at: newsTime(m, now),
+        zone,
       });
       return [m.gameId, { absences: rows, qbs }];
     }),
