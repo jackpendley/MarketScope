@@ -82,3 +82,18 @@ def test_the_confirmation_waits_for_every_game(tmp_path, monkeypatch):
     monkeypatch.setattr(run, "one_game", lambda *_: pytest.fail("prices were read"))
     with pytest.raises(SystemExit, match="20 games of weeks 10-17"):
         run.main()
+
+
+def test_the_checks_ask_only_sources_outside_the_gap():
+    from marketscope_research import run_in_play_checks as rc
+    from test_in_play import FLAT, GOOD, PIN, S, make
+
+    more = [(b, "moneyline", 0, 10, 1.80, 2.00, True) for b in ("fanduel", "caesars", "betrivers")]
+    g = make([PIN, FLAT, GOOD, *more, ("kalshi", "moneyline", 0, 10, 2.0, 1.98, True)])
+    x = {"book": "draftkings", "market": "moneyline", "handicap": 0.0, "side": 0}
+    q = 0.5 + (1 / 1.80 - 1 / 2.00) / 2
+    assert rc.others(g, x, 300 * S) == pytest.approx(q) and rc.others(g, x | {"side": 1}, 300 * S) == pytest.approx(1 - q)
+    assert rc.kalshi(g, x, 300 * S) == pytest.approx(0.5 + (1 / 2.0 - 1 / 1.98) / 2)
+    assert np.isnan(rc.others(make([PIN, FLAT, GOOD, *more[:2]]), x, 300 * S))
+    d = pd.DataFrame([{"game": a, "market": "moneyline", "side": 0, "handicap": 0.0, "worth": 2.0, "margin": m, "total": 40.0} for a, m in (("a", 7.0), ("b", -7.0), ("c", -7.0))])
+    assert list(rc.elsewhere(d)) == [-1.0, 0.0, 0.0]
