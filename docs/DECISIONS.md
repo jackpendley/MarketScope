@@ -4201,3 +4201,34 @@ The +4.4% was picked after seeing the results, so expect less. Actual results ar
 - **`live_quotes`** keeps each game's newest prices, replaced at every check. The board, best price, value finder, game and bonus pages use it when it is newer than the last snapshot. History, signals and every registered study still read `odds_observations`, where nothing changes.
 
 **Consequences.** Migration 0041. Pages are at most 5 minutes old while a game is within 3 days, and fall back to snapshots when the checker is off, as it will be if the paid plan ends. Alerts at the added books before Addendum BL's test are recorded but not read as evidence; BL's rule was locked first.
+
+## ADR-183 — Pinnacle's move is shown as context, because following it was worth nothing (MS-175) (2026-12-31)
+
+**Context.** A public account lists, around noon Eastern, the sides Pinnacle has moved toward since opening. Jack asked what to use from it. We tested its rule once, as it describes it (Addendum BN), on 2020–24.
+
+**What we found** (`research/reports/pinnacle-leans.md`; expected profit per unit at Pinnacle's last pregame price, best price at Jack's five books)
+
+| Steady leans at noon                           | Prices | Value (95% range)    | Actual profit (95% range) |
+| ---------------------------------------------- | ------ | -------------------- | ------------------------- |
+| All (the test)                                 | 1,328  | −3.2% (−3.4 to −3.0) | −2.5% (−8.4 to +3.3)      |
+| 4 or more other books followed                 | 1,174  | −3.1% (−3.4 to −2.9) | −2.2% (−8.4 to +4.3)      |
+| The best price also beat Pinnacle's fair price | 79     | −0.1% (−0.9 to +0.7) | +0.4% (−20.5 to +22.1)    |
+| The other side of the same games               | 1,328  | −3.1% (−3.3 to −2.9) | −3.5% (−9.8 to +3.1)      |
+
+- The leaned side was worth no more than the other side, or than leans dealt to the wrong games (−3.3%). By noon the move is already in the price.
+- Circa agreeing couldn't be tested: there is no Circa price for those seasons. Neither could the account's public-betting labels or its strength labels.
+
+**Decision**
+
+- **No alert, filter, order or stake uses the move.** The live rule already reads Pinnacle's last 24 hours, together with the price, and that is unchanged (ADR-176).
+- **The game page gets a "Why this price" panel** that shows the move and says what the test found. It explains a price; it doesn't recommend a side.
+- **One calculation, `pinnacleMove`** (`packages/shared/src/pinnacle-move.ts`), measures it as the study did: every price becomes a no-vig chance at Pinnacle's line now, so a line move and a price move are in the same unit.
+
+**The panel**
+
+- **For each market:** Pinnacle's first stored line and its line now, each with its time; the side it moved toward and by how many points of chance; whether the side ever flipped; the two looks the present leaning began between; and which books moved the same way, and which haven't. A book without a price at Pinnacle's latest look is shown as missing, not as "hasn't moved".
+- **Data the site already stores, no new table.** Upcoming games: `odds_observations` (Pinnacle since 2026-12-22, a few looks a day) joined with `live_snapshots` (every 5 minutes for the last 30 hours). Finished games: `line_moves`, to the minute.
+- **Circa only on finished games.** Its moves are imported after the game, and we have no live source for it: the paid feed returned no Circa price when we asked for 2023–24. Upcoming games say so.
+- **Words:** "first stored price", never "opening line"; a change happened between two looks; "at every look we stored" beside "never flipped", since looks a few hours apart can miss one.
+
+**Trade-offs.** The panel can make a move look like a reason to act, so it carries the test's result in one line. An early week game may have only a few looks, and then "never flipped" says little; the number of looks is shown.

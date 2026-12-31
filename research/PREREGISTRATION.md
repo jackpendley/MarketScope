@@ -3064,3 +3064,5 @@ One bet at most per game and market.
 **What a pass allows.** Only a new registration on later games. These seasons are well used, 2025's prices at Jack's five are used up and 2026's are sealed. No alert, no stake and no filter on the site follow. **A miss** leaves Pinnacle's move on the site as context, with this result beside it, and the rule isn't adjusted and rerun.
 
 **What it can't see.** Stake limits, refused bets, how late an app is, moves before the first stored price, and public betting.
+
+**Result (2026-12-31).** BN-1 failed: −3.19% per unit (−3.40 to −2.99) on 1,328 steady leans in 810 games (`reports/pinnacle-leans.md`). Actual profit was −2.5% (−8.4 to +3.3). The other side of the same games was worth −3.09% (−3.32 to −2.86), and leans dealt to the wrong games −3.26%, so the direction of Pinnacle's move carried no measurable value by noon. With 4 or more books following it was −3.14% (−3.35 to −2.93).
