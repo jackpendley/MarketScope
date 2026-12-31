@@ -152,7 +152,10 @@ describe("findParlays", () => {
   });
 
   it("lets a boost for any bet go on one bet or several", () => {
-    const got = find(offer({ kind: "single", minLegs: null }), [1, 2, 3].map((g) => leg(g)));
+    const got = find(
+      offer({ kind: "single", minLegs: null }),
+      [1, 2, 3].map((g) => leg(g)),
+    );
     expect(got.choices.map((c) => c.allowed)).toEqual([true, true, true]);
   });
 
