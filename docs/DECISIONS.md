@@ -4316,9 +4316,12 @@ Smaller changes that don't touch our numbers: a failed download is tried three t
 
 **The panel**
 
-- **For each market:** Pinnacle's first stored line and its line now, each with its time; the side it moved toward and by how many points of chance; whether the side ever flipped; the two looks the present leaning began between; and which books moved the same way, and which haven't. A book without a price at Pinnacle's latest look is shown as missing, not as "hasn't moved".
-- **Data the site already stores, no new table.** Upcoming games: `odds_observations` (Pinnacle since 2026-12-22, a few looks a day) joined with `live_snapshots` (every 5 minutes for the last 30 hours). Finished games: `line_moves`, to the minute.
+- **For each market:** the side Pinnacle moved toward and by how many points of chance; its first line we saw and its line now; the biggest step and the two looks it lies between; whether the side ever switched; and how many of the other books followed, naming those that haven't, moved the other way or have no price at Pinnacle's latest look. A book first seen after the move is named as that, not as one that stayed put.
+- **Under 0.05 points of chance is no move.** It would print as 0.0, and the live checker's memory is rounded.
+- **Books are measured from Pinnacle's first price we saw**, not from their own earlier ones. Exchanges aren't compared, and no book here enters the consensus or a signal (ADR-107).
+- **Data the site already stores, no new table.** Upcoming games: `odds_observations` (Pinnacle since 2026-12-22, a few looks a day), `live_snapshots` (every few minutes for the last 30 hours) and the prices on the page. A price its book hadn't updated for 20 minutes is left out. Finished games: `line_moves`, to the minute, once imported; until then the same looks as before kickoff.
 - **Circa only on finished games.** Its moves are imported after the game, and we have no live source for it: the paid feed returned no Circa price when we asked for 2023–24. Upcoming games say so.
-- **Words:** "first stored price", never "opening line"; a change happened between two looks; "at every look we stored" beside "never flipped", since looks a few hours apart can miss one.
+- **Words:** "the first price we saw", never "opening line"; "at all 18 looks" beside "yes, it held", since looks a few hours apart can miss a switch.
+- **The synthetic data has one finished game**, so the browser tests cover that version of the panel too.
 
 **Trade-offs.** The panel can make a move look like a reason to act, so it carries the test's result in one line. An early week game may have only a few looks, and then "never flipped" says little; the number of looks is shown.
