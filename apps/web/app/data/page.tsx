@@ -241,7 +241,9 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
                   <th scope="row" className="whitespace-nowrap px-4 py-1.5 text-left font-normal">
                     {c.label}
                     {c.consensus && (
-                      <span className="ml-2 text-xs text-subtle max-sm:sr-only">consensus</span>
+                      <span className="ml-2 text-xs text-subtle max-sm:sr-only sm:max-lg:ml-0 sm:max-lg:block">
+                        consensus
+                      </span>
                     )}
                   </th>
                   <td className="px-3 py-1.5 text-xs text-muted">
@@ -401,7 +403,7 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
                     <th
                       key={c.key}
                       scope="col"
-                      className="px-0.5 py-2 text-center font-medium"
+                      className="px-0.5 py-2 text-center text-[0.6875rem] font-medium"
                       title={c.consensus ? undefined : "Stored, never in the consensus"}
                     >
                       {c.label}

@@ -175,7 +175,10 @@ export async function TeaserSection({
                   >
                     {b.push}
                   </td>
-                  <td data-label="Source" className="px-3 py-2 text-xs phone-wide">
+                  <td
+                    data-label="Source"
+                    className="px-3 py-2 text-xs phone-wide lg:whitespace-nowrap"
+                  >
                     <a href={b.href} className="text-accent underline">
                       {b.source}
                     </a>

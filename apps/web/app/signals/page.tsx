@@ -179,7 +179,7 @@ export default async function SignalLabPage(props: PageProps<"/signals">) {
         </Notice>
       ) : (
         <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-          <table className="w-full min-w-[760px] text-sm phone-cards phone-cols-2">
+          <table className="w-full min-w-[760px] text-sm phone-cards phone-cols-2 tight">
             <thead>
               <tr className="text-left text-xs text-muted">
                 <th scope="col" className="px-4 py-2 font-medium">
@@ -207,7 +207,8 @@ export default async function SignalLabPage(props: PageProps<"/signals">) {
                         className="text-subtle"
                         title="The change happened somewhere in this interval"
                       >
-                        since {formatTimestamp(s.windowStart, zone)}
+                        <span className="sm:max-lg:block">since</span>{" "}
+                        {formatTimestamp(s.windowStart, zone)}
                       </div>
                     )}
                   </td>

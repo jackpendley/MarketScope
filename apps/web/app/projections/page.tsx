@@ -342,7 +342,7 @@ function DivisionTable({
  */
 function TeamName({ full, abbr, badges }: { full: string; abbr: string; badges: boolean }) {
   const [name, nickname, short] = badges
-    ? ["sm:@max-[50rem]:sr-only", "sm:@min-[45rem]:@max-[50rem]:inline", "sm:@min-[45rem]:hidden"]
+    ? ["sm:@max-[51rem]:sr-only", "sm:@min-[45rem]:@max-[51rem]:inline", "sm:@min-[45rem]:hidden"]
     : ["sm:@max-[45rem]:sr-only", "sm:@min-[42rem]:@max-[45rem]:inline", "sm:@min-[42rem]:hidden"];
   return (
     <>

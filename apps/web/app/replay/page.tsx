@@ -56,7 +56,7 @@ export default async function ReplayIndexPage() {
         </Notice>
       ) : (
         <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-          <table className="w-full min-w-[640px] text-sm phone-cards phone-cols-2 tight">
+          <table className="w-full min-w-[640px] text-sm phone-cards phone-cols-2 tight tighter lg:max-xl:text-[0.8125rem] lg:max-xl:[&_:is(th,td)]:px-2">
             <thead>
               <tr className="text-left text-xs text-muted">
                 <th scope="col" className="px-4 py-2 font-medium">
@@ -86,7 +86,7 @@ export default async function ReplayIndexPage() {
                   </td>
                   <td
                     data-label="Kickoff"
-                    className="whitespace-nowrap px-3 py-2 text-muted sm:max-xl:text-xs"
+                    className="whitespace-nowrap px-3 py-2 text-muted sm:max-xl:text-xs sm:max-lg:text-[0.6875rem]"
                   >
                     {formatTimestamp(game.commenceTime, zone)}
                   </td>
@@ -95,13 +95,13 @@ export default async function ReplayIndexPage() {
                   </td>
                   <td
                     data-label="First observed"
-                    className="whitespace-nowrap px-3 py-2 text-xs text-muted"
+                    className="whitespace-nowrap px-3 py-2 text-xs text-muted sm:max-lg:text-[0.6875rem]"
                   >
                     {stats!.firstObservedAt && formatTimestamp(stats!.firstObservedAt, zone)}
                   </td>
                   <td
                     data-label="Last observed"
-                    className="whitespace-nowrap px-3 py-2 text-xs text-muted"
+                    className="whitespace-nowrap px-3 py-2 text-xs text-muted sm:max-lg:text-[0.6875rem]"
                   >
                     {stats!.lastObservedAt && formatTimestamp(stats!.lastObservedAt, zone)}
                   </td>

@@ -205,7 +205,7 @@ async function PicksTable({ rows, caption }: { rows: WeekPick[]; caption: string
                   </span>
                   <Link
                     href={`/nfl/games/${p.game.id}`}
-                    className="block text-xs text-muted hover:text-accent"
+                    className="block text-xs text-muted hover:text-accent sm:whitespace-nowrap"
                   >
                     <GameAndTime
                       away={p.awayTeam}
@@ -228,7 +228,7 @@ async function PicksTable({ rows, caption }: { rows: WeekPick[]; caption: string
                     </span>
                   ))}
                 </td>
-                <td data-label="Best at your books" className="px-3 py-2">
+                <td data-label="Best at your books" className="px-3 py-2 sm:whitespace-nowrap">
                   <Price row={p.mine} market={p.market} />
                 </td>
                 <td
@@ -237,11 +237,13 @@ async function PicksTable({ rows, caption }: { rows: WeekPick[]; caption: string
                 >
                   {value === null ? "–" : pct(value)}
                 </td>
-                <td data-label="Best at any book" className="px-3 py-2">
+                <td data-label="Best at any book" className="px-3 py-2 sm:whitespace-nowrap">
                   {better ? (
                     <>
                       <Price row={better} market={p.market} />{" "}
-                      <span className="tabular-nums text-muted">{pct(better.value)}</span>
+                      <span className="tabular-nums text-muted sm:max-lg:block">
+                        {pct(better.value)}
+                      </span>
                     </>
                   ) : (
                     <span className="text-muted">{p.any ? "Same" : "–"}</span>

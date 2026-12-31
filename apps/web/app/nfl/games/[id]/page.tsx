@@ -134,7 +134,7 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
       <section className="space-y-2">
         <h2 className="text-sm font-medium uppercase tracking-wide text-muted">Feed coverage</h2>
         <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-          <table className="w-full min-w-[640px] text-sm phone-cards phone-cols-2 tight">
+          <table className="w-full min-w-[640px] text-sm phone-cards phone-cols-2 tight tighter">
             <thead>
               <tr className="text-left text-xs text-muted">
                 <th scope="col" className="px-4 py-2 font-medium">
@@ -180,19 +180,19 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
                   </td>
                   <td
                     data-label="Markets"
-                    className="whitespace-nowrap px-3 py-2 text-muted sm:max-lg:text-xs"
+                    className="whitespace-nowrap px-3 py-2 text-muted sm:max-lg:text-[0.6875rem]"
                   >
                     {f.markets.length > 0 ? f.markets.map((m) => MARKET_LABELS[m]).join(", ") : "—"}
                   </td>
                   <td
                     data-label="Last observed by us"
-                    className="px-3 py-2 font-mono text-xs tabular-nums text-muted sm:max-lg:font-sans"
+                    className="px-3 py-2 font-mono text-xs tabular-nums text-muted sm:max-lg:font-sans sm:max-lg:text-[0.6875rem]"
                   >
                     {f.lastObservedAt ? formatTimestamp(f.lastObservedAt, zone) : "—"}
                   </td>
                   <td
                     data-label="Last book update"
-                    className="px-3 py-2 font-mono text-xs tabular-nums text-muted sm:max-lg:font-sans"
+                    className="px-3 py-2 font-mono text-xs tabular-nums text-muted sm:max-lg:font-sans sm:max-lg:text-[0.6875rem]"
                   >
                     {f.lastBookUpdateAt ? formatTimestamp(f.lastBookUpdateAt, zone) : "—"}
                   </td>

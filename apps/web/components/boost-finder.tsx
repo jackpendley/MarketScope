@@ -197,14 +197,14 @@ function BetTable({
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="text-left text-xs text-muted">
-            <th scope="col" className="w-2/5 py-1 pr-3 font-medium sm:max-xl:w-[28%]">
+            <th scope="col" className="w-[36%] py-1 pr-3 font-medium sm:max-xl:w-[28%]">
               {title}
             </th>
             {COLUMNS.map((h) => (
               <th
                 key={h}
                 scope="col"
-                className={`px-3 py-1 text-right font-medium ${WIDE.has(h) ? "sm:max-xl:w-[7.25rem]" : ""}`}
+                className={`px-3 py-1 text-right font-medium ${WIDE.has(h) ? "sm:w-[7.5rem] lg:w-[9.75rem] xl:w-44" : ""}`}
               >
                 {h}
               </th>
@@ -245,7 +245,7 @@ async function BetRow({ bet, now }: { bet: BoostBet; now: Date }) {
           Price {formatAge(minutesOld(bet, now))} old
         </span>
       </th>
-      <td data-label="Price → boosted" className={cell}>
+      <td data-label="Price → boosted" className={`${cell} sm:max-lg:text-xs`}>
         {formatAmericanOdds(bet.price)} → {formatAmericanOdds(bet.boostedPrice)}
       </td>
       <td data-label="Chance" className={cell}>
@@ -254,7 +254,7 @@ async function BetRow({ bet, now }: { bet: BoostBet; now: Date }) {
       <td data-label="Bet" className={cell}>
         {old ? "–" : dollars(bet.stake)}
       </td>
-      <td data-label="Wins / loses" className={`phone-2 ${cell}`}>
+      <td data-label="Wins / loses" className={`phone-2 ${cell} sm:max-lg:text-xs`}>
         {old ? "–" : `${dollars(bet.win)} / ${dollars(-bet.stake)}`}
       </td>
       <td data-label="Worst price" className={cell}>

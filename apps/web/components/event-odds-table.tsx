@@ -114,7 +114,11 @@ export async function EventOddsTable({
                     <span className="mr-2 inline-block w-20 text-xs uppercase tracking-wide text-subtle max-sm:mr-0 max-sm:block max-sm:w-auto max-sm:text-[0.625rem] max-sm:empty:hidden">
                       {firstOfMarket ? MARKET_LABELS[row.market] : ""}
                     </span>
-                    <PhoneShort full={row.label} short={row.label.split(" ").at(-1)!} />
+                    <PhoneShort
+                      full={row.label}
+                      short={row.label.split(" ").at(-1)!}
+                      tablet="nickname"
+                    />
                   </th>
                   {columns.map((col) => (
                     <td key={col.book.id} className="px-3 py-2 text-right font-mono tabular-nums">

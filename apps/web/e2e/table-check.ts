@@ -107,13 +107,56 @@ const openDetails = (page: Page) =>
     document.querySelectorAll<HTMLDetailsElement>("main details").forEach((d) => (d.open = true)),
   );
 
-/** Fails if anything is wrong with the open page's tables at any width. Leaves the window at the last one. */
-export async function expectTablesFit(page: Page, name: string) {
+/**
+ * Text is wider in some fonts than in the Mac's: Linux falls back to DejaVu Sans, which is as wide as
+ * Verdana. Each table has to fit in both, whatever computer runs this.
+ */
+export const FONTS = { default: null, wide: 'Verdana, "DejaVu Sans", sans-serif' } as const;
+
+export const setFont = (page: Page, font: string | null) =>
+  page.evaluate((font) => {
+    if (font) document.documentElement.style.setProperty("--font-sans", font);
+    else document.documentElement.style.removeProperty("--font-sans");
+  }, font);
+
+/** Makes every time as wide as a time gets, so the result doesn't depend on when the test data was made. */
+const widestTimes = (page: Page) =>
+  page.evaluate(() => {
+    for (const table of document.querySelectorAll("main table")) {
+      const texts = document.createTreeWalker(table, NodeFilter.SHOW_TEXT);
+      while (texts.nextNode()) {
+        const node = texts.currentNode;
+        const wide = node
+          .nodeValue!.replace(/\b\d{1,2}:\d\d [AP]M\b/g, "12:58 AM")
+          .replace(/\b(Mon|Tue|Thu|Fri|Sat|Sun), /g, "Wed, ")
+          .replace(/\b(Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}\b/g, "Nov 28");
+        if (wide !== node.nodeValue) node.nodeValue = wide;
+      }
+    }
+  });
+
+/** Everything wrong with the open page's tables, in both fonts and at every width. */
+export async function findTableProblems(page: Page, name: string): Promise<string[]> {
+  const all: string[] = [];
   await openDetails(page);
-  for (const width of WIDTHS) {
-    await page.setViewportSize({ width, height: 1000 });
-    await expect
-      .poll(() => tableProblems(page), { message: `${name} at ${width} px`, timeout: 2_000 })
-      .toEqual([]);
+  await widestTimes(page);
+  for (const [label, font] of Object.entries(FONTS)) {
+    await setFont(page, font);
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height: 1000 });
+      let found = await tableProblems(page);
+      // A chart or a menu may still be settling at the new width.
+      for (let tries = 0; found.length > 0 && tries < 5; tries++) {
+        await page.waitForTimeout(100);
+        found = await tableProblems(page);
+      }
+      all.push(...found.map((problem) => `${name}, ${width} px, ${label} font: ${problem}`));
+    }
   }
+  await setFont(page, null);
+  return all;
+}
+
+export async function expectTablesFit(page: Page, name: string) {
+  expect(await findTableProblems(page, name)).toEqual([]);
 }

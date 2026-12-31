@@ -406,7 +406,7 @@ async function BetTable({ bets, now }: { bets: readonly GradedBet[]; now: number
                 </td>
                 <td
                   data-label="Bet"
-                  className={`px-2 py-2 ${b.market === "prop" ? "min-w-40 !whitespace-normal" : ""}`}
+                  className={`px-2 py-2 ${b.market === "prop" ? "min-w-36 !whitespace-normal" : ""}`}
                 >
                   {describe(b)}
                 </td>
@@ -434,7 +434,10 @@ async function BetTable({ bets, now }: { bets: readonly GradedBet[]; now: number
                   )}
                 </td>
                 <td data-label="Profit" className="px-2 py-2">
-                  {b.profit === null ? "–" : gain(b.profit)}
+                  {/* Room for a profit from the start, or saving a result would push the row onto more lines. */}
+                  <span className="sm:inline-block sm:min-w-[5.25rem]">
+                    {b.profit === null ? "–" : gain(b.profit)}
+                  </span>
                 </td>
                 <td data-label="Closing value" className="px-2 py-2">
                   {percent(b.closeValue)}

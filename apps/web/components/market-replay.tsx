@@ -259,8 +259,14 @@ export function MarketReplay({
                       </span>
                     )}
                     <span className="ml-auto text-xs text-subtle max-sm:ml-0">
-                      between {formatTime("moment", m.intervalStart, zone)} and{" "}
-                      {formatTime("moment", m.intervalEnd, zone)}
+                      between{" "}
+                      <span className="whitespace-nowrap">
+                        {formatTime("moment", m.intervalStart, zone)}
+                      </span>{" "}
+                      and{" "}
+                      <span className="whitespace-nowrap">
+                        {formatTime("moment", m.intervalEnd, zone)}
+                      </span>
                     </span>
                   </button>
                 </li>

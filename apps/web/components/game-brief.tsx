@@ -136,8 +136,9 @@ export async function GameBrief({
           )}
           {spread && (
             <p className="text-xs text-subtle">
-              Median of the board books, since {formatTimestamp(spread.firstAt, zone)}. Not the
-              opening line.
+              Median of the board books, since{" "}
+              <span className="whitespace-nowrap">{formatTimestamp(spread.firstAt, zone)}</span>.
+              Not the opening line.
             </p>
           )}
         </Item>

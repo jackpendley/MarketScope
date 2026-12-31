@@ -467,7 +467,7 @@ async function PositionTable({ title, rows }: { title: string; rows: PaperPositi
           aria-label={title}
           className="relative max-h-[28rem] overflow-auto rounded-lg border border-line bg-surface"
         >
-          <table className="w-full min-w-[760px] text-sm phone-cards tight">
+          <table className="w-full min-w-[760px] text-sm phone-cards tight tighter">
             <caption className="sr-only">{title}</caption>
             <thead className="sticky top-0 bg-surface">
               <tr className="text-left text-xs text-muted">
@@ -508,7 +508,7 @@ async function PositionTable({ title, rows }: { title: string; rows: PaperPositi
                   </td>
                   <td
                     data-label="Strategy"
-                    className="whitespace-nowrap px-3 py-1.5 text-muted sm:max-lg:text-xs"
+                    className="whitespace-nowrap px-3 py-1.5 text-muted sm:max-lg:text-[0.6875rem]"
                   >
                     {p.strategy}
                   </td>
@@ -523,7 +523,7 @@ async function PositionTable({ title, rows }: { title: string; rows: PaperPositi
                   </td>
                   <td
                     data-label="Book (quote time)"
-                    className="whitespace-nowrap px-3 py-1.5 text-xs text-muted phone-2"
+                    className="whitespace-nowrap px-3 py-1.5 text-xs text-muted phone-2 sm:max-lg:text-[0.6875rem]"
                   >
                     {getBookmakerInfo(p.bookmakerKey)?.displayName ?? p.bookmakerKey}{" "}
                     <span className="sm:max-lg:block">

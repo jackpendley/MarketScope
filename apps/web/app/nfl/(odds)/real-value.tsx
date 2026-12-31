@@ -230,7 +230,7 @@ async function ValueTable({
                       <span className="text-xs text-muted"> (no account)</span>
                     )}
                   </span>
-                  <span className="block text-xs text-muted">{text}</span>
+                  <span className="block text-xs text-muted sm:min-w-48">{text}</span>
                   {row.point !== row.pinnaclePoint && row.pinnaclePoint !== null && (
                     <span className="block text-xs text-muted">
                       Pinnacle has{" "}
@@ -268,7 +268,7 @@ async function ValueTable({
                 <td data-label="In the app?" className="px-4 py-2 phone-wide">
                   <form
                     action={markAlert}
-                    className="flex flex-col items-end gap-2 max-sm:mt-1 max-sm:flex-row sm:flex-row sm:justify-end"
+                    className="flex flex-col items-end gap-2 max-sm:mt-1 max-sm:flex-row lg:flex-row lg:justify-end"
                   >
                     <input type="hidden" name="id" value={row.id} />
                     {(["there", "gone"] as const).map((seen) => (
