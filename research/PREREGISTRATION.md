@@ -3011,3 +3011,56 @@ It runs once. **Beside them, never claimed:** BJ's own alerts on 2026, which are
 **What it can't see.** As in BJ and BK. Fanatics and Bally Bet can only be checked by their feeds, and a quote in the feed may not be the price in Arizona.
 
 **Order.** It opens 2026 game lines before the final test (Addendum AR). Those rules are frozen, they are about player props and Monday totals, and none reads a number from this one. **It runs only after Jack approves opening 2026.**
+
+## Addendum BN (2026-12-31): MS-175 the side Pinnacle has moved toward by noon on game day, 2020–2024
+
+Committed before the code, and before any lean was counted or compared with a close or a result.
+
+**Why.** A public account lists, around noon Eastern, the sides Pinnacle has moved toward since opening ("leans"), and says which moves held and which other books followed. Jack asked whether that is worth using. This is one fair test of its rule. Nothing is tuned.
+
+**What was seen.**
+
+- **The account's own tables:** all steady leans over five weeks of 2026, every sport, −4.5% on about 2,050; with a public-betting label +4.0%; with 4 to 7 other books agreeing as well, +10.5% on 192, and −0.3% in the last 11 days. It changed which plays it posts at least four times.
+- **Our own AC-2** (weeks 1–9 of 2026): following a quick Pinnacle move was worth −0.30% (−0.89 to +0.31) at the close.
+- **These same seasons, 2020–24, have been read many times.** Addendum BJ's rule was fitted on them and already uses Pinnacle's moves over 15 minutes, 1 hour and 24 hours. Prices Pinnacle had just moved toward were worth −1.6% in one look at 2023–24, for prices already 3% better than Pinnacle's. The move since the first stored price, read at noon, has not been looked at.
+- **Checked today, names and times only:** 1,408 games, 15 of which kick off before noon Eastern. The other 1,393 all have a Pinnacle look within 20 minutes before noon. Circa was asked for in 2023–24, but the files hold no Circa price.
+
+**The rule.** For each game and market (spread, total, moneyline):
+
+1. **First stored price.** Pinnacle's first two-sided price in our files. They start at most 7 days before kickoff, so **this is not the opening line**, and moves before it can't be seen.
+2. **The noon look.** The latest stored Pinnacle look at or before noon Eastern on the day of the game. **Games that kick off at or before noon** (mostly 9:30 am games abroad) are read 2 hours before kickoff instead. The look must be at most 20 minutes old, with a price updated in the 20 minutes before it. Otherwise the game is counted and left out.
+3. **The move.** Pinnacle's no-vig chance (Shin's method) at any earlier look is moved to its line at the noon look with the repo's converter (`good_prices.Converter`, built from earlier seasons only). So a move across points and a move in price are in the same unit: percentage points of chance for the bet as it stands at noon.
+4. **A lean** is the side whose chance is higher at noon than at the first stored price, **by any amount**. If the two are the same, there is no lean and no bet.
+5. **Steady:** at no stored look between the two was the leaning side the other one. A partial pullback, or a return to exactly the first price, is still steady.
+6. **The bet:** the leaned side at the noon look, at DraftKings, FanDuel, BetMGM, Caesars or Hard Rock, updated in the last 20 minutes, within 3 points of Pinnacle's line. The best price is the one worth most at Pinnacle's noon price. Ties go to the first book by name. A price worth more than 10% is treated as an error, counted, and passed over for the next best. There is no other limit on odds or value.
+
+One bet at most per game and market.
+
+**What is theirs and what is ours.** The account gives no cutoffs and says its exact formula isn't disclosed.
+
+- **Theirs:** the noon reading, and "a couple of hours" before kickoff for earlier games; a lean as Pinnacle's move in line and price since the open; steady as a lean that never flipped; other books having followed, grouped as 4 to 7 books.
+- **Ours, the simplest reading:** any move counts; 2 hours for "a couple"; the first stored price in place of the open; how a line move is compared with a price move; Jack's five books; closing value as the judge; 4 or more books; and which books those are.
+- **Not tested:** its strength labels, which have no published cutoffs, and its labels based on public betting, for which we have no data.
+- No other versions will be tried.
+
+**The value** is the expected profit per unit at Pinnacle's no-vig last pregame price: its last stored look before kickoff (at most 2 hours before), moved to the bet's own line if the line differs (`good_prices.settle`, "converted"). It covers all five seasons. Pinnacle's own price at the exact line 15 minutes before kickoff is shown beside it. "Last pregame price" is not the closing line.
+
+**BN-1 (the only claim).** The mean value of all steady leans, the three markets together. **It passes if the lower 95% limit is above zero,** resampling games (5,000 draws, seed 2026). Otherwise it is **not proven**.
+
+**Beside it, never claimed.** Actual profit is always shown next to the value.
+
+- **Others followed:** 4 or more US retail books moved the same way, by any amount, each since its own first stored price and measured at Pinnacle's noon line. The books are DraftKings, FanDuel, BetMGM, Caesars, BetRivers, Hard Rock, ESPN BET, PointsBet and Barstool, as stored each season. The rest: fewer than 4.
+- **Other books lagging,** which is part of the published idea: Jack's best price is better than Pinnacle's no-vig price at noon, or isn't.
+- By market, season and size of move (under 1.5 points, 1.5 to 3, 3 or more); leans that had flipped; moneylines from −200 to +200; games read before noon; the value at Pinnacle's noon price; and the other side of each steady lean.
+
+**Circa agreeing can't be tested.** There is no Circa price for 2020–24, and no other book is put in its place.
+
+**Checks on the method.** Lean directions dealt to the wrong games, within market and season (1,000 deals), must show only the cost of betting. A test changes every price after the noon look and must get the same bets.
+
+**Power.** Perhaps 1,000 to 2,500 bets in about 1,000 games. With about 3% to 4% of noise a bet from decision to close, the standard error is near 0.1 to 0.15 points, so a true +0.5% would almost surely pass. Actual profit has a standard error of 2 to 3 points and can settle nothing.
+
+**It runs once.** A second run refuses.
+
+**What a pass allows.** Only a new registration on later games. These seasons are well used, 2025's prices at Jack's five are used up and 2026's are sealed. No alert, no stake and no filter on the site follow. **A miss** leaves Pinnacle's move on the site as context, with this result beside it, and the rule isn't adjusted and rerun.
+
+**What it can't see.** Stake limits, refused bets, how late an app is, moves before the first stored price, and public betting.
