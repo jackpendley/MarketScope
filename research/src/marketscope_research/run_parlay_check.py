@@ -154,7 +154,7 @@ def report(got: dict, commit: str) -> str:
     head = ["Bets", "Count", "Wins (estimate)", "Predicted average", "Average at Pinnacle's close", "What happened"]
     size = lambda n: f"{n} leg" if n == 1 else f"{n} legs"  # noqa: E731
     three = main[main["legs"] == 3]
-    beside = [*((f"3 legs, {y}", x) for y, x in three.groupby(three["day"].dt.year)), *((f"3 legs, {BOOKS[b]}", x) for b, x in three.groupby("book"))]
+    beside = [*((f"3 legs, {y}", x) for y, x in three.groupby((three["day"] - pd.Timedelta(days=90)).dt.year)), *((f"3 legs, {BOOKS[b]}", x) for b, x in three.groupby("book"))]
     others = [(f"{WAYS[w]}, {100 * b:.0f}% boost, {size(n)}", d[0][d[0]["legs"] == n]) for (w, b), d in got.items() if (w, b) != ("value", BOOST) for n in range(1, MOST_LEGS + 1)]
     return "\n".join(["# Boosted parlays across games, 2020–24 (MS-177)", "", f"_Generated {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC · commit `{commit[:7]}` · reproduce with `marketscope_research.run_parlay_check`._", "",
         "Rules: `research/PREREGISTRATION.md`, Addendum BP-1, committed first. Opened seasons only. Profit per dollar staked, 95% intervals, resampling days. **A check of a tool: no claim, hypothetical results, and not betting advice.**", "",

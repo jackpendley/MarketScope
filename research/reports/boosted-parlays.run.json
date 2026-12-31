@@ -1,0 +1,29 @@
+{
+  "corrections": [],
+  "generated_at": "2026-12-31T18:05:45+00:00",
+  "git_commit": "265ca9bd07b513a35f599de76cb41c45e7430e59",
+  "git_dirty": true,
+  "inputs": [
+    {
+      "rows": 4858861,
+      "table": "the-odds-api main"
+    },
+    {
+      "rows": 5947,
+      "table": "nfl_games"
+    }
+  ],
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {
+    "real_value_rule.json": "106cc178e0104102483efea00cbc0274ec839000bb0415f3d3185721df2d9840"
+  },
+  "python": "3.11.6",
+  "study": "ms177-boosted-parlays"
+}
