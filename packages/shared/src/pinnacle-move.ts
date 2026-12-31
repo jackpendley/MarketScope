@@ -7,13 +7,15 @@ import { SELECTIONS_BY_MARKET, type Market, type Selection } from "./domain";
 import { convertLine } from "./good-prices";
 import { americanToDecimal } from "./odds";
 
-/** Both sides of one book's market at one look. Side 1 is home or over; `line` is in its frame, null for moneylines. */
+/**
+ * One book's market at one look, from a stored snapshot, a line move or the live checker's memory. Side 1 is home or
+ * over; `line` is in its frame, null for moneylines, and `chance` is its no-vig chance there, pushes aside.
+ */
 export interface BookLook {
   bookmakerKey: string;
   observedAt: string;
   line: number | null;
-  price1: number;
-  price2: number;
+  chance: number;
 }
 
 /** A change happened after one look and by the next; the exact moment isn't known. */
@@ -55,15 +57,15 @@ const PINNACLE = "pinnacle";
 const SAME = 1e-9;
 
 /** Side 1's no-vig chance by Shin's method (closed form for two outcomes), or null without a margin to remove. */
-function chance(look: BookLook): number | null {
-  const q1 = 1 / americanToDecimal(look.price1);
-  const q2 = 1 / americanToDecimal(look.price2);
+export function noVigChance(price1: number, price2: number): number | null {
+  const q1 = 1 / americanToDecimal(price1);
+  const q2 = 1 / americanToDecimal(price2);
   return q1 + q2 > 1 ? 0.5 + (q1 - q2) / 2 : null;
 }
 
 /** The same chance at another line, pushes aside. */
 function chanceAt(market: Market, look: BookLook, line: number | null): number {
-  const { win, push } = convertLine(market, look.line, chance(look)!, line);
+  const { win, push } = convertLine(market, look.line, look.chance, line);
   return win / Math.max(1 - push, 1e-9);
 }
 
@@ -78,7 +80,7 @@ export function pinnacleMove(
   compare: readonly string[],
 ): PinnacleMove | null {
   const usable = looks
-    .filter((l) => chance(l) !== null && (market === "h2h") === (l.line === null))
+    .filter((l) => (market === "h2h") === (l.line === null))
     .sort((a, b) => Date.parse(a.observedAt) - Date.parse(b.observedAt));
   const pin = usable.filter((l) => l.bookmakerKey === PINNACLE);
   const first = pin[0];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pinnacleMove, type BookLook } from "./pinnacle-move";
+import { noVigChance, pinnacleMove, type BookLook } from "./pinnacle-move";
 
 const T0 = Date.parse("2026-12-28T12:00:00Z");
 const at = (hours: number) => new Date(T0 + hours * 3_600_000).toISOString();
@@ -9,7 +9,12 @@ const look = (
   line: number | null,
   price1 = -110,
   price2 = -110,
-): BookLook => ({ bookmakerKey, observedAt: at(hours), line, price1, price2 });
+): BookLook => ({
+  bookmakerKey,
+  observedAt: at(hours),
+  line,
+  chance: noVigChance(price1, price2)!,
+});
 
 describe("pinnacleMove", () => {
   it("measures a price move at one line in percentage points of chance", () => {
@@ -104,12 +109,13 @@ describe("pinnacleMove", () => {
     expect(m.others[2]!.moved).toBeLessThan(0);
   });
 
-  it("takes looks in any order and skips prices without a margin", () => {
-    const looks = [
-      look(6, "pinnacle", -3.5),
-      look(3, "pinnacle", -3, 110, 110),
-      look(0, "pinnacle", -3),
-    ];
+  it("removes the margin, and says so when there is none", () => {
+    expect(noVigChance(-110, -110)).toBe(0.5);
+    expect(noVigChance(110, 110)).toBeNull();
+  });
+
+  it("takes looks in any order", () => {
+    const looks = [look(6, "pinnacle", -3.5), look(0, "pinnacle", -3)];
     const m = pinnacleMove("spreads", looks, [])!;
     expect(m).toMatchObject({ looks: 2, firstLine: -3, lastLine: -3.5 });
   });
