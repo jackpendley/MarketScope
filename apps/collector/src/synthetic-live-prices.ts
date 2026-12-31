@@ -140,7 +140,7 @@ async function seedCrossed(db: Database, eventId: string, ago: (minutes: number)
     lastSeenAt: ago(0),
   };
   await db.insert(crossedPrices).values([
-    { ...base, betKey: "1", otherBookId: "fanduel", otherPrice: -102, otherLocked: 0.019 },
+    { ...base, betKey: "1", otherBookId: "caesars", otherPrice: -102, otherLocked: 0.019 },
     {
       ...base,
       betKey: "2",

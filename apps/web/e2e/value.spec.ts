@@ -69,7 +69,7 @@ test("the owner sees crossed prices, marked not proven, with no size", async ({ 
   await expect(first).toContainText("+110 DraftKings");
   await expect(first).toContainText(/Read (just now|\d+m ago)/);
   await expect(first).toContainText(/1h( \d+m)? ago/);
-  await expect(first).toContainText("Under -102FanDuel, +1.9% on both");
+  await expect(first).toContainText("Under -102Caesars, +1.9% on both");
   await expect(table.getByRole("row").nth(2)).toContainText(/\+7\.5.*-150 Hard Rock Bet/);
   await expect(table.getByRole("row").nth(3)).toContainText("Anytime touchdown");
   // One was gone at the newest check, and the feed read the other over 20 minutes ago.
