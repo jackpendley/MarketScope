@@ -7,6 +7,7 @@ The lake drops everything from kickoff on. This keeps that part, in its own fold
 
   <IN_PLAY_DIR>/entries/fixture=<id>.parquet   the lake's columns, from an hour before kickoff, with each side's state at that moment
   <IN_PLAY_DIR>/heard/fixture=<id>.parquet     book, t: every instant the feed said anything about the game, in any market
+  <IN_PLAY_DIR>/play_by_play_2026.parquet      nflverse play-by-play, for the time of every play (downloaded afresh by each fetch)
   <IN_PLAY_DIR>/manifest.parquet               fixture_id, week, kickoff, home, away, event_id, rows, books, missing, file_sha256, built_at
 
 History calls are free: nine a game, 5 seconds apart. Weeks 1-9 need no billable request, because the lake already lists the games. Weeks 10-17 stay
@@ -21,6 +22,7 @@ import os
 import sys
 import threading
 import time
+import urllib.request
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -41,6 +43,7 @@ PHASES = {"explore": (1, 9), "confirm": (10, 17)}
 BEFORE = timedelta(hours=1)
 PACE = 5.3  # seconds between calls; the endpoint's cooldown is 5
 GAMES_AT_ONCE = 4
+PLAYS = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2026.parquet"  # nflverse, CC-BY 4.0
 
 
 class Paced:
@@ -163,6 +166,9 @@ def fetch(phase: str, limit: int | None = None, folder: Path = FOLDER) -> int:
     done = set(read_manifest(folder)["fixture_id"])
     todo = [g for g in todo if g["fixture_id"] not in done][:limit]
     markets = set(pd.read_parquet(store.lake_dir() / "markets.parquet")["market_id"])
+    folder.mkdir(parents=True, exist_ok=True)
+    urllib.request.urlretrieve(PLAYS, folder / ".plays.part")
+    (folder / ".plays.part").replace(folder / "play_by_play_2026.parquet")
     raw = folder / "raw"
     raw.mkdir(parents=True, exist_ok=True)
     client, keep, failed = Paced(key), threading.Lock(), []

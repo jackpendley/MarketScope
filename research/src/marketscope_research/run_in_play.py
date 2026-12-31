@@ -33,6 +33,7 @@ RULE = Path(__file__).with_name("in_play_rule.json")
 PBP = FOLDER / "play_by_play_2026.parquet"
 DRAWS, SEED = 5000, 2026
 LEAST_LAG = 10.0
+MISSING_OK = 2                        # the confirmation may lack this many games, for a history the provider can't serve
 SHIFTS = (-60, -30, -20, -10, 0, 10, 20, 30, 60)
 MOVES = (5, 10, 20, 30, 60)
 PHASE_STARTS = range(0, ip.REFRESH, 5)
@@ -88,6 +89,12 @@ def schedule(dsn: str, phase: str) -> list[tuple]:
         points = x[(x["sp"] == 1) & x["extra_point_result"].isna() & x["two_point_conv_result"].isna() & x["t"].notna()]
         out.append((r.fixture_id, ip.clock(x), float(r.home_score - r.away_score), float(r.home_score + r.away_score), points["t"].to_numpy(np.int64), int(r.week)))
     return out
+
+
+def planned(dsn: str, low: int, high: int) -> int:
+    """How many games those weeks have on the schedule, played or not."""
+    with connect(dsn) as conn:
+        return int(_frame(conn, f"SELECT count(*) AS n FROM nfl_games WHERE season = 2026 AND game_type = 'REG' AND week BETWEEN {low} AND {high}")["n"].iloc[0])
 
 
 # --- one game --------------------------------------------------------------------------------------------------------------
@@ -340,8 +347,8 @@ def main() -> None:
         RULE.unlink(missing_ok=True)  # explore measures it afresh
     games = schedule(os.environ["STUDY_DATABASE_URL"], args.phase)[: args.limit]
     low, high = PHASES[args.phase]
-    if confirm and {g[5] for g in games} != set(range(low, high + 1)):
-        raise SystemExit(f"Weeks {low}-{high} aren't all downloaded and final. Nothing was read.")
+    if confirm and (missing := planned(os.environ["STUDY_DATABASE_URL"], low, high) - len(games)) > MISSING_OK:
+        raise SystemExit(f"{missing} games of weeks {low}-{high} aren't final, linked and downloaded. Nothing was read.")
     with ProcessPoolExecutor(args.workers) as pool:
         got = list(pool.map(one_game, [(*g, confirm) for g in games]))
     r = {k: pd.concat([x[k] for x in got if len(x[k])], ignore_index=True) for k in got[0]}

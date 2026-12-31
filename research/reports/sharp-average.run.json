@@ -1,0 +1,69 @@
+{
+  "corrections": [],
+  "generated_at": "2026-12-31T18:02:40+00:00",
+  "git_commit": "c56313e709863cd9dda59099600917ca2a755fe8",
+  "git_dirty": false,
+  "inputs": [
+    {
+      "books_missing": {
+        "id1400003171451946": "bookmaker.eu",
+        "id1400003171466824": "bookmaker.eu",
+        "id1400003171515778": "bookmaker.eu",
+        "id1400003171515780": "bookmaker.eu",
+        "id1400003171515782": "bookmaker.eu",
+        "id1400003171515784": "bookmaker.eu",
+        "id1400003171515786": "bookmaker.eu",
+        "id1400003171515788": "bookmaker.eu",
+        "id1400003171515790": "bookmaker.eu",
+        "id1400003171515792": "bookmaker.eu",
+        "id1400003171515794": "bookmaker.eu",
+        "id1400003171515796": "bookmaker.eu",
+        "id1400003171515798": "bookmaker.eu",
+        "id1400003171515800": "bookmaker.eu",
+        "id1400003171515802": "bookmaker.eu",
+        "id1400003171515804": "bookmaker.eu",
+        "id1400003171515806": "bookmaker.eu",
+        "id1400003171515808": "bookmaker.eu",
+        "id1400003171515810": "bookmaker.eu",
+        "id1400003171515812": "bookmaker.eu",
+        "id1400003171515818": "bookmaker.eu",
+        "id1400003171515820": "bookmaker.eu",
+        "id1400003171515822": "bookmaker.eu",
+        "id1400003171515824": "bookmaker.eu",
+        "id1400003171515826": "bookmaker.eu",
+        "id1400003171515828": "bookmaker.eu",
+        "id1400003171515830": "bookmaker.eu",
+        "id1400003171515832": "bookmaker.eu",
+        "id1400003171515834": "bookmaker.eu",
+        "id1400003171515836": "bookmaker.eu",
+        "id1400003171515932": "circasports",
+        "id1400003171515968": "circasports",
+        "id1400003171516004": "circasports"
+      },
+      "catalogs": [
+        "f65e3f16b4e77359908455725ea1d6ec7e41c7a98b8ea97bdc0d2b53f559c823"
+      ],
+      "dataset_id": "lake-7c53991f70c1f4a4",
+      "fixtures": 136,
+      "kind": "lake",
+      "rows": 46443922,
+      "transform_versions": [
+        1,
+        2
+      ]
+    }
+  ],
+  "lines": 783,
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "python": "3.11.6",
+  "study": "ms176-sharp-average",
+  "variants_tested": 1
+}
