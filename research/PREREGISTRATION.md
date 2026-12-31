@@ -3037,7 +3037,7 @@ Committed before the code and before any parlay or any pair of bets in one game 
 **Each leg's own chance** has to come from what was known before the game. No free source has past player prices, so this test makes its own, and says so:
 
 - **Winner, spread, total:** nflverse's closing prices, without the margin. **Team points:** the points those lines imply, rounded to a half, with the chance from earlier seasons' misses.
-- **Passing, rushing and receiving yards:** Addendum AG's projections with its settings, each season trained on the seasons before it, and the chance over a line from earlier games with a similar projection. Each player gets one line: 0.6, 0.9 or 1.25 times his projection, drawn at random (seed 2026) and rounded to a half. Players meet AG's minimum recent use.
+- **Passing, rushing and receiving yards:** Addendum AG's projections with its settings, each season trained on the seasons before it, and the chance over a line from earlier games with a similar projection. Each player gets one line: 0.6, 0.9 or 1.25 times his projection, drawn at random (seed 2026) and rounded to a half. Players meet AG's minimum recent use. Rushing yards are running backs' only: a quarterback's runs are another kind of bet and stay unjudged. _(Clarified 2026-12-31, before any code ran.)_
 - **Anytime touchdown:** Addendum AT's model, each season trained on the seasons before it. Only chances of 10% or more.
 - Every kind of leg then gets one shift, so that its last 17 weeks of legs were right on average. It uses earlier weeks only.
 
