@@ -1,6 +1,6 @@
 {
-  "registered": 128,
-  "run": 109,
+  "registered": 132,
+  "run": 110,
   "claims": 23,
   "claim_ids": [
     "R2w",
@@ -43,11 +43,11 @@
     "AA-D3-1.5",
     "BJ-1"
   ],
-  "expected_by_chance": 2.7,
+  "expected_by_chance": 2.8,
   "alpha_one_sided": 0.025,
   "best_of_all_run": {
     "median": 2.5,
-    "p95": 3.31
+    "p95": 3.32
   },
   "addenda": [
     "A",
@@ -82,6 +82,9 @@
     "BJ",
     "BK",
     "BL",
+    "BN",
+    "BQ",
+    "BR",
     "C",
     "D",
     "E",

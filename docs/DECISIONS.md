@@ -4292,6 +4292,17 @@ Smaller changes that don't touch our numbers: a failed download is tried three t
 
 **Consequences.** A new page goes in `e2e/pages.ts`, and its tables are checked from then on. A new table gets a phone pattern as before, which also gives it the tablet rules. Use `wide-scroll` only when a table truly can't fit.
 
+## ADR-187 — Two follow-up tests, registered before their data (MS-179, MS-180) (2026-12-31)
+
+**Context.** Following Pinnacle's move by itself failed (Addendum BN), but Jack asked whether it helps when the price is already good, and whether PrizePicks' lines can be beaten.
+
+**Decision**
+
+- **Pinnacle's move joins the 2026 run as its own test (Addendum BQ).** Addendum BL and the live rule don't change. A first look on 2020–24 suggested a large gain. A fuller one, with every season priced from the other four, cut it to +0.3 points, and alerting only on those sides would have earned fewer units. It is registered as it stands, with the low chance of passing written down.
+- **PrizePicks is tested on 2024 (Addendum BR)** against Pinnacle's chance at its own line, only where that line is the same or harder. Nothing is converted, so the chance can only be understated.
+
+**Consequences.** No code reads the move to choose an alert. A PrizePicks result on 2024 would be a lead that needs unopened seasons.
+
 ## ADR-183 — Pinnacle's move is shown as context, because following it was worth nothing (MS-175) (2026-12-31)
 
 **Context.** A public account lists, around noon Eastern, the sides Pinnacle has moved toward since opening. Jack asked what to use from it. We tested its rule once, as it describes it (Addendum BN), on 2020–24.

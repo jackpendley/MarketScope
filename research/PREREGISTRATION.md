@@ -3012,6 +3012,64 @@ It runs once. **Beside them, never claimed:** BJ's own alerts on 2026, which are
 
 **Order.** It opens 2026 game lines before the final test (Addendum AR). Those rules are frozen, they are about player props and Monday totals, and none reads a number from this one. **It runs only after Jack approves opening 2026.**
 
+## Addendum BQ (2026-12-31): MS-179 does the value rule do better on the side Pinnacle has moved toward? Tested once on 2026
+
+Committed before 2026's 15-minute prices were bought, before the test's code, and before any 2026 paid game price was compared with a close or a result. Jack approved adding it to Addendum BL's one run.
+
+**Why.** Following Pinnacle's move alone lost money (Addendum BN). Jack asked whether it helps when the price is also good. It is a second look at BL's alerts, not a new way to find prices.
+
+**The move.** Pinnacle's no-vig chance at the alert, less its chance at its first price in our files, both at its line at the alert (BN's `moved_to`). Our files start 7 days before kickoff, so "first" is never the opening line. A side is **moved toward** when that difference favors it. No size is required and no number is fitted.
+
+**What was seen, 2020–24 only (2026-12-31).** Every season priced from the other four, seven books, BL's rule:
+
+| Alerts                                   | Exact value             | With an exact close | Units a season |
+| ---------------------------------------- | ----------------------- | ------------------- | -------------- |
+| All of BL's rule                         | +1.74% (+1.36 to +2.14) | 1,295               | 4.5            |
+| At the alert, moved toward               | +1.83% (+1.35 to +2.37) | 874                 |                |
+| At the alert, not moved toward           | +1.54% (+0.76 to +2.34) | 421                 |                |
+| Alerting only while moved toward         | +1.97% (+1.50 to +2.48) | 949                 | 3.7            |
+| **Moved toward, less not, at the alert** | +0.29 (−0.69 to +1.34)  |                     |                |
+
+- **An earlier look was more flattering:** +1.71% against +0.25% at the five tested books, with step 1 fitted on fewer seasons for 2020–22. The fuller look above replaces it.
+- In 2021, 2022 and 2023 the sides not moved toward did as well or better.
+- Giving step 2 the move as one more input took BL's rule from +1.74% to +1.89%, and BJ's from +1.56% to +1.60%. In 2023–24 priced from earlier seasons only, neither way added more than 0.15 points.
+- **So the likely answer is that it raises the value of each alert a little and loses more by sending fewer.**
+
+**The claims.** BL's rule, feeds, books, seasons, value and bootstrap, unchanged. Weeks 1 to 17 of 2026.
+
+1. **BQ-1:** the mean exact value of alerts sent only while the side is moved toward: the first moment both hold, once per game, market and side. It passes if the lower 95% limit is above zero.
+2. **BQ-2:** among BL's own alerts, old kinds and new, moved toward less not moved toward. It passes if the lower 95% limit is above zero, and counts only if BQ-1 passes.
+
+It runs once, with BL. **Beside them, never claimed:** units a season each way; the split by kind, market and book; and sides the rule predicts to be worth 0.5% to 1% that are moved toward (2020–24: +1.0% at the five books).
+
+**Power.** BQ-1 rests on about 190 to 250 prices, with a standard error near 0.5 points: about 8 times in 10 at a true +1.5%. BQ-2's standard error is near 1.1 points, so it passes only about 1 time in 15 if the true gap is +0.3, and 1 in 4 at +1.5. **A miss on BQ-2 is the expected result, and doesn't show that the move is useless.**
+
+**What a pass allows.** BQ-1 alone changes nothing: it could pass simply because the rule works. BQ-2 as well: alerts may be limited to sides moved toward, if that also earned more units. Otherwise the move stays what it is now, context on the game page. No change to BL's claims, and no rerun on 2026.
+
+_(Note added 2026-12-31, before 2026's prices were bought: the seven-book tables here and in Addendum BL came from an exploration whose first step learned from all seven books. The frozen rule learned from the five, and so does the runner. Its rehearsal, `reports/every-book-rehearsal.md`, gives +1.95% on 792 new alerts, +1.78% on all 1,260, +1.99% on 922 while moved toward, and a gap of +0.19 (−0.79 to +1.24). No rule or claim changes.)_
+
+## Addendum BR (2026-12-31): MS-180 do PrizePicks' lines lag far enough behind Pinnacle's? 2024
+
+Committed before any PrizePicks price was bought and before the test's code. Jack approved up to 23,000 credits. Whether the source has PrizePicks at all was checked on two 2024 dates (Addendum BP); no line was read.
+
+**Why.** PrizePicks pays a fixed table, whatever the pick. Five or six flexible picks break even when each wins 54.3% or 54.2%, and three all-must-win picks at 55.0% (`reports/fantasy-apps.md`). A pick is only worth making if its line has fallen behind.
+
+**The data.** PrizePicks' main lines from The Odds API for receptions, receiving yards, rushing yards and passing yards, 6 and 1.5 hours before each 2024 game, playoffs included. History starts at some unknown date in 2024; games before it are counted as missing. Its "demon" and "goblin" lines are separate markets and aren't bought. The same request returns Underdog's lines at no extra cost; they are shown beside, because its payouts in Arizona aren't confirmed. Pinnacle's prices at the same two looks, and results, are already ours.
+
+**The rule.** For each player and stat, each side, at each look:
+
+- Pinnacle's no-vig chance (two-sided, as in Addendum AL) at **its own line** when that line is the same as PrizePicks' or harder for that side (at or above it for more, at or below it for less). So the chance is never overstated by a conversion, only understated.
+- Both prices updated in the last 20 minutes.
+- **A pick counts when that chance is 55% or more.** The first such look, once per player and stat. If both sides qualify it is an error and neither counts.
+
+**BR-1 (the only claim).** The share of picks that win, leaving out pushes, less 54.3%. It passes if the lower 95% limit is above zero, resampling games (5,000 draws, seed 2026).
+
+**Beside it, never claimed:** how often the two lines differ, by how much and for how long; the same at 54.3% to 55% and at 57% or more; by stat and look; Pinnacle's chance at its last look; picks per week; and the average return of five flexible picks from different games drawn from the same week, from the payout table.
+
+**What it can't show.** 2024 has been used for many props questions, so a pass is a lead, not proof: it would need 2025–26, which stay sealed, and Jack's yes. The Odds API calls fantasy prices "indicative only". Whether PrizePicks changes a payout or refuses an entry isn't in the data, and picks from one game are linked.
+
+**Power.** Unknown until the lines are read. With 1,000 picks the standard error is about 1.6 points, so a true 57.5% would pass about half the time.
+
 ## Addendum BN (2026-12-31): MS-175 the side Pinnacle has moved toward by noon on game day, 2020–2024
 
 Committed before the code, and before any lean was counted or compared with a close or a result.
