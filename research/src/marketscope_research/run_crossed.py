@@ -31,6 +31,7 @@ from .props_v2 import MARKETS, player_key
 from .run_early_totals import table
 from .run_next_tests import once
 from .run_props_v2 import BOOKS
+from .run_props_v2 import NAMES as STATS
 from .run_small_markets import NAMES
 
 STUDIES = ft.RECORD.parent
@@ -39,6 +40,7 @@ BEFORE = {"the final test": "final-test.json", "its follow-ups": "follow-ups.jso
           "the rain unders": "rain-unders.json", "the short first touchdowns": "short-firsts.json"}
 WORTH, LEVEL = 0.005, 0.95
 GROUP = {"stats": "Player stats", **NAMES}
+LABELS = {**{m: STATS[s] for m, s in MARKETS.items()}, "alternate_spreads": "Alternate spreads", "alternate_totals": "Alternate totals"}
 BANDS = {"Locked profit up to 0.5%": (0, 0.005), "0.5% to 1%": (0.005, 0.01), "1% to 2%": (0.01, 0.02), "2% to 6%": (0.02, 0.0601)}
 
 
@@ -96,7 +98,7 @@ def parts(b: pd.DataFrame) -> dict[str, dict[str, pd.DataFrame]]:
     look = lambda h: f"{h:g} hours" if h >= 1 else "15 minutes"  # noqa: E731
     return {"Season": {k: d for k, d in ft.blocks(b).items() if len(d)},
             "Group": {n: b[b["group"] == g] for g, n in GROUP.items()},
-            "Player stat": {k: d for k, d in b[b["group"] == "stats"].groupby("market")},
+            "Player stat": {LABELS[k]: d for k, d in b[b["group"] == "stats"].groupby("market")},
             "Book": {BOOKS.get(k, k): d for k, d in b.groupby("book")},
             "First crossed at": {look(h): d for h, d in sorted(b.groupby("h"), reverse=True)},
             "Side": {"Over, yes or home": b[b["side1"]], "Under, no or away": b[~b["side1"]]},

@@ -4201,3 +4201,33 @@ The +4.4% was picked after seeing the results, so expect less. Actual results ar
 - **`live_quotes`** keeps each game's newest prices, replaced at every check. The board, best price, value finder, game and bonus pages use it when it is newer than the last snapshot. History, signals and every registered study still read `odds_observations`, where nothing changes.
 
 **Consequences.** Migration 0041. Pages are at most 5 minutes old while a game is within 3 days, and fall back to snapshots when the checker is off, as it will be if the paid plan ends. Alerts at the added books before Addendum BL's test are recorded but not read as evidence; BL's rule was locked first.
+
+## ADR-182 — Crossed prices against Pinnacle: registered, rebuilt twice on 2023–24, tested once on 2025–26 (MS-174) (2026-12-31)
+
+**Context.** A price is _crossed_ when betting it and Pinnacle's opposite side would lock in a profit. A public teacher of this kind of betting bets the softer side of such prices. A scratch exploration on 2023–24 found it the strongest lead on player props so far. Addendum BM fixes the rule and the one test; this records what the proper code found first.
+
+**What we found on 2023–24** (`research/reports/crossed-prices-rehearsal.md`, `crossed-prices-checks.md`). The rule was chosen on these seasons, so these figures flatter it.
+
+| Jack's five books                      | Settled bets | Value at Pinnacle's last price | Actual profit          |
+| -------------------------------------- | ------------ | ------------------------------ | ---------------------- |
+| The rule, six looks                    | 877          | +2.9% (+2.3 to +3.4)           | +7.9% (+0.8 to +14.9)  |
+| Without the last look                  | 593          | +2.9% (+2.3 to +3.4)           | +11.0% (+2.4 to +19.1) |
+| Found at the last look                 | 284          | can't be judged                | +1.5% (−10.7 to +14.4) |
+| Pinnacle's prices dealt to other games | 18,204       | −7.5%                          | −7.9%                  |
+
+- **A second calculation found the same 881 bets** from the raw answers, with no shared code: the same look, book, line, price, result and value for each.
+- **Against the exploration:** its 878 bets are all there. Three more appear because team tags in names are now removed. Completions and passing touchdowns are now scored (62 bets), and lines that moved now have a value (122 bets, +2.2%), which is why the value is +2.9% and not +3.1%. No earlier result changed.
+- **Not a stale price at Pinnacle.** Both quotes were read within a minute of each other for 64% of bets, with the same value. Pinnacle changed its price later on 96% of the bets whose line still stood, mostly against the bet, and +1.4% was left even then.
+- **Not a few games or players.** At most nine bets in a game and 14 on a player. One bet per game is worth +2.7% (+2.0 to +3.4). Profit is fragile, though: without the ten most profitable players it is +2.4% (−4.6 to +9.1).
+- **Rounding matters.** The history keeps prices at two decimals. With the exact American odds behind them, about a quarter of the bets were not quite crossed. The others were worth +3.0%.
+- **Most last a while.** Of player stats crossed at 12 or 6 hours out, 80% were still up an hour later, and those were worth as much.
+- **Exchanges:** 2026 weeks 1–9 have too few crossed game lines to say whether money on an exchange helps (`crossed-exchanges.md`). For player stats the free feed has the prices and sizes; they aren't downloaded yet.
+
+**Decision**
+
+- **One test, once,** on 2025 and 2026 through week 18: `run_crossed --final`, after the final test and every test behind it. Value must have a lower limit above +0.5%, and profit must be above zero.
+- **Until then nothing is claimed.** No size, no alert, and "Not proven yet" wherever it shows.
+- **The live rule is the tested rule.** `crossedPrices` in `packages/shared/src/crossed.ts` finds exactly the same crossed prices as the research code on 1,140 stored answers. It reuses the bet log's `pinnaclePropIn` for Pinnacle's chance.
+- **`small_markets.quotes` takes its markets as arguments** instead of a copy being made. Its defaults are unchanged, and the frozen final test and its anytime-touchdown follow-up give identical output before and after.
+
+**Trade-offs.** The last look makes a third of the bets and can't be judged by a later price, so it counts in the profit only. Crossed prices overlap the final test's own props rule, so a pass of both isn't two pieces of evidence.

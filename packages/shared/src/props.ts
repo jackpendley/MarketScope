@@ -65,39 +65,46 @@ const answer = z.object({
   ),
 });
 
-export interface PropPrice {
+/** One price in a per-event answer, any market. */
+export interface EventPrice {
   book: string;
   market: string;
-  player: string;
-  /** "Yes", "No", "Over" or "Under". */
+  /** The player or team the price is about. Null for the game itself. */
+  who: string | null;
+  /** "Yes", "No", "Over", "Under" or a team's full name. */
   outcome: string;
   line: number | null;
   americanPrice: number;
   updatedAt: string | null;
 }
 
-/** Every player price in a per-event answer. Empty when the answer has another shape. */
-export function propPrices(payload: unknown): PropPrice[] {
+export interface PropPrice extends Omit<EventPrice, "who"> {
+  player: string;
+}
+
+/** Every price in a per-event answer, in the order listed. Empty when the answer has another shape. */
+export function eventPrices(payload: unknown): EventPrice[] {
   const parsed = answer.safeParse(payload);
   if (!parsed.success) return [];
   return parsed.data.bookmakers.flatMap((b) =>
     b.markets.flatMap((m) =>
-      m.outcomes.flatMap((o) =>
-        o.description === undefined
-          ? []
-          : [
-              {
-                book: b.key,
-                market: m.key,
-                player: o.description,
-                outcome: o.name,
-                line: o.point ?? null,
-                americanPrice: o.price,
-                updatedAt: m.last_update ?? null,
-              },
-            ],
-      ),
+      m.outcomes.map((o) => ({
+        book: b.key,
+        market: m.key,
+        who: o.description ?? null,
+        outcome: o.name,
+        line: o.point ?? null,
+        americanPrice: o.price,
+        updatedAt: m.last_update ?? null,
+      })),
     ),
+  );
+}
+
+/** Every player price in a per-event answer. Empty when the answer has another shape. */
+export function propPrices(payload: unknown): PropPrice[] {
+  return eventPrices(payload).flatMap(({ who, ...p }) =>
+    who === null ? [] : [{ ...p, player: who }],
   );
 }
 

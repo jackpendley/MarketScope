@@ -28,6 +28,8 @@ from .lake import theoddsapi as api
 from .run_early_totals import table
 
 DEALS, RANDOM = 20, 20_000
+COMPARED = {"both": "Found by both", "only here": "Only in the second", "only in crossed.py": "Only in the first", "h differs": "A different look", "opposite differs": "A different Pinnacle price",
+            "real differs": "A different result", "exact differs": "A different value", "line differs": "A different line", "price differs": "A different price", "book differs": "A different book"}
 
 
 def dealt(q: pd.DataFrame, seed: int) -> pd.DataFrame:
@@ -74,7 +76,6 @@ def moved_right(q: pd.DataFrame, r: dict[str, np.ndarray]) -> pd.DataFrame:
     p = p[(p["line"] != p["close_line"]) & p["market"].isin(list(r)) & (p["market"].isin(cr.SHIFTED) | (p["close_line"] > 0))]
     p = p[p["p"].between(0.2, 0.8)].copy()  # where bets are made
     p["ours"] = [(cr.shifted if m in cr.SHIFTED else pg.moved)(a, c, t, r[m]) for m, a, c, t in zip(p["market"], p["close_p"], p["close_line"], p["line"])]
-    # A bet needs a line on the side that got harder or easier: signed so that a plus means the moved chance is too high for the over or home side.
     return p.assign(error=p["ours"] - p["p"])
 
 
@@ -127,8 +128,8 @@ def main() -> None:
           f"(from {100 * min(d['value'].mean() for d in deals):+.1f}% to {100 * max(d['value'].mean() for d in deals):+.1f}%) and the profit {100 * np.mean([d['real'].mean() for d in deals]):+.1f}%.")
     m = moved_right(q, r)
     L += ["## Is a moved line priced right?", "", "At the last look Pinnacle sometimes posts more than one line. Its real chance on the other lines, beside the chance moved from its evenest line as Addendum BM does. A plus means the moved chance is too high for the over or home side.", "",
-          table(["Market", "Lines", "Average error", "Average size of the error"], [[k, f"{len(d):,}", f"{100 * d['error'].mean():+.1f} points", f"{100 * d['error'].abs().mean():.1f} points"] for k, d in [("All", m), *m.groupby("market")]]), "",
-          "## The second calculation", "", "`check_crossed` finds the bets again from the raw answers with DuckDB and shares no code with the first.", "", table(["Compared", "Bets"], [[k.capitalize(), v] for k, v in second.items()]), ""]
+          table(["Market", "Lines", "Average error", "Average size of the error"], [[rc.LABELS.get(k, k), f"{len(d):,}", f"{100 * d['error'].mean():+.1f} points", f"{100 * d['error'].abs().mean():.1f} points"] for k, d in [("All", m), *m.groupby("market")]]), "",
+          "## The second calculation", "", "`check_crossed` finds the bets again from the raw answers with DuckDB and shares no code with the first.", "", table(["Compared", "Bets"], [[COMPARED.get(k, k.capitalize()), v] for k, v in second.items()]), ""]
     now, commit = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), provenance.git_state(ft.REPO)[0]
     out = "\n".join(["# Is the value in crossed prices real? Checks on 2023–24 (MS-174)", "", f"_Generated {now} · commit `{commit[:7]}` · reproduce with `marketscope_research.crossed_checks`._", "",
                      "Addendum BM lists these checks. They can't change the rule or prove it. 95% intervals, resampling games. **Analysis, not betting advice.**", "", *L,
