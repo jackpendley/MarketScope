@@ -82,7 +82,8 @@ def game_rows(schedules: pd.DataFrame) -> list[dict]:
                 "overtime": None if _none(g.overtime) is None else bool(g.overtime),
                 "stadium_id": _none(g.stadium_id),
                 "stadium": _none(g.stadium),
-                "roof": _none(g.roof),
+                # nflreadpy 0.2 keeps "retractable" (open or closed isn't known yet); it stays NULL here, as before.
+                "roof": None if g.roof == "retractable" else _none(g.roof),
                 "surface": _none(g.surface) or None,
                 "observed_temp_f": None if _none(g.temp) is None else int(g.temp),
                 "observed_wind_mph": None if _none(g.wind) is None else int(g.wind),

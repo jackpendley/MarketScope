@@ -155,6 +155,24 @@ def test_snaps_replace_a_season_and_skip_unknown_games(conn):
     assert conn.execute("SELECT count(*) FROM nfl_player_game_snaps").fetchone()[0] == 1
 
 
+def test_snap_progress_finds_the_first_game_still_waiting(conn):
+    from marketscope_football.store import replace_snaps, snap_progress
+
+    week = [datetime(2026, 9, d, 17, 0, tzinfo=timezone.utc) for d in (6, 13, 20, 27)]
+    upsert_teams(conn, TEAMS)
+    assert snap_progress(conn, [2026]) == (None, None)  # nothing played
+    scores = [(20, 17)] * 3 + [(None, None)]  # the fourth game isn't final
+    upsert_games(conn, [game(game_id=f"2026_0{i + 1}_SF_LA", week=i + 1, kickoff_utc=k, home_score=h, away_score=a)
+                        for i, (k, (h, a)) in enumerate(zip(week, scores))])
+    assert snap_progress(conn, [2026]) == (None, week[0])
+    row = {"game_id": "2026_02_SF_LA", "season": 2026, "week": 2, "pfr_player_id": "PA", "gsis_id": "00-1", "player": "A",
+           "position": "WR", "team": "LA", "offense_snaps": 50, "defense_snaps": 0, "st_snaps": 3}
+    replace_snaps(conn, 2026, [row])
+    assert snap_progress(conn, [2026]) == (week[1], week[2])  # one missing older game doesn't matter
+    replace_snaps(conn, 2026, [row, row | {"game_id": "2026_03_SF_LA", "week": 3}])
+    assert snap_progress(conn, [2026]) == (week[2], None)
+
+
 def test_coaching_staff_replaces_the_table(conn):
     from marketscope_football.store import replace_coaching_staff
 

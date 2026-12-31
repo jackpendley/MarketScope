@@ -19,7 +19,7 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 **Phase 28: crossed prices, live betting, parlays and local times (MS-172–178, ADR-180–186), started 2026-12-31.** Next free: MS-179, ADR-187, Addendum BQ, migration 0043. Each part has its own worktree and branch, and merges when it is ready.
 
 - **Local times and projections** (MS-172, MS-173): migration 0042 adds `auth_users.time_zone` and `user_bets.max_stake`. **Sign-in reads every column of `auth_users`, so a new column there must reach production before the web app that knows it.**
-- **In progress, each on its own branch:** crossed prices (MS-174), the "why this price" panel (MS-175), the live betting study (MS-176), boosted parlays (MS-177) and nflverse upkeep (MS-178).
+- **In progress, each on its own branch:** crossed prices (MS-174), the "why this price" panel (MS-175), the live betting study (MS-176) and boosted parlays (MS-177). nflverse upkeep (MS-178) is merged.
 
 **Phase 27: real value alerts, boosts and quarterbacks (MS-163–171, ADR-171–179), 2026-12-30.**
 

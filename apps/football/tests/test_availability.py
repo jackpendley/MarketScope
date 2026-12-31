@@ -7,6 +7,7 @@ import pytest
 
 from marketscope_football.availability import (InjuryPlan, injury_rows, plan_injury_changes, position_group,
                                                 practice_level, rate_table, snap_rows, status_outcomes, wilson)
+from marketscope_football.snap_source import normalize, player_ids
 
 NOW = datetime(2026, 10, 18, 13, 0, tzinfo=timezone.utc)
 KICKOFF = NOW + timedelta(hours=4)
@@ -86,7 +87,7 @@ def test_snap_rows_attach_gsis_ids_and_status_outcomes_join_on_them():
         "defense_snaps": [0.0, 0.0], "defense_pct": [0.0, 0.0], "st_snaps": [2.0, 0.0], "st_pct": [0.1, 0.0],
     })
     players = pl.DataFrame({"gsis_id": ["00-1", "00-2"], "pfr_id": ["PA", "PB"]})
-    s = snap_rows(snaps, players)
+    s = snap_rows(normalize(snaps, player_ids(players)))
     assert s["gsis_id"].to_list() == ["00-1", "00-2"] and s["offense_snaps"].dtype == pl.Int32
     inj = pl.DataFrame([injury(season=2025, week=1, gsis_id=g, report_status=st)
                         for g, st in (("00-1", "Questionable"), ("00-2", "Questionable"), ("00-3", "Out"))])
