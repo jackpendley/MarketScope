@@ -38,7 +38,7 @@ from .schedules import game_rows, team_rows
 from .store import (apply_injury_plan, log_news, post_inactives_done, apply_links, final_game_ids, latest_injury_rows, load_games_frame,
                     copy_archive, load_link_inputs, replace_coaching_staff, replace_game_context, replace_rating_snapshots, replace_snaps,
                     insert_predictions, replace_game_availability, replace_season_projections, upsert_model_run,
-                    replace_team_game_stats, team_kickoffs, update_game_starters, upsert_games, upsert_teams,
+                    replace_team_game_stats, snap_progress, team_kickoffs, update_game_starters, upsert_games, upsert_teams,
                     upsert_weather)
 from .team_stats import team_game_stats
 
@@ -176,14 +176,11 @@ def check_snaps(seasons: list[int]) -> None:
     """Fail when snap counts stopped arriving (MS-178, ADR-186): when nflverse changes their source, the old file could
     simply stop growing. Runs last in the daily job, so it holds nothing else up."""
     with connect() as conn:
-        last_game, last_counted = conn.execute(
-            """SELECT max(g.kickoff_utc), max(g.kickoff_utc) FILTER (WHERE EXISTS
-                      (SELECT 1 FROM nfl_player_game_snaps s WHERE s.game_id = g.game_id))
-               FROM nfl_games g WHERE g.season = ANY(%s) AND g.home_score IS NOT NULL""", (seasons,)).fetchone()
-    print(f"snap counts: newest final game {last_game}, newest with counts {last_counted}")
-    if gap := snap_source.behind(last_game, last_counted):
-        raise snap_source.SnapSourceError(f"snap counts are {gap.days} days behind the newest final game: nflverse's file "
-                                          "stopped updating, perhaps because its source changed (ADR-186)")
+        counted, uncounted = snap_progress(conn, seasons)
+    print(f"snap counts: newest game counted {counted}; next final game without counts {uncounted}")
+    if waited := snap_source.behind(uncounted, datetime.now(timezone.utc)):
+        raise snap_source.SnapSourceError(f"a game has waited {waited.days} days for snap counts and none came since: "
+                                          "nflverse's file stopped updating, perhaps because its source changed (ADR-186)")
 
 
 def ingest_injuries(seasons: list[int], dry_run: bool, job_key: str | None) -> None:

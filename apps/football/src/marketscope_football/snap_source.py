@@ -69,10 +69,8 @@ def load(season: int, ids: pl.DataFrame) -> pl.DataFrame:
     return normalize(nfl.load_snap_counts([season]), ids)
 
 
-def behind(last_game: datetime | None, last_counted: datetime | None) -> timedelta | None:
-    """How far the newest game with snap counts trails the newest final game, or None while that is normal.
-    A single missing game doesn't count: only a source that stopped does."""
-    if last_game is None:
-        return None
-    gap = last_game - last_counted if last_counted else MAX_BEHIND * 2
-    return gap if gap > MAX_BEHIND else None
+def behind(first_uncounted: datetime | None, now: datetime) -> timedelta | None:
+    """How long the oldest final game after the newest counted one has waited for snap counts, or None while that is
+    normal. A gap with later games counted doesn't matter here: this looks for a source that stopped."""
+    waited = now - first_uncounted if first_uncounted else timedelta(0)
+    return waited if waited > MAX_BEHIND else None

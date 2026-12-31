@@ -76,11 +76,10 @@ def test_every_reader_sees_the_same_players_from_either_source(source, monkeypat
 
 
 def test_only_a_source_that_stopped_counts_as_behind():
-    last = datetime(2027, 10, 4, 0, 20, tzinfo=timezone.utc)
-    assert behind(None, None) is None  # before the season's first game
-    assert behind(last, last) is None and behind(last, last - timedelta(days=4)) is None
-    assert behind(last, last - timedelta(days=14)) == timedelta(days=14)
-    assert behind(last, None) is not None  # games played, none counted
+    now = datetime(2027, 10, 12, 13, 0, tzinfo=timezone.utc)
+    assert behind(None, now) is None  # every final game is counted, or none has been played
+    assert behind(now - timedelta(days=2), now) is None  # nflverse is a day or two late
+    assert behind(now - timedelta(days=9), now) == timedelta(days=9)
 
 
 def test_teams_are_asked_for_with_their_old_abbreviations(monkeypatch):
