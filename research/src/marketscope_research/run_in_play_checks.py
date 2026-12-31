@@ -55,8 +55,10 @@ def one_game(job: tuple) -> pd.DataFrame:
     fixture, clk, margin, total, _, _ = job
     g = load(fixture, clk, margin, total)
     out = []
-    for row, low, high in (("rule", ip.LOW, ip.HIGH), ("over 10%", ip.HIGH + 1e-9, 9.0)):
-        d = ip.judged(g, ip.bets(g, low=low, high=high))
+    found = {"rule": ip.bets(g), "over 10%": ip.bets(g, low=ip.HIGH + 1e-9, high=9.0),
+             "person": [x for k in range(0, ip.REFRESH, 5) for x in ip.person(g, phase=k)]}
+    for row, bets in found.items():
+        d = ip.judged(g, bets)
         if d.empty:
             continue
         for x in d.to_dict("records"):
@@ -79,7 +81,8 @@ def elsewhere(d: pd.DataFrame) -> np.ndarray:
 
 def report(d: pd.DataFrame, commit: str) -> str:
     rule = d[d["row"] == "rule"].assign(elsewhere=lambda x: elsewhere(x)).assign(own=lambda x: x["profit"] - x["elsewhere"])
-    big = d[d["row"] == "over 10%"]
+    big, person = d[d["row"] == "over 10%"], d[d["row"] == "person"]
+    moving = person[person["age"] <= STALE]
     old = rule["age"] > STALE
     live = rule[~old]
 
@@ -103,7 +106,9 @@ def report(d: pd.DataFrame, commit: str) -> str:
         "## Five minutes later, by different judges", "", "Each row uses only bets both judges could price five minutes on.", "",
         table(["", "Gaps", "Games", "Judged by Pinnacle", "Judged by the other source"],
               [later("Other sportsbooks", rule, "others later"), later("Kalshi", rule, "kalshi later"), later("Other sportsbooks, price changed in the last 3 minutes", live, "others later"),
-               later("Kalshi, price changed in the last 3 minutes", live, "kalshi later")]), "",
+               later("Kalshi, price changed in the last 3 minutes", live, "kalshi later"),
+               later("**What a person could catch**, other sportsbooks", moving, "others later"), later("**What a person could catch**, Kalshi", moving, "kalshi later")]), "",
+        "The last two rows are BO's person (prices every 40 seconds, 23 seconds to get the bet down), price changed in the last 3 minutes, all eight starting points together, so counts are about eight times too high.", "",
         "## Actual profit against other games' results", "", "If a bet's own game says no more than anyone else's final score, its profit isn't evidence of a good price.", "",
         table(["", "Gaps", "Actual profit", "With other games' scores", "The difference"], [["**All**", f"{len(rule):,}", *(pct(interval(rule, c)) for c in ("profit", "elsewhere", "own"))], *sides]), ""])
 
