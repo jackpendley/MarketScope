@@ -2,7 +2,6 @@ import {
   BOOST_RULE,
   findParlays,
   findParlaysForEach,
-  formatAge,
   formatAmericanOdds,
   legText,
   LINE_MARKETS,
@@ -24,7 +23,7 @@ import { CheckPrices } from "@/components/check-prices";
 import { Notice } from "@/components/data-states";
 import { ParlayChoices, ParlayNotes } from "@/components/parlay-finder";
 import { RefreshAt } from "@/components/refresh-at";
-import { dollars } from "@/lib/boosts-view";
+import { dollars, priceAge } from "@/lib/boosts-view";
 import { EVIDENCE_LEVELS } from "@/lib/evidence";
 import { viewerZone } from "@/lib/server/zone";
 import { formatKickoff } from "@/lib/time";
@@ -213,6 +212,7 @@ function Bets({
         <details className="mt-2">
           <summary className="cursor-pointer text-sm text-accent">
             With touchdown scorers too, from your last price check
+            {result.status === "bet" && `: averages ${dollars(result.best.average)}`}
           </summary>
           {answer}
         </details>
@@ -339,7 +339,7 @@ async function BetRow({ bet, now }: { bet: BoostBet; now: Date }) {
           </span>
         ))}
         <span className={`block text-xs ${old ? "text-warn" : "text-muted"}`}>
-          Price {formatAge(minutesOld(bet, now))} old
+          {priceAge(minutesOld(bet, now))}
         </span>
       </th>
       <td data-label="Price → boosted" className={`${cell} sm:max-lg:text-xs`}>

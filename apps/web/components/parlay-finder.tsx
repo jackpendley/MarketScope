@@ -1,6 +1,5 @@
 import {
   BOOST_RULE,
-  formatAge,
   formatAmericanOdds,
   formatPoint,
   TESTED_BOOKS,
@@ -10,7 +9,7 @@ import {
 } from "@marketscope/shared";
 import { GameAndTime } from "@/components/phone-short";
 import { RefreshAt } from "@/components/refresh-at";
-import { dollars } from "@/lib/boosts-view";
+import { dollars, priceAge } from "@/lib/boosts-view";
 import { viewerZone } from "@/lib/server/zone";
 import { formatKickoff } from "@/lib/time";
 
@@ -149,7 +148,7 @@ async function ChoiceRow({
   now: Date;
 }) {
   const zone = await viewerZone();
-  const cell = "px-3 py-2 text-right tabular-nums";
+  const cell = "px-3 py-2 text-right tabular-nums sm:max-lg:px-2";
   return (
     <tr className={`border-t border-line/60 align-top ${c.allowed ? "" : "text-muted"}`}>
       <th scope="row" className="py-2 pr-3 text-left font-normal">
@@ -172,7 +171,7 @@ async function ChoiceRow({
           </span>
         ))}
         <span className="mt-1 block text-xs text-muted">
-          Prices {formatAge((now.getTime() - Date.parse(c.pricedAt)) / 60_000)} old
+          {priceAge((now.getTime() - Date.parse(c.pricedAt)) / 60_000, "Prices")}
         </span>
       </th>
       <td data-label="Price → boosted" className={`${cell} sm:max-lg:text-xs`}>
@@ -188,7 +187,7 @@ async function ChoiceRow({
         {dollars(c.win)} / {dollars(-c.stake)}
       </td>
       <td data-label="Swing" className={cell}>
-        ±{dollars(c.swing)}
+        ±{dollars(Math.round(c.swing))}
       </td>
       <td
         data-label="Average"
@@ -205,11 +204,11 @@ async function ChoiceRow({
 export function ParlayNotes() {
   return (
     <p className="max-w-4xl text-xs text-subtle">
-      Parlays from live prices are estimates. On 104 days of 2020–24, the best three bets with a 25%
-      boost were predicted to average +17.2% and averaged +17.3% at Pinnacle&apos;s closing price
-      (95% range +15.9% to +18.6%), nearly all of it from the boost. Most of them lose. Swing is how
-      far one result usually lands from the average. Every bet is in a different game; a tie drops
-      it from the parlay.
+      Evidence for parlays: no claim. They are estimates from live prices. On 104 days of 2020–24,
+      the best three bets with a 25% boost were predicted to average +17.2% and averaged +17.3% at
+      Pinnacle&apos;s closing price (95% range +15.9% to +18.6%), nearly all of it from the boost.
+      Most of them lose. Swing is how far one result usually lands from the average. Every bet is in
+      a different game; a tie drops it from the parlay.
     </p>
   );
 }

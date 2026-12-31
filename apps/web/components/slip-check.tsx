@@ -342,16 +342,17 @@ function Verdict({ answer }: { answer: Answered }) {
           name={`Average on ${dollars(answer.stake)}`}
           value={dollars(Number(answer.cautiousAverage.toFixed(2)))}
         >
-          {dollars(Number(answer.average.toFixed(2)))} at the fair price; wins{" "}
+          {dollars(Number(answer.average.toFixed(2)))} at our best estimate; wins{" "}
           {dollars(Number(answer.win.toFixed(2)))}
         </Fact>
       </dl>
       <p className="max-w-4xl text-xs text-subtle">
-        Estimates, from prices of {formatTimestamp(answer.pricedAt, zone)}. Multiplying the bets
-        would say {percent(answer.multiplied)}. How bets move together was measured on 2018–21 and
-        held up on 2022–24, with our own estimates of each player instead of a sportsbook&apos;s, so
-        a slip can look slightly better than it is. What sportsbooks charge for these slips has not
-        been tested.
+        Evidence: no claim. These are estimates from prices of{" "}
+        {formatTimestamp(answer.pricedAt, zone)}. Multiplying the bets would say{" "}
+        {percent(answer.multiplied)}. How bets move together was measured on 2018–21 and held up on
+        2022–24, with our own estimates of each player instead of a sportsbook&apos;s, so a slip can
+        look slightly better than it is. What sportsbooks charge for these slips has not been
+        tested.
       </p>
     </div>
   );

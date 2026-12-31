@@ -61,8 +61,13 @@ test("screenshots become saved boosts, each with its best bet", async ({ page })
   await expect(any.getByRole("row").nth(1)).toContainText(/to win/);
   await expect(any.getByRole("row").nth(1)).toContainText("-145 → -116");
   await expect(any.getByRole("row").nth(1)).toContainText("$50");
-  const parlay = boosts.getByRole("table", { name: "Best bet for Synthetic Parlay Boost" });
+  // A parlay boost starts with the live prices; the check's own parlay, touchdowns included, is folded.
+  const parlay = boosts.getByRole("table", { name: "Best parlay for Synthetic Parlay Boost" });
   await expect(parlay.getByRole("row").nth(1).getByText(/ @ /)).toHaveCount(3);
+  await expect(parlay).toContainText("highest average");
+  await boosts.getByText(/With touchdown scorers too, from your last price check/).click();
+  const checked = boosts.getByRole("table", { name: "Best bet for Synthetic Parlay Boost" });
+  await expect(checked.getByRole("row").nth(1).getByText(/ @ /)).toHaveCount(3);
   await shot(page, "best-desktop");
   const axe = await new AxeBuilder({ page }).include("#main").analyze();
   expect(axe.violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);

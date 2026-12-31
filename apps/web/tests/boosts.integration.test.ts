@@ -57,8 +57,10 @@ describe("who may use it", () => {
   it("covers all of the page's actions", () => {
     expect(Object.keys(actions).sort()).toEqual([
       "checkPrices",
+      "checkSlip",
       "correctBoost",
       "readBoostScreenshot",
+      "readSlipScreenshot",
       "removeBoost",
       "saveBoosts",
     ]);
@@ -71,6 +73,7 @@ describe("without keys", () => {
     vi.stubEnv("ODDS_API_KEY_BOOSTS", "");
     await save();
     expect(await actions.readBoostScreenshot(new FormData())).toMatchObject({ ok: false });
+    expect(await actions.readSlipScreenshot(new FormData())).toMatchObject({ ok: false });
     expect(await actions.checkPrices(new FormData())).toEqual({
       failed: true,
       message: "Checking prices isn't set up yet.",
@@ -90,6 +93,11 @@ describe("pictures", () => {
     };
     expect(await send([1, 2, 3])).toEqual({ ok: false, error: "That picture can't be used." });
     expect(await send([0xff, 0xd8], "Mars/Base")).toMatchObject({ ok: false });
+    const slip = new FormData();
+    slip.set("image", new File([new Uint8Array([1, 2, 3])], "x.jpg"));
+    expect(await actions.readSlipScreenshot(slip)).toMatchObject({ ok: false });
+    for (const bad of [null, {}, { book: "draftkings", game: "g", legs: "x" }])
+      expect(await actions.checkSlip(bad)).toMatchObject({ status: "failed" });
     expect(await rows()).toEqual([]);
   });
 
