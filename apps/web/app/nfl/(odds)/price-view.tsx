@@ -19,6 +19,7 @@ import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
 import { hasSyntheticData, loadGamesWithQuotes } from "@/lib/server/games";
 import { currentOwnerId } from "@/lib/server/owner";
 import { shopLines, type ShopLine, type ShopSide } from "@/lib/shop";
+import { viewerZone } from "@/lib/server/zone";
 import { formatKickoff } from "@/lib/time";
 
 const HOUR = 3_600_000;
@@ -101,7 +102,7 @@ export async function PriceView({ params }: { params: SearchParams }) {
   );
 }
 
-function GameLines({
+async function GameLines({
   game,
   observedAt,
   lines,
@@ -112,6 +113,7 @@ function GameLines({
   lines: ShopLine[];
   now: Date;
 }) {
+  const zone = await viewerZone();
   const age = (now.getTime() - Date.parse(observedAt)) / 60_000;
   const name = (side: ShopSide) =>
     side.selection === "HOME"
@@ -132,7 +134,7 @@ function GameLines({
             {game.awayTeam} <span className="text-muted">@</span> {game.homeTeam}
           </Link>
           <span className="ml-3 text-sm font-normal text-muted max-sm:ml-0">
-            {formatKickoff(game.commenceTime)}
+            {formatKickoff(game.commenceTime, zone)}
           </span>
         </h2>
         <p className={`text-xs ${age > RECHECK_MINUTES ? "text-warn" : "text-muted"}`}>

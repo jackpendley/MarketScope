@@ -1279,10 +1279,18 @@ export const authUsers = pgTable(
     displayUsername: text(),
     /** Set only by the account CLI. Better Auth doesn't know this column, so no endpoint can write it. */
     role: text({ enum: ACCOUNT_ROLES }).notNull().default("member"),
+    /**
+     * The owner's time zone when they last opened the site (IANA name), for phone alerts (ADR-180). Null until
+     * then. Like the role, no Better Auth endpoint can write it.
+     */
+    timeZone: text(),
     createdAt: authTs().notNull().defaultNow(),
     updatedAt: authTs().notNull().defaultNow(),
   },
-  (t) => [check("auth_users_valid_role", sql`${t.role} IN ('member', 'owner')`)],
+  (t) => [
+    check("auth_users_valid_role", sql`${t.role} IN ('member', 'owner')`),
+    check("auth_users_time_zone_length", sql`char_length(${t.timeZone}) <= 64`),
+  ],
 ).enableRLS();
 
 export const USER_BOOK_STATUSES = ["registered", "limited", "not_interested"] as const;
@@ -1350,6 +1358,8 @@ export const userBets = pgTable(
     bookId: text().notNull(),
     /** Dollars. */
     stake: numeric({ precision: 10, scale: 2, mode: "number" }).notNull(),
+    /** Dollars: the most the book would take on this bet, if the owner noted it (MS-172). Never a target. */
+    maxStake: numeric({ precision: 10, scale: 2, mode: "number" }),
     /** Staked with a bonus bet: a win pays the profit only, a loss costs nothing. */
     bonusBet: boolean().notNull().default(false),
     /** A paper strategy id this bet followed, if any. */
@@ -1370,6 +1380,7 @@ export const userBets = pgTable(
     index("user_bets_game_idx").on(t.gameId),
     check("user_bets_valid_price", sql`${t.price} <= -100 OR ${t.price} >= 100`),
     check("user_bets_positive_stake", sql`${t.stake} > 0`),
+    check("user_bets_positive_max_stake", sql`${t.maxStake} > 0`),
     check(
       "user_bets_shape",
       sql`CASE ${t.market}

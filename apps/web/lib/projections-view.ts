@@ -45,6 +45,19 @@ export function groupByDivision(rows: ProjectionRow[], conference: string | null
   }));
 }
 
+/** The same divisions under their conference: AFC, then NFC. */
+export function groupByConference(
+  rows: ProjectionRow[],
+  conference: string | null,
+): { name: string; divisions: DivisionGroup[] }[] {
+  const divisions = groupByDivision(rows, conference);
+  const names = [...new Set(divisions.map((g) => g.division.split(" ")[0]!))];
+  return names.map((name) => ({
+    name,
+    divisions: divisions.filter((g) => g.division.startsWith(`${name} `)),
+  }));
+}
+
 /** The most likely win total and the middle 80% range of the simulated win distribution. */
 export function winRange(dist: number[]): { mode: number; low: number; high: number } {
   let mode = 0;

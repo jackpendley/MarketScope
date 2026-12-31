@@ -2,6 +2,7 @@ import { AppLink as Link } from "@/components/app-link";
 import { BookName, PhoneShort } from "@/components/phone-short";
 import { MARKET_LABELS, formatAmericanOdds, formatPoint, type Market } from "@marketscope/shared";
 import type { BoardCell, EventBoard } from "@/lib/odds-board";
+import { viewerZone } from "@/lib/server/zone";
 import { formatKickoff, formatTimestamp } from "@/lib/time";
 
 export interface EventOddsTableProps {
@@ -14,12 +15,13 @@ export interface EventOddsTableProps {
   linkToDetail?: boolean;
 }
 
-export function EventOddsTable({
+export async function EventOddsTable({
   board,
   visibleBookIds,
   market,
   linkToDetail,
 }: EventOddsTableProps) {
+  const zone = await viewerZone();
   const columns = board.columns.filter((c) => !visibleBookIds || visibleBookIds.has(c.book.id));
   const rows = board.rows.filter((r) => !market || r.market === market);
   const titleId = `evt-${board.providerEventId}`;
@@ -56,7 +58,7 @@ export function EventOddsTable({
               Started: in-play prices, not compared
             </span>
           )}
-          <time dateTime={board.commenceTime}>{formatKickoff(board.commenceTime)}</time>
+          <time dateTime={board.commenceTime}>{formatKickoff(board.commenceTime, zone)}</time>
         </div>
       </header>
 
@@ -86,13 +88,15 @@ export function EventOddsTable({
                     </div>
                   )}
                   <div className="font-normal text-subtle max-sm:sr-only">
-                    {!col.feedKey
-                      ? "not in feed"
-                      : col.stale
-                        ? "not in latest snapshot"
-                        : col.latestUpdate
-                          ? `upd ${formatTimestamp(col.latestUpdate)}`
-                          : "update time unknown"}
+                    {!col.feedKey ? (
+                      <span className="whitespace-nowrap">not in feed</span>
+                    ) : col.stale ? (
+                      "not in latest snapshot"
+                    ) : col.latestUpdate ? (
+                      <UpdatedAt at={formatTimestamp(col.latestUpdate, zone)} />
+                    ) : (
+                      "update time unknown"
+                    )}
                   </div>
                 </th>
               ))}
@@ -110,11 +114,15 @@ export function EventOddsTable({
                     <span className="mr-2 inline-block w-20 text-xs uppercase tracking-wide text-subtle max-sm:mr-0 max-sm:block max-sm:w-auto max-sm:text-[0.625rem] max-sm:empty:hidden">
                       {firstOfMarket ? MARKET_LABELS[row.market] : ""}
                     </span>
-                    <PhoneShort full={row.label} short={row.label.split(" ").at(-1)!} />
+                    <PhoneShort
+                      full={row.label}
+                      short={row.label.split(" ").at(-1)!}
+                      tablet="nickname"
+                    />
                   </th>
                   {columns.map((col) => (
                     <td key={col.book.id} className="px-3 py-2 text-right font-mono tabular-nums">
-                      <Cell cell={row.cells[col.book.id]!} market={row.market} />
+                      <Cell cell={row.cells[col.book.id]!} market={row.market} zone={zone} />
                     </td>
                   ))}
                 </tr>
@@ -169,7 +177,7 @@ export function ConsensusBadge({ board }: { board: EventBoard }) {
   );
 }
 
-function Cell({ cell, market }: { cell: BoardCell; market: Market }) {
+function Cell({ cell, market, zone }: { cell: BoardCell; market: Market; zone: string }) {
   switch (cell.kind) {
     case "quote": {
       const point = formatPoint(cell.point, market);
@@ -183,7 +191,7 @@ function Cell({ cell, market }: { cell: BoardCell; market: Market }) {
           className={tone}
           title={
             cell.stale
-              ? `Last seen ${formatTimestamp(cell.observedAt)}; not in the latest snapshot`
+              ? `Last seen ${formatTimestamp(cell.observedAt, zone)}; not in the latest snapshot`
               : undefined
           }
         >
@@ -224,4 +232,15 @@ function Cell({ cell, market }: { cell: BoardCell; market: Market }) {
         </span>
       );
   }
+}
+
+/** "upd Dec 31, 11:53 AM MST". A narrow column breaks it after the date, not in the middle of the time. */
+function UpdatedAt({ at }: { at: string }) {
+  const [day, ...time] = at.split(", ");
+  return (
+    <>
+      <span className="inline-block whitespace-nowrap">upd {day},</span>{" "}
+      <span className="inline-block whitespace-nowrap">{time.join(", ")}</span>
+    </>
+  );
 }

@@ -85,7 +85,7 @@ describe("a reading", () => {
       ["draftkings", 1],
       ["draftkings", 2],
     ]);
-    expect(termsText(drafts[0]!.read)[0]).toEqual({ text: "Which book?", missing: true });
+    expect(termsText(drafts[0]!.read, PHOENIX)[0]).toEqual({ text: "Which book?", missing: true });
   });
 });
 
@@ -127,13 +127,20 @@ describe("the same boost on another screenshot", () => {
 describe("correcting a boost", () => {
   const form = (over: Record<string, string | string[]> = {}) => {
     const f = new FormData();
-    const base = { book: "fanduel", kind: "parlay", percent: "30", minOdds: "+300", minLegs: "3" };
+    const base = {
+      book: "fanduel",
+      kind: "parlay",
+      percent: "30",
+      minOdds: "+300",
+      minLegs: "3",
+      zone: PHOENIX,
+    };
     for (const [k, v] of Object.entries({ ...base, ...over }))
       for (const x of [v].flat()) f.append(k, x);
     return f;
   };
 
-  it("reads every field, with dates in Eastern time", () => {
+  it("reads every field, with the expiry on the clock the form was shown in", () => {
     const got = parseBoostForm(
       form({
         maxStake: "$25",
@@ -141,7 +148,7 @@ describe("correcting a boost", () => {
         markets: ["moneyline", "anytime_td"],
         games: "Lions, Packers",
         gameDay: "2027-01-03",
-        expiresAt: "2027-01-03T13:00",
+        expiresAt: "2027-01-03T11:00",
       }),
       { ...boost(), book: null },
     );
@@ -167,20 +174,20 @@ describe("correcting a boost", () => {
     expect(error({ percent: "" })).toEqual({ error: "Check “Boost (%)”." });
     expect(error({ minOdds: "50" })).toEqual({ error: "Check “Minimum odds”." });
     expect(error({ book: "" })).toEqual({ error: "Check “Book”." });
-    expect(error({ expiresAt: "later" })).toEqual({ error: "Check “Use by (Eastern time)”." });
+    expect(error({ expiresAt: "later" })).toEqual({ error: "Check “Use by”." });
   });
 });
 
 describe("what the list says", () => {
   it("marks assumed and missing terms", () => {
-    const missing = (b: Boost) => termsText(b).flatMap((t) => (t.missing ? [t.text] : []));
+    const missing = (b: Boost) => termsText(b, PHOENIX).flatMap((t) => (t.missing ? [t.text] : []));
     expect(missing(boost({ book: "fanduel" }))).toEqual([
       "Bets up to $25 (assumed)",
       "Minimum odds not shown",
       "Expiry not shown",
     ]);
     expect(missing(boost({ kind: "parlay" }))).toContain("2+ legs (assumed)");
-    expect(termsText(boost({ maxStake: 12.5 }))[0]).toEqual({ text: "Bets up to $12.50" });
+    expect(termsText(boost({ maxStake: 12.5 }), PHOENIX)[0]).toEqual({ text: "Bets up to $12.50" });
   });
 
   it("hides a boost a day after it ran out, or once its day has passed", () => {

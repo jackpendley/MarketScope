@@ -11,6 +11,7 @@ import { SIGNAL_WINDOWS, type SignalWindow } from "@/lib/params";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
 import { describeSignal, signalTitle } from "@/lib/signal-format";
+import { viewerZone } from "@/lib/server/zone";
 import { formatTimestamp } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Signal Lab" };
@@ -33,6 +34,7 @@ const WINDOW_LABELS: Record<SignalWindow, string> = {
 };
 
 export default async function SignalLabPage(props: PageProps<"/signals">) {
+  const zone = await viewerZone();
   await connection();
   const sp = await props.searchParams;
   const typeParam = first(sp.type) ?? "";
@@ -177,7 +179,7 @@ export default async function SignalLabPage(props: PageProps<"/signals">) {
         </Notice>
       ) : (
         <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-          <table className="w-full min-w-[760px] text-sm phone-cards phone-cols-2">
+          <table className="w-full min-w-[760px] text-sm phone-cards phone-cols-2 tight">
             <thead>
               <tr className="text-left text-xs text-muted">
                 <th scope="col" className="px-4 py-2 font-medium">
@@ -199,13 +201,14 @@ export default async function SignalLabPage(props: PageProps<"/signals">) {
               {rows.map((s) => (
                 <tr key={s.id} className="border-t border-line/60 align-top">
                   <td className="whitespace-nowrap px-4 py-2 text-xs text-muted">
-                    {formatTimestamp(s.detectedAt)}
+                    {formatTimestamp(s.detectedAt, zone)}
                     {s.windowStart !== s.windowEnd && (
                       <div
                         className="text-subtle"
                         title="The change happened somewhere in this interval"
                       >
-                        since {formatTimestamp(s.windowStart)}
+                        <span className="sm:max-lg:block">since</span>{" "}
+                        {formatTimestamp(s.windowStart, zone)}
                       </div>
                     )}
                   </td>
@@ -216,9 +219,9 @@ export default async function SignalLabPage(props: PageProps<"/signals">) {
                     >
                       {signalTitle(s.type)}
                     </span>
-                    <span className="ml-1 text-xs text-subtle">v{s.version}</span>
+                    <span className="ml-1 text-xs text-subtle sm:max-lg:block">v{s.version}</span>
                   </td>
-                  <td className="whitespace-nowrap px-3 py-2">
+                  <td className="whitespace-nowrap px-3 py-2 sm:max-lg:text-xs">
                     <Link href={`/signals?event=${s.eventId}`} scroll className="hover:text-accent">
                       {s.awayTeam.split(" ").at(-1)} @ {s.homeTeam.split(" ").at(-1)}
                     </Link>
@@ -230,7 +233,7 @@ export default async function SignalLabPage(props: PageProps<"/signals">) {
                         across gap
                       </span>
                     )}
-                    <div className="text-xs text-subtle">
+                    <div className="whitespace-nowrap text-xs text-subtle">
                       Evidence: {s.evidence.length} observation{s.evidence.length === 1 ? "" : "s"}
                     </div>
                   </td>

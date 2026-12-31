@@ -36,6 +36,7 @@ export const BET_ERRORS = {
   price: "Enter American odds of +100 or longer, or -100 or shorter.",
   book: "Choose a book.",
   stake: "Enter a stake above zero, in dollars.",
+  maxStake: "Enter the most the book allowed in dollars, or leave it empty.",
 } as const;
 export type BetError = keyof typeof BET_ERRORS;
 
@@ -45,6 +46,12 @@ function number(form: FormData, name: string): number | null {
     .trim()
     .replace("−", "-");
   return /^[+-]?\d+(\.\d+)?$/.test(raw) ? Number(raw) : null;
+}
+
+/** An amount above zero, to the cent. */
+function dollarsIn(form: FormData, name: string): number | null {
+  const cents = Math.round((number(form, name) ?? 0) * 100);
+  return cents > 0 && cents <= 1e8 ? cents / 100 : null;
 }
 
 export function parseBetForm(form: FormData): { bet: NewUserBet } | { error: BetError } {
@@ -74,9 +81,11 @@ export function parseBetForm(form: FormData): { bet: NewUserBet } | { error: Bet
     return { error: "price" };
   const bookId = MY_BOOK_OPTIONS.find((b) => b.id === form.get("book"))?.id;
   if (!bookId) return { error: "book" };
-  const stake = number(form, "stake");
-  const cents = stake === null ? 0 : Math.round(stake * 100);
-  if (cents <= 0 || cents > 1e8) return { error: "stake" };
+  const stake = dollarsIn(form, "stake");
+  if (stake === null) return { error: "stake" };
+  const noted = String(form.get("maxStake") ?? "").trim() !== "";
+  const maxStake = noted ? dollarsIn(form, "maxStake") : null;
+  if (noted && maxStake === null) return { error: "maxStake" };
 
   return {
     bet: {
@@ -86,7 +95,8 @@ export function parseBetForm(form: FormData): { bet: NewUserBet } | { error: Bet
       line,
       price,
       bookId,
-      stake: cents / 100,
+      stake,
+      maxStake,
       bonusBet: form.get("bonus") === "on",
       strategy: STRATEGIES.find((s) => s.id === form.get("strategy"))?.id ?? null,
       player,

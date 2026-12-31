@@ -285,8 +285,13 @@ export async function seedSyntheticRatings(db: Database, now: Date): Promise<num
       return c * p ** k * (1 - p) ** (n - k);
     });
   const projections = [];
-  for (let week = 0; week <= 3; week++) {
-    const em = snaps.filter((x) => x.week === week).map((x) => x.adjEm);
+  // The current season's weeks, and the prior season as it ended (the page then shows playoff badges).
+  const projected = [...[0, 1, 2, 3].map((week) => [season, week]), [season - 1, 18]] as [
+    number,
+    number,
+  ][];
+  for (const [year, week] of projected) {
+    const em = snaps.filter((x) => x.week === Math.min(week, 3)).map((x) => x.adjEm);
     const share = (t: number, peers: number[]) =>
       Math.exp(em[t]! / 2) / peers.reduce((sum, j) => sum + Math.exp(em[j]! / 2), 0);
     const peers = (key: 2 | 3) => (t: number) =>
@@ -299,7 +304,7 @@ export async function seedSyntheticRatings(db: Database, now: Date): Promise<num
       const meanWins = Math.min(16, Math.max(1, 8.5 + em[t]! / 2));
       projections.push({
         modelVersion: SYNTHETIC_RATINGS_VERSION,
-        season,
+        season: year,
         week,
         team: TEAMS[t]![0],
         sims: 10000,

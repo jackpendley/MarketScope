@@ -1,4 +1,5 @@
 import { calculateFreshness, formatAge } from "@marketscope/shared";
+import { viewerZone } from "@/lib/server/zone";
 import { formatTimestamp } from "@/lib/time";
 
 export function Notice({
@@ -36,7 +37,7 @@ export function DataUnavailable() {
 }
 
 /** "Snapshot collected Oct 15, 6:43 PM EDT · 3h 12m ago". Never implies live odds. */
-export function SnapshotMeta({
+export async function SnapshotMeta({
   observedAt,
   recentMinutes,
   now,
@@ -45,12 +46,13 @@ export function SnapshotMeta({
   recentMinutes: number;
   now: Date;
 }) {
+  const zone = await viewerZone();
   const { ageMinutes, label } = calculateFreshness(observedAt, now, recentMinutes);
   return (
     <span>
       {label === "recent" ? "Recent snapshot" : "Snapshot"}{" "}
       <span className="max-sm:hidden">
-        collected <time dateTime={observedAt}>{formatTimestamp(observedAt)}</time>{" "}
+        collected <time dateTime={observedAt}>{formatTimestamp(observedAt, zone)}</time>{" "}
       </span>
       · {formatAge(ageMinutes)} ago
     </span>

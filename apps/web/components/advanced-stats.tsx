@@ -8,11 +8,13 @@ import {
   playerStatTables,
   rankText,
 } from "@/lib/advanced-stats-view";
+import { viewerZone } from "@/lib/server/zone";
 import { formatTimestamp } from "@/lib/time";
 
 const HEADING = "text-sm font-medium uppercase tracking-wide text-muted";
 
-export function PlayerAdvancedStats({ rows }: { rows: AdvancedStatsRow[] }) {
+export async function PlayerAdvancedStats({ rows }: { rows: AdvancedStatsRow[] }) {
+  const zone = await viewerZone();
   const tables = playerStatTables(rows);
   if (tables.length === 0) return null;
   const { season, asOf } = tables[0]!.row;
@@ -91,19 +93,20 @@ export function PlayerAdvancedStats({ rows }: { rows: AdvancedStatsRow[] }) {
       ))}
       <p className="max-w-3xl text-xs text-subtle">
         {ADVANCED_ATTRIBUTION} A rank is shown only where more is better. Updated{" "}
-        {formatTimestamp(asOf)}.
+        {formatTimestamp(asOf, zone)}.
       </p>
     </section>
   );
 }
 
-export function GameAdvancedStats({
+export async function GameAdvancedStats({
   rows,
   teams,
 }: {
   rows: AdvancedStatsRow[];
   teams: [string, string];
 }) {
+  const zone = await viewerZone();
   const tables = gameStatTables(rows, teams);
   if (tables.length === 0) return null;
   const { season, asOf } = rows[0]!;
@@ -182,7 +185,7 @@ export function GameAdvancedStats({
       <p className="max-w-3xl text-xs text-subtle">
         The passer, two rushers and four receivers with the most plays on each team; ranks are among
         listed players at the same position and appear only where more is better.{" "}
-        {ADVANCED_ATTRIBUTION} Updated {formatTimestamp(asOf)}.
+        {ADVANCED_ATTRIBUTION} Updated {formatTimestamp(asOf, zone)}.
       </p>
     </section>
   );

@@ -4201,3 +4201,93 @@ The +4.4% was picked after seeing the results, so expect less. Actual results ar
 - **`live_quotes`** keeps each game's newest prices, replaced at every check. The board, best price, value finder, game and bonus pages use it when it is newer than the last snapshot. History, signals and every registered study still read `odds_observations`, where nothing changes.
 
 **Consequences.** Migration 0041. Pages are at most 5 minutes old while a game is within 3 days, and fall back to snapshots when the checker is off, as it will be if the paid plan ends. Alerts at the added books before Addendum BL's test are recorded but not read as evidence; BL's rule was locked first.
+
+## ADR-186 — nflreadpy 0.2.1, and one snap-count loader for both nflverse sources (MS-178) (2026-12-31)
+
+**Context.** We loaded nflverse data with `nflreadpy` 0.1.5. Version 0.2.0 (Dec 22) and 0.2.1 (Dec 29) change some defaults. At the same time nflverse changed some of the data itself, and in the offseason it changes where snap counts come from.
+
+**What the new version changes for us.** We loaded every table we use with both versions at the same moment, 183 loads in all: 177 are the same in rows, columns, types, order and values. The other six:
+
+| Load                                                | 0.1.5                         | 0.2.1                             | What we do                                                                                                                               |
+| --------------------------------------------------- | ----------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `load_teams()`                                      | 36 rows                       | 32: OAK, SD, STL and LAR are gone | Ask for `current=False`, which is exactly the old table. Without it, an empty database rejects every game before a move (we saw it fail) |
+| `load_teams(current=False)`                         | not available                 | 36 rows                           | as above                                                                                                                                 |
+| `load_nextgen_stats()` with no season (three types) | this season                   | every season since 2016           | Nothing: every call names its seasons, and a test keeps it so                                                                            |
+| `load_participation([2026])`                        | refused until the season ends | the same refusal                  | Nothing. It now also downloads the schedule, to see whether the season is over                                                           |
+
+Smaller changes that don't touch our numbers: a failed download is tried three times, a new season starts on the Wednesday after Labor Day instead of the Thursday, and a stadium's roof can now read `retractable` instead of being empty. No game has that value today. `nfl_games.roof` keeps it empty, as before.
+
+**What nflverse changed in the data, whichever version reads it.** These were already live on the site.
+
+- **Next Gen Stats say `LA` for the Rams** in every season; `LAR` is gone. The Super Bowl now has nflverse's week number. This happened on December 16. We already turned `LAR` into `LA` everywhere we read them, so no join changes, and production holds no `LAR` row. Our cached copies are from December 20 and later, so they already had it: 2016–25's 5,551 weekly rushing rows are the same today.
+- **Player ids were filled in.** Every snap-count row since 2013 now matches an NFL id, except one in 2024. In our October copy of the starters' snap shares, 224 rows across 2013–25 didn't. Of these, 223 match now, and three wrong matches were corrected.
+
+**Nothing published moves.** We ran the daily job's commands with each version into its own empty database and compared every stored number: 1.7 million in the ratings alone. (Weather was only a dry run; it doesn't use nflverse files. The one-time 2003–15 archives weren't rebuilt.)
+
+- Player values, advanced stats, games, context, injuries and snap counts are identical.
+- Ratings, estimates and season odds differ by less than 0.00000000000001, the rounding noise of adding numbers in a different order. Running the old version twice gives the same noise. It also swaps two tied teams' schedule-strength ranks now and then, with either version.
+- Two estimates first differed by half a point. That was news, not the version: a Washington safety was ruled out between the two runs. With the same news they agree.
+- `pbp_pins.json` and every frozen parameter file are unchanged.
+
+**The new snap counts.** nflverse now builds them from the NFL's official game books and publishes them beside the Pro Football Reference (PFR) ones, as `snap_counts_new_<season>`. It switches in the offseason.
+
+| Season         | Players in both | Only PFR | Only game books | All three counts equal |
+| -------------- | --------------- | -------- | --------------- | ---------------------- |
+| 2025           | 26,610          | 3        | 8               | 99.8%                  |
+| 2026, to wk 16 | 22,411          | 2        | 5               | 99.99%                 |
+
+- **The game books are better.** PFR leaves out players such as Sauce Gardner (63 snaps), gives one player's 19 snaps to his brother, and has one garbled game (Chargers at Dolphins, 2025) that accounts for most differences. Ids, teams and weeks agree on every shared row.
+- **Older seasons differ more:** 8% of rows in 2015, 4% in 2016, and 10–11% in 2019 and 2020 have some count that differs, mostly by one or two snaps. PFR's 2020 positions are also messier.
+- **Three things about the file change:** it has the player's NFL id, a PFR id can be missing (9 rows, all in 2012), and names follow the NFL ("Michael Penix Jr.").
+- **What the switch will do to the site.** We ran everything as if it had happened, for all seasons. The shown version's (v1.5's) game estimates don't move; v1.2's move by at most 0.02 points (v3 wasn't run). This season's odds move by less than 0.01 wins; the most in any season is 0.03 wins (2020). In advanced stats one player's numbers change visibly (Lynn Bowden, 2020: 214 routes become 175). Player values change visibly only where a count was wrong, most for Joe Fagnano (57 plays become 97). Three quarterbacks' names gain or lose a suffix.
+
+**Decision**
+
+- **Pin 0.2.1.** 0.1.5 would keep working today, but not follow nflverse's later changes.
+- **One loader** (`snap_source.py`) for the five places that read snap counts. It takes either file and gives the same table, preferring the file's own NFL id. A player without a PFR id gets `gsis:<NFL id>` in its place, so the table's key still works.
+- **It stops on a file it doesn't know:** a missing column, an unknown team, a row without any id, or more than 5% of rows with an unknown position, no NFL id, or a share above 1. A failed job is better than quietly missing players.
+- **It also notices silence.** nflverse may leave the old file in place and stop updating it. `ingest snaps --check` fails when a final game has waited 7 days and none came after it. It is the daily job's last data step, so it turns the run red without stopping the ratings.
+- **PFR's files are kept** as they were on 2026-12-31 (2012–26, local, not committed), because our parameters and studies were fitted on them.
+
+**Trade-offs.** The daily job keeps past seasons' files in a cache. If that cache is ever rebuilt, the newly matched ids move 2026 values of offensive linemen by at most 0.01 points a game, and after the switch older seasons would come from the game books. We accept both rather than pin another dataset: the effects above are small, and the newer files are more correct.
+
+**When nflverse switches.** Read one `ingest snaps --seasons 2025-2026 --dry-run`: it names the source it found. Then change the site's credit from "Pro Football Reference" to the NFL's game books for snap counts (PFR stays for yards after contact), and update this record.
+
+## ADR-180 — Times in the reader's own zone (MS-172) (2026-12-31)
+
+**Context.** Every time on the site was Eastern, set in one line of `lib/time.ts`. Jack wants each time in the zone they are in: MST in Arizona, PST in California.
+
+**Decision**
+
+- **The browser says where it is.** A small script in the page's head keeps its zone in a cookie (`tz`), and the server formats every time with it. Formatting on the server keeps times in the first HTML, with no script needed to read them.
+- **No wrong time is ever drawn.** On a first visit the server guesses: Vercel's `x-vercel-ip-timezone` header, then Eastern. If the guess was wrong, or the reader has traveled, the script hides the page and loads it once more before anything is painted. That costs one extra load per move. The alternatives were worse: times that change after the page appears, or every time in its own browser component.
+- **An open app follows the phone.** When the page comes back into view in a new zone, it saves the zone and renders again.
+- **The cookie is not trusted.** Only a real IANA zone counts (`isTimeZone` in `packages/shared`), so a bad one falls back to the guess. Fixed offsets such as `-07:00` are refused: they ignore daylight saving.
+- **The zone is an argument everywhere.** `formatKickoff(iso, zone)` doesn't compile without it. On the server, `await viewerZone()`; in a client component, `useZone()`. A test fails if any other file names a zone.
+- **One reader's page never reaches another.** Reading the cookie makes a page render per request. No page was static, because the layout already reads the session.
+- **Day headings use the same zone,** so a Sunday night game is under Monday in London.
+- **Phone alerts use the owner's last saved zone** (`auth_users.time_zone`), for the time in the message and the quiet hours from midnight to 4 am. It is written after an owner's page is sent, only from the browser's own answer, never from a guess. Arizona until then.
+
+**Still Eastern, on purpose:** NFL game days (a boost's "games on", and ESPN's return date compared with a game's day) and rules defined in Eastern time, such as the systems' "7 pm Eastern or later".
+
+**Also in this migration.** `user_bets.max_stake`, an optional note of the most a book would take on a bet. Jack's limits differ by book and type of bet, and MS-174 needs them to say what a good price is worth in dollars.
+
+**Consequences.** Migration 0042 adds two nullable columns. It must run before this code is deployed: the bet log and the alert sender both read them.
+
+## ADR-181 — Tables fit at every window size (MS-173) (2026-12-31)
+
+**Context.** Tables had a fixed minimum width and an `overflow-x-auto` box, which hides whatever doesn't fit. On the projections page that cut off the Super Bowl column at the usual desktop widths, and a record such as 13-4 broke onto two lines. Jack wants nothing cut off at any window size, and prefers one full-width column to two half-width ones.
+
+**Decision**
+
+- **Projections are one column:** AFC, then NFC, with the same column widths in every division, so the page reads as one long table. The conferences sit side by side only where both fit whole, and there the page is wider than the usual cap. That is from 1,536 px, or 1,680 px for a finished season, whose playoff badges need room beside the team's name.
+- **Names give way first.** A narrow box shows "Commanders" for "Washington Commanders", then "WAS". Projections ask the box for its width (a container query), not the window, because two columns in a wide window are narrower than one in a laptop's.
+- **From 640 to 1,023 px a table takes the width it has** (`app/tables.css`): no minimum, smaller text, tighter cells. Numbers never wrap at 640 px or wider. Short text cells say `whitespace-nowrap` themselves.
+- **A few tables can't fit a tablet** (player stats, data coverage, the bet log). They are marked `wide-scroll`: under 1,280 px they scroll beside a fixed first column, with a shadow that shows there is more. From 1,280 px everything fits.
+- **Phones keep their patterns** (ADR-135).
+
+**The check.** `e2e/tables.spec.ts` opens every page at 390, 768, 1024, 1280, 1440, 1536, 1728 and 1920 px. It fails if a table is wider than its box, a short value wraps, a time or a record splits, or the page scrolls sideways. Long notes and labels may wrap. It failed on the old pages at 768 px. The boost and bet log tests run the same check on tables that are empty elsewhere (`e2e/table-check.ts`).
+
+**In two fonts.** The site uses each computer's own font, and Linux's is about 8% wider than the Mac's. The first version fit on a Mac and failed in CI on Linux. The check now runs every width in the default font and again in a wide one (`Verdana, "DejaVu Sans"`), and lists every problem instead of stopping at the first. Every time in a table is first swapped for the widest one, so the result does not depend on the hour the test data was made. A failed check is fixed in the layout, never by choosing a font for the test. The bet log also keeps room for a profit from the start: in the wide font, saving a prop's result used to put the row on two lines and move the page 24 px.
+
+**Consequences.** A new page goes in `e2e/pages.ts`, and its tables are checked from then on. A new table gets a phone pattern as before, which also gives it the tablet rules. Use `wide-scroll` only when a table truly can't fit.

@@ -52,12 +52,9 @@ SNAP_COLUMNS = ["game_id", "season", "week", "pfr_player_id", "gsis_id", "player
                 "defense_snaps", "defense_pct", "st_snaps", "st_pct"]
 
 
-def snap_rows(snaps: pl.DataFrame, players: pl.DataFrame) -> pl.DataFrame:
-    """nflverse load_snap_counts (PFR ids) -> nfl_player_game_snaps rows, with the gsis_id used by
-    injury reports and play-by-play attached through load_players' pfr_id."""
-    ids = players.select("gsis_id", pl.col("pfr_id").alias("pfr_player_id")).drop_nulls().unique("pfr_player_id")
-    out = snaps.join(ids, on="pfr_player_id", how="left")
-    return out.with_columns(
+def snap_rows(snaps: pl.DataFrame) -> pl.DataFrame:
+    """Normalized snap counts (snap_source.py: gsis_id is attached) -> nfl_player_game_snaps rows."""
+    return snaps.with_columns(
         [pl.col(c).fill_null(0).cast(pl.Int32) for c in ("season", "week", "offense_snaps", "defense_snaps", "st_snaps")]
     ).select(SNAP_COLUMNS).unique(["game_id", "pfr_player_id"], keep="first", maintain_order=True)
 

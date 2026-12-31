@@ -32,6 +32,7 @@ import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
 import { loadConsensus } from "@/lib/server/games";
 import { loadGamePeople, type GamePeople } from "@/lib/server/quarterbacks";
+import { viewerZone } from "@/lib/server/zone";
 import { formatKickoff, formatTimestamp } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Matchups" };
@@ -112,7 +113,7 @@ function Absences({ m, rows }: { m: Matchup; rows: AvailabilityRow[] }) {
 
 const NO_BREAKDOWN: AvailabilityRow[] = [];
 
-function MatchupCard({
+async function MatchupCard({
   m,
   consensus,
   version,
@@ -123,6 +124,7 @@ function MatchupCard({
   version: string;
   people: GamePeople | undefined;
 }) {
+  const zone = await viewerZone();
   const e = m.estimate;
   const qbs = people?.qbs ?? null;
   // With a quarterback out, the numbers beside the market are the replacement's (ADR-173).
@@ -144,7 +146,7 @@ function MatchupCard({
           <TeamLabel abbr={m.homeTeam} name={m.homeName} rank={m.homeRank} adjEm={m.homeAdjEm} />
         </h2>
         <span className="text-xs text-muted">
-          <time dateTime={m.kickoffUtc}>{formatKickoff(m.kickoffUtc)}</time>
+          <time dateTime={m.kickoffUtc}>{formatKickoff(m.kickoffUtc, zone)}</time>
           {m.neutralSite && " · neutral site"}
         </span>
       </header>
@@ -211,7 +213,8 @@ function MatchupCard({
           <ContributionBars estimate={e} home={m.homeTeam} away={m.awayTeam} />
           <Absences m={m} rows={people?.absences ?? NO_BREAKDOWN} />
           <p className="text-xs text-subtle">
-            Last model estimate before kickoff ({e.version}), made {formatTimestamp(e.predictedAt)}.
+            Last model estimate before kickoff ({e.version}), made{" "}
+            {formatTimestamp(e.predictedAt, zone)}.
             {e.version !== version && (
               <>
                 {" "}
@@ -260,7 +263,7 @@ export default async function MatchupsPage(props: PageProps<"/matchups">) {
           db,
           games.filter((g) => g.eventId && g.homeFinal === null).map((g) => g.eventId!),
         ),
-        loadGamePeople(db, games, now),
+        loadGamePeople(db, games, now, await viewerZone()),
       ]);
       data = { version, weeks, current, at, games, consensus, people };
     }

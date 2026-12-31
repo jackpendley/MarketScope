@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { SYNTHETIC_SEASON, syntheticGameId } from "./synthetic-season";
+import { gameHref, PAGES } from "./pages";
 
 declare global {
   interface Window {
@@ -84,44 +85,6 @@ test("matchups, the model scorecard and the game panel fit a phone screen", asyn
 // The phone layout itself (MS-123, MS-124). The desktop project also runs this file, so these skip there.
 test.describe("phone layout", () => {
   test.skip(({ isMobile }) => !isMobile, "phone project only");
-
-  const PAGES = [
-    "/nfl",
-    "/nfl?view=price",
-    "/nfl?view=value&days=14",
-    "/replay",
-    "/matchups",
-    `/matchups/${syntheticGameId(4, "LV", "LAC")}/injuries`,
-    `/matchups/${syntheticGameId(4, "PHI", "DAL")}/injuries`,
-    "/ratings",
-    `/ratings?season=${SYNTHETIC_SEASON - 1}`,
-    "/projections",
-    "/teams/KC",
-    `/teams/PHI?season=${SYNTHETIC_SEASON - 1}`,
-    "/players",
-    "/players/stats",
-    "/players?kind=current",
-    "/players/SYN-BUF-QB-1",
-    "/account",
-    "/portfolio",
-    "/portfolio/systems/synthetic-prices-0",
-    "/portfolio/benchmarks",
-    "/portfolio/bets",
-    "/portfolio/bonuses?amount=200",
-    "/research",
-    "/systems",
-    "/signals",
-    "/ml-lab",
-    "/methods",
-    "/model",
-    "/data",
-  ];
-
-  const gameHref = async (page: Page) => {
-    await page.goto("/nfl");
-    const link = page.locator("section[aria-labelledby^='evt-']").first().getByRole("link").first();
-    return (await link.getAttribute("href"))!;
-  };
 
   /** Controls too small to tap (44 px) or whose text makes iOS zoom in (under 16 px). */
   const badControls = (page: Page) =>

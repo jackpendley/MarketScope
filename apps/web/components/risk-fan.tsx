@@ -52,12 +52,12 @@ export function RiskFan({ series, initial }: { series: FanSeries[]; initial: str
         <span className="text-sm font-medium">
           Range of outcomes if the same weeks came in another mix (hypothetical, units as staked)
         </span>
-        <label className="flex items-center gap-2 text-xs text-muted">
+        <label className="flex min-w-0 items-center gap-2 text-xs text-muted">
           Strategy
           <select
             value={s.id}
             onChange={(e) => setId(e.target.value)}
-            className="rounded border border-line bg-bg px-2 py-1 text-fg"
+            className="min-w-0 rounded border border-line bg-bg px-2 py-1 text-fg"
           >
             {series.map((x) => (
               <option key={x.id} value={x.id}>
