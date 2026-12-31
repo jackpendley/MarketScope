@@ -218,9 +218,9 @@ export default async function SignalLabPage(props: PageProps<"/signals">) {
                     >
                       {signalTitle(s.type)}
                     </span>
-                    <span className="ml-1 text-xs text-subtle">v{s.version}</span>
+                    <span className="ml-1 text-xs text-subtle sm:max-lg:block">v{s.version}</span>
                   </td>
-                  <td className="whitespace-nowrap px-3 py-2">
+                  <td className="whitespace-nowrap px-3 py-2 sm:max-lg:text-xs">
                     <Link href={`/signals?event=${s.eventId}`} scroll className="hover:text-accent">
                       {s.awayTeam.split(" ").at(-1)} @ {s.homeTeam.split(" ").at(-1)}
                     </Link>
@@ -232,7 +232,7 @@ export default async function SignalLabPage(props: PageProps<"/signals">) {
                         across gap
                       </span>
                     )}
-                    <div className="text-xs text-subtle">
+                    <div className="whitespace-nowrap text-xs text-subtle">
                       Evidence: {s.evidence.length} observation{s.evidence.length === 1 ? "" : "s"}
                     </div>
                   </td>

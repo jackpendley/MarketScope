@@ -252,7 +252,7 @@ export default function SystemsPage() {
                   <td data-label="Return at −110" className="px-3 py-2 text-right tabular-nums">
                     {signedPct(s.roi)}
                   </td>
-                  <td data-label="Result" className="px-3 py-2">
+                  <td data-label="Result" className="whitespace-nowrap px-3 py-2">
                     {s.supported ? "supported" : "no claim"}
                   </td>
                 </tr>

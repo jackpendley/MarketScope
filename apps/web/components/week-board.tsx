@@ -7,6 +7,7 @@ import {
 } from "@marketscope/db";
 import { formatAge, formatAmericanOdds, formatPoint } from "@marketscope/shared";
 import { AppLink as Link } from "@/components/app-link";
+import { GameAndTime } from "@/components/phone-short";
 import { Notice } from "@/components/data-states";
 import { MAX_GAMES } from "@/lib/params";
 import { myBookIds } from "@/lib/my-books";
@@ -128,7 +129,11 @@ async function WeekBoardView({
                   {l.side} {formatPoint(l.line, "spreads")} → {formatPoint(l.teasedLine, "spreads")}
                 </span>{" "}
                 <span className="text-muted">
-                  {l.awayTeam} @ {l.homeTeam}, {formatKickoff(l.kickoffUtc, zone)}
+                  <GameAndTime
+                    away={l.awayTeam}
+                    home={l.homeTeam}
+                    time={formatKickoff(l.kickoffUtc, zone)}
+                  />
                 </span>
               </li>
             ))}
@@ -154,12 +159,12 @@ async function WeekBoardView({
 function Price({ row, market }: { row: ValueRow | null; market: WeekPick["market"] }) {
   if (!row) return <span className="text-muted">–</span>;
   return (
-    <>
+    <span className="sm:whitespace-nowrap">
       <span className="tabular-nums">
         {at(row.point, market)} ({formatAmericanOdds(row.offer.americanPrice)})
       </span>{" "}
       {row.offer.bookName}
-    </>
+    </span>
   );
 }
 
@@ -202,7 +207,11 @@ async function PicksTable({ rows, caption }: { rows: WeekPick[]; caption: string
                     href={`/nfl/games/${p.game.id}`}
                     className="block text-xs text-muted hover:text-accent"
                   >
-                    {p.awayTeam} @ {p.homeTeam}, {formatKickoff(p.game.commenceTime, zone)}
+                    <GameAndTime
+                      away={p.awayTeam}
+                      home={p.homeTeam}
+                      time={formatKickoff(p.game.commenceTime, zone)}
+                    />
                   </Link>
                 </th>
                 <td

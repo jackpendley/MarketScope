@@ -12,6 +12,7 @@ import {
 } from "@marketscope/shared";
 import { correctBoost, removeBoost } from "@/app/portfolio/bonuses/actions";
 import { AppLink as Link } from "@/components/app-link";
+import { GameAndTime } from "@/components/phone-short";
 import { BoostScreenshots } from "@/components/boost-screenshots";
 import { BoostTerms } from "@/components/boost-terms";
 import { CheckPrices } from "@/components/check-prices";
@@ -175,6 +176,8 @@ function Bets({ result, now, checked }: { result: BoostResult; now: Date; checke
   );
 }
 
+/** The two columns with a pair of numbers, which need more than an equal share of a narrow table. */
+const WIDE: ReadonlySet<string> = new Set(["Price → boosted", "Wins / loses"]);
 const COLUMNS = ["Price → boosted", "Chance", "Bet", "Wins / loses", "Worst price", "Average"];
 
 function BetTable({
@@ -194,11 +197,15 @@ function BetTable({
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="text-left text-xs text-muted">
-            <th scope="col" className="w-2/5 py-1 pr-3 font-medium">
+            <th scope="col" className="w-2/5 py-1 pr-3 font-medium sm:max-xl:w-[28%]">
               {title}
             </th>
             {COLUMNS.map((h) => (
-              <th key={h} scope="col" className="px-3 py-1 text-right font-medium">
+              <th
+                key={h}
+                scope="col"
+                className={`px-3 py-1 text-right font-medium ${WIDE.has(h) ? "sm:max-xl:w-[7.25rem]" : ""}`}
+              >
                 {h}
               </th>
             ))}
@@ -226,7 +233,11 @@ async function BetRow({ bet, now }: { bet: BoostBet; now: Date }) {
             <span className="font-medium">{legText(l)}</span>
             {bet.legs.length > 1 && ` ${formatAmericanOdds(l.price)}`}
             <span className="block text-xs text-muted">
-              {l.awayTeam} @ {l.homeTeam}, {formatKickoff(l.kickoff, zone)}
+              <GameAndTime
+                away={l.awayTeam}
+                home={l.homeTeam}
+                time={formatKickoff(l.kickoff, zone)}
+              />
             </span>
           </span>
         ))}

@@ -88,13 +88,15 @@ export async function EventOddsTable({
                     </div>
                   )}
                   <div className="font-normal text-subtle max-sm:sr-only">
-                    {!col.feedKey
-                      ? "not in feed"
-                      : col.stale
-                        ? "not in latest snapshot"
-                        : col.latestUpdate
-                          ? `upd ${formatTimestamp(col.latestUpdate, zone)}`
-                          : "update time unknown"}
+                    {!col.feedKey ? (
+                      <span className="whitespace-nowrap">not in feed</span>
+                    ) : col.stale ? (
+                      "not in latest snapshot"
+                    ) : col.latestUpdate ? (
+                      <UpdatedAt at={formatTimestamp(col.latestUpdate, zone)} />
+                    ) : (
+                      "update time unknown"
+                    )}
                   </div>
                 </th>
               ))}
@@ -226,4 +228,15 @@ function Cell({ cell, market, zone }: { cell: BoardCell; market: Market; zone: s
         </span>
       );
   }
+}
+
+/** "upd Dec 31, 11:53 AM MST". A narrow column breaks it after the date, not in the middle of the time. */
+function UpdatedAt({ at }: { at: string }) {
+  const [day, ...time] = at.split(", ");
+  return (
+    <>
+      <span className="inline-block whitespace-nowrap">upd {day},</span>{" "}
+      <span className="inline-block whitespace-nowrap">{time.join(", ")}</span>
+    </>
+  );
 }

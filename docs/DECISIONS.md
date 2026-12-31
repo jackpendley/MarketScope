@@ -4222,3 +4222,19 @@ The +4.4% was picked after seeing the results, so expect less. Actual results ar
 **Also in this migration.** `user_bets.max_stake`, an optional note of the most a book would take on a bet. Jack's limits differ by book and type of bet, and MS-174 needs them to say what a good price is worth in dollars.
 
 **Consequences.** Migration 0042 adds two nullable columns. It must run before this code is deployed: the bet log and the alert sender both read them.
+
+## ADR-181 — Tables fit at every window size (MS-173) (2026-12-31)
+
+**Context.** Tables had a fixed minimum width and an `overflow-x-auto` box, which hides whatever doesn't fit. On the projections page that cut off the Super Bowl column at the usual desktop widths, and a record such as 13-4 broke onto two lines. Jack wants nothing cut off at any window size, and prefers one full-width column to two half-width ones.
+
+**Decision**
+
+- **Projections are one column:** AFC, then NFC, with the same column widths in every division, so the page reads as one long table. The conferences sit side by side only where both fit whole, and there the page is wider than the usual cap. That is from 1,536 px, or 1,680 px for a finished season, whose playoff badges need room beside the team's name.
+- **Names give way first.** A narrow box shows "Commanders" for "Washington Commanders", then "WAS". Projections ask the box for its width (a container query), not the window, because two columns in a wide window are narrower than one in a laptop's.
+- **From 640 to 1,023 px a table takes the width it has** (`app/tables.css`): no minimum, smaller text, tighter cells. Numbers never wrap at 640 px or wider. Short text cells say `whitespace-nowrap` themselves.
+- **A few tables can't fit a tablet** (player stats, data coverage, the bet log). They are marked `wide-scroll`: under 1,280 px they scroll beside a fixed first column, with a shadow that shows there is more. From 1,280 px everything fits.
+- **Phones keep their patterns** (ADR-135).
+
+**The check.** `e2e/tables.spec.ts` opens every page at 390, 768, 1024, 1280, 1440, 1536, 1728 and 1920 px. It fails if a table is wider than its box, a short value wraps, a time or a record splits, or the page scrolls sideways. Long notes and labels may wrap. It failed on the old pages at 768 px. The boost and bet log tests run the same check on tables that are empty elsewhere (`e2e/table-check.ts`).
+
+**Consequences.** A new page goes in `e2e/pages.ts`, and its tables are checked from then on. A new table gets a phone pattern as before, which also gives it the tablet rules. Use `wide-scroll` only when a table truly can't fit.

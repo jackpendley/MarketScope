@@ -7,15 +7,21 @@ import {
   ratingFreshness,
   ratingVersion,
   seasonOutcomes,
+  type PlayoffResult,
 } from "@marketscope/db";
 import { DataUnavailable, Notice } from "@/components/data-states";
 import { FilterForm } from "@/components/filter-form";
 import { PhoneIntro } from "@/components/phone-intro";
 import { PhoneAutoSelect } from "@/components/phone-auto-select";
-import { PhoneShort } from "@/components/phone-short";
 import { PlayoffBadge, PlayoffLegend } from "@/components/playoff-badge";
 import { SeasonWeekPicker } from "@/components/season-week-picker";
-import { groupByDivision, oddsText, oddsTone, winRange } from "@/lib/projections-view";
+import {
+  groupByConference,
+  oddsText,
+  oddsTone,
+  winRange,
+  type DivisionGroup,
+} from "@/lib/projections-view";
 import {
   ARCHIVE_LAST_SEASON,
   isSyntheticVersion,
@@ -91,7 +97,7 @@ export default async function ProjectionsPage(props: PageProps<"/projections">) 
   }
 
   const { version, weeks, at, rows, fresh, outcomes } = data;
-  const groups = groupByDivision(rows, q.conference);
+  const conferences = groupByConference(rows, q.conference);
   const sims = rows[0]?.sims ?? 0;
 
   return (
@@ -168,96 +174,18 @@ export default async function ProjectionsPage(props: PageProps<"/projections">) 
         <PlayoffLegend season={at.season} asOf={weekLabel(at.season, at.week)} />
       )}
 
-      <div className="grid gap-4 xl:grid-cols-2">
-        {groups.map((g) => (
-          <section
-            key={g.division}
-            aria-labelledby={`div-${g.division.replace(" ", "-")}`}
-            className="overflow-x-auto rounded-lg border border-line bg-surface"
-          >
-            <table className="w-full min-w-[40rem] text-sm phone-sticky">
-              <caption
-                id={`div-${g.division.replace(" ", "-")}`}
-                className="px-3 pt-2 text-left text-xs font-medium uppercase tracking-wide text-muted"
-              >
-                {g.division}
-              </caption>
-              <thead className="text-xs text-muted">
-                <tr>
-                  <th scope="col" className="px-3 py-1.5 text-left font-medium">
-                    Team
-                  </th>
-                  <th scope="col" className="px-2 py-1.5 text-right font-medium">
-                    W-L
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-2 py-1.5 text-right font-medium"
-                    title="AdjEM and rank after the week shown"
-                  >
-                    AdjEM
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-2 py-1.5 text-right font-medium"
-                    title="Mean simulated regular-season wins (middle 80% range)"
-                  >
-                    Proj. W
-                  </th>
-                  {ODDS.map((o) => (
-                    <th
-                      key={o.key}
-                      scope="col"
-                      title={o.title}
-                      className="px-2 py-1.5 text-right font-medium"
-                    >
-                      {o.label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {g.rows.map((r) => {
-                  const range = winRange(r.winDist);
-                  return (
-                    <tr key={r.team} className="border-t border-line/50 hover:bg-surface-raised">
-                      <td className="whitespace-nowrap px-3 py-1">
-                        <Link
-                          href={`/teams/${r.team}?season=${at.season}&week=${at.week}`}
-                          className="hover:text-accent"
-                        >
-                          <PhoneShort full={r.fullName} short={r.team} />
-                        </Link>{" "}
-                        <PlayoffBadge result={outcomes.get(r.team)} />
-                      </td>
-                      <td className="touch-nowrap px-2 py-1 text-right tabular-nums">
-                        {r.wins === null
-                          ? "–"
-                          : record({ wins: r.wins, losses: r.losses ?? 0, ties: r.ties ?? 0 })}
-                      </td>
-                      <td className="whitespace-nowrap px-2 py-1 text-right tabular-nums">
-                        {signed(r.adjEm)}{" "}
-                        <span className="text-xs text-muted">{r.adjEmRank ?? "–"}</span>
-                      </td>
-                      <td className="whitespace-nowrap px-2 py-1 text-right tabular-nums">
-                        {r.meanWins.toFixed(1)}{" "}
-                        <span className="text-xs text-subtle">
-                          {range.low}–{range.high}
-                        </span>
-                      </td>
-                      {ODDS.map((o) => (
-                        <td
-                          key={o.key}
-                          className={`whitespace-nowrap px-2 py-1 text-right tabular-nums ${oddsTone(r[o.key])}`}
-                        >
-                          {oddsText(r[o.key])}
-                        </td>
-                      ))}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+      {/* Side by side only where both conferences fit whole; a finished season's badges need more room. */}
+      <div
+        className={`space-y-6 max-sm:space-y-4 ${conferences.length < 2 ? "" : outcomes.size > 0 ? "min-[1680px]:mx-[calc((100%-min(100vw-3rem,112rem))/2)] min-[1680px]:grid min-[1680px]:grid-cols-2 min-[1680px]:gap-6 min-[1680px]:space-y-0" : "2xl:mx-[calc((100%-min(100vw-3rem,112rem))/2)] 2xl:grid 2xl:grid-cols-2 2xl:gap-6 2xl:space-y-0"}`}
+      >
+        {conferences.map((c) => (
+          <section key={c.name} aria-labelledby={`conf-${c.name}`} className="space-y-4">
+            <h2 id={`conf-${c.name}`} className="text-sm font-semibold max-sm:sr-only">
+              {c.name}
+            </h2>
+            {c.divisions.map((g) => (
+              <DivisionTable key={g.division} group={g} at={at} outcomes={outcomes} />
+            ))}
           </section>
         ))}
       </div>
@@ -292,5 +220,139 @@ export default async function ProjectionsPage(props: PageProps<"/projections">) 
         </ul>
       </details>
     </div>
+  );
+}
+
+/**
+ * Column widths, the same in every table so the columns line up down the page. In a box under 60rem (a
+ * tablet, or two conferences side by side) they are just wide enough for their longest value.
+ */
+const COLUMNS = [
+  "", // the team takes the rest
+  "sm:w-[3.6rem] sm:@min-[60rem]:w-[8%]",
+  "sm:w-[4.4rem] sm:@min-[60rem]:w-[9%]",
+  "sm:w-[5.2rem] sm:@min-[60rem]:w-[10%]",
+  ...ODDS.map((o) =>
+    o.key === "sbP"
+      ? "sm:w-[5.4rem] sm:@min-[60rem]:w-[9%]"
+      : "sm:w-[3.9rem] sm:@min-[60rem]:w-[8.5%]",
+  ),
+];
+const HEAD = "px-2 py-1.5 text-right font-medium sm:last:pr-3 sm:@max-[60rem]:px-1.5";
+const CELL = "px-2 py-1 text-right sm:last:pr-3 sm:@max-[60rem]:px-1.5";
+
+function DivisionTable({
+  group,
+  at,
+  outcomes,
+}: {
+  group: DivisionGroup;
+  at: { season: number; week: number };
+  outcomes: ReadonlyMap<string, PlayoffResult>;
+}) {
+  const badges = outcomes.size > 0;
+  const id = `div-${group.division.replace(" ", "-")}`;
+  return (
+    <div className="@container overflow-x-auto rounded-lg border border-line bg-surface">
+      <table
+        className={`own-widths wide-scroll w-full whitespace-nowrap text-sm phone-sticky sm:table-fixed sm:@max-[60rem]:text-[0.8125rem] ${badges ? "sm:min-w-[43rem]" : "sm:min-w-[37rem]"}`}
+      >
+        <caption
+          id={id}
+          className="px-3 pt-2 text-left text-xs font-medium uppercase tracking-wide text-muted"
+        >
+          {group.division}
+        </caption>
+        <colgroup>
+          {COLUMNS.map((width, i) => (
+            <col key={i} className={width} />
+          ))}
+        </colgroup>
+        <thead className="text-xs text-muted">
+          <tr>
+            <th scope="col" className="px-3 py-1.5 text-left font-medium">
+              Team
+            </th>
+            <th scope="col" className={HEAD}>
+              W-L
+            </th>
+            <th scope="col" className={HEAD} title="AdjEM and rank after the week shown">
+              AdjEM
+            </th>
+            <th
+              scope="col"
+              className={HEAD}
+              title="Mean simulated regular-season wins (middle 80% range)"
+            >
+              Proj. W
+            </th>
+            {ODDS.map((o) => (
+              <th key={o.key} scope="col" title={o.title} className={HEAD}>
+                {o.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {group.rows.map((r) => {
+            const range = winRange(r.winDist);
+            return (
+              <tr key={r.team} className="border-t border-line/50 hover:bg-surface-raised">
+                <td className="px-3 py-1">
+                  <Link
+                    href={`/teams/${r.team}?season=${at.season}&week=${at.week}`}
+                    className="hover:text-accent"
+                  >
+                    <TeamName full={r.fullName} abbr={r.team} badges={badges} />
+                  </Link>{" "}
+                  <PlayoffBadge result={outcomes.get(r.team)} />
+                </td>
+                <td className={`${CELL} tabular-nums`}>
+                  {r.wins === null
+                    ? "–"
+                    : record({ wins: r.wins, losses: r.losses ?? 0, ties: r.ties ?? 0 })}
+                </td>
+                <td className={`${CELL} tabular-nums`}>
+                  {signed(r.adjEm)} <span className="text-xs text-muted">{r.adjEmRank ?? "–"}</span>
+                </td>
+                <td className={`${CELL} tabular-nums`}>
+                  {r.meanWins.toFixed(1)}{" "}
+                  <span className="text-xs text-subtle">
+                    {range.low}–{range.high}
+                  </span>
+                </td>
+                {ODDS.map((o) => (
+                  <td key={o.key} className={`${CELL} tabular-nums ${oddsTone(r[o.key])}`}>
+                    {oddsText(r[o.key])}
+                  </td>
+                ))}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/**
+ * "Washington Commanders" where it fits, "Commanders" where it doesn't, "WAS" in the narrowest boxes and
+ * on phones. The playoff badges of a finished season need room beside the name, so names are cut earlier.
+ * Screen readers always get the full name.
+ */
+function TeamName({ full, abbr, badges }: { full: string; abbr: string; badges: boolean }) {
+  const [name, nickname, short] = badges
+    ? ["sm:@max-[50rem]:sr-only", "sm:@min-[45rem]:@max-[50rem]:inline", "sm:@min-[45rem]:hidden"]
+    : ["sm:@max-[45rem]:sr-only", "sm:@min-[42rem]:@max-[45rem]:inline", "sm:@min-[42rem]:hidden"];
+  return (
+    <>
+      <span className={`max-sm:sr-only ${name}`}>{full}</span>
+      <span aria-hidden className={`hidden ${nickname}`}>
+        {full.split(" ").at(-1)}
+      </span>
+      <span aria-hidden className={short}>
+        {abbr}
+      </span>
+    </>
   );
 }

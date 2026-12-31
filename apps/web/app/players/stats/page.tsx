@@ -63,7 +63,7 @@ export default async function PlayerStatsPage(props: PageProps<"/players/stats">
         scope="col"
         aria-sort={on ? (q.dir === "asc" ? "ascending" : "descending") : undefined}
         title={meaning}
-        className={`whitespace-nowrap px-3 py-2 text-right font-medium ${on ? "bg-surface-raised text-fg" : ""}`}
+        className={`whitespace-nowrap px-2 py-2 text-right font-medium ${on ? "bg-surface-raised text-fg" : ""}`}
       >
         <Link href={statsHref(q, { sort: key, dir })} className="hover:text-accent">
           {label}
@@ -170,7 +170,7 @@ export default async function PlayerStatsPage(props: PageProps<"/players/stats">
         </Notice>
       ) : (
         <div className="overflow-x-auto rounded-lg border border-line bg-surface">
-          <table className="min-w-full text-sm phone-sticky phone-sticky-2">
+          <table className="min-w-full text-sm phone-sticky phone-sticky-2 wide-scroll wide-scroll-2">
             <caption className="sr-only">
               {role.label} stats, {q.season}
             </caption>
@@ -202,7 +202,7 @@ export default async function PlayerStatsPage(props: PageProps<"/players/stats">
                     </span>
                   </th>
                   <td
-                    className={`px-3 py-2 text-right tabular-nums ${q.sort === "volume" ? "bg-surface-raised" : ""}`}
+                    className={`px-2 py-2 text-right tabular-nums ${q.sort === "volume" ? "bg-surface-raised" : ""}`}
                   >
                     {r.volume}
                   </td>
@@ -212,7 +212,7 @@ export default async function PlayerStatsPage(props: PageProps<"/players/stats">
                     return (
                       <td
                         key={d.key}
-                        className={`whitespace-nowrap px-3 py-2 text-right tabular-nums ${
+                        className={`whitespace-nowrap px-2 py-2 text-right tabular-nums ${
                           q.sort === d.key ? "bg-surface-raised font-medium" : ""
                         }`}
                       >

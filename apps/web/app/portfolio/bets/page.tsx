@@ -264,7 +264,7 @@ function TotalsTable({ title, rows }: { title: string; rows: readonly BetTotals[
     <section className="space-y-2">
       <h2 className={HEADING}>{title}</h2>
       <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-        <table className="w-full min-w-[760px] text-sm phone-cards">
+        <table className="w-full min-w-[760px] text-sm phone-cards wide-scroll">
           <caption className="sr-only">{title}</caption>
           <thead>
             <tr className="text-left text-xs text-muted">
@@ -290,7 +290,7 @@ function TotalsTable({ title, rows }: { title: string; rows: readonly BetTotals[
           <tbody>
             {rows.map((t) => (
               <tr key={t.key} className="border-t border-line/60 text-right tabular-nums">
-                <th scope="row" className="px-4 py-2 text-left font-normal">
+                <th scope="row" className="whitespace-nowrap px-4 py-2 text-left font-normal">
                   {t.key}
                 </th>
                 <td data-label="Bets" className="px-3 py-2">
@@ -345,7 +345,7 @@ function PropResultForm({ bet }: { bet: GradedBet }) {
         name="result"
         defaultValue={bet.result ?? ""}
         aria-label={`Result of ${describe(bet)}`}
-        className="rounded border border-line bg-canvas px-1 py-0.5 text-fg"
+        className="rounded border border-line bg-canvas px-1 py-0.5 text-fg sm:w-20"
       >
         <option value="">open</option>
         {PROP_RESULTS.map((r) => (
@@ -369,7 +369,7 @@ async function BetTable({ bets, now }: { bets: readonly GradedBet[]; now: number
         Bets
       </h2>
       <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-        <table className="w-full min-w-[900px] text-sm phone-cards">
+        <table className="w-full min-w-[900px] text-sm phone-cards wide-scroll">
           <caption className="sr-only">Every logged bet, latest game first</caption>
           <thead>
             <tr className="text-left text-xs text-muted">
@@ -386,11 +386,11 @@ async function BetTable({ bets, now }: { bets: readonly GradedBet[]; now: number
                 "Closing value",
                 "Line value",
               ].map((h) => (
-                <th key={h} scope="col" className="px-3 py-2 font-medium">
+                <th key={h} scope="col" className="px-2 py-2 font-medium">
                   {h}
                 </th>
               ))}
-              <th scope="col" className="px-3 py-2">
+              <th scope="col" className="px-2 py-2">
                 <span className="sr-only">Remove</span>
               </th>
             </tr>
@@ -398,45 +398,51 @@ async function BetTable({ bets, now }: { bets: readonly GradedBet[]; now: number
           <tbody>
             {bets.map((b) => (
               <tr key={b.id} className="border-t border-line/60 tabular-nums">
-                <td className="whitespace-nowrap px-3 py-2 text-xs text-muted">
+                <td className="whitespace-nowrap py-2 pl-3 pr-2 text-xs text-muted">
                   {formatKickoff(b.kickoffUtc, zone)}
                 </td>
-                <td data-label="Game" className="whitespace-nowrap px-3 py-2">
+                <td data-label="Game" className="whitespace-nowrap px-2 py-2">
                   {b.awayTeam} <span className="text-muted">@</span> {b.homeTeam}
                 </td>
-                <td data-label="Bet" className="whitespace-nowrap px-3 py-2">
+                <td
+                  data-label="Bet"
+                  className={`px-2 py-2 ${b.market === "prop" ? "min-w-40 !whitespace-normal" : ""}`}
+                >
                   {describe(b)}
                 </td>
-                <td data-label="Odds" className="px-3 py-2">
+                <td data-label="Odds" className="px-2 py-2">
                   {formatAmericanOdds(b.price)}
                 </td>
-                <td data-label="Book" className="whitespace-nowrap px-3 py-2">
+                <td data-label="Book" className="whitespace-nowrap px-2 py-2">
                   {bookName(b.bookId)}
                 </td>
-                <td data-label="Stake" className="whitespace-nowrap px-3 py-2">
+                <td data-label="Stake" className="whitespace-nowrap px-2 py-2">
                   {dollars(b.stake)}
                   {b.bonusBet && <span className="text-xs text-muted"> bonus</span>}
                 </td>
-                <td data-label="Most allowed" className="whitespace-nowrap px-3 py-2">
+                <td data-label="Most allowed" className="whitespace-nowrap px-2 py-2">
                   {b.maxStake === null ? "–" : dollars(b.maxStake)}
                 </td>
-                <td data-label="Result" className="px-3 py-2">
+                <td
+                  data-label="Result"
+                  className={`px-2 py-2 ${b.market === "prop" && Date.parse(b.kickoffUtc) <= now ? "phone-wide" : ""}`}
+                >
                   {b.market === "prop" && Date.parse(b.kickoffUtc) <= now ? (
                     <PropResultForm bet={b} />
                   ) : (
                     (b.result ?? <span className="text-muted">open</span>)
                   )}
                 </td>
-                <td data-label="Profit" className="px-3 py-2">
+                <td data-label="Profit" className="px-2 py-2">
                   {b.profit === null ? "–" : gain(b.profit)}
                 </td>
-                <td data-label="Closing value" className="px-3 py-2">
+                <td data-label="Closing value" className="px-2 py-2">
                   {percent(b.closeValue)}
                 </td>
-                <td data-label="Line value" className="px-3 py-2">
+                <td data-label="Line value" className="px-2 py-2">
                   {b.clv === null ? "–" : signed(b.clv)}
                 </td>
-                <td className="px-3 py-2 phone-wide">
+                <td className="whitespace-nowrap px-2 py-2 phone-wide">
                   <details>
                     <summary className="cursor-pointer text-xs text-muted">Remove</summary>
                     <form action={removeBet}>

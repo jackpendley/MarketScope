@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { staysPut } from "./stays-put";
+import { expectTablesFit } from "./table-check";
 
 // Both tests write to the one account's bet log.
 test.describe.configure({ mode: "serial" });
@@ -61,7 +62,7 @@ test("log a player prop and type in how it ended", async ({ page }) => {
   const save = bets.getByRole("button", { name: "Save" });
   await staysPut(page, save, () => save.click(), /\/portfolio\/bets$/);
   await expect(bets).toContainText("+$10.50");
-  await bets.locator("summary").click();
+  await expectTablesFit(page, "the bet log"); // opens "Remove" too
   await bets.getByRole("button", { name: "Remove for good" }).click();
   await expect(page.getByText("No bets logged yet.")).toBeVisible();
 });

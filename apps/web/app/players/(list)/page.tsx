@@ -174,7 +174,7 @@ export default async function PlayersPage(props: PageProps<"/players">) {
               {rows.map((r) => (
                 <tr key={r.gsisId} className="border-t border-line">
                   <td className="px-3 py-2 tabular-nums">{r.rankInGroup}</td>
-                  <td className="px-3 py-2">
+                  <td className="whitespace-nowrap px-3 py-2">
                     <Link href={`/players/${r.gsisId}`} className="hover:text-accent">
                       {r.playerName}
                     </Link>

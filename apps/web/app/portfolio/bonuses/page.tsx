@@ -369,7 +369,7 @@ async function AloneTable({ plans }: { plans: Alone[] }) {
                   {formatKickoff(p.game.commenceTime, zone)}
                 </span>
               </th>
-              <td data-label="Use the offer on" className="px-3 py-2">
+              <td data-label="Use the offer on" className="whitespace-nowrap px-3 py-2">
                 {describe(p, p.side)}
                 <span className="block text-xs text-muted">
                   {formatAmericanOdds(p.use.americanPrice)} {p.use.bookName}
@@ -432,13 +432,13 @@ async function PlanTable({ plans }: { plans: Plan[] }) {
                   {formatKickoff(p.game.commenceTime, zone)}
                 </span>
               </th>
-              <td data-label="Use the offer on" className="px-3 py-2">
+              <td data-label="Use the offer on" className="whitespace-nowrap px-3 py-2">
                 {describe(p, p.side)}
                 <span className="block text-xs text-muted">
                   {formatAmericanOdds(p.use.americanPrice)} {p.use.bookName}
                 </span>
               </td>
-              <td data-label="Bet the other side" className="px-3 py-2">
+              <td data-label="Bet the other side" className="whitespace-nowrap px-3 py-2">
                 {describe(p, p.other)}
                 <span className="block text-xs text-muted">
                   {formatAmericanOdds(p.against.americanPrice)} {p.against.bookName}

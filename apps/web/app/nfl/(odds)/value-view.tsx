@@ -9,6 +9,7 @@ import {
 import { decimalToAmerican, formatAge, formatAmericanOdds, formatPoint } from "@marketscope/shared";
 import { notFound } from "next/navigation";
 import { AppLink as Link } from "@/components/app-link";
+import { GameAndTime } from "@/components/phone-short";
 import { DataUnavailable, Notice } from "@/components/data-states";
 import { OddsFilters } from "@/components/odds-filters";
 import { toNormalizedQuote } from "@/lib/game-data";
@@ -221,12 +222,18 @@ async function ValueTable({ caption, rows }: { caption: string; rows: Row[] }) {
                   href={`/nfl/games/${r.game.id}`}
                   className="block text-xs text-muted hover:text-accent max-sm:py-1"
                 >
-                  {r.game.awayTeam} @ {r.game.homeTeam}, {formatKickoff(r.game.commenceTime, zone)}
+                  <GameAndTime
+                    away={r.game.awayTeam}
+                    home={r.game.homeTeam}
+                    time={formatKickoff(r.game.commenceTime, zone)}
+                  />
                 </Link>
               </th>
               <td data-label="Best price" className="px-3 py-2">
-                <span className="tabular-nums">{formatAmericanOdds(r.offer.americanPrice)}</span>{" "}
-                {r.offer.bookName}
+                <span className="sm:whitespace-nowrap">
+                  <span className="tabular-nums">{formatAmericanOdds(r.offer.americanPrice)}</span>{" "}
+                  {r.offer.bookName}
+                </span>
                 <span className="block text-xs text-muted">
                   {r.ageMinutes < 1 ? "Just collected" : `${formatAge(r.ageMinutes)} old`}
                   {r.exchange &&

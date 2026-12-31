@@ -13,6 +13,7 @@ import {
   worthlessAt,
 } from "@marketscope/shared";
 import { AppLink as Link } from "@/components/app-link";
+import { GameAndTime } from "@/components/phone-short";
 import {
   alertSide,
   bookName,
@@ -214,15 +215,21 @@ async function ValueTable({
                     href={`/nfl/games/${row.eventId}`}
                     className="block text-xs text-muted hover:text-accent max-sm:py-1"
                   >
-                    {row.awayTeam} @ {row.homeTeam}, {formatKickoff(row.kickoff, zone)}
+                    <GameAndTime
+                      away={row.awayTeam}
+                      home={row.homeTeam}
+                      time={formatKickoff(row.kickoff, zone)}
+                    />
                   </Link>
                 </th>
                 <td data-label="Price" className="px-3 py-2 phone-2">
-                  <span className="tabular-nums">{formatAmericanOdds(row.americanPrice)}</span>{" "}
-                  {bookName(row.bookId)}
-                  {!mine.has(row.bookId) && (
-                    <span className="text-xs text-muted"> (no account)</span>
-                  )}
+                  <span className="sm:whitespace-nowrap">
+                    <span className="tabular-nums">{formatAmericanOdds(row.americanPrice)}</span>{" "}
+                    {bookName(row.bookId)}
+                    {!mine.has(row.bookId) && (
+                      <span className="text-xs text-muted"> (no account)</span>
+                    )}
+                  </span>
                   <span className="block text-xs text-muted">{text}</span>
                   {row.point !== row.pinnaclePoint && row.pinnaclePoint !== null && (
                     <span className="block text-xs text-muted">

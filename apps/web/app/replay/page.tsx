@@ -4,10 +4,11 @@ import { connection } from "next/server";
 import { listGames, observationSummaries } from "@marketscope/db";
 import { DataUnavailable, Notice } from "@/components/data-states";
 import { PhoneIntro } from "@/components/phone-intro";
+import { TabletShort } from "@/components/phone-short";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
 import { viewerZone } from "@/lib/server/zone";
-import { formatDateHeading, formatKickoff, formatTimestamp } from "@/lib/time";
+import { formatTimestamp } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Market Replay" };
 
@@ -55,7 +56,7 @@ export default async function ReplayIndexPage() {
         </Notice>
       ) : (
         <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-          <table className="w-full min-w-[640px] text-sm phone-cards phone-cols-2">
+          <table className="w-full min-w-[640px] text-sm phone-cards phone-cols-2 tight">
             <thead>
               <tr className="text-left text-xs text-muted">
                 <th scope="col" className="px-4 py-2 font-medium">
@@ -79,12 +80,15 @@ export default async function ReplayIndexPage() {
             <tbody>
               {rows.map(({ game, stats }) => (
                 <tr key={game.id} className="border-t border-line/60">
-                  <td className="px-4 py-2">
-                    {game.awayTeam} <span className="text-muted">@</span> {game.homeTeam}
+                  <td className="whitespace-nowrap px-4 py-2">
+                    <TabletShort full={game.awayTeam} /> <span className="text-muted">@</span>{" "}
+                    <TabletShort full={game.homeTeam} />
                   </td>
-                  <td data-label="Kickoff" className="whitespace-nowrap px-3 py-2 text-muted">
-                    {formatDateHeading(game.commenceTime, zone).split(",")[0]},{" "}
-                    {formatKickoff(game.commenceTime, zone)}
+                  <td
+                    data-label="Kickoff"
+                    className="whitespace-nowrap px-3 py-2 text-muted sm:max-xl:text-xs"
+                  >
+                    {formatTimestamp(game.commenceTime, zone)}
                   </td>
                   <td data-label="Snapshots" className="px-3 py-2 text-right tabular-nums">
                     {stats!.snapshots}
@@ -101,7 +105,7 @@ export default async function ReplayIndexPage() {
                   >
                     {stats!.lastObservedAt && formatTimestamp(stats!.lastObservedAt, zone)}
                   </td>
-                  <td className="px-3 py-2 text-right phone-wide">
+                  <td className="whitespace-nowrap px-3 py-2 text-right phone-wide">
                     <Link
                       href={`/nfl/games/${game.id}/history`}
                       className="text-accent hover:underline phone-button max-sm:border max-sm:border-line"

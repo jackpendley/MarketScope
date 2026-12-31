@@ -297,13 +297,13 @@ export default async function MarketReplayPage(props: PageProps<"/nfl/games/[id]
                     const lastPt = s.points.at(-1);
                     return (
                       <tr key={s.bookmakerKey} className="border-t border-line/60">
-                        <td className="px-4 py-2">{s.displayName}</td>
+                        <td className="whitespace-nowrap px-4 py-2">{s.displayName}</td>
                         <td
                           data-label="First observed"
                           className="px-3 py-2 font-mono tabular-nums phone-wide"
                         >
                           {firstPt && quote(firstPt.point, firstPt.americanPrice, market)}
-                          <span className="ml-2 font-sans text-xs text-subtle">
+                          <span className="ml-2 font-sans text-xs text-subtle sm:max-lg:ml-0 sm:max-lg:block">
                             {s.firstObservedAt && formatTimestamp(s.firstObservedAt, zone)}
                           </span>
                         </td>
@@ -312,7 +312,7 @@ export default async function MarketReplayPage(props: PageProps<"/nfl/games/[id]
                           className="px-3 py-2 font-mono tabular-nums phone-wide"
                         >
                           {lastPt && quote(lastPt.point, lastPt.americanPrice, market)}
-                          <span className="ml-2 font-sans text-xs text-subtle">
+                          <span className="ml-2 font-sans text-xs text-subtle sm:max-lg:ml-0 sm:max-lg:block">
                             {s.lastObservedAt && formatTimestamp(s.lastObservedAt, zone)}
                           </span>
                         </td>

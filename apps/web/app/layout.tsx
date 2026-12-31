@@ -12,6 +12,7 @@ import { currentSession } from "@/lib/server/session";
 import { rememberZone, viewerZone } from "@/lib/server/zone";
 import { zoneScript } from "@/lib/time-zone-script";
 import "./globals.css";
+import "./tables.css";
 import "./phone.css";
 
 /**
