@@ -84,8 +84,8 @@ def main() -> None:
     ap.add_argument("--out")
     args = ap.parse_args()
     seasons = [*FIT_SEASONS, *CHECK_SEASONS]
-    players = nfl.load_players()
-    snaps = snap_rows(nfl.load_snap_counts(seasons), players)
+    ids = snap_source.player_ids(nfl.load_players())
+    snaps = snap_rows(pl.concat([snap_source.load(s, ids) for s in seasons], how="diagonal_relaxed"))
     outcomes = status_outcomes(nfl.load_injuries(seasons), snaps)
     fit = outcomes.filter(pl.col("season").is_in(list(FIT_SEASONS)))
     check = outcomes.filter(pl.col("season").is_in(list(CHECK_SEASONS)))

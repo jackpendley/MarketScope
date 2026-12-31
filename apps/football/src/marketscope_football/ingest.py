@@ -25,9 +25,10 @@ from datetime import datetime, timezone
 
 import nflreadpy as nfl
 import pandas as pd
+import polars as pl
 import psycopg
 
-from . import pbp
+from . import pbp, snap_source
 from .availability import injury_rows, plan_injury_changes, snap_rows
 from .coaching import validate_staff
 from .db import claim_run, connect, fail_run, finish_run
@@ -92,7 +93,8 @@ def _wrote(n: int, frame: pd.DataFrame, what: str) -> tuple[int, str]:
 
 
 def ingest_schedules(seasons: list[int], dry_run: bool, job_key: str | None) -> None:
-    teams = nfl.load_teams().to_pandas()
+    # With the old abbreviations (OAK, SD, STL), which nflreadpy 0.2 leaves out by default: older games need them.
+    teams = nfl.load_teams(current=False).to_pandas()
     schedules = nfl.load_schedules(seasons).to_pandas()
     t_rows, g_rows = team_rows(teams), game_rows(schedules)
     digest = hashlib.sha256(schedules.to_csv(index=False).encode()).hexdigest()[:16]
@@ -151,12 +153,14 @@ def ingest_team_stats(seasons: list[int], refresh: bool, dry_run: bool, job_key:
 
 
 def ingest_snaps(seasons: list[int], dry_run: bool, job_key: str | None) -> None:
-    players = nfl.load_players()
-    frames = {s: snap_rows(nfl.load_snap_counts([s]), players) for s in seasons}
+    ids = snap_source.player_ids(nfl.load_players())
+    loaded = {s: snap_source.load(s, ids) for s in seasons}
+    source = ", ".join(sorted(set(pl.concat([f.select("source") for f in loaded.values()])["source"])))
+    frames = {s: snap_rows(f) for s, f in loaded.items()}
     rows = sum(f.height for f in frames.values())
     unmapped = sum(f["gsis_id"].null_count() for f in frames.values())
     digest = hashlib.sha256(b"".join(f.write_csv().encode() for f in frames.values())).hexdigest()[:12]
-    print(f"snap counts: {rows} player-games ({unmapped} without a gsis_id), seasons {_span(seasons)}")
+    print(f"snap counts from {source}: {rows} player-games ({unmapped} without a gsis_id), seasons {_span(seasons)}")
     if dry_run:
         return
 
@@ -165,7 +169,21 @@ def ingest_snaps(seasons: list[int], dry_run: bool, job_key: str | None) -> None
         return n, f"wrote {n} player-games" + (f"; dropped {rows - n} for games not in nfl_games" if rows > n else "")
 
     run_job(job_key or f"snaps:{_span(seasons)}:{_today()}:{digest}", "snaps",
-            f"nflreadpy {nfl.__version__}; snap_counts sha256:{digest}", work)
+            f"nflreadpy {nfl.__version__}; snap_counts ({source}) sha256:{digest}", work)
+
+
+def check_snaps(seasons: list[int]) -> None:
+    """Fail when snap counts stopped arriving (MS-178, ADR-186): when nflverse changes their source, the old file could
+    simply stop growing. Runs last in the daily job, so it holds nothing else up."""
+    with connect() as conn:
+        last_game, last_counted = conn.execute(
+            """SELECT max(g.kickoff_utc), max(g.kickoff_utc) FILTER (WHERE EXISTS
+                      (SELECT 1 FROM nfl_player_game_snaps s WHERE s.game_id = g.game_id))
+               FROM nfl_games g WHERE g.season = ANY(%s) AND g.home_score IS NOT NULL""", (seasons,)).fetchone()
+    print(f"snap counts: newest final game {last_game}, newest with counts {last_counted}")
+    if gap := snap_source.behind(last_game, last_counted):
+        raise snap_source.SnapSourceError(f"snap counts are {gap.days} days behind the newest final game: nflverse's file "
+                                          "stopped updating, perhaps because its source changed (ADR-186)")
 
 
 def ingest_injuries(seasons: list[int], dry_run: bool, job_key: str | None) -> None:
@@ -638,6 +656,8 @@ def main() -> None:
         p.add_argument("--job-key")
         if name == "team-stats":
             p.add_argument("--refresh", action="store_true", help="re-download play-by-play before aggregating")
+        if name == "snaps":
+            p.add_argument("--check", action="store_true", help="only check that snap counts still arrive (reads the database)")
         if name == "predictions":
             p.add_argument("--games", help="comma-separated game ids (the post-inactives estimate of a window)")
         if name == "news":
@@ -651,7 +671,7 @@ def main() -> None:
     elif args.dataset == "team-stats":
         ingest_team_stats(seasons, args.refresh, args.dry_run, args.job_key)
     elif args.dataset == "snaps":
-        ingest_snaps(seasons, args.dry_run, args.job_key)
+        check_snaps(seasons) if args.check else ingest_snaps(seasons, args.dry_run, args.job_key)
     elif args.dataset == "coaching":
         ingest_coaching(args.dry_run, args.job_key)
     elif args.dataset == "context":

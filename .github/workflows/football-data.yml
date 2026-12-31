@@ -147,6 +147,9 @@ jobs:
         if: env.INJURIES_ONLY != 'true'
         continue-on-error: true
         run: PYTHONPATH=src python -m marketscope_football.coaching_build --check
+      - name: Snap counts still arrive (MS-178, ADR-186; last, so a stopped source fails the run without holding it up)
+        if: env.INJURIES_ONLY != 'true'
+        run: PYTHONPATH=src python -m marketscope_football.ingest snaps --seasons "$SEASONS" --check
       - name: Start the kickoff watcher (ADR-101; it stops at once if no kickoff is within 12 hours)
         if: always()
         env:

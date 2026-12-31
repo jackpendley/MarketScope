@@ -24,6 +24,7 @@ def test_no_product_module_reads_a_research_only_source():
 
 
 def test_every_source_of_the_advanced_stats_is_registered():
-    calls = {c for f in ("advanced_stats.py", "play_stats.py") for c in re.findall(r"nfl\.(load_\w+)", (SRC / f).read_text())}
+    calls = {c for f in ("advanced_stats.py", "play_stats.py", "snap_source.py")
+             for c in re.findall(r"nfl\.(load_\w+)", (SRC / f).read_text())}
     assert calls == set(dl.SITE_DISPLAY)
     assert set(dl.SITE_DISPLAY.values()) <= {dl.CC_BY, dl.MODEL_INPUT, dl.SHARE_ALIKE}
