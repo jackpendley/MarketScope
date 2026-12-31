@@ -26,6 +26,7 @@ import {
 import { isSyntheticVersion, signed, weekLabel } from "@/lib/ratings-view";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
+import { viewerZone } from "@/lib/server/zone";
 import { formatTimestamp } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Model scorecard" };
@@ -181,6 +182,7 @@ function ValidationRecords({ runs, version }: { runs: ModelRunRecord[]; version:
 }
 
 export default async function ModelPage(props: PageProps<"/model">) {
+  const zone = await viewerZone();
   await connection();
   const requested = (await props.searchParams).version;
   let data;
@@ -307,7 +309,10 @@ export default async function ModelPage(props: PageProps<"/model">) {
         </h2>
         <p className="text-sm text-muted">
           {s.games} game{s.games === 1 ? "" : "s"} final, {ft.pending} awaiting a result
-          {ft.firstPredictedAt && <> · first estimate {formatTimestamp(ft.firstPredictedAt)}</>}.
+          {ft.firstPredictedAt && (
+            <> · first estimate {formatTimestamp(ft.firstPredictedAt, zone)}</>
+          )}
+          .
           {s.favoriteWon.decided > 0 && (
             <>
               {" "}
@@ -613,7 +618,7 @@ export default async function ModelPage(props: PageProps<"/model">) {
             <p className="text-xs text-subtle">
               95% intervals from a paired game bootstrap. &ldquo;vs close&rdquo; is that model minus
               the close; &ldquo;{version} vs this&rdquo; is {version} minus that model (negative
-              favors {version}). Ran {formatTimestamp(test.ranAt)} · params sha256{" "}
+              favors {version}). Ran {formatTimestamp(test.ranAt, zone)} · params sha256{" "}
               <code>{test.paramsSha256.slice(0, 12)}</code> · code{" "}
               <code>{test.codeSha.slice(0, 7)}</code>
               {test.notes && <> · {test.notes}</>}. Full report:{" "}

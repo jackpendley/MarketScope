@@ -7,6 +7,7 @@ import {
 } from "@marketscope/db";
 import { formatAge, formatAmericanOdds, formatPoint } from "@marketscope/shared";
 import { AppLink as Link } from "@/components/app-link";
+import { GameAndTime } from "@/components/phone-short";
 import { Notice } from "@/components/data-states";
 import { MAX_GAMES } from "@/lib/params";
 import { myBookIds } from "@/lib/my-books";
@@ -14,6 +15,7 @@ import { getDb } from "@/lib/server/db";
 import { loadGamesWithQuotes } from "@/lib/server/games";
 import { currentOwnerId } from "@/lib/server/owner";
 import { SHOP_BOOKS } from "@/lib/shop";
+import { viewerZone } from "@/lib/server/zone";
 import { formatKickoff } from "@/lib/time";
 import { MIN_VALUE, RECHECK_MINUTES, type ValueRow } from "@/lib/value-finder";
 import { openModelEdges, teaserPicks, weekBoard, type WeekPick } from "@/lib/week-board";
@@ -46,7 +48,7 @@ export async function WeekBoard({ season }: { season: number }) {
   );
 }
 
-function WeekBoardView({
+async function WeekBoardView({
   picks,
   live,
   mine,
@@ -59,6 +61,7 @@ function WeekBoardView({
   games: Awaited<ReturnType<typeof loadGamesWithQuotes>>;
   now: Date;
 }) {
+  const zone = await viewerZone();
   // Every open position's game also has catalog picks or not; picks carry the odds event id.
   const eventIds = new Map(picks.flatMap((p) => (p.eventId ? [[p.gameId, p.eventId]] : [])));
   const board = weekBoard({
@@ -126,7 +129,11 @@ function WeekBoardView({
                   {l.side} {formatPoint(l.line, "spreads")} → {formatPoint(l.teasedLine, "spreads")}
                 </span>{" "}
                 <span className="text-muted">
-                  {l.awayTeam} @ {l.homeTeam}, {formatKickoff(l.kickoffUtc)}
+                  <GameAndTime
+                    away={l.awayTeam}
+                    home={l.homeTeam}
+                    time={formatKickoff(l.kickoffUtc, zone)}
+                  />
                 </span>
               </li>
             ))}
@@ -152,16 +159,17 @@ function WeekBoardView({
 function Price({ row, market }: { row: ValueRow | null; market: WeekPick["market"] }) {
   if (!row) return <span className="text-muted">–</span>;
   return (
-    <>
+    <span className="sm:whitespace-nowrap">
       <span className="tabular-nums">
         {at(row.point, market)} ({formatAmericanOdds(row.offer.americanPrice)})
       </span>{" "}
       {row.offer.bookName}
-    </>
+    </span>
   );
 }
 
-function PicksTable({ rows, caption }: { rows: WeekPick[]; caption: string }) {
+async function PicksTable({ rows, caption }: { rows: WeekPick[]; caption: string }) {
+  const zone = await viewerZone();
   return (
     <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
       <table className="w-full min-w-[760px] text-sm phone-cards phone-cols-2">
@@ -197,9 +205,13 @@ function PicksTable({ rows, caption }: { rows: WeekPick[]; caption: string }) {
                   </span>
                   <Link
                     href={`/nfl/games/${p.game.id}`}
-                    className="block text-xs text-muted hover:text-accent"
+                    className="block text-xs text-muted hover:text-accent sm:whitespace-nowrap"
                   >
-                    {p.awayTeam} @ {p.homeTeam}, {formatKickoff(p.game.commenceTime)}
+                    <GameAndTime
+                      away={p.awayTeam}
+                      home={p.homeTeam}
+                      time={formatKickoff(p.game.commenceTime, zone)}
+                    />
                   </Link>
                 </th>
                 <td
@@ -216,7 +228,7 @@ function PicksTable({ rows, caption }: { rows: WeekPick[]; caption: string }) {
                     </span>
                   ))}
                 </td>
-                <td data-label="Best at your books" className="px-3 py-2">
+                <td data-label="Best at your books" className="px-3 py-2 sm:whitespace-nowrap">
                   <Price row={p.mine} market={p.market} />
                 </td>
                 <td
@@ -225,11 +237,13 @@ function PicksTable({ rows, caption }: { rows: WeekPick[]; caption: string }) {
                 >
                   {value === null ? "–" : pct(value)}
                 </td>
-                <td data-label="Best at any book" className="px-3 py-2">
+                <td data-label="Best at any book" className="px-3 py-2 sm:whitespace-nowrap">
                   {better ? (
                     <>
                       <Price row={better} market={p.market} />{" "}
-                      <span className="tabular-nums text-muted">{pct(better.value)}</span>
+                      <span className="tabular-nums text-muted sm:max-lg:block">
+                        {pct(better.value)}
+                      </span>
                     </>
                   ) : (
                     <span className="text-muted">{p.any ? "Same" : "–"}</span>

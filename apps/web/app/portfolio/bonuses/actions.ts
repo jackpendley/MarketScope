@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { correctUserBoost, deleteUserBoost, saveUserBoosts } from "@marketscope/db";
-import { boostSchema } from "@marketscope/shared";
+import { boostSchema, isTimeZone } from "@marketscope/shared";
 import { z } from "zod";
 import type { SaveResult } from "@/components/save-form";
 import { matchKey, parseBoostForm } from "@/lib/boosts-view";
@@ -25,22 +25,13 @@ async function requireOwner(): Promise<string> {
   return owner;
 }
 
-const isZone = (zone: string) => {
-  try {
-    new Intl.DateTimeFormat("en-US", { timeZone: zone });
-    return true;
-  } catch {
-    return false;
-  }
-};
-
 /** Called by the browser component with one picture, so everything in it is untrusted. */
 export async function readBoostScreenshot(form: FormData): Promise<ScreenshotResult> {
   const owner = await requireOwner();
   if (!readerConfigured()) return { ok: false, error: "Reading screenshots isn't set up yet." };
   const image = form.get("image");
   const zone = String(form.get("zone"));
-  if (!(image instanceof File) || image.size > MAX_JPEG_BYTES || !zone || !isZone(zone))
+  if (!(image instanceof File) || image.size > MAX_JPEG_BYTES || !isTimeZone(zone))
     return { ok: false, error: "That picture can't be used." };
   const jpeg = new Uint8Array(await image.arrayBuffer());
   if (jpeg[0] !== 0xff || jpeg[1] !== 0xd8)

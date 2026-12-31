@@ -11,6 +11,7 @@ const bet = (over: Partial<UserBetRow> = {}): UserBetRow => ({
   price: -110,
   bookId: "draftkings",
   stake: 110,
+  maxStake: null,
   bonusBet: false,
   strategy: null,
   player: null,
@@ -168,11 +169,15 @@ describe("bet log", () => {
         price: -110,
         bookId: "fanduel",
         stake: 25.5,
+        maxStake: null,
         bonusBet: false,
         strategy: null,
         player: null,
         stat: null,
       },
+    });
+    expect(parseBetForm(form({ maxStake: " 40.5 " }))).toMatchObject({
+      bet: { stake: 25.5, maxStake: 40.5 },
     });
     const prop = {
       type: "prop:over",
@@ -209,6 +214,8 @@ describe("bet log", () => {
       [{ book: "pinnacle" }, "book"],
       [{ stake: "0" }, "stake"],
       [{ stake: "-5" }, "stake"],
+      [{ maxStake: "0" }, "maxStake"],
+      [{ maxStake: "lots" }, "maxStake"],
       [{ type: "prop:over", stat: "receptions" }, "player"],
       [{ type: "prop:over", player: "44", stat: "receptions" }, "player"],
       [{ type: "prop:over", player: "Synthetic" }, "stat"],

@@ -33,6 +33,7 @@ import {
 } from "@/lib/ratings-view";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
+import { viewerZone } from "@/lib/server/zone";
 
 export const metadata: Metadata = { title: "Ratings" };
 
@@ -71,6 +72,7 @@ function Ranked({ value, rank, n }: { value: string; rank: number | null; n: num
 }
 
 export default async function RatingsPage(props: PageProps<"/ratings">) {
+  const zone = await viewerZone();
   await connection();
   const q = parseRatingsQuery(await props.searchParams);
 
@@ -172,8 +174,8 @@ export default async function RatingsPage(props: PageProps<"/ratings">) {
         </button>
         <span className="text-xs text-subtle max-sm:col-span-3">
           {at.season} · {weekLabel(at.season, at.week)} · model {version}
-          {freshnessText(fresh.ratingsAt, fresh.through) && (
-            <> · {freshnessText(fresh.ratingsAt, fresh.through)}</>
+          {freshnessText(fresh.ratingsAt, fresh.through, zone) && (
+            <> · {freshnessText(fresh.ratingsAt, fresh.through, zone)}</>
           )}
         </span>
       </FilterForm>
@@ -182,7 +184,7 @@ export default async function RatingsPage(props: PageProps<"/ratings">) {
 
       <div className="overflow-x-auto rounded-lg border border-line bg-surface">
         <table
-          className="w-full min-w-[56rem] text-sm phone-sticky phone-sticky-2 phone-side"
+          className={`tight w-full min-w-[56rem] text-sm phone-sticky phone-sticky-2 phone-side wide-scroll wide-scroll-2 ${finished ? "tighter lg:max-xl:[&_:is(th,td)]:px-1.5" : ""}`}
           aria-label={`Ratings, ${at.season} ${weekLabel(at.season, at.week)}`}
         >
           <thead className="border-b border-line text-xs text-muted">
@@ -196,7 +198,7 @@ export default async function RatingsPage(props: PageProps<"/ratings">) {
                   scope="col"
                   title={c.title}
                   aria-sort={c.key && c.key === q.sort ? "ascending" : undefined}
-                  className={`px-2 py-2 font-medium ${c.key === "team" ? "text-left" : "text-right"}`}
+                  className={`whitespace-nowrap px-2 py-2 font-medium ${c.key === "team" ? "text-left" : "text-right"}`}
                 >
                   {c.key ? (
                     <Link
@@ -238,9 +240,15 @@ export default async function RatingsPage(props: PageProps<"/ratings">) {
                     href={`/teams/${r.team}?season=${at.season}&week=${at.week}`}
                     className="hover:text-accent"
                   >
-                    <PhoneShort full={r.fullName} short={r.team} />
+                    <PhoneShort
+                      full={r.fullName}
+                      short={r.team}
+                      tablet={finished ? "abbr" : "nickname"}
+                    />
                   </Link>{" "}
-                  <span className="phone-side-skip text-xs text-subtle max-sm:hidden">
+                  <span
+                    className={`phone-side-skip text-xs text-subtle ${finished ? "max-xl:hidden" : "max-lg:hidden"}`}
+                  >
                     {r.division}
                   </span>
                 </td>

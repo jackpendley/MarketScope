@@ -46,6 +46,7 @@ import { isConnectionError } from "@/lib/server/api";
 import { loadConsensus } from "@/lib/server/games";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
 import { newsTime } from "@/lib/server/quarterbacks";
+import { viewerZone } from "@/lib/server/zone";
 import { formatKickoff, formatTimestamp } from "@/lib/time";
 
 export async function generateMetadata(
@@ -96,7 +97,7 @@ function TeamQuarterback({
   );
 }
 
-function TeamSignificant({
+async function TeamSignificant({
   t,
   name,
   news,
@@ -109,6 +110,7 @@ function TeamSignificant({
   restate: Restate | null;
   values: Map<string, number>;
 }) {
+  const zone = await viewerZone();
   return (
     <section
       className="space-y-2 rounded-lg border border-line bg-surface p-4"
@@ -132,7 +134,7 @@ function TeamSignificant({
                 </span>
               </div>
               {espnFor(news, r) && (
-                <p className="text-xs text-subtle">{espnText(espnFor(news, r)!)}</p>
+                <p className="text-xs text-subtle">{espnText(espnFor(news, r)!, zone)}</p>
               )}
               <IfPlays r={r} restate={restate} value={values.get(r.playerId) ?? null} />
             </li>
@@ -204,7 +206,7 @@ function NewsSince({ items, name }: { items: NewsRow[]; name: string }) {
   );
 }
 
-function TeamReport({
+async function TeamReport({
   rows,
   name,
   news,
@@ -213,6 +215,7 @@ function TeamReport({
   name: string;
   news: NewsRow[];
 }) {
+  const zone = await viewerZone();
   return (
     <section className="space-y-2" aria-label={`${name} injury report`}>
       <h3 className="text-sm font-medium">{name}</h3>
@@ -268,7 +271,7 @@ function TeamReport({
                     )}
                     {r.qbRole && espnFor(news, r) && (
                       <span className="block text-xs text-subtle">
-                        {espnText(espnFor(news, r)!)}
+                        {espnText(espnFor(news, r)!, zone)}
                       </span>
                     )}
                   </td>
@@ -310,6 +313,7 @@ function TeamReport({
 }
 
 export default async function InjuriesPage(props: PageProps<"/matchups/[gameId]/injuries">) {
+  const zone = await viewerZone();
   await connection();
   const { gameId } = await props.params;
 
@@ -351,6 +355,7 @@ export default async function InjuriesPage(props: PageProps<"/matchups/[gameId]/
         news,
         games,
         at,
+        zone,
       });
     data = { m, version, rows, news, homeSpread, values, qbs };
   } catch (err) {
@@ -397,12 +402,12 @@ export default async function InjuriesPage(props: PageProps<"/matchups/[gameId]/
           Injuries: {m.awayName} {m.neutralSite ? "vs" : "at"} {m.homeName}
         </h1>
         <p className="text-sm text-muted">
-          <time dateTime={m.kickoffUtc}>{formatKickoff(m.kickoffUtc)}</time>
+          <time dateTime={m.kickoffUtc}>{formatKickoff(m.kickoffUtc, zone)}</time>
           {rows[0] && (
             <>
               {" "}
-              · as used by the model estimate made {formatTimestamp(rows[0].predictedAt)} ({version}
-              )
+              · as used by the model estimate made {formatTimestamp(rows[0].predictedAt, zone)} (
+              {version})
             </>
           )}
         </p>
@@ -517,9 +522,9 @@ export default async function InjuriesPage(props: PageProps<"/matchups/[gameId]/
                 News since this estimate
               </h2>
               <p className="max-w-3xl text-sm text-muted">
-                ESPN&apos;s injury list, checked hourly (last {formatTimestamp(polled)}): entries
-                that changed after the estimate was made. The stored estimate doesn&apos;t use them;
-                they are here so a late ruling is visible before the next official report.
+                ESPN&apos;s injury list, checked hourly (last {formatTimestamp(polled, zone)}):
+                entries that changed after the estimate was made. The stored estimate doesn&apos;t
+                use them; they are here so a late ruling is visible before the next official report.
               </p>
               <div className="grid gap-4 lg:grid-cols-2">
                 <NewsSince items={newsSince(news, predictedAt, m.awayTeam)} name={m.awayName} />

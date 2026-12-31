@@ -24,25 +24,11 @@ import {
   type ChartRow,
 } from "@/lib/history-chart";
 
+import { ChartZone, useZone } from "@/components/time-zone";
+import { formatTime } from "@/lib/time";
 export interface ChartSeries extends BookSeries {
   displayName: string;
 }
-
-const timeFormat = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
-  month: "short",
-  day: "numeric",
-  hour: "numeric",
-});
-const tooltipTimeFormat = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
-  weekday: "short",
-  month: "short",
-  day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-  timeZoneName: "short",
-});
 
 export function HistoryCharts({
   series,
@@ -134,6 +120,7 @@ function ChartPanel({
   market: Market;
   cursor?: number;
 }) {
+  const zone = useZone();
   const { rows, keys } = useMemo(() => buildChartRows(series, field), [series, field]);
   const axis = useMemo(
     () => axisTicks(rows, keys, field === "point" ? 0.5 : 5),
@@ -158,7 +145,9 @@ function ChartPanel({
 
   return (
     <figure className="rounded-lg border border-line bg-surface px-3 pb-2 pt-3">
-      <figcaption className="mb-2 px-1 text-sm font-medium">{title}</figcaption>
+      <figcaption className="mb-2 px-1 text-sm font-medium">
+        {title} {rows.length > 0 && <ChartZone at={rows.at(-1)!.t} />}
+      </figcaption>
       {rows.length === 0 ? (
         <p className="px-1 pb-3 text-sm text-muted">No observations in this range.</p>
       ) : (
@@ -174,7 +163,7 @@ function ChartPanel({
                   type="number"
                   scale="time"
                   domain={["dataMin", "dataMax"]}
-                  tickFormatter={(t: number) => timeFormat.format(t)}
+                  tickFormatter={(t: number) => formatTime("axisHours", t, zone)}
                   stroke="#5d6b7d"
                   tick={{ fill: "#8b98a9", fontSize: 11 }}
                   minTickGap={40}
@@ -254,12 +243,13 @@ function HistoryTooltip({
   series,
   format,
 }: TooltipContentProps & { series: ChartSeries[]; format: (v: number) => string }) {
+  const zone = useZone();
   if (!active || !payload?.length || typeof label !== "number") return null;
   const row = payload[0]?.payload as ChartRow | undefined;
   if (!row) return null;
   return (
     <div className="rounded border border-line bg-canvas px-3 py-2 text-xs shadow-lg">
-      <div className="mb-1 text-muted">{tooltipTimeFormat.format(label)}</div>
+      <div className="mb-1 text-muted">{formatTime("moment", label, zone)}</div>
       <table>
         <tbody>
           {series.map((s) => {

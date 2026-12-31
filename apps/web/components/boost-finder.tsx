@@ -12,6 +12,7 @@ import {
 } from "@marketscope/shared";
 import { correctBoost, removeBoost } from "@/app/portfolio/bonuses/actions";
 import { AppLink as Link } from "@/components/app-link";
+import { GameAndTime } from "@/components/phone-short";
 import { BoostScreenshots } from "@/components/boost-screenshots";
 import { BoostTerms } from "@/components/boost-terms";
 import { CheckPrices } from "@/components/check-prices";
@@ -19,6 +20,7 @@ import { Notice } from "@/components/data-states";
 import { RefreshAt } from "@/components/refresh-at";
 import { dollars } from "@/lib/boosts-view";
 import { EVIDENCE_LEVELS } from "@/lib/evidence";
+import { viewerZone } from "@/lib/server/zone";
 import { formatKickoff } from "@/lib/time";
 
 const minutesOld = (b: BoostBet, now: Date) => (now.getTime() - Date.parse(b.pricedAt)) / 60_000;
@@ -174,6 +176,8 @@ function Bets({ result, now, checked }: { result: BoostResult; now: Date; checke
   );
 }
 
+/** The two columns with a pair of numbers, which need more than an equal share of a narrow table. */
+const WIDE: ReadonlySet<string> = new Set(["Price → boosted", "Wins / loses"]);
 const COLUMNS = ["Price → boosted", "Chance", "Bet", "Wins / loses", "Worst price", "Average"];
 
 function BetTable({
@@ -193,11 +197,15 @@ function BetTable({
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="text-left text-xs text-muted">
-            <th scope="col" className="w-2/5 py-1 pr-3 font-medium">
+            <th scope="col" className="w-[36%] py-1 pr-3 font-medium sm:max-xl:w-[28%]">
               {title}
             </th>
             {COLUMNS.map((h) => (
-              <th key={h} scope="col" className="px-3 py-1 text-right font-medium">
+              <th
+                key={h}
+                scope="col"
+                className={`px-3 py-1 text-right font-medium ${WIDE.has(h) ? "sm:w-[7.5rem] lg:w-[9.75rem] xl:w-44" : ""}`}
+              >
                 {h}
               </th>
             ))}
@@ -213,7 +221,8 @@ function BetTable({
   );
 }
 
-function BetRow({ bet, now }: { bet: BoostBet; now: Date }) {
+async function BetRow({ bet, now }: { bet: BoostBet; now: Date }) {
+  const zone = await viewerZone();
   const old = tooOld(bet, now);
   const cell = "px-3 py-2 text-right tabular-nums";
   return (
@@ -224,7 +233,11 @@ function BetRow({ bet, now }: { bet: BoostBet; now: Date }) {
             <span className="font-medium">{legText(l)}</span>
             {bet.legs.length > 1 && ` ${formatAmericanOdds(l.price)}`}
             <span className="block text-xs text-muted">
-              {l.awayTeam} @ {l.homeTeam}, {formatKickoff(l.kickoff)}
+              <GameAndTime
+                away={l.awayTeam}
+                home={l.homeTeam}
+                time={formatKickoff(l.kickoff, zone)}
+              />
             </span>
           </span>
         ))}
@@ -232,7 +245,7 @@ function BetRow({ bet, now }: { bet: BoostBet; now: Date }) {
           Price {formatAge(minutesOld(bet, now))} old
         </span>
       </th>
-      <td data-label="Price → boosted" className={cell}>
+      <td data-label="Price → boosted" className={`${cell} sm:max-lg:text-xs`}>
         {formatAmericanOdds(bet.price)} → {formatAmericanOdds(bet.boostedPrice)}
       </td>
       <td data-label="Chance" className={cell}>
@@ -241,7 +254,7 @@ function BetRow({ bet, now }: { bet: BoostBet; now: Date }) {
       <td data-label="Bet" className={cell}>
         {old ? "–" : dollars(bet.stake)}
       </td>
-      <td data-label="Wins / loses" className={`phone-2 ${cell}`}>
+      <td data-label="Wins / loses" className={`phone-2 ${cell} sm:max-lg:text-xs`}>
         {old ? "–" : `${dollars(bet.win)} / ${dollars(-bet.stake)}`}
       </td>
       <td data-label="Worst price" className={cell}>

@@ -1,5 +1,6 @@
 // Text for the matchup injuries view (MS-061): statuses, the IR arithmetic and each absence's term in
 // the model estimate. Pure functions over nfl_game_availability rows, so they're unit-tested.
+import { formatDay } from "@/lib/time";
 import type { AvailabilityRow, NewsRow } from "@marketscope/db";
 import { signed } from "@/lib/ratings-view";
 import { pHome, pHomeCover, type MarginDist } from "@/lib/margin-dist";
@@ -71,6 +72,7 @@ export function byValue(a: AvailabilityRow, b: AvailabilityRow): number {
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** A plain date from the feed, which has no time zone. */
 const day = (iso: string) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}`;
 
 /** His current ESPN entry, if the feed lists him. */
@@ -79,9 +81,9 @@ export function espnFor(news: NewsRow[], r: AvailabilityRow): NewsRow | null {
 }
 
 /** "ESPN: Injured Reserve, estimated return Jan 10 (Dec 12)": the source's estimate, attributed. */
-export function espnText(n: NewsRow): string {
+export function espnText(n: NewsRow, zone: string): string {
   const ret = n.returnDate ? `, estimated return ${day(n.returnDate)}` : "";
-  const when = n.sourceUpdatedAt ? ` (${day(n.sourceUpdatedAt)})` : "";
+  const when = n.sourceUpdatedAt ? ` (${formatDay(n.sourceUpdatedAt, zone)})` : "";
   return `ESPN: ${n.status ?? "listed"}${ret}${when}`;
 }
 

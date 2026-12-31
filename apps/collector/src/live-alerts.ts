@@ -16,6 +16,7 @@ import {
   decimalToAmerican,
   formatAmericanOdds,
   formatPoint,
+  isTimeZone,
   LIVE_BOOKS,
   myBookIds,
   TESTED_BOOKS,
@@ -28,14 +29,24 @@ import webpush from "web-push";
 import type { CollectorConfig } from "./config";
 import { silentLogger, type Logger } from "./log";
 
-/** Arizona has no daylight saving. No alerts from midnight to 4 am; a price still there at 4 is sent then. */
-const ARIZONA_OFFSET_HOURS = -7;
+/** The owner's zone until the site has saved one (ADR-180). */
+const DEFAULT_ZONE = "America/Phoenix";
+/** No alerts from midnight to 4 am on the owner's clock; a price still there at 4 is sent then. */
 const QUIET_FROM = 0;
 const QUIET_TO = 4;
 export const ALERT_PATH = "/nfl?view=value#real-value";
 
-export function isQuiet(now: string): boolean {
-  const hour = (new Date(now).getUTCHours() + 24 + ARIZONA_OFFSET_HOURS) % 24;
+/** Where the owner last opened the site. A stored name this server doesn't know must not stop the alerts. */
+export const alertZone = (saved: string | null) => (isTimeZone(saved) ? saved : DEFAULT_ZONE);
+
+export function isQuiet(now: string, zone: string): boolean {
+  const hour = Number(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: zone,
+      hour: "numeric",
+      hourCycle: "h23",
+    }).format(new Date(now)),
+  );
   return hour >= QUIET_FROM && hour < QUIET_TO;
 }
 
@@ -54,11 +65,13 @@ export interface AlertLine {
   betSize: number | null;
 }
 
-const clock = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/Phoenix",
-  hour: "numeric",
-  minute: "2-digit",
-});
+const clock = (iso: string, zone: string) =>
+  new Intl.DateTimeFormat("en-US", {
+    timeZone: zone,
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "short",
+  }).format(new Date(iso));
 
 function describe(a: AlertLine): string {
   const team = (a.selection === "HOME" ? a.homeTeam : a.awayTeam).split(" ").at(-1);
@@ -74,11 +87,11 @@ function describe(a: AlertLine): string {
   return `${side}, ${formatAmericanOdds(a.americanPrice)} at ${book}: worth about +${(100 * a.value).toFixed(1)}%, nothing at ${formatAmericanOdds(Math.round(decimalToAmerican(zero)))}${a.betSize ? `. Bet size: $${a.betSize.toLocaleString("en-US")}` : ""}`;
 }
 
-export function alertMessage(alerts: readonly AlertLine[]) {
+export function alertMessage(alerts: readonly AlertLine[], zone: string) {
   const lines = alerts.slice(0, 3).map(describe);
   if (alerts.length > 3) lines.push(`and ${alerts.length - 3} more`);
   lines.push(
-    `Estimate. Seen at ${clock.format(new Date(alerts[0]!.lastSeenAt))}: check the app's price first.`,
+    `Estimate. Seen at ${clock(alerts[0]!.lastSeenAt, zone)}: check the app's price first.`,
   );
   return {
     title: alerts.length === 1 ? "Price worth checking" : `${alerts.length} prices worth checking`,
@@ -144,8 +157,7 @@ export async function sendDueAlerts(
   send: Send,
   log: Logger = silentLogger,
 ): Promise<number> {
-  if (isQuiet(now)) return 0;
-  const owners = await listPushOwners(db);
+  const owners = (await listPushOwners(db)).filter((o) => !isQuiet(now, alertZone(o.timeZone)));
   if (owners.length === 0) return 0;
   const standing = await db
     .select({
@@ -203,7 +215,13 @@ export async function sendDueAlerts(
       return true;
     });
     if (due.length === 0) continue;
-    const sent = await push(db, owner.devices, alertMessage(due), send, log);
+    const sent = await push(
+      db,
+      owner.devices,
+      alertMessage(due, alertZone(owner.timeZone)),
+      send,
+      log,
+    );
     if (sent > 0) due.forEach((a) => notified.add(a.id));
   }
   if (notified.size > 0)

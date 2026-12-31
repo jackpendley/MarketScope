@@ -130,6 +130,7 @@ export async function listPushOwners(db: Database) {
       p256dh: pushSubscriptions.p256dh,
       auth: pushSubscriptions.auth,
       bankroll: userBankrolls.dollars,
+      timeZone: authUsers.timeZone,
     })
     .from(pushSubscriptions)
     .innerJoin(authUsers, eq(authUsers.id, pushSubscriptions.userId))
@@ -140,6 +141,7 @@ export async function listPushOwners(db: Database) {
   const books = await db.select().from(userBooks).where(inArray(userBooks.userId, users));
   return users.map((userId) => ({
     userId,
+    timeZone: devices.find((d) => d.userId === userId)!.timeZone,
     books: Object.fromEntries(
       books.filter((b) => b.userId === userId).map((b) => [b.bookId, b.status as string]),
     ),

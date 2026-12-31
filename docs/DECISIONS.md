@@ -4252,3 +4252,42 @@ Smaller changes that don't touch our numbers: a failed download is tried three t
 **Trade-offs.** The daily job keeps past seasons' files in a cache. If that cache is ever rebuilt, the newly matched ids move 2026 values of offensive linemen by at most 0.01 points a game, and after the switch older seasons would come from the game books. We accept both rather than pin another dataset: the effects above are small, and the newer files are more correct.
 
 **When nflverse switches.** Read one `ingest snaps --seasons 2025-2026 --dry-run`: it names the source it found. Then change the site's credit from "Pro Football Reference" to the NFL's game books for snap counts (PFR stays for yards after contact), and update this record.
+
+## ADR-180 — Times in the reader's own zone (MS-172) (2026-12-31)
+
+**Context.** Every time on the site was Eastern, set in one line of `lib/time.ts`. Jack wants each time in the zone they are in: MST in Arizona, PST in California.
+
+**Decision**
+
+- **The browser says where it is.** A small script in the page's head keeps its zone in a cookie (`tz`), and the server formats every time with it. Formatting on the server keeps times in the first HTML, with no script needed to read them.
+- **No wrong time is ever drawn.** On a first visit the server guesses: Vercel's `x-vercel-ip-timezone` header, then Eastern. If the guess was wrong, or the reader has traveled, the script hides the page and loads it once more before anything is painted. That costs one extra load per move. The alternatives were worse: times that change after the page appears, or every time in its own browser component.
+- **An open app follows the phone.** When the page comes back into view in a new zone, it saves the zone and renders again.
+- **The cookie is not trusted.** Only a real IANA zone counts (`isTimeZone` in `packages/shared`), so a bad one falls back to the guess. Fixed offsets such as `-07:00` are refused: they ignore daylight saving.
+- **The zone is an argument everywhere.** `formatKickoff(iso, zone)` doesn't compile without it. On the server, `await viewerZone()`; in a client component, `useZone()`. A test fails if any other file names a zone.
+- **One reader's page never reaches another.** Reading the cookie makes a page render per request. No page was static, because the layout already reads the session.
+- **Day headings use the same zone,** so a Sunday night game is under Monday in London.
+- **Phone alerts use the owner's last saved zone** (`auth_users.time_zone`), for the time in the message and the quiet hours from midnight to 4 am. It is written after an owner's page is sent, only from the browser's own answer, never from a guess. Arizona until then.
+
+**Still Eastern, on purpose:** NFL game days (a boost's "games on", and ESPN's return date compared with a game's day) and rules defined in Eastern time, such as the systems' "7 pm Eastern or later".
+
+**Also in this migration.** `user_bets.max_stake`, an optional note of the most a book would take on a bet. Jack's limits differ by book and type of bet, and MS-174 needs them to say what a good price is worth in dollars.
+
+**Consequences.** Migration 0042 adds two nullable columns. It must run before this code is deployed: the bet log and the alert sender both read them.
+
+## ADR-181 — Tables fit at every window size (MS-173) (2026-12-31)
+
+**Context.** Tables had a fixed minimum width and an `overflow-x-auto` box, which hides whatever doesn't fit. On the projections page that cut off the Super Bowl column at the usual desktop widths, and a record such as 13-4 broke onto two lines. Jack wants nothing cut off at any window size, and prefers one full-width column to two half-width ones.
+
+**Decision**
+
+- **Projections are one column:** AFC, then NFC, with the same column widths in every division, so the page reads as one long table. The conferences sit side by side only where both fit whole, and there the page is wider than the usual cap. That is from 1,536 px, or 1,680 px for a finished season, whose playoff badges need room beside the team's name.
+- **Names give way first.** A narrow box shows "Commanders" for "Washington Commanders", then "WAS". Projections ask the box for its width (a container query), not the window, because two columns in a wide window are narrower than one in a laptop's.
+- **From 640 to 1,023 px a table takes the width it has** (`app/tables.css`): no minimum, smaller text, tighter cells. Numbers never wrap at 640 px or wider. Short text cells say `whitespace-nowrap` themselves.
+- **A few tables can't fit a tablet** (player stats, data coverage, the bet log). They are marked `wide-scroll`: under 1,280 px they scroll beside a fixed first column, with a shadow that shows there is more. From 1,280 px everything fits.
+- **Phones keep their patterns** (ADR-135).
+
+**The check.** `e2e/tables.spec.ts` opens every page at 390, 768, 1024, 1280, 1440, 1536, 1728 and 1920 px. It fails if a table is wider than its box, a short value wraps, a time or a record splits, or the page scrolls sideways. Long notes and labels may wrap. It failed on the old pages at 768 px. The boost and bet log tests run the same check on tables that are empty elsewhere (`e2e/table-check.ts`).
+
+**In two fonts.** The site uses each computer's own font, and Linux's is about 8% wider than the Mac's. The first version fit on a Mac and failed in CI on Linux. The check now runs every width in the default font and again in a wide one (`Verdana, "DejaVu Sans"`), and lists every problem instead of stopping at the first. Every time in a table is first swapped for the widest one, so the result does not depend on the hour the test data was made. A failed check is fixed in the layout, never by choosing a font for the test. The bet log also keeps room for a profit from the start: in the wide font, saving a prop's result used to put the row on two lines and move the page 24 px.
+
+**Consequences.** A new page goes in `e2e/pages.ts`, and its tables are checked from then on. A new table gets a phone pattern as before, which also gives it the tablet rules. Use `wide-scroll` only when a table truly can't fit.

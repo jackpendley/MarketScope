@@ -10,6 +10,7 @@ import {
   ticketResult,
   ticketUnits,
 } from "@/lib/teasers";
+import { viewerZone } from "@/lib/server/zone";
 import { formatTimestamp } from "@/lib/time";
 
 const pct = (x: number) => `${(100 * x).toFixed(1)}%`;
@@ -19,7 +20,7 @@ const LEG_RESULT: Record<string, string> = { win: "won", loss: "lost", push: "pu
 const LEG_RATE = wong.primary.rate;
 
 /** The tickets themselves, and what each book charges for one. */
-export function TeaserSection({
+export async function TeaserSection({
   tickets,
   price,
   hrefFor,
@@ -28,6 +29,7 @@ export function TeaserSection({
   price: number;
   hrefFor: (price: number) => string;
 }) {
+  const zone = await viewerZone();
   const newestFirst = [...tickets].reverse();
   return (
     <section aria-labelledby="teasers" className="space-y-3">
@@ -102,7 +104,7 @@ export function TeaserSection({
                       className="whitespace-nowrap px-3 py-1.5 text-xs text-muted"
                     >
                       {getBookmakerInfo(t.bookmakerKey)?.displayName ?? t.bookmakerKey},{" "}
-                      {formatTimestamp(t.quoteObservedAt)}
+                      {formatTimestamp(t.quoteObservedAt, zone)}
                     </td>
                     <td data-label="Ticket" className="whitespace-nowrap px-3 py-1.5">
                       {result ? RESULT[result] : <span className="text-muted">open</span>}
@@ -173,7 +175,10 @@ export function TeaserSection({
                   >
                     {b.push}
                   </td>
-                  <td data-label="Source" className="px-3 py-2 text-xs phone-wide">
+                  <td
+                    data-label="Source"
+                    className="px-3 py-2 text-xs phone-wide lg:whitespace-nowrap"
+                  >
                     <a href={b.href} className="text-accent underline">
                       {b.source}
                     </a>

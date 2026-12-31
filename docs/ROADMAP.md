@@ -717,6 +717,9 @@ The one list of what is due and when. Commands are in CLAUDE.md. Week 17 ends Ja
 
 - [x] **MS-178 nflverse upkeep** (ADR-186): `nflreadpy` 0.2.1. 177 of 183 table loads are the same as before and the other six are explained; published ratings don't move. One snap-count loader takes both today's file and the NFL game-book file nflverse switches to in the offseason, and the daily job fails if counts stop arriving.
 
+- [x] **MS-172 Times in the reader's own zone** (ADR-180): every time follows the browser's zone, and phone alerts and their quiet hours follow the last one saved. The bet log can note the most a book allowed.
+- [x] **MS-173 Projections in one column, and tables that fit** (ADR-181): columns line up through the whole page, no row wraps, and the conferences sit side by side only where both fit. A browser test checks every table page for cut-off or wrapped values.
+
 ## Out of scope until the core works
 
 Props, alternate lines, live betting, bet placement, other leagues, betting splits, CLV tracking, and alerts. (Sharp-book references are done: Pinnacle is a reference book since MS-022.) See spec §5 "Future releases".

@@ -18,13 +18,14 @@ import {
   pushSubscriptions,
   replaceUserBooks,
   savePushSubscription,
+  saveTimeZone,
   setAccountRole,
   setBankroll,
 } from "@marketscope/db";
 import { resetDatabase, TEST_DATABASE_URL } from "@marketscope/db/testing";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadConfig } from "./config";
-import { alertMessage, isQuiet, sendDueAlerts } from "./live-alerts";
+import { alertMessage, alertZone, isQuiet, sendDueAlerts } from "./live-alerts";
 import {
   CHECK_COST,
   checkPrices,
@@ -323,7 +324,7 @@ describe("phone alerts", () => {
       url: "/nfl?view=value#real-value",
     });
     expect(message.body).toMatch(
-      /^Hawks -3, \+110 at DraftKings: worth about \+\d\.\d%, nothing at \+10\d\nEstimate\. Seen at 12:00 PM: check the app's price first\.$/,
+      /^Hawks -3, \+110 at DraftKings: worth about \+\d\.\d%, nothing at \+10\d\nEstimate\. Seen at 12:00 PM MST: check the app's price first\.$/,
     );
     // The same bet at another price or book stays quiet.
     expect(await replay(send, 65, 90, { ...PIN, draftkings: [-3, 112, -134] })).toEqual([]);
@@ -371,10 +372,35 @@ describe("phone alerts", () => {
     expect(await replay(gone, night, night + 250, prices, kickoff)).toEqual([]);
     const next = night + 24 * 60;
     expect(await replay(kept, next, next + 250, GOOD, kickoff)).toEqual([next + 240]);
-    expect(body(kept)).toContain("Seen at 4:00 AM");
+    expect(body(kept)).toContain("Seen at 4:00 AM MST");
     expect(
-      ["06:59", "07:00", "10:59", "11:00", "19:00"].map((t) => isQuiet(`2026-12-27T${t}:00Z`)),
+      ["06:59", "07:00", "10:59", "11:00", "19:00"].map((t) =>
+        isQuiet(`2026-12-27T${t}:00Z`, alertZone(null)),
+      ),
     ).toEqual([false, true, true, false, false]); // 11:59 pm, midnight, 3:59 am, 4 am and noon in Arizona
+  });
+
+  it("keeps the quiet hours of wherever the owner last opened the site", async () => {
+    const id = await user("owner", { draftkings: "registered" });
+    await saveTimeZone(db, id, "America/New_York");
+    const send = sender();
+    // 10 pm in Arizona is midnight in New York; 2 am in Arizona is 4 am there.
+    const evening = 10 * 60;
+    const kickoff = at(3 * 24 * 60);
+    await sql`UPDATE events SET commence_time_utc = ${kickoff}`;
+    expect(await replay(send, evening, evening + 245, GOOD, kickoff)).toEqual([evening + 240]);
+    expect(body(send)).toContain("Seen at 4:00 AM EST");
+  });
+
+  it("falls back to Arizona when the saved zone is missing or unusable", () => {
+    expect([null, "Nowhere/Land", "Europe/London"].map(alertZone)).toEqual([
+      "America/Phoenix",
+      "America/Phoenix",
+      "Europe/London",
+    ]);
+    // 2 am in London, in winter and in summer.
+    expect(isQuiet("2026-12-27T02:00:00Z", "Europe/London")).toBe(true);
+    expect(isQuiet("2026-07-27T03:30:00Z", "Europe/London")).toBe(false);
   });
 
   it("forgets a device that unsubscribed, and tries again after other failures", async () => {
@@ -403,14 +429,14 @@ describe("phone alerts", () => {
       lastSeenAt: at(0),
       betSize: null,
     };
-    const m = alertMessage([a, a, a, a, a]);
+    const m = alertMessage([a, a, a, a, a], "America/Phoenix");
     expect(m.title).toBe("5 prices worth checking");
     expect(m.body.split("\n")).toEqual([
       ...Array(3).fill(
         "Owls at Hawks under 44.5, +100 at Caesars: worth about +2.1%, nothing at -104",
       ),
       "and 2 more",
-      "Estimate. Seen at 12:00 PM: check the app's price first.",
+      "Estimate. Seen at 12:00 PM MST: check the app's price first.",
     ]);
   });
 

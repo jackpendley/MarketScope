@@ -22,11 +22,13 @@ import {
 } from "@/lib/players-view";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
+import { viewerZone } from "@/lib/server/zone";
 import { formatTimestamp } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Player value" };
 
 export default async function PlayerPage(props: PageProps<"/players/[id]">) {
+  const zone = await viewerZone();
   await connection();
   const { id } = await props.params;
   let rows: PlayerValueRow[];
@@ -91,7 +93,7 @@ export default async function PlayerPage(props: PageProps<"/players/[id]">) {
               plays · {current.games} games and {current.plays} plays this season
               {current.rankInGroup === null &&
                 " · not ranked: no snaps in his team's last three games"}{" "}
-              · as of {formatTimestamp(current.asOf)}
+              · as of {formatTimestamp(current.asOf, zone)}
             </p>
           </div>
         ) : (
