@@ -35,6 +35,7 @@ def test_game_rows():
     assert r["observed_temp_f"] is None
     future = game_rows(schedule(home_score=float("nan"), away_score=float("nan"), overtime=float("nan")))[0]
     assert future["home_score"] is None and future["overtime"] is None
+    assert game_rows(schedule(roof="retractable"))[0]["roof"] is None  # open or closed isn't known yet
 
 
 def test_team_rows_map_relocated_franchises_and_skip_their_odds_name():

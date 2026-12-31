@@ -14,6 +14,7 @@ export type NewUserBet = Pick<
   | "price"
   | "bookId"
   | "stake"
+  | "maxStake"
   | "bonusBet"
   | "strategy"
   | "player"
@@ -38,6 +39,7 @@ export async function listUserBets(db: Database, userId: string) {
       price: userBets.price,
       bookId: userBets.bookId,
       stake: userBets.stake,
+      maxStake: userBets.maxStake,
       bonusBet: userBets.bonusBet,
       strategy: userBets.strategy,
       player: userBets.player,

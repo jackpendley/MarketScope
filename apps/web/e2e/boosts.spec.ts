@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { createDb } from "@marketscope/db";
+import { expectTablesFit } from "./table-check";
 
 // Claude and the odds service are e2e/stub-providers.ts: no request leaves this machine.
 test.describe.configure({ mode: "serial" });
@@ -65,6 +66,7 @@ test("screenshots become saved boosts, each with its best bet", async ({ page })
   await shot(page, "best-desktop");
   const axe = await new AxeBuilder({ page }).include("#main").analyze();
   expect(axe.violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
+  await expectTablesFit(page, "saved boosts");
 });
 
 test("a value can be corrected, and the same screenshot doesn't undo it or add a copy", async ({

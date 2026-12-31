@@ -82,14 +82,15 @@ describe("findValue", () => {
   });
 });
 
+const PHOENIX = "America/Phoenix";
 describe("alertNote", () => {
   const note = (quotes: NormalizedQuote[], now: string, kickoff = KICKOFF) =>
-    alertNote(find(quotes, ALL, kickoff)[0]!, kickoff, new Date(now));
+    alertNote(find(quotes, ALL, kickoff)[0]!, kickoff, new Date(now), PHOENIX);
   const good = q("fanduel", "HOME", -3, -105);
 
   it("says when alerts open for a game more than 3 days away, and not after", () => {
     const now = "2026-12-24T12:00:00.000Z";
-    expect(note([...SHARP, good], now, "2026-12-27T18:00:00.000Z")).toBe("Opens Thu, 1:00 PM EST");
+    expect(note([...SHARP, good], now, "2026-12-27T18:00:00.000Z")).toBe("Opens Thu, 11:00 AM MST");
     expect(note([...SHARP, good], "2026-12-24T18:00:00.000Z", "2026-12-27T18:00:00.000Z")).toBe(
       "Checked live above",
     );

@@ -9,6 +9,7 @@ import {
 import { decimalToAmerican, formatAge, formatAmericanOdds, formatPoint } from "@marketscope/shared";
 import { notFound } from "next/navigation";
 import { AppLink as Link } from "@/components/app-link";
+import { GameAndTime } from "@/components/phone-short";
 import { DataUnavailable, Notice } from "@/components/data-states";
 import { OddsFilters } from "@/components/odds-filters";
 import { toNormalizedQuote } from "@/lib/game-data";
@@ -19,6 +20,7 @@ import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
 import { hasSyntheticData, loadGamesWithQuotes } from "@/lib/server/games";
 import { currentOwnerId } from "@/lib/server/owner";
+import { viewerZone } from "@/lib/server/zone";
 import { formatKickoff } from "@/lib/time";
 import {
   alertNote,
@@ -48,6 +50,7 @@ function side(r: Row): string {
 
 /** Prices better than Pinnacle's fair price, for the owner's own use (MS-095, ADR-108, ADR-121). */
 export async function ValueView({ params }: { params: SearchParams }) {
+  const zone = await viewerZone();
   const now = new Date();
   let data;
   try {
@@ -86,7 +89,7 @@ export async function ValueView({ params }: { params: SearchParams }) {
         ...r,
         game,
         ageMinutes,
-        note: alertNote(r, game.commenceTime, now),
+        note: alertNote(r, game.commenceTime, now, zone),
       }));
     })
     .filter((r) => !filters.market || r.market === filters.market)
@@ -182,7 +185,8 @@ export async function ValueView({ params }: { params: SearchParams }) {
   );
 }
 
-function ValueTable({ caption, rows }: { caption: string; rows: Row[] }) {
+async function ValueTable({ caption, rows }: { caption: string; rows: Row[] }) {
+  const zone = await viewerZone();
   return (
     <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
       <table className="w-full min-w-[720px] text-sm phone-cards">
@@ -218,12 +222,18 @@ function ValueTable({ caption, rows }: { caption: string; rows: Row[] }) {
                   href={`/nfl/games/${r.game.id}`}
                   className="block text-xs text-muted hover:text-accent max-sm:py-1"
                 >
-                  {r.game.awayTeam} @ {r.game.homeTeam}, {formatKickoff(r.game.commenceTime)}
+                  <GameAndTime
+                    away={r.game.awayTeam}
+                    home={r.game.homeTeam}
+                    time={formatKickoff(r.game.commenceTime, zone)}
+                  />
                 </Link>
               </th>
               <td data-label="Best price" className="px-3 py-2">
-                <span className="tabular-nums">{formatAmericanOdds(r.offer.americanPrice)}</span>{" "}
-                {r.offer.bookName}
+                <span className="sm:whitespace-nowrap">
+                  <span className="tabular-nums">{formatAmericanOdds(r.offer.americanPrice)}</span>{" "}
+                  {r.offer.bookName}
+                </span>
                 <span className="block text-xs text-muted">
                   {r.ageMinutes < 1 ? "Just collected" : `${formatAge(r.ageMinutes)} old`}
                   {r.exchange &&

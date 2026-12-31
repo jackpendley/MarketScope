@@ -1,0 +1,99 @@
+/*
+ * Tables wider than a phone (MS-173, ADR-181). Under 640 px phone.css has its own patterns.
+ *
+ * Nothing in a table may be cut off, and a short value (a record, odds, a date, a name) stays on one line.
+ * Numbers get that here. Give a short text cell whitespace-nowrap; long notes may wrap.
+ * e2e/tables.spec.ts checks every page.
+ *
+ * These rules are outside Tailwind's layers on purpose, so they win over a table's own utilities.
+ */
+@media (width >= 40rem) {
+  main table tr:is(.text-right, .tabular-nums) > td,
+  main table :is(td.text-right, td.tabular-nums, th[scope="row"].text-right),
+  main table .touch-nowrap {
+    white-space: nowrap;
+  }
+}
+
+/*
+ * Tablets, a phone on its side and narrow windows: a table takes the width it has instead of a fixed
+ * minimum, with slightly smaller text and tighter cells. own-widths: the table sets its own.
+ */
+@media (40rem <= width < 64rem) {
+  main table:is(.phone-cards, .phone-books, .phone-sticky):not(.own-widths) {
+    min-width: 0;
+    font-size: 0.8125rem;
+  }
+  main table:is(.phone-cards, .phone-books, .phone-sticky):not(.own-widths) :is(th, td) {
+    padding-inline: 0.375rem;
+  }
+  main table:is(.phone-cards, .phone-books, .phone-sticky):not(.own-widths) tr > :first-child {
+    padding-left: 0.75rem;
+  }
+  main table:is(.phone-cards, .phone-books, .phone-sticky):not(.own-widths) tr > :last-child {
+    padding-right: 0.75rem;
+  }
+  /* Many narrow columns that just fit an iPad. */
+  main table.tight:not(.own-widths) tr > :nth-child(n + 2):not(:last-child) {
+    padding-inline: 0.25rem;
+  }
+  .tight {
+    --rank: 2.25rem;
+  }
+  main table.tight.tighter:not(.own-widths) {
+    font-size: 0.75rem;
+  }
+  main table.tight:not(.own-widths) tr > :is(:first-child, :last-child) {
+    padding-inline: 0.5rem;
+  }
+  .tight .min-w-7 {
+    min-width: 1.25rem;
+  }
+}
+
+/*
+ * wide-scroll: a table with too many columns for anything narrower than a desktop. Until it fits (at
+ * 1280 px) it scrolls sideways on purpose: its first column (wide-scroll-2: the first two, a rank and a
+ * name) stays put, and a shadow shows there is more to the right.
+ */
+@media (40rem <= width < 80rem) {
+  .wide-scroll tr > :first-child,
+  .wide-scroll-2 tr > :nth-child(2) {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-surface);
+  }
+  .wide-scroll thead {
+    z-index: 2; /* a heading row that stays at the top covers the names under it */
+  }
+  .wide-scroll-2 tr > :first-child {
+    width: var(--rank, 2.75rem);
+    min-width: var(--rank, 2.75rem);
+    max-width: var(--rank, 2.75rem);
+  }
+  .wide-scroll-2 tr > :nth-child(2) {
+    left: var(--rank, 2.75rem);
+  }
+  :has(> table.wide-scroll) {
+    position: relative; /* clips the screen-reader text inside it */
+    background:
+      linear-gradient(to left, var(--color-surface) 40%, transparent) right / 2.5rem 100% no-repeat
+        local,
+      linear-gradient(to left, rgb(0 0 0 / 0.55), transparent) right / 1rem 100% no-repeat scroll,
+      var(--color-surface);
+  }
+}
+
+/* A window between a phone and an iPad: any table that still doesn't fit scrolls beside its first column. */
+@media (40rem <= width < 48rem) {
+  main table:is(.phone-cards, .phone-books, .phone-sticky) tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-surface);
+  }
+  main table:is(.phone-cards, .phone-books, .phone-sticky) thead {
+    z-index: 2;
+  }
+}

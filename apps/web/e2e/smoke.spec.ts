@@ -1,6 +1,6 @@
 import { openSection } from "./nav";
 import { expect, test, type Page } from "@playwright/test";
-import { MEMBER_STORAGE_STATE } from "./e2e-user";
+import { MEMBER_STORAGE_STATE, ZONE } from "./e2e-user";
 
 const gameTables = (page: Page) => page.locator("section[aria-labelledby^='evt-']");
 
@@ -206,7 +206,7 @@ test.describe("signal lab", () => {
     await expect(page.getByRole("heading", { name: /Market replay/ })).toBeVisible();
     // The cursor starts on the snapshot at (or just before) the signal time, not "latest".
     const expected = new Intl.DateTimeFormat("en-US", {
-      timeZone: "America/New_York",
+      timeZone: ZONE,
       weekday: "short",
       month: "short",
       day: "numeric",

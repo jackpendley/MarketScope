@@ -19,6 +19,7 @@ import nflreadpy as nfl
 import pandas as pd
 import polars as pl
 
+from .. import snap_source
 from ..availability import POSITION_GROUPS
 from ..schedules import FRANCHISE
 from .observations import per_season
@@ -43,8 +44,8 @@ def load_snaps(seasons: list[int], refresh: bool | set[int] = False) -> pd.DataF
     def fetch(season):
         nonlocal ids
         if ids is None:
-            ids = nfl.load_players().select("gsis_id", pl.col("pfr_id").alias("pfr_player_id")).drop_nulls().unique("pfr_player_id")
-        s = nfl.load_snap_counts([season]).join(ids, on="pfr_player_id", how="left").to_pandas()
+            ids = snap_source.player_ids(nfl.load_players())
+        s = snap_source.load(season, ids).to_pandas()
         grp = s["position"].map(POSITION_GROUPS).map(GROUPS)
         side_off = grp.isin(["ol", "skill", "rb"])
         df = pd.DataFrame({"game_id": s["game_id"], "team": s["team"].map(_fr),

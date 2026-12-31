@@ -150,8 +150,9 @@ describe("portfolio view", () => {
       straightBook([
         row({ strategy: "F1", result: "win", kickoffUtc: "2026-10-18T17:00:00Z" }),
         row({ strategy: "F2", result: "loss", kickoffUtc: "2026-10-25T17:00:00Z" }),
-        row({ strategy: "F1", result: "loss", kickoffUtc: "2026-10-25T20:00:00Z" }),
+        row({ strategy: "F1", result: "loss", kickoffUtc: "2026-10-26T00:20:00Z" }), // Sunday night
       ]),
+      "America/Phoenix",
     );
     expect(strategies).toEqual(["F1", "F2"]);
     expect(points).toEqual([

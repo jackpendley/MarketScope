@@ -93,11 +93,13 @@ const played = (starterId: string | null, mostSnapsId = starterId, kickoffUtc = 
   mostSnapsId,
 });
 
+const NEW_YORK = "America/New_York";
 const game = (over: Partial<GameQbInput> = {}) =>
   gameQuarterbacks({
     homeTeam: "HOM",
     awayTeam: "AWY",
     kickoffUtc: KICKOFF,
+    zone: NEW_YORK,
     final: false,
     estimate: { version: VERSION, expectedMargin: 1.2, pHome: pHome(dist, 1.2) },
     rows: [starter, backup, third, visitor],
@@ -163,7 +165,7 @@ describe("the starter the estimate used is out (NE, NO)", () => {
 
   it("says so with the source and time, and leads with the backup who has been starting", () => {
     expect(g.home.state).toBe("out");
-    expect(qbNote(g.home)).toBe(
+    expect(qbNote(g.home, NEW_YORK)).toBe(
       "is out (Lower Leg Fracture; ESPN, Dec 28, 12:00 PM EST). Likely starter: Ben Backup (started the last game).",
     );
     const margin = 1.2 + dist.qbPoints! * (-0.15 - 0.08);
@@ -240,7 +242,7 @@ describe("the last starter left hurt (ratings-v1.5, NYJ)", () => {
       label: "weighing both quarterbacks",
       margin: 1.2,
     });
-    expect(qbNote(g.home)).toBe(
+    expect(qbNote(g.home, NEW_YORK)).toBe(
       "is the likely starter: Ben Backup left the last game hurt, and 26% of such starters play the next one.",
     );
     // Undoing the weighing: 0.262 of the gap between the two ratings, and the two results average to the estimate.
@@ -256,7 +258,7 @@ describe("the last starter left hurt (ratings-v1.5, NYJ)", () => {
       games: [played("backup")],
       news: [{ ...questionable, gsisId: "backup" }],
     });
-    expect(qbNote(g.home)).toMatch(
+    expect(qbNote(g.home, NEW_YORK)).toMatch(
       /Ben Backup left the last game hurt and is questionable \(Knee; ESPN, .*\), and 26%/,
     );
     const ruledOut = game({ rows, estimate, news: [{ ...out, gsisId: "backup" }] });
@@ -283,8 +285,8 @@ describe("the starter is Doubtful (NYG)", () => {
     expect(g.home.state).toBe("out");
     expect(g.lead!.label).toBe("with Third");
     expect(g.lead!.result!.margin).toBeCloseTo(1.2 + dist.qbPoints! * (-0.106 - 0.08));
-    expect(qbNote(g.home)).toContain("is doubtful (Right Thumb Fracture; ESPN,");
-    expect(qbNote(g.home)).toContain("Likely starter: Theo Third Jr. (named by ESPN,");
+    expect(qbNote(g.home, NEW_YORK)).toContain("is doubtful (Right Thumb Fracture; ESPN,");
+    expect(qbNote(g.home, NEW_YORK)).toContain("Likely starter: Theo Third Jr. (named by ESPN,");
   });
 
   it("counts on the official report too, but not in an entry from before the last game", () => {
@@ -303,7 +305,7 @@ describe("the starter is in doubt", () => {
     });
     expect(g.home.state).toBe("doubt");
     expect(g.lead).toBeNull(); // the stored estimate still leads, labeled with whom it assumes
-    expect(qbNote(g.home)).toBe(
+    expect(qbNote(g.home, NEW_YORK)).toBe(
       "is questionable (Knee; ESPN, Dec 28, 12:00 PM EST). " +
         "Likely starter if he sits: Ben Backup (took most of the snaps in the last game).",
     );
@@ -326,10 +328,10 @@ describe("the starter is in doubt", () => {
     const rows = [starter, { ...backup, qbRole: "alternate" }, third, visitor];
     const one = game({ rows, news: [questionable, sleeper("backup", 2)] });
     expect(one.home.next).toHaveLength(1);
-    expect(qbNote(one.home)).toContain("Ben Backup (next on the depth chart).");
+    expect(qbNote(one.home, NEW_YORK)).toContain("Ben Backup (next on the depth chart).");
     const two = game({ rows, news: [questionable, sleeper("third", 2)] });
     expect(two.home.next.map((q) => q.name)).toEqual(["Ben Backup", "Theo Third Jr."]);
-    expect(qbNote(two.home)).toContain(
+    expect(qbNote(two.home, NEW_YORK)).toContain(
       "Who starts if he sits is unclear: Ben Backup (next on the depth chart) or " +
         "Theo Third Jr. (next on Sleeper's depth chart).",
     );
@@ -349,7 +351,7 @@ describe("the starter is in doubt", () => {
     ];
     const g = game({ rows, news: [espn({})] });
     expect(g.home.chance).toBeCloseTo(0.637);
-    expect(qbNote(g.home)).toContain(
+    expect(qbNote(g.home, NEW_YORK)).toContain(
       "is questionable, and ESPN lists him active (Ankle; injury report).",
     );
     expect(g.home.used.result!.margin).toBeCloseTo(1.2 + dist.qbPoints! * 0.363 * 0.23);
@@ -358,7 +360,9 @@ describe("the starter is in doubt", () => {
   it("doubts a starter who was inactive last week until something says he is back", () => {
     const rows = [{ ...starter, rosterStatus: "INA" }, backup, visitor];
     const silent = game({ rows, games: [played("backup")] });
-    expect(qbNote(silent.home)).toContain("was inactive last week, and no report says he is back.");
+    expect(qbNote(silent.home, NEW_YORK)).toContain(
+      "was inactive last week, and no report says he is back.",
+    );
     expect(game({ rows, news: [espn({})], games: [played("backup")] }).home.state).toBe("set");
   });
 });
@@ -386,7 +390,7 @@ describe("the estimate already expects the right quarterback (MIA, PIT)", () => 
     });
     expect(g.home).toMatchObject({ state: "set", next: [], sleeperQb1: null });
     expect(g.lead).toBeNull();
-    expect(qbNote(g.home)).toBe(
+    expect(qbNote(g.home, NEW_YORK)).toBe(
       "starts for Ben Backup, who is out (Groin Surgery; ESPN, Dec 28, 12:00 PM EST). " +
         "ESPN reports he starts (Dec 28, 12:00 PM EST).",
     );
@@ -404,7 +408,7 @@ describe("the estimate already expects the right quarterback (MIA, PIT)", () => 
         espn({ gsisId: "backup", note: "The coach said Monday that Backup will start Week 17." }),
       ],
     });
-    expect(qbNote(g.home)).toBe(
+    expect(qbNote(g.home, NEW_YORK)).toBe(
       "may not start: Ben Backup is reported to start (ESPN, Dec 28, 12:00 PM EST). " +
         "Likely starter if he sits: Ben Backup (named by ESPN, Dec 28, 12:00 PM EST).",
     );
@@ -437,7 +441,9 @@ describe("what counts as news", () => {
       fantasyStatus: "INACTIVE",
       sourceUpdatedAt: "2027-01-03T16:32:00.000Z",
     });
-    expect(qbNote(game({ news: [inactive], at }).home)).toContain("is inactive (ESPN, Jan 3");
+    expect(qbNote(game({ news: [inactive], at }).home, NEW_YORK)).toContain(
+      "is inactive (ESPN, Jan 3",
+    );
     const scratch = { ...inactive, status: "Active", sourceUpdatedAt: "2026-12-28T17:00:00.000Z" };
     expect(game({ news: [scratch], at }).home.state).toBe("set");
   });
@@ -456,7 +462,7 @@ describe("what counts as news", () => {
       rows: [starter, { ...backup, rosterStatus: "RES" }, visitor],
       news: [out],
     });
-    expect(qbNote(none.home)).toContain("We have no healthy backup on file.");
+    expect(qbNote(none.home, NEW_YORK)).toContain("We have no healthy backup on file.");
     expect(none.lead).toEqual({ label: "starter unclear", result: null });
   });
 

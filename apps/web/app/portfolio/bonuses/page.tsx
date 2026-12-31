@@ -30,6 +30,7 @@ import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
 import { hasSyntheticData, loadGamesWithQuotes } from "@/lib/server/games";
 import { currentOwnerId } from "@/lib/server/owner";
 import { SHOP_BOOKS, type ShopSide } from "@/lib/shop";
+import { viewerZone } from "@/lib/server/zone";
 import { formatKickoff } from "@/lib/time";
 import { RECHECK_MINUTES } from "@/lib/value-finder";
 
@@ -331,7 +332,8 @@ function TypedResult({ plan }: { plan: TypedPlan }) {
   );
 }
 
-function AloneTable({ plans }: { plans: Alone[] }) {
+async function AloneTable({ plans }: { plans: Alone[] }) {
+  const zone = await viewerZone();
   return (
     <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
       <table className="w-full min-w-[720px] text-sm phone-cards">
@@ -364,10 +366,10 @@ function AloneTable({ plans }: { plans: Alone[] }) {
               <th scope="row" className="px-4 py-2 text-left font-normal">
                 {p.game.awayTeam} @ {p.game.homeTeam}
                 <span className="block text-xs text-muted">
-                  {formatKickoff(p.game.commenceTime)}
+                  {formatKickoff(p.game.commenceTime, zone)}
                 </span>
               </th>
-              <td data-label="Use the offer on" className="px-3 py-2">
+              <td data-label="Use the offer on" className="whitespace-nowrap px-3 py-2">
                 {describe(p, p.side)}
                 <span className="block text-xs text-muted">
                   {formatAmericanOdds(p.use.americanPrice)} {p.use.bookName}
@@ -393,7 +395,8 @@ function AloneTable({ plans }: { plans: Alone[] }) {
   );
 }
 
-function PlanTable({ plans }: { plans: Plan[] }) {
+async function PlanTable({ plans }: { plans: Plan[] }) {
+  const zone = await viewerZone();
   return (
     <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
       <table className="w-full min-w-[720px] text-sm phone-cards">
@@ -426,16 +429,16 @@ function PlanTable({ plans }: { plans: Plan[] }) {
               <th scope="row" className="px-4 py-2 text-left font-normal">
                 {p.game.awayTeam} @ {p.game.homeTeam}
                 <span className="block text-xs text-muted">
-                  {formatKickoff(p.game.commenceTime)}
+                  {formatKickoff(p.game.commenceTime, zone)}
                 </span>
               </th>
-              <td data-label="Use the offer on" className="px-3 py-2">
+              <td data-label="Use the offer on" className="whitespace-nowrap px-3 py-2">
                 {describe(p, p.side)}
                 <span className="block text-xs text-muted">
                   {formatAmericanOdds(p.use.americanPrice)} {p.use.bookName}
                 </span>
               </td>
-              <td data-label="Bet the other side" className="px-3 py-2">
+              <td data-label="Bet the other side" className="whitespace-nowrap px-3 py-2">
                 {describe(p, p.other)}
                 <span className="block text-xs text-muted">
                   {formatAmericanOdds(p.against.americanPrice)} {p.against.bookName}

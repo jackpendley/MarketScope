@@ -23,6 +23,7 @@ import numpy as np
 import pandas as pd
 import polars as pl
 
+from . import snap_source
 from .ratings.design_ms161 import ROUTE_FIT_FROM, ROUTE_MIN_DROPBACKS
 from .ratings.ms161_data import fit_lean, lean_matrix
 from .schedules import FRANCHISE
@@ -149,10 +150,10 @@ def receiving(d: pd.DataFrame, ch: pd.DataFrame, bx: pd.DataFrame, field: pd.Ser
 # ---------- one season ----------
 
 def _snaps(season: int, ids: pd.Series) -> pd.DataFrame:
-    s = nfl.load_snap_counts([season]).to_pandas()
+    s = snap_source.load(season, pl.from_pandas(ids.rename("gsis_id").rename_axis("pfr_player_id").reset_index())).to_pandas()
     s = s[s["game_type"] == "REG"]
     return pd.DataFrame({"game_id": s["game_id"], "team": s["team"].replace(FRANCHISE),
-                         "player": s["pfr_player_id"].map(ids), "group": s["position"].replace(POSITION),
+                         "player": s["gsis_id"], "group": s["position"].replace(POSITION),
                          "offense_snaps": s["offense_snaps"].astype(float)}).dropna(subset=["player"])
 
 
