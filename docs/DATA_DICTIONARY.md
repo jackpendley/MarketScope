@@ -297,7 +297,7 @@ Index: `(team, season, week)`.
 
 ### `nfl_player_game_snaps`: snap counts per player per game (MS-027)
 
-PFR snap counts via nflverse, **current and previous season only** (older seasons are read from nflverse directly for modeling; ADR-030). PK `(game_id, pfr_player_id)`. `gsis_id` (the NFL id used by injury reports and play-by-play) is attached through nflverse `load_players`; it is NULL for the ≈ 0.2% of PFR ids that are unmapped. Also `season`, `week`, `player`, `position`, `team`, and `offense_snaps`/`offense_pct`, `defense_snaps`/`defense_pct`, `st_snaps`/`st_pct`. Each season is replaced wholesale; rows for games not in `nfl_games` are dropped. Index `(gsis_id, season, week)`.
+PFR snap counts via nflverse, **current and previous season only** (older seasons are read from nflverse directly for modeling; ADR-030). PK `(game_id, pfr_player_id)`. `gsis_id` (the NFL id used by injury reports and play-by-play) is attached through nflverse `load_players`; it is NULL for the few PFR ids that are unmapped. nflverse changes the source to the NFL's game books in the offseason: `snap_source.py` accepts both and stops on a file it doesn't know, and a player without a PFR id gets `gsis:<NFL id>` as his `pfr_player_id` (ADR-186). Also `season`, `week`, `player`, `position`, `team`, and `offense_snaps`/`offense_pct`, `defense_snaps`/`defense_pct`, `st_snaps`/`st_pct`. Each season is replaced wholesale; rows for games not in `nfl_games` are dropped. Index `(gsis_id, season, week)`.
 
 ### `nfl_injury_reports`: injury-report history (MS-027)
 

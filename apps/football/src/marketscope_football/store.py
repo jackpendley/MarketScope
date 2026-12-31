@@ -163,6 +163,18 @@ def replace_snaps(conn: psycopg.Connection, season: int, rows: list[dict]) -> in
         return cur.rowcount
 
 
+def snap_progress(conn: psycopg.Connection, seasons: list[int]) -> tuple[datetime | None, datetime | None]:
+    """Kickoffs of the newest final game with snap counts, and of the first final game after it (without any)."""
+    return conn.execute(
+        """WITH final AS (
+             SELECT g.kickoff_utc AS k, EXISTS (SELECT 1 FROM nfl_player_game_snaps s WHERE s.game_id = g.game_id) AS has
+             FROM nfl_games g WHERE g.season = ANY(%s) AND g.home_score IS NOT NULL),
+           newest AS (SELECT max(k) AS k FROM final WHERE has)
+           SELECT newest.k, (SELECT min(f.k) FROM final f WHERE f.k > COALESCE(newest.k, '-infinity')) FROM newest""",
+        (seasons,),
+    ).fetchone()
+
+
 def team_kickoffs(conn: psycopg.Connection, seasons: list[int]) -> dict[tuple, tuple[str, datetime]]:
     """(season, week, team) -> (game_id, kickoff_utc) for both teams of every game."""
     rows = conn.execute(
