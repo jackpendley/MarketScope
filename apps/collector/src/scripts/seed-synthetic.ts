@@ -16,7 +16,7 @@ import { recomputeSignals } from "../signals-job";
 import { assertSyntheticTarget, generateSyntheticHistory } from "../synthetic";
 import { seedSyntheticFactory } from "../synthetic-factory";
 import { seedSyntheticLivePrices } from "../synthetic-live-prices";
-import { seedSyntheticLineMoves } from "../synthetic-line-moves";
+import { seedSyntheticFinishedGame, seedSyntheticLineMoves } from "../synthetic-line-moves";
 import { seedSyntheticPaper } from "../synthetic-paper";
 import { seedSyntheticAdvancedStats, seedSyntheticPlayerValues } from "../synthetic-players";
 import { seedSyntheticRatings } from "../synthetic-ratings";
@@ -84,6 +84,7 @@ try {
     rows: await seedSyntheticAdvancedStats(db, new Date()),
   });
   jsonLogger.info("seed.factory", { systems: await seedSyntheticFactory(db) });
+  await seedSyntheticFinishedGame(db); // last, so nothing above is made from it
   jsonLogger.info("seed.live_prices", { prices: await seedSyntheticLivePrices(db, new Date()) });
 } finally {
   await close();

@@ -1,0 +1,33 @@
+{
+  "corrections": [],
+  "generated_at": "2026-12-31T23:23:45+00:00",
+  "git_commit": "5153d92747cc2077a32eb4cde4a8aa82137c58d7",
+  "git_dirty": false,
+  "inputs": [
+    {
+      "rows": 136,
+      "sha256": "57bb4a584b3141335b6e4aa590c1b03edc5cd7bedb64ae49c71d8a3e35fc653f",
+      "table": "in-play history"
+    }
+  ],
+  "lag": {
+    "betmgm": 10.0,
+    "caesars": 16.0,
+    "draftkings": 10.0,
+    "fanduel": 10.0,
+    "hardrockbet": 10.0
+  },
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "phase": "explore",
+  "python": "3.11.6",
+  "study": "ms176-in-play",
+  "variants_tested": 2
+}

@@ -64,6 +64,9 @@ PROPS = ("player_receptions", "player_reception_yds", "player_rush_yds", "player
 EXTRA = ("team_totals", "alternate_spreads", "alternate_totals", "h2h_h1", "spreads_h1", "totals_h1")
 EXTRA_FROM = pd.Timestamp("2023-05-03T05:30Z")  # props, alternates and periods start here
 PROP_HOURS = (48, 24, 12, 6, 1.5, 0.25)
+# Addendum BR: fantasy apps' main lines, 2024 only. Up to ten books cost the same, so Underdog comes along free.
+FANTASY_BOOKS = ("prizepicks", "underdog")
+FANTASY, FANTASY_HOURS, FANTASY_SEASON = ("player_receptions", "player_reception_yds", "player_rush_yds", "player_pass_yds"), (6, 1.5), 2024
 HOURLY = PROPS[:8]  # the stats Addendum AL-3 used
 HOURLY_HOURS = tuple(float(h) for h in range(23, 0, -1) if h not in PROP_HOURS)
 # Prop types not bought yet. The probe asks for them in a few games to see whether Pinnacle prices them.
@@ -152,7 +155,8 @@ def quarter_jobs(games: pd.DataFrame) -> list[Job]:
     return [j for j in main_jobs(games, "quarter") if j.name not in have]
 
 
-def event_jobs(games: pd.DataFrame, ids: pd.DataFrame, pull: str, markets: tuple[str, ...], hours: tuple[float, ...]) -> list[Job]:
+def event_jobs(games: pd.DataFrame, ids: pd.DataFrame, pull: str, markets: tuple[str, ...], hours: tuple[float, ...],
+               books: tuple[str, ...] | None = None) -> list[Job]:
     """`ids`: game_id, event_id, at, as seen in the main pull. The ID used is the last one seen by the request time."""
     seen = {k: v.sort_values("at") for k, v in ids.groupby("game_id")}
     out = []
@@ -166,7 +170,7 @@ def event_jobs(games: pd.DataFrame, ids: pd.DataFrame, pull: str, markets: tuple
             if known.empty:
                 continue
             out.append(Job(pull, int(r.season), f"{r.game_id}_{h:g}h", f"/events/{known['event_id'].iloc[-1]}/odds", (
-                ("bookmakers", ",".join(books_for(r.season))), ("markets", ",".join(markets)), ("oddsFormat", "decimal"),
+                ("bookmakers", ",".join(books or books_for(r.season))), ("markets", ",".join(markets)), ("oddsFormat", "decimal"),
                 ("date", iso(t))), PER_MARKET * len(markets)))
     return out
 
@@ -507,10 +511,12 @@ def jobs_for(pull: str, games: pd.DataFrame, root: Path | None = None, step: int
         return event_jobs(past, ids, "touchdowns", TOUCHDOWN_PULL, TOUCHDOWN_HOURS)
     if pull == "minutes":
         return event_jobs(probe_games(past, MINUTE_GAMES), ids, "minutes", HOURLY, MINUTE_HOURS)
+    if pull == "fantasy":
+        return event_jobs(past[past["season"] == FANTASY_SEASON], ids, "fantasy", FANTASY, FANTASY_HOURS, FANTASY_BOOKS)
     raise ValueError(f"unknown pull: {pull}")
 
 
-PULLS = ("pilot", "main", "props", "hourly", "extra", "probe", "tdprobe", "touchdowns", "minutes", "quarter", "arizona")
+PULLS = ("pilot", "main", "props", "hourly", "extra", "probe", "tdprobe", "touchdowns", "minutes", "quarter", "arizona", "fantasy")
 
 
 def planned(games: pd.DataFrame, step: int = STEP_MINUTES, done: set[str] = frozenset(), now: pd.Timestamp | None = None) -> list[dict]:

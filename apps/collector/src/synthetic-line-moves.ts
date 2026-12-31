@@ -92,3 +92,29 @@ export async function seedSyntheticLineMoves(db: Database): Promise<number> {
     await db.insert(lineMoves).values(rows.slice(i, i + 1_000));
   return rows.length;
 }
+
+/** A finished synthetic game, so the pages that change after kickoff can be tested. The e2e tests know its id. */
+export const SYNTHETIC_FINISHED_ID = "00000000-0000-4000-8000-000000000175";
+/** Far enough back to stay off the board and the replay list. */
+const DAYS_BACK = 22;
+
+/** The first synthetic game again, `DAYS_BACK` days earlier: its prices and its line moves. */
+export async function seedSyntheticFinishedGame(db: Database): Promise<void> {
+  const back = sql.raw(`interval '${DAYS_BACK} days'`);
+  const id = sql`${SYNTHETIC_FINISHED_ID}::uuid`;
+  const first = sql`(SELECT id FROM events WHERE provider_event_id = 'synthetic-history-1')`;
+  const [there] = await db.execute(sql`SELECT 1 FROM events WHERE id = ${id}`);
+  if (there) return;
+  await db.execute(sql`
+    INSERT INTO events (id, provider_event_id, sport_key, season, week, home_team, away_team, commence_time_utc)
+    SELECT ${id}, 'synthetic-finished-1', sport_key, season, week, home_team, away_team, commence_time_utc - ${back}
+    FROM events WHERE id = ${first}`);
+  await db.execute(sql`
+    INSERT INTO odds_observations (ingestion_run_id, event_id, bookmaker_key, market_type, selection, point, american_price, bookmaker_updated_at, observed_at, is_live, source)
+    SELECT ingestion_run_id, ${id}, bookmaker_key, market_type, selection, point, american_price, bookmaker_updated_at - ${back}, observed_at - ${back}, is_live, source
+    FROM odds_observations WHERE event_id = ${first}`);
+  await db.execute(sql`
+    INSERT INTO line_moves (event_id, bookmaker_key, market_type, changed_at, point, price1, price2, limit1, limit2, source)
+    SELECT ${id}, bookmaker_key, market_type, changed_at - ${back}, point, price1, price2, limit1, limit2, source
+    FROM line_moves WHERE event_id = ${first}`);
+}
