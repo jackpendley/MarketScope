@@ -31,6 +31,7 @@ import { onTrial, strategyInfo } from "@/lib/portfolio-view";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
 import { currentOwnerId } from "@/lib/server/owner";
+import { viewerZone } from "@/lib/server/zone";
 import { formatKickoff, formatTimestamp } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Portfolio" };
@@ -113,7 +114,8 @@ export default async function PortfolioPage(props: PageProps<"/portfolio">) {
 }
 
 /** Games that fit a system on a paper trial. Owner only (ADR-108): the page checks before it asks. */
-function ThisWeek({ picks, now }: { picks: SystemPickRow[]; now: Date }) {
+async function ThisWeek({ picks, now }: { picks: SystemPickRow[]; now: Date }) {
+  const zone = await viewerZone();
   const benchmarks = (
     <Link href="/portfolio/benchmarks" className="text-accent underline">
       Benchmarks
@@ -142,7 +144,7 @@ function ThisWeek({ picks, now }: { picks: SystemPickRow[]; now: Date }) {
               {p.awayTeam} @ {p.homeTeam}: {p.side} <span className="tabular-nums">{p.line}</span>
             </p>
             <p className="text-muted">
-              {formatKickoff(p.kickoffUtc)}. Highest total at your books:{" "}
+              {formatKickoff(p.kickoffUtc, zone)}. Highest total at your books:{" "}
               {getBookmakerInfo(p.bookmakerKey)?.displayName ?? p.bookmakerKey}, seen{" "}
               {formatAge((now.getTime() - Date.parse(p.quoteObservedAt)) / 60_000)} ago.{" "}
               <Link href={`/systems#guide-${p.strategy}`} className="text-accent underline">
@@ -162,7 +164,8 @@ function ThisWeek({ picks, now }: { picks: SystemPickRow[]; now: Date }) {
   );
 }
 
-function Funnel({ runs }: { runs: FactoryRunRow[] }) {
+async function Funnel({ runs }: { runs: FactoryRunRow[] }) {
+  const zone = await viewerZone();
   return (
     <section aria-labelledby="funnel" className="space-y-2">
       <h2 id="funnel" className="text-sm font-medium uppercase tracking-wide text-muted">
@@ -248,7 +251,7 @@ function Funnel({ runs }: { runs: FactoryRunRow[] }) {
         errors above zero. &ldquo;Luck alone&rdquo; is how many would look that good if every system
         only broke even, averaged over 200 simulated worlds. Fewer real ones than that means the
         average system is losing to the sportsbook&apos;s margin. Rules were fixed before the first
-        run (Addendum AJ). Last run {formatTimestamp(runs[0]!.ranAt)}.
+        run (Addendum AJ). Last run {formatTimestamp(runs[0]!.ranAt, zone)}.
       </p>
     </section>
   );

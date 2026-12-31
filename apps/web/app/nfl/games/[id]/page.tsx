@@ -25,11 +25,13 @@ import {
 } from "@marketscope/db";
 import { ModelPanel } from "@/components/model-panel";
 import { loadGamePeople, type GamePeople } from "@/lib/server/quarterbacks";
+import { viewerZone } from "@/lib/server/zone";
 import { formatKickoff, formatTimestamp } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Game odds" };
 
 export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
+  const zone = await viewerZone();
   await connection();
   const { id } = await props.params;
   if (!gameIdSchema.safeParse(id).success) notFound();
@@ -53,7 +55,7 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
       if (matchup) {
         const { gameId, season, awayTeam, homeTeam, homeFinal } = matchup;
         [people, advanced] = await Promise.all([
-          loadGamePeople(db, [matchup], now).then((all) => all.get(gameId)),
+          loadGamePeople(db, [matchup], now, zone).then((all) => all.get(gameId)),
           // Season stats include every game since, so a finished game doesn't show them.
           homeFinal === null
             ? gameAdvancedStats(db, { season, teams: [awayTeam, homeTeam] })
@@ -84,7 +86,7 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
           {game.awayTeam} <span className="text-muted">@</span> {game.homeTeam}
         </h1>
         <p className="text-sm text-muted">
-          Kickoff <time dateTime={game.commenceTime}>{formatKickoff(game.commenceTime)}</time>
+          Kickoff <time dateTime={game.commenceTime}>{formatKickoff(game.commenceTime, zone)}</time>
           {" · "}Season {game.season}
           {game.week !== null && ` · Week ${game.week}`}
           {board.latestObservedAt && (
@@ -132,7 +134,7 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
       <section className="space-y-2">
         <h2 className="text-sm font-medium uppercase tracking-wide text-muted">Feed coverage</h2>
         <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-          <table className="w-full min-w-[640px] text-sm phone-cards phone-cols-2">
+          <table className="w-full min-w-[640px] text-sm phone-cards phone-cols-2 tight tighter">
             <thead>
               <tr className="text-left text-xs text-muted">
                 <th scope="col" className="px-4 py-2 font-medium">
@@ -156,9 +158,10 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
               {coverage.map((f) => (
                 <tr key={f.bookmakerKey} className="border-t border-line/60">
                   <td className="px-4 py-2">
-                    {f.displayName} <code className="text-xs text-subtle">{f.bookmakerKey}</code>
+                    <span className="whitespace-nowrap">{f.displayName}</span>{" "}
+                    <code className="text-xs text-subtle sm:max-lg:block">{f.bookmakerKey}</code>
                   </td>
-                  <td data-label="Status" className="px-3 py-2">
+                  <td data-label="Status" className="whitespace-nowrap px-3 py-2">
                     <span
                       className={
                         f.status === "current"
@@ -175,20 +178,23 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
                           : "never returned"}
                     </span>
                   </td>
-                  <td data-label="Markets" className="px-3 py-2 text-muted">
+                  <td
+                    data-label="Markets"
+                    className="whitespace-nowrap px-3 py-2 text-muted sm:max-lg:text-[0.6875rem]"
+                  >
                     {f.markets.length > 0 ? f.markets.map((m) => MARKET_LABELS[m]).join(", ") : "—"}
                   </td>
                   <td
                     data-label="Last observed by us"
-                    className="px-3 py-2 font-mono text-xs tabular-nums text-muted"
+                    className="px-3 py-2 font-mono text-xs tabular-nums text-muted sm:max-lg:font-sans sm:max-lg:text-[0.6875rem]"
                   >
-                    {f.lastObservedAt ? formatTimestamp(f.lastObservedAt) : "—"}
+                    {f.lastObservedAt ? formatTimestamp(f.lastObservedAt, zone) : "—"}
                   </td>
                   <td
                     data-label="Last book update"
-                    className="px-3 py-2 font-mono text-xs tabular-nums text-muted"
+                    className="px-3 py-2 font-mono text-xs tabular-nums text-muted sm:max-lg:font-sans sm:max-lg:text-[0.6875rem]"
                   >
-                    {f.lastBookUpdateAt ? formatTimestamp(f.lastBookUpdateAt) : "—"}
+                    {f.lastBookUpdateAt ? formatTimestamp(f.lastBookUpdateAt, zone) : "—"}
                   </td>
                 </tr>
               ))}
@@ -225,7 +231,9 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
                   {signalTitle(s.type)}
                 </span>
                 <span>{describeSignal(s)}</span>
-                <span className="ml-auto text-xs text-subtle">{formatTimestamp(s.detectedAt)}</span>
+                <span className="ml-auto text-xs text-subtle">
+                  {formatTimestamp(s.detectedAt, zone)}
+                </span>
               </li>
             ))}
           </ul>
@@ -239,8 +247,9 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
             {stats.observations > 0 && stats.firstObservedAt ? (
               <>
                 {stats.observations.toLocaleString()} observations across {stats.snapshots} snapshot
-                {stats.snapshots === 1 ? "" : "s"} since {formatTimestamp(stats.firstObservedAt)}{" "}
-                (first observed by MarketScope, not necessarily the opening line).
+                {stats.snapshots === 1 ? "" : "s"} since{" "}
+                {formatTimestamp(stats.firstObservedAt, zone)} (first observed by MarketScope, not
+                necessarily the opening line).
               </>
             ) : (
               "No observations stored yet."

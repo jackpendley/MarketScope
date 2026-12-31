@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { ProjectionRow } from "@marketscope/db";
-import { groupByDivision, oddsText, oddsTone, winRange } from "./projections-view";
+import {
+  groupByConference,
+  groupByDivision,
+  oddsText,
+  oddsTone,
+  winRange,
+} from "./projections-view";
 
 const row = (team: string, division: string, playoffP: number) =>
   ({ team, division, playoffP, meanWins: 8 }) as ProjectionRow;
@@ -32,6 +38,23 @@ describe("groupByDivision", () => {
     expect(g.map((d) => d.division)).toEqual(["AFC East", "AFC North", "AFC West", "NFC East"]);
     expect(g[0]!.rows.map((r) => r.team)).toEqual(["MIA", "BUF"]);
     expect(groupByDivision(rows, "NFC").map((d) => d.division)).toEqual(["NFC East"]);
+  });
+});
+
+describe("groupByConference", () => {
+  it("puts AFC divisions before NFC ones and leaves out a conference with no teams", () => {
+    const rows = [
+      row("DAL", "NFC East", 0.4),
+      row("KC", "AFC West", 0.9),
+      row("BUF", "AFC East", 0.7),
+    ];
+    const shape = (conference: string | null) =>
+      groupByConference(rows, conference).map((c) => [c.name, c.divisions.map((d) => d.division)]);
+    expect(shape(null)).toEqual([
+      ["AFC", ["AFC East", "AFC West"]],
+      ["NFC", ["NFC East"]],
+    ]);
+    expect(shape("NFC")).toEqual([["NFC", ["NFC East"]]]);
   });
 });
 

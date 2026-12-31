@@ -158,6 +158,11 @@
     white-space: normal;
     overflow-wrap: anywhere;
   }
+  @media (width >= 22.5rem) {
+    .phone-books tr > :first-child {
+      width: 6.375rem; /* "Commanders" on one line, in a wide font too */
+    }
+  }
   .phone-books .phone-line {
     display: block;
     margin: 0;

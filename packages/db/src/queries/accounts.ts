@@ -1,7 +1,7 @@
 // Site accounts (MS-038): the few queries the account CLI needs. Sign-in, sessions and password
 // changes go through Better Auth, which reads and writes these tables itself.
 
-import { and, eq, or, sql } from "drizzle-orm";
+import { and, eq, isNull, ne, or, sql } from "drizzle-orm";
 import type { Database } from "../client";
 import {
   authSessions,
@@ -70,6 +70,16 @@ export async function setAccountRole(
   role: AccountRole,
 ): Promise<void> {
   await db.update(authUsers).set({ role }).where(eq(authUsers.id, userId));
+}
+
+/** The zone the owner's browser reported (ADR-180). Writes nothing when it is already stored. */
+export async function saveTimeZone(db: Database, userId: string, zone: string): Promise<void> {
+  await db
+    .update(authUsers)
+    .set({ timeZone: zone })
+    .where(
+      and(eq(authUsers.id, userId), or(isNull(authUsers.timeZone), ne(authUsers.timeZone, zone))),
+    );
 }
 
 /** Book id → status, for the books this account has marked. */

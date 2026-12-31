@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 import polars as pl
 
+from .. import snap_source
 from ..availability import POSITION_GROUPS
 from ..schedules import FRANCHISE
 from .availability_adj import GROUPS
@@ -41,9 +42,10 @@ def _with_gsis(df: pd.DataFrame) -> pd.Series:
 def snap_counts(seasons: list[int], refresh: bool | set[int] = False) -> pd.DataFrame:
     """game_id, team, player, group (availability groups, plus qb/st), offense_snaps, defense_snaps."""
     def fetch(s):
-        d = nfl.load_snap_counts([s]).to_pandas()
+        d = snap_source.load(s, pl.from_pandas(_pfr_ids())).to_pandas()
         g = d["position"].map(POSITION_GROUPS)
-        return pd.DataFrame({"game_id": d["game_id"], "team": d["team"].map(_fr), "player": _with_gsis(d),
+        return pd.DataFrame({"game_id": d["game_id"], "team": d["team"].map(_fr),
+                             "player": d["gsis_id"].fillna("pfr:" + d["pfr_player_id"].astype(str)),
                              "group": g.map(GROUPS).fillna(g.str.lower()), "offense_snaps": d["offense_snaps"].astype(float),
                              "defense_snaps": d["defense_snaps"].astype(float)}).drop_duplicates(["game_id", "player"])
     return per_season("snap_counts", seasons, fetch, refresh)

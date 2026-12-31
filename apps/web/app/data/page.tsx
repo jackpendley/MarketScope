@@ -27,6 +27,7 @@ import {
 import { isConnectionError } from "@/lib/server/api";
 import { loadCoverage, MAX_GAMES } from "@/lib/server/coverage";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
+import { viewerZone } from "@/lib/server/zone";
 import { formatTimestamp } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Data Coverage" };
@@ -50,6 +51,7 @@ const ARIZONA_LABELS: Record<ArizonaStatus, string> = {
 const pct = (share: number) => `${Math.round(share * 100)}%`;
 
 export default async function DataCoveragePage(props: PageProps<"/data">) {
+  const zone = await viewerZone();
   await connection();
   const { market: marketParam } = await props.searchParams;
   const market: Market =
@@ -116,7 +118,7 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
             <div>
               <div className="text-xs text-muted">Last successful run</div>
               <div className="mt-0.5">
-                <time dateTime={latest.startedAt}>{formatTimestamp(latest.startedAt)}</time>{" "}
+                <time dateTime={latest.startedAt}>{formatTimestamp(latest.startedAt, zone)}</time>{" "}
                 <span className="text-muted">· {formatAge(health.ageMinutes ?? 0)} ago</span>
               </div>
             </div>
@@ -132,7 +134,7 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
                 {runs.map((r) => (
                   <li
                     key={r.id}
-                    title={`${formatTimestamp(r.startedAt)} · ${r.status}${r.errorCode ? ` (${r.errorCode})` : ""}`}
+                    title={`${formatTimestamp(r.startedAt, zone)} · ${r.status}${r.errorCode ? ` (${r.errorCode})` : ""}`}
                     className={`rounded px-1.5 py-0.5 text-xs ${
                       r.status === "completed"
                         ? "bg-best/15 text-best"
@@ -211,7 +213,7 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
           label="Live prices by book"
           className="relative overflow-x-auto rounded-lg border border-line bg-surface"
         >
-          <table className="w-full min-w-[860px] text-sm phone-sticky">
+          <table className="w-full text-sm phone-sticky wide-scroll">
             <caption className="sr-only">
               Share of live snapshots with a price, per book and time to kickoff
             </caption>
@@ -239,7 +241,9 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
                   <th scope="row" className="whitespace-nowrap px-4 py-1.5 text-left font-normal">
                     {c.label}
                     {c.consensus && (
-                      <span className="ml-2 text-xs text-subtle max-sm:sr-only">consensus</span>
+                      <span className="ml-2 text-xs text-subtle max-sm:sr-only sm:max-lg:ml-0 sm:max-lg:block">
+                        consensus
+                      </span>
                     )}
                   </th>
                   <td className="px-3 py-1.5 text-xs text-muted">
@@ -247,7 +251,10 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
                   </td>
                   {c.live ? (
                     leadTimeCells(leads, c.key, market).map((cell, i) => (
-                      <td key={LEAD_BUCKET_LABELS[i]} className="px-1 py-1 text-center text-xs">
+                      <td
+                        key={LEAD_BUCKET_LABELS[i]}
+                        className="whitespace-nowrap px-1 py-1 text-center text-xs"
+                      >
                         {cell.kind === "share" ? (
                           <span
                             className={`block rounded px-1.5 py-0.5 tabular-nums ${LEVEL_CLASS[cell.level]}`}
@@ -325,7 +332,7 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
               {football.latestRun && (
                 <Stat label="Last football ingest" value={football.latestRun.status}>
                   <time dateTime={football.latestRun.startedAt}>
-                    {formatTimestamp(football.latestRun.startedAt)}
+                    {formatTimestamp(football.latestRun.startedAt, zone)}
                   </time>
                   {football.latestRun.sourceVersion && (
                     <div className="truncate" title={football.latestRun.sourceVersion}>
@@ -343,7 +350,7 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
                 <ul className="mt-1 space-y-0.5">
                   {football.unlinked.map((u) => (
                     <li key={u.eventId}>
-                      {u.awayTeam} @ {u.homeTeam} · {formatTimestamp(u.commenceTime)}
+                      {u.awayTeam} @ {u.homeTeam} · {formatTimestamp(u.commenceTime, zone)}
                     </li>
                   ))}
                 </ul>
@@ -374,7 +381,7 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
           </Notice>
         ) : (
           <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-            <table className="w-full min-w-[1280px] text-sm phone-sticky">
+            <table className="w-full text-sm phone-sticky wide-scroll">
               <caption className="sr-only">
                 Pregame spread coverage per game and sportsbook, newest kickoff first
               </caption>
@@ -383,30 +390,30 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
                   <th scope="col" className="px-4 py-2 font-medium">
                     Game
                   </th>
-                  <th scope="col" className="px-3 py-2 font-medium">
+                  <th scope="col" className="px-2 py-2 font-medium">
                     Kickoff
                   </th>
-                  <th scope="col" className="px-3 py-2 font-medium">
+                  <th scope="col" className="px-2 py-2 font-medium">
                     Source
                   </th>
-                  <th scope="col" className="px-3 py-2 text-right font-medium">
+                  <th scope="col" className="px-2 py-2 text-right font-medium">
                     Snapshots
                   </th>
                   {COVERAGE_COLUMNS.map((c) => (
                     <th
                       key={c.key}
                       scope="col"
-                      className="px-2 py-2 text-center font-medium"
+                      className="px-0.5 py-2 text-center text-[0.6875rem] font-medium"
                       title={c.consensus ? undefined : "Stored, never in the consensus"}
                     >
                       {c.label}
                       {c.reference && <span className="block text-[10px] text-subtle">ref.</span>}
                     </th>
                   ))}
-                  <th scope="col" className="px-3 py-2 text-right font-medium">
+                  <th scope="col" className="px-2 py-2 text-right font-medium">
                     Signals
                   </th>
-                  <th scope="col" className="px-3 py-2">
+                  <th scope="col" className="px-2 py-2">
                     <span className="sr-only">Replay</span>
                   </th>
                 </tr>
@@ -418,15 +425,18 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
                       {r.awayTeam.split(" ").at(-1)} <span className="text-muted">@</span>{" "}
                       {r.homeTeam.split(" ").at(-1)}
                     </th>
-                    <td className="whitespace-nowrap px-3 py-1.5 text-muted">
-                      {formatTimestamp(r.commenceTime)}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-1.5 text-xs text-muted">
-                      {r.sources.map((s) => SOURCE_LABELS[s] ?? s).join(", ")}
+                    <td className="whitespace-nowrap px-2 py-1.5 text-xs text-muted">
+                      {formatTimestamp(r.commenceTime, zone)}
                     </td>
                     <td
-                      className="px-3 py-1.5 text-right tabular-nums"
-                      title={`${formatTimestamp(r.firstObservedAt)} → ${formatTimestamp(r.lastObservedAt)}`}
+                      className="whitespace-nowrap px-2 py-1.5 text-xs text-muted"
+                      title={r.sources.map((s) => SOURCE_LABELS[s] ?? s).join(", ")}
+                    >
+                      {r.sources.map((s) => (SOURCE_LABELS[s] ?? s).split(" (")[0]).join(", ")}
+                    </td>
+                    <td
+                      className="px-2 py-1.5 text-right tabular-nums"
+                      title={`${formatTimestamp(r.firstObservedAt, zone)} → ${formatTimestamp(r.lastObservedAt, zone)}`}
                     >
                       {r.snapshots}
                     </td>
@@ -435,9 +445,9 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
                       const { share, level } = coverageCell(since, r.snapshotsByColumn[c.key]);
                       const minute = r.minuteColumns.includes(c.key);
                       return (
-                        <td key={c.key} className="px-1 py-1">
+                        <td key={c.key} className="px-0.5 py-1">
                           <span
-                            className={`block rounded px-1.5 py-0.5 text-center text-xs tabular-nums ${LEVEL_CLASS[level]}`}
+                            className={`block rounded px-1 py-0.5 text-center text-xs tabular-nums ${LEVEL_CLASS[level]}`}
                             title={
                               level === "none"
                                 ? `${c.label}: ${minute ? "minute-level line moves only" : "no spread quotes stored"}`
@@ -449,8 +459,8 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
                         </td>
                       );
                     })}
-                    <td className="px-3 py-1.5 text-right tabular-nums">{r.signals}</td>
-                    <td className="whitespace-nowrap px-3 py-1.5 text-right">
+                    <td className="px-2 py-1.5 text-right tabular-nums">{r.signals}</td>
+                    <td className="whitespace-nowrap px-2 py-1.5 text-right">
                       <Link
                         href={`/nfl/games/${r.eventId}/history`}
                         className="text-accent hover:underline"
@@ -469,7 +479,7 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
                   {COVERAGE_COLUMNS.map((c) => {
                     const avg = summary.columnAverages[c.key];
                     return (
-                      <td key={c.key} className="px-2 py-2 text-center tabular-nums">
+                      <td key={c.key} className="px-0.5 py-2 text-center tabular-nums">
                         {avg == null ? "—" : pct(avg)}
                       </td>
                     );

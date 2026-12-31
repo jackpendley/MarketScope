@@ -4,10 +4,11 @@
 // replacement with the evidence, and restates the estimate from the model's own quarterback term. The stored
 // estimate never changes. Pure, no I/O.
 import type { AvailabilityRow, ModelEstimate, NewsRow, QbGame } from "@marketscope/db";
+import { EASTERN } from "@marketscope/shared";
 import { DEPARTED } from "@/lib/injuries-view";
 import { marginDist, pHome } from "@/lib/margin-dist";
 import { favoriteText, percent } from "@/lib/model-view";
-import { formatTimestamp } from "@/lib/time";
+import { formatDay, formatTimestamp, isoDay } from "@/lib/time";
 
 const MINUTE = 60_000;
 const INACTIVES_FROM = 100 * MINUTE; // the inactive lists come out 90 minutes before kickoff
@@ -82,8 +83,7 @@ export function namedStarter(note: string | null, name: string): "starts" | "if"
 }
 
 /** The US date of a time (NFL dates are Eastern), YYYY-MM-DD, to compare with ESPN's return date. */
-const usDate = (iso: string) =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date(iso));
+const usDate = (iso: string) => isoDay(iso, EASTERN);
 
 type Context = {
   at: string;
@@ -168,16 +168,22 @@ type Choice = { qb: Qb; why: string };
  * The likely replacement: whom a report since the last game names, else whoever led the team most recently
  * (started, or took most of the snaps), else the next man on the depth charts. Two when that evidence conflicts.
  */
-function likelyNext(backups: Qb[], news: NewsRow[], games: QbGame[], c: Context): Choice[] {
+function likelyNext(
+  backups: Qb[],
+  news: NewsRow[],
+  games: QbGame[],
+  c: Context,
+  zone: string,
+): Choice[] {
   const reports = news.filter((n) => n.source === "espn" && isFresh(n, c));
   const named = backups.flatMap((qb) => {
     const n = reports.find((r) => namedStarter(r.note, qb.name));
-    return n ? [{ qb, why: `named by ESPN, ${formatTimestamp(n.sourceUpdatedAt!)}` }] : [];
+    return n ? [{ qb, why: `named by ESPN, ${formatTimestamp(n.sourceUpdatedAt!, zone)}` }] : [];
   });
   if (named.length) return named.slice(0, 2);
 
   for (const [i, g] of games.entries()) {
-    const when = i === 0 ? "the last game" : `on ${day(g.kickoffUtc)}`;
+    const when = i === 0 ? "the last game" : `on ${formatDay(g.kickoffUtc, zone)}`;
     const led = [
       [g.starterId, i === 0 ? `started ${when}` : `last started ${when}`],
       [g.mostSnapsId, `took most of the snaps ${i === 0 ? "in " : ""}${when}`],
@@ -201,13 +207,6 @@ function likelyNext(backups: Qb[], news: NewsRow[], games: QbGame[], c: Context)
   return picks;
 }
 
-const day = (iso: string) =>
-  new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/New_York",
-    month: "short",
-    day: "numeric",
-  }).format(new Date(iso));
-
 type TeamInput = {
   rows: AvailabilityRow[];
   news: NewsRow[];
@@ -215,10 +214,11 @@ type TeamInput = {
   games: QbGame[];
   at: string;
   kickoffUtc: string;
+  zone: string;
 };
 
 function teamQb(team: string, input: TeamInput): TeamQb | null {
-  const { news, at, kickoffUtc } = input;
+  const { news, at, kickoffUtc, zone } = input;
   const rows = input.rows.filter((r) => r.unit === "qb" || r.position === "QB");
   const used = rows.find((r) => r.qbRole === "expected");
   if (!used) return null;
@@ -264,7 +264,7 @@ function teamQb(team: string, input: TeamInput): TeamQb | null {
     status = doubt(
       before && before.pMiss < 1 // the model expects him because the last starter left hurt
         ? `is the likely starter: ${before.playerName} left the last game hurt` +
-            (beforeStatus ? ` and ${beforeStatus.text}${sourceText(beforeStatus)}` : "") +
+            (beforeStatus ? ` and ${beforeStatus.text}${sourceText(beforeStatus, zone)}` : "") +
             `, and ${percent(1 - before.pMiss)} of such starters play the next one`
         : "might not start",
       null,
@@ -280,7 +280,7 @@ function teamQb(team: string, input: TeamInput): TeamQb | null {
       at: me.sleeper!.firstSeenAt,
     };
 
-  const next = (status ? likelyNext(backups, news, games, c) : []).map(({ qb, why }) => ({
+  const next = (status ? likelyNext(backups, news, games, c, zone) : []).map(({ qb, why }) => ({
     id: qb.id,
     name: qb.name,
     why,
@@ -312,6 +312,8 @@ export type GameQbInput = {
   games: QbGame[];
   /** The page's now, or kickoff once it has passed: nothing later counts. */
   at: string;
+  /** The reader's time zone, for the times in the evidence. */
+  zone: string;
 };
 
 /** Both teams' quarterbacks for a game with a stored breakdown; null without one. */
@@ -323,6 +325,7 @@ export function gameQuarterbacks(g: GameQbInput): GameQbs | null {
       games: g.games.filter((x) => x.team === t),
       at: g.at,
       kickoffUtc: g.kickoffUtc,
+      zone: g.zone,
     });
   const [away, home] = [team(g.awayTeam), team(g.homeTeam)];
   if (!away || !home) return null;
@@ -396,23 +399,24 @@ function usedRating(rows: AvailabilityRow[]): number | null {
 }
 
 /** "(Knee - MCL Sprain; ESPN, Dec 28, 7:08 PM EST)", or an empty string. */
-function sourceText(s: QbStatus): string {
-  const from = [s.source, s.at && formatTimestamp(s.at)].filter(Boolean).join(", ");
+function sourceText(s: QbStatus, zone: string): string {
+  const from = [s.source, s.at && formatTimestamp(s.at, zone)].filter(Boolean).join(", ");
   const parts = [s.injury, from].filter(Boolean);
   return parts.length ? ` (${parts.join("; ")})` : "";
 }
 
 /** One or two sentences on a team's quarterback, after his name: status, evidence, likely replacement. */
-export function qbNote(t: TeamQb): string | null {
+export function qbNote(t: TeamQb, zone: string): string | null {
   if (!t.status) {
     if (!t.previous) return null;
     const why = t.previous.status;
-    const named = t.namedAt ? ` ESPN reports he starts (${formatTimestamp(t.namedAt)}).` : "";
-    return `starts for ${t.previous.name}${why ? `, who ${why.text}${sourceText(why)}` : ""}.${named}`;
+    const named = t.namedAt ? ` ESPN reports he starts (${formatTimestamp(t.namedAt, zone)}).` : "";
+    return `starts for ${t.previous.name}${why ? `, who ${why.text}${sourceText(why, zone)}` : ""}.${named}`;
   }
   // The status already said the last starter left hurt, and how often such starters play.
   if (t.status.text.startsWith("is the likely starter") && t.next.length === 1)
-    if (t.next[0]!.name === t.previous?.name) return `${t.status.text}${sourceText(t.status)}.`;
+    if (t.next[0]!.name === t.previous?.name)
+      return `${t.status.text}${sourceText(t.status, zone)}.`;
   const named = t.next.map((q) => `${q.name} (${q.why})`);
   const then =
     named.length === 0
@@ -420,7 +424,7 @@ export function qbNote(t: TeamQb): string | null {
       : named.length === 1
         ? `${t.state === "out" ? "Likely starter" : "Likely starter if he sits"}: ${named[0]}.`
         : `${t.state === "out" ? "Who starts" : "Who starts if he sits"} is unclear: ${named.join(" or ")}.`;
-  return `${t.status.text}${sourceText(t.status)}. ${then}`;
+  return `${t.status.text}${sourceText(t.status, zone)}. ${then}`;
 }
 
 /** "MIN by 3.0, NYJ 41% to win": a result from this team's side. */

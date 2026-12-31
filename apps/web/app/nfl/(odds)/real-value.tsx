@@ -13,6 +13,7 @@ import {
   worthlessAt,
 } from "@marketscope/shared";
 import { AppLink as Link } from "@/components/app-link";
+import { GameAndTime } from "@/components/phone-short";
 import {
   alertSide,
   bookName,
@@ -23,6 +24,7 @@ import {
   recordText,
   type SideItem,
 } from "@/lib/live-prices";
+import { viewerZone } from "@/lib/server/zone";
 import { formatKickoff } from "@/lib/time";
 import { markAlert } from "./live-actions";
 
@@ -144,7 +146,7 @@ export function RealValue({
   );
 }
 
-function ValueTable({
+async function ValueTable({
   caption,
   items,
   mine,
@@ -156,6 +158,7 @@ function ValueTable({
   /** Null shows no bet sizes: none is set, or the prices are gone. */
   bankroll: number | null;
 }) {
+  const zone = await viewerZone();
   // An unproven price, or one found gone in the app, takes no share of the stake and gets none.
   const open = items.filter((x) => x.proven && x.row.appCheck !== "gone").map((x) => x.row);
   const sizes =
@@ -212,16 +215,22 @@ function ValueTable({
                     href={`/nfl/games/${row.eventId}`}
                     className="block text-xs text-muted hover:text-accent max-sm:py-1"
                   >
-                    {row.awayTeam} @ {row.homeTeam}, {formatKickoff(row.kickoff)}
+                    <GameAndTime
+                      away={row.awayTeam}
+                      home={row.homeTeam}
+                      time={formatKickoff(row.kickoff, zone)}
+                    />
                   </Link>
                 </th>
                 <td data-label="Price" className="px-3 py-2 phone-2">
-                  <span className="tabular-nums">{formatAmericanOdds(row.americanPrice)}</span>{" "}
-                  {bookName(row.bookId)}
-                  {!mine.has(row.bookId) && (
-                    <span className="text-xs text-muted"> (no account)</span>
-                  )}
-                  <span className="block text-xs text-muted">{text}</span>
+                  <span className="sm:whitespace-nowrap">
+                    <span className="tabular-nums">{formatAmericanOdds(row.americanPrice)}</span>{" "}
+                    {bookName(row.bookId)}
+                    {!mine.has(row.bookId) && (
+                      <span className="text-xs text-muted"> (no account)</span>
+                    )}
+                  </span>
+                  <span className="block text-xs text-muted sm:min-w-48">{text}</span>
                   {row.point !== row.pinnaclePoint && row.pinnaclePoint !== null && (
                     <span className="block text-xs text-muted">
                       Pinnacle has{" "}
@@ -259,7 +268,7 @@ function ValueTable({
                 <td data-label="In the app?" className="px-4 py-2 phone-wide">
                   <form
                     action={markAlert}
-                    className="flex flex-col items-end gap-2 max-sm:mt-1 max-sm:flex-row sm:flex-row sm:justify-end"
+                    className="flex flex-col items-end gap-2 max-sm:mt-1 max-sm:flex-row lg:flex-row lg:justify-end"
                   >
                     <input type="hidden" name="id" value={row.id} />
                     {(["there", "gone"] as const).map((seen) => (

@@ -5,6 +5,7 @@
 // two-leg tickets the paper job placed (paper_teasers, MS-102), at the price the reader picks; their
 // single legs stay in paper_positions for the leg win rate and closing-line value.
 
+import { isoDay } from "./time";
 import type { PaperPositionRow, PaperTeaserRow } from "@marketscope/db";
 import catalog from "./generated/systems-catalog.json";
 import wong from "./generated/wong-teasers.json";
@@ -226,18 +227,21 @@ export function summarize(book: PaperBook): StrategySummary[] {
 }
 
 export interface EquityPoint {
-  /** Day (ISO date, UTC) */
+  /** The reader's own day (ISO date) */
   day: string;
   [strategy: string]: number | string | null;
 }
 
 /** Cumulative units per strategy at the end of each day with a settlement. */
-export function equityByDay(book: PaperBook): { points: EquityPoint[]; strategies: string[] } {
+export function equityByDay(
+  book: PaperBook,
+  zone: string,
+): { points: EquityPoint[]; strategies: string[] } {
   const settled = settlementsByStrategy(book).filter(([, s]) => s.length > 0);
   const daily = new Map<string, Map<string, number>>();
   for (const [strategy, list] of settled)
     for (const s of list) {
-      const day = s.at.slice(0, 10);
+      const day = isoDay(s.at, zone);
       const m = daily.get(day) ?? new Map<string, number>();
       m.set(strategy, (m.get(strategy) ?? 0) + s.units);
       daily.set(day, m);

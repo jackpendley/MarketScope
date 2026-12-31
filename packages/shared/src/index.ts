@@ -13,6 +13,7 @@ export * from "./pinnacle-move";
 export * from "./format";
 export * from "./compare";
 export * from "./season";
+export * from "./time-zone";
 export * from "./consensus";
 export * from "./freshness";
 export * from "./history";

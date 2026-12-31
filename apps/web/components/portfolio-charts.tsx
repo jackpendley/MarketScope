@@ -173,7 +173,7 @@ export function PortfolioCharts({
               >
                 <CartesianGrid stroke="#263041" horizontal={false} />
                 <XAxis type="number" {...AXIS} />
-                <YAxis type="category" dataKey="id" {...AXIS} width={64} />
+                <YAxis type="category" dataKey="id" {...AXIS} width={84} />
                 <ReferenceLine x={0} stroke="#8b98a9" />
                 <Tooltip
                   contentStyle={{

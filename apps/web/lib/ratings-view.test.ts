@@ -152,16 +152,23 @@ describe("playcallerTag", () => {
   });
 });
 
+const NEW_YORK = "America/New_York";
 describe("freshnessText", () => {
   it("says when the ratings were rebuilt and the last game in them", () => {
     expect(
-      freshnessText("2026-12-20T23:05:00.000Z", {
-        awayTeam: "SF",
-        homeTeam: "LA",
-        kickoffUtc: "2026-12-20T21:25:00.000Z",
-      }),
+      freshnessText(
+        "2026-12-20T23:05:00.000Z",
+        {
+          awayTeam: "SF",
+          homeTeam: "LA",
+          kickoffUtc: "2026-12-20T21:25:00.000Z",
+        },
+        NEW_YORK,
+      ),
     ).toBe("Updated Dec 20, 6:05 PM EST · through SF at LA");
-    expect(freshnessText("2026-12-20T23:05:00.000Z", null)).toBe("Updated Dec 20, 6:05 PM EST");
-    expect(freshnessText(null, null)).toBeNull();
+    expect(freshnessText("2026-12-20T23:05:00.000Z", null, NEW_YORK)).toBe(
+      "Updated Dec 20, 6:05 PM EST",
+    );
+    expect(freshnessText(null, null, NEW_YORK)).toBeNull();
   });
 });

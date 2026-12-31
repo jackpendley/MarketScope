@@ -118,7 +118,7 @@ def match(rows: pd.DataFrame, season: int) -> pd.Series:
     p = p.dropna(subset=["gsis_id"])
     p = p[(p["rookie_season"].fillna(0) <= season) & (p["last_season"].fillna(9999) >= season)]
     p = p.assign(k=p["display_name"].map(_norm), side=p["position"].map(lambda x: "O" if x in OFFENSE else "D"))
-    teams = nfl.load_teams().to_pandas()
+    teams = nfl.load_teams(current=False).to_pandas()  # with the clubs that moved
     out = []
     for name, position, club in zip(rows["player"], rows["position"], rows["club"]):
         k, side, team = _norm(name), _side(position), _team(club, teams)

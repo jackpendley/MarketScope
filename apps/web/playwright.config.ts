@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { defineConfig, devices } from "@playwright/test";
-import { STORAGE_STATE } from "./e2e/e2e-user";
+import { STORAGE_STATE, ZONE } from "./e2e/e2e-user";
 
 // End-to-end smoke tests against a production build, served from a database seeded with
 // SYNTHETIC history (see e2e/global-setup.ts). Run `pnpm build` first.
@@ -19,6 +19,7 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: "retain-on-failure",
+    timezoneId: ZONE,
   },
   projects: [
     // Signs in once (e2e/auth.setup.ts); every other project reuses the saved session.
