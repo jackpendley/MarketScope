@@ -240,7 +240,8 @@ test.describe("data coverage", () => {
     await expect(page.locator("[data-status='ok']")).toBeVisible();
 
     const table = page.getByRole("table", { name: /Pregame spread coverage/ });
-    await expect(table.locator("tbody tr")).toHaveCount(3);
+    // Three upcoming games and the finished one.
+    await expect(table.locator("tbody tr")).toHaveCount(4);
     await expect(table.getByRole("columnheader", { name: /Pinnacle/ })).toBeVisible();
     // Coverage is text, not color alone: every cell is a percentage or an em dash.
     const cells = await table.locator("tbody td span").allInnerTexts();

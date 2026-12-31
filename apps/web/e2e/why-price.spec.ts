@@ -28,7 +28,7 @@ test("a finished game follows it to kickoff, with Circa", async ({ page }) => {
   await expect(panel).toContainText("up to kickoff");
   // The seed's Circa is a copy of the same prices, so it moved whenever Pinnacle did.
   for (const row of await panel.locator("tbody tr").all())
-    await expect(row).toContainText(/Circa: (moved the same way|didn't move)/);
+    await expect(row).toContainText(/Circa: (same way|didn't move)/);
 });
 
 test("the panel's table fits at every width", async ({ page }) => {
@@ -37,6 +37,7 @@ test("the panel's table fits at every width", async ({ page }) => {
     await page.goto(path);
     const panel = page.getByRole("region", { name: "Why this price" });
     await expect(panel).toBeVisible();
+    await expectTablesFit(page, path);
     // The widest values a real game gives.
     await panel.locator("tbody tr").evaluateAll((rows) => {
       const put = (row: Element, label: string, texts: string[]) => {
@@ -51,7 +52,7 @@ test("the panel's table fits at every width", async ({ page }) => {
         put(row, "Did it hold", ["Switched sides", "This side since", "Nov 28, 12:58 AM MST"]);
         put(row, "Other books", [
           "5 of 9 followed",
-          "Circa: moved the other way",
+          "Circa: other way",
           "Haven't followed: DraftKings, Hard Rock, BetRivers",
           "No price at the last look: theScore",
         ]);

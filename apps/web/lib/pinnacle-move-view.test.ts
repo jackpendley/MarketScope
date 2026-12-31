@@ -95,7 +95,7 @@ describe("moveRow", () => {
     ];
     expect(row("spreads", looks).circa).toBeNull();
     const after = row("spreads", looks, true);
-    expect(after.circa).toBe("moved the same way");
+    expect(after.circa).toBe("same way");
     expect(after.when).toEqual(["at Dec 28, 6:00 AM MST"]); // known to the minute
     expect(after.heldNote).toBe("Never the other side");
     expect(after.followed).toBe("None to compare"); // Circa isn't counted among them

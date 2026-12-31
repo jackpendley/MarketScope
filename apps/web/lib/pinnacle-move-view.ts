@@ -185,9 +185,9 @@ export function moveRow(
         : !leaning || circa.way === "none"
           ? "didn't move"
           : circa.way === "same"
-            ? "moved the same way"
+            ? "same way"
             : circa.way === "late"
               ? "first seen after the move"
-              : "moved the other way",
+              : "other way",
   };
 }
