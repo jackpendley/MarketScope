@@ -32,3 +32,10 @@ Cases with a `source` are the worked examples in two public notes: Jasper Bell's
 Statistics to Win on Prediction Markets" and Goaty/@holyliquidd's "The Quantitative Edge in Sports
 Pricing". Each such case carries the number the note prints (`published`, rounded) and the
 tolerance for that rounding. Every price in them is the notes' own illustrative example.
+
+## `same-game-cases.json` — the slip check's contract (MS-177, ADR-185)
+
+Not market data. 240 invented slips of two or three bets in one game, with the fair and the cautious
+chance from the study's own Python, or `null` where the site must say it can't judge. Written by
+`research/src/marketscope_research/export_same_game.py`; `same-game.test.ts` and
+`research/tests/test_same_game.py` both check it.

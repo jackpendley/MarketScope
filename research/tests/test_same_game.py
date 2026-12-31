@@ -1,10 +1,13 @@
 """MS-177, Addendum BP-2: how bets in one game move together, on invented games."""
 
+import json
+
 import numpy as np
 import pandas as pd
 import pytest
 from scipy.stats import multivariate_normal, norm
 
+from marketscope_research import export_same_game as export
 from marketscope_research import run_same_game as run
 from marketscope_research import same_game as sg
 
@@ -139,3 +142,9 @@ def test_game_legs_use_the_lines_and_void_a_push():
     assert home["raw"] == pytest.approx(1.0)  # implied 23.75, line 23.5: every earlier home team here beat it
     away = d[(d["leg"] == "points") & ~d["home"]]
     assert (away["y"] == 1).all() and (away["team"] == "V").all()
+
+
+def test_the_sites_cases_are_current():
+    rule, saved = json.loads(export.RULE.read_text()), json.loads(export.CASES.read_text())
+    assert saved["cases"] == json.loads(json.dumps(export.cases(rule)))
+    assert json.loads((export.CASES.parents[1] / "src/generated/same-game-rule.json").read_text()) == rule

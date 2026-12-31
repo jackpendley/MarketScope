@@ -4201,3 +4201,23 @@ The +4.4% was picked after seeing the results, so expect less. Actual results ar
 - **`live_quotes`** keeps each game's newest prices, replaced at every check. The board, best price, value finder, game and bonus pages use it when it is newer than the last snapshot. History, signals and every registered study still read `odds_observations`, where nothing changes.
 
 **Consequences.** Migration 0041. Pages are at most 5 minutes old while a game is within 3 days, and fall back to snapshots when the checker is off, as it will be if the paid plan ends. Alerts at the added books before Addendum BL's test are recorded but not read as evidence; BL's rule was locked first.
+
+## ADR-185 — Boosted parlays: what a set of bets is worth, and which same-game slips we can judge (MS-177) (2026-12-31)
+
+**Context.** Jack asked which 1 to 4 bets a profit boost is worth the most on, and whether a same-game parlay's price is fair. The bonuses page valued parlays with Pinnacle's plain price at the exact number of legs the offer needs, and couldn't value same-game slips.
+
+**What we found** (Addendum BP, registered first; 2018–24 only)
+
+- **The finder's estimate holds.** On 104 days of 2020–24, at five books with a 25% boost, the best three bets in different games were predicted to average +17.2% and averaged **+17.3% (+15.9 to +18.6)** at Pinnacle's close. The bets themselves were worth −1.2% each, so nearly all of it is the boost. Without a boost, the best three averaged −3.3% (−4.3 to −2.3).
+- **More legs help less than they seem to.** One, two, three and four legs averaged +12.1%, +16.0%, +17.3% and +16.9%, and won about 43%, 23%, 13% and 7% of the time.
+- **Bets in one game move together in ways we can measure.** One number per pair of kinds, fitted on 2018–21, was checked on 2022–24. Seven of eight families passed, and so did slips of three. **Two touchdown scorers together, and slips of four, didn't.**
+
+**Decision**
+
+- **`leg-chances.ts` values every live game-line price** with the frozen rule's two steps and keeps the lower answer. The rule itself (`real-value.ts`) isn't touched, and a fixture test fails if the two ever differ. No correction is taken off: the check found none to make.
+- **`parlay-finder.ts` tries every combination** of 1 to 4 bets, one a game, at one book. It shows the best set for each number of legs with its chance, average and swing, and says when fewer legs would be better. It handles minimum odds and legs, a limit on extra winnings, pushes and prices older than 30 minutes. It works at any book with live prices, but only the five tested books count as checked.
+- **Outside 1 hour to 3 days before kickoff it says nothing,** instead of falling back to the plain gap.
+- **`same-game.ts` gives a slip a fair price and a cautious one,** or says why it can't. A slip is good value only at the cautious price. Quarterback runs, whole-number lines, two scorers and slips of four or more are "can't judge".
+- **Fantasy apps: research only** (`research/reports/fantasy-apps.md`). Fliff and ReBet exclude Arizona.
+
+**Trade-offs.** The links were measured with our own estimates of each player, which know less than a sportsbook, so they may be a little too high: a same-game slip could look slightly better than it is. No past same-game price is free, so what books charge for them is untested. Actual parlay results are too noisy to confirm anything (+11%, −22 to +49, for three legs); the close is the evidence.

@@ -1,16 +1,7 @@
 {
   "addendum": "BP",
-  "fitted": [
-    2018,
-    2019,
-    2020,
-    2021
-  ],
-  "checked": [
-    2022,
-    2023,
-    2024
-  ],
+  "fitted": [2018, 2019, 2020, 2021],
+  "checked": [2022, 2023, 2024],
   "mainReceiver": 50.0,
   "links": {
     "margin|pass|own": 0.046,
