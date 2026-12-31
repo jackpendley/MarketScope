@@ -222,3 +222,15 @@ def test_exchange_state_at_each_look():
     answer = {"bookmakers": {"kalshi": {"markets": {"7": {"outcomes": {"8": {"players": {"0": [e(20, 9)], "55": [e(20, 1.9), e(24, 2.1), e(25, 2.2, False)]}}}}}}}}
     got = ep.at_looks(answer, {(7, 8): ("receptions", 4.5, "over")}, pd.Timestamp("2026-10-25T17:00Z"))
     assert [(r[1], r[5], r[6], r[7]) for r in got] == [("55", 24.0, 2.1, 300.0), ("55", 12.0, 2.1, 300.0), ("55", 6.0, 2.1, 300.0)]
+
+
+def test_player_stats_on_an_exchange():
+    kick = pd.Timestamp("2026-10-25T17:00Z")
+    row = lambda book, side, hours, price: (book, "55", "receptions", 4.5, side, kick - pd.Timedelta(hours=hours), price, True)  # noqa: E731
+    d = pd.DataFrame([row("pinnacle", "over", 25, 1.85), row("pinnacle", "under", 25, 2.0), row("draftkings", "over", 25, 2.1), row("draftkings", "under", 25, 1.75),
+                      row("draftkings", "over", 20, 1.8), row("pinnacle", "over", 1, 1.9), row("pinnacle", "under", 1, 1.95)], columns=["book", "player_id", "stat", "line", "side", "at", "price", "active"])
+    ex = pd.DataFrame([("novig.us", "55", "receptions", 4.5, "under", 24.0, 2.0, 400.0), ("prophetx", "55", "receptions", 4.5, "under", 24.0, 2.2, 50.0),
+                       ("novig.us", "55", "receptions", 4.5, "under", 12.0, 9.0, 9000.0)], columns=ep.COLUMNS)
+    b = ce.props_game(d, ex, kick)
+    assert b[["h", "book", "side", "ex250"]].values.tolist() == [[24.0, "draftkings", "over", 2.0]] and b["ex1000"].isna().all()
+    assert b["value"].iloc[0] == pytest.approx((0.5 + (1 / 1.9 - 1 / 1.95) / 2) * 2.1 - 1)

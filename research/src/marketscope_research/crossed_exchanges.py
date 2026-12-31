@@ -2,8 +2,8 @@
 
     STUDY_DATABASE_URL=... python -m marketscope_research.crossed_exchanges [--out reports/crossed-exchanges.md]
 
-The research lake holds sizes for game lines only (spreads, totals, moneylines, every line). It has no exchange prices for player props, so this can't
-answer the question for them. Week 10 on is never opened. Analysis of historical prices, not betting advice.
+Game lines (spreads, totals, moneylines, every line) come from the research lake. Four player stats come from the props files beside it and need
+`lake.exchange_props` first (free); without it the report covers game lines only and says so. Week 10 on is never opened. Analysis, not betting advice.
 """
 
 from __future__ import annotations
@@ -22,7 +22,8 @@ from . import provenance
 from . import run_final_test as ft
 from .data import _frame, connect
 from .exchange_orders import FEED, HOUR, SIDES, Side, net, sharp
-from .lake import store
+from .good_prices import fair
+from .lake import exchange_props, props, store
 from .props_v2 import HOURS
 from .run_early_totals import table
 
@@ -30,6 +31,7 @@ BOOKS = ("draftkings", "fanduel", "betmgm", "caesars", "hardrockbet")
 VENUES = ("novig", "prophetx", "kalshi")
 MONEY, OTHER = 250.0, (100.0, 1000.0)
 LAST_WEEK = 9
+VENUE = {FEED[v]: v for v in VENUES}  # the feed's name for each exchange -> ours
 
 
 def look(series: dict, kickoff: int, hour: float) -> list[dict]:
@@ -74,6 +76,43 @@ def one_game(job: tuple[str, pd.Timestamp]) -> pd.DataFrame:
     return b.assign(game_id=fixture, value=np.where(b["h"] > cr.LAST, np.array(end) * b["price"] - 1, np.nan))
 
 
+def props_look(d: pd.DataFrame, ex: pd.DataFrame, kickoff: pd.Timestamp, hour: float) -> pd.DataFrame:
+    """The same for player stats. d: changes of price (props.COLUMNS); ex: exchange states at the looks (exchange_props.COLUMNS)."""
+    k = ["player_id", "stat", "line", "side"]
+    now = d[d["at"] <= kickoff - pd.Timedelta(hours=hour)].sort_values("at", kind="stable").drop_duplicates([*k, "book"], keep="last")
+    now = now[now["active"] & (now["price"] > 1)]
+    turn = lambda x: x.assign(side=x["side"].map({"over": "under", "under": "over"}))  # noqa: E731
+    b = now[now["book"].isin(BOOKS)].merge(turn(now[now["book"] == "pinnacle"])[[*k, "price"]].rename(columns={"price": "opposite"}), on=k)
+    b["locked"] = cr.locked(b["price"], b["opposite"])
+    b = b[(b["locked"] > cr.ZERO) & (b["locked"] <= cr.TOP) & b["price"].between(cr.SHORTEST - 1e-6, cr.LONGEST + 1e-6)].assign(h=hour)
+    e = turn(ex[ex["h"] == hour])
+    e = e.assign(net=[float(net(VENUE[v], p)) for v, p in zip(e["book"], e["price"])])
+    for least in (MONEY, *OTHER):
+        b = b.merge(e[e["size"] >= least].groupby(k)["net"].max().rename(f"ex{least:g}").reset_index(), on=k, how="left")
+    return b
+
+
+def props_game(d: pd.DataFrame, ex: pd.DataFrame, kickoff: pd.Timestamp) -> pd.DataFrame:
+    """One game's crossed player stats, once per player, stat and side, valued at Pinnacle's price at the last look on the same line."""
+    b = pd.concat([props_look(d, ex, kickoff, h) for h in exchange_props.LOOKS], ignore_index=True)
+    b = b.sort_values(["h", "locked", "book", "line"], ascending=[False, False, True, True], kind="stable").drop_duplicates(["player_id", "stat", "side"])
+    end = d[(d["book"] == "pinnacle") & (d["at"] <= kickoff - pd.Timedelta(hours=cr.LAST))].sort_values("at", kind="stable").drop_duplicates(["player_id", "stat", "line", "side"], keep="last")
+    w = end[end["active"]].pivot(index=["player_id", "stat", "line"], columns="side", values="price").reindex(columns=["over", "under"]).dropna()
+    b = b.merge(w.assign(p=fair(w["over"], w["under"]))["p"].reset_index(), on=["player_id", "stat", "line"], how="left")
+    p = np.where(b["side"] == "over", b["p"], 1 - b["p"])
+    return b.assign(value=np.where(b["h"] > cr.LAST, p * b["price"] - 1, np.nan), market=b["stat"], side1=b["side"] == "over")
+
+
+def props_all(m: pd.DataFrame) -> tuple[pd.DataFrame, int]:
+    """Every game with both files, and how many there were."""
+    out = []
+    for r in m.itertuples():
+        a, b = props.directory() / f"fixture={r.fixture_id}.parquet", exchange_props.directory() / f"fixture={r.fixture_id}.parquet"
+        if a.exists() and b.exists():
+            out.append(props_game(pd.read_parquet(a), pd.read_parquet(b), pd.Timestamp(r.kickoff)).assign(game_id=r.fixture_id))
+    return (pd.concat(out, ignore_index=True) if out else pd.DataFrame()), len(out)
+
+
 def confirmed(b: pd.DataFrame, least: float) -> pd.Series:
     """'yes' if the exchange's other side would also lock in a profit, 'no' if it wouldn't, 'none' without that much money at the line."""
     e = b[f"ex{least:g}"]
@@ -93,6 +132,17 @@ def gap(b: pd.DataFrame, c: pd.Series) -> tuple[float, float, float] | None:
     return float(t[0] / t[1] - t[2] / t[3]), float(low), float(high)
 
 
+def tables(b: pd.DataFrame) -> list[str]:
+    text = lambda d: ft.text(ft.mean(d, "value", 0.95))  # noqa: E731
+    row = lambda n, d: [n, len(d), d["value"].notna().sum(), text(d)]  # noqa: E731
+    rows = [row("**All crossed prices**", b)] + [row(x.replace("_", " ").capitalize(), d) for x, d in b.groupby("market")]
+    for least in (MONEY, *OTHER):
+        c = confirmed(b, least)
+        rows += [row(f"${least:,.0f}+ on an exchange, which agrees", b[c == "yes"]), row(f"${least:,.0f}+ on an exchange, which doesn't", b[c == "no"]), row(f"No exchange with ${least:,.0f}+ at the line", b[c == "none"])]
+    diff = [[f"${x:,.0f}", "too few" if (d := gap(b, confirmed(b, x))) is None else f"{100 * d[0]:+.1f} points ({100 * d[1]:+.1f} to {100 * d[2]:+.1f})"] for x in (MONEY, *OTHER)]
+    return [table(["Crossed prices", "Count", "With a value", "Value at Pinnacle's last price"], rows), "", table(["Money behind it", "Value where the exchange agrees, less where it doesn't"], diff), ""]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path)
@@ -102,20 +152,14 @@ def main() -> None:
         g = _frame(conn, "SELECT event_id::text AS event_id, week FROM nfl_games WHERE season = 2026 AND game_type = 'REG' AND week <= %s AND event_id IS NOT NULL", (LAST_WEEK,))
     m = m[m["event_id"].isin(set(g["event_id"]))]
     with ProcessPoolExecutor(6) as pool:
-        got = [x for x in pool.map(one_game, [(r.fixture_id, pd.Timestamp(r.kickoff)) for r in m.itertuples()]) if len(x)]
-    b = pd.concat(got, ignore_index=True)
-    text = lambda d: ft.text(ft.mean(d, "value", 0.95))  # noqa: E731
-    row = lambda n, d: [n, len(d), d["value"].notna().sum(), text(d)]  # noqa: E731
-    rows = [row("**All crossed game lines**", b)] + [row(x.capitalize(), d) for x, d in b.groupby("market")]
-    for least in (MONEY, *OTHER):
-        c = confirmed(b, least)
-        rows += [row(f"${least:,.0f}+ on an exchange, which agrees", b[c == "yes"]), row(f"${least:,.0f}+ on an exchange, which doesn't", b[c == "no"]), row(f"No exchange with ${least:,.0f}+ at the line", b[c == "none"])]
-    diff = [[f"${x:,.0f}", "too few" if (d := gap(b, confirmed(b, x))) is None else f"{100 * d[0]:+.1f} points ({100 * d[1]:+.1f} to {100 * d[2]:+.1f})"] for x in (MONEY, *OTHER)]
+        b = pd.concat([x for x in pool.map(one_game, [(r.fixture_id, pd.Timestamp(r.kickoff)) for r in m.itertuples()]) if len(x)], ignore_index=True)
+    p, n = props_all(m)
     now, commit = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), provenance.git_state(ft.REPO)[0]
     out = "\n".join(["# Does an exchange know which crossed prices are right? 2026, weeks 1–9 (MS-174)", "", f"_Generated {now} · commit `{commit[:7]}` · reproduce with `marketscope_research.crossed_exchanges`._", "",
-        "Addendum BM, last section. **Exploratory: nothing here is claimed. Analysis, not betting advice.** Game lines only (every spread, total and moneyline on the board): the history has no exchange prices for player props. 95% intervals, resampling games.", "",
-        table(["Crossed prices", "Count", "With a value", "Value at Pinnacle's last price"], rows), "", table(["Money behind it", "Exchange agrees, less doesn't"], diff), "",
-        f"{len(m)} games. The free feed can be late (Addendum BA), which makes old prices look available, so these values flatter.", ""])
+        "Addendum BM, last section and Amendment 1. **Exploratory: nothing here is claimed. Analysis, not betting advice.** Exchanges: Novig, ProphetX and Kalshi, after fees. 95% intervals, resampling games. "
+        "The free feed can be late (Addendum BA), which makes old prices look available, so these values flatter.", "",
+        f"## Game lines, {len(m)} games", "", *tables(b), f"## Player stats, {n} games", "",
+        *(tables(p) if len(p) else ["Not answered yet: `lake.exchange_props` hasn't been run, and the files on disk have no exchange prices for player stats."]), ""])
     if args.out:
         args.out.write_text(out)
     print(out)
