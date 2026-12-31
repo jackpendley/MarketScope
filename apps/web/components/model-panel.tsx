@@ -10,9 +10,10 @@ import { Quarterbacks, StoredEstimate } from "@/components/quarterbacks";
 import { favoriteText, percent, spreadText } from "@/lib/model-view";
 import { shownEstimate, type GameQbs } from "@/lib/quarterbacks";
 import { isSyntheticVersion, signed, weekLabel } from "@/lib/ratings-view";
+import { viewerZone } from "@/lib/server/zone";
 import { formatTimestamp } from "@/lib/time";
 
-export function ModelPanel({
+export async function ModelPanel({
   matchup: m,
   consensus,
   version,
@@ -23,6 +24,7 @@ export function ModelPanel({
   version: string;
   qbs: GameQbs | null;
 }) {
+  const zone = await viewerZone();
   const e = m.estimate;
   // With a quarterback out, the numbers beside the market are the replacement's (ADR-173).
   const shown = e && shownEstimate(e, qbs);
@@ -129,8 +131,9 @@ export function ModelPanel({
           <StoredEstimate qbs={qbs} m={m} />
           <ContributionBars estimate={e} home={m.homeTeam} away={m.awayTeam} />
           <p className="text-xs text-subtle">
-            Last estimate before kickoff, made {formatTimestamp(e.predictedAt)} ({version}). Model
-            estimates are less accurate than the market (2025 test: 10.1 vs 9.7 points per game;{" "}
+            Last estimate before kickoff, made {formatTimestamp(e.predictedAt, zone)} ({version}).
+            Model estimates are less accurate than the market (2025 test: 10.1 vs 9.7 points per
+            game;{" "}
             <Link href="/model" className="underline hover:text-muted">
               scorecard
             </Link>

@@ -6,8 +6,10 @@ import {
   BOOST_MARKETS,
   BOOST_RULE,
   boostSchema,
+  EASTERN,
   formatAmericanOdds,
   isExpired,
+  isTimeZone,
   PROP_STATS,
   stakeOf,
   type Boost,
@@ -101,7 +103,8 @@ export function fromClock(clock: string, zone: string): string | null {
   for (let i = 0; i < 2; i++) at += wanted - Date.parse(`${clockIn(at, zone)}Z`);
   return new Date(at).toISOString();
 }
-export const EASTERN = "America/New_York";
+
+// An offer's game day is an NFL date, which is Eastern wherever it is read.
 const easternDay = (now: Date) => clockIn(now.getTime(), EASTERN).slice(0, 10);
 
 /** Over for good: hidden from the list. A boost that ran out in the last day is still shown, as expired. */
@@ -223,10 +226,13 @@ export const FIELD_LABELS = {
   teams: "Must be on these teams",
   players: "Must be on these players",
   gameDay: "Day of the games",
-  expiresAt: "Use by (Eastern time)",
+  expiresAt: "Use by",
 } as const;
 
-/** The correction form. The title and anything the form doesn't have stay as they were. */
+/**
+ * The correction form, whose expiry is on the clock of its `zone` field. The title and anything the form doesn't have
+ * stay as they were.
+ */
 export function parseBoostForm(
   form: FormData,
   current: BoostDraft,
@@ -240,6 +246,7 @@ export function parseBoostForm(
       .map((s) => s.trim())
       .filter(Boolean);
   const expires = get("expiresAt");
+  const zone = get("zone");
   const parsed = boostSchema.safeParse({
     ...current,
     book: get("book"),
@@ -255,7 +262,10 @@ export function parseBoostForm(
     teams: names("teams"),
     players: names("players"),
     gameDay: get("gameDay") || null,
-    expiresAt: expires === "" ? null : (fromClock(expires.slice(0, 16), EASTERN) ?? expires),
+    expiresAt:
+      expires === ""
+        ? null
+        : (isTimeZone(zone) && fromClock(expires.slice(0, 16), zone)) || expires,
   });
   if (parsed.success) return { boost: parsed.data };
   const field = parsed.error.issues[0]!.path[0] as keyof typeof FIELD_LABELS;
@@ -274,7 +284,7 @@ export const dollars = (x: number) =>
   `${x < 0 ? "−" : ""}$${Math.abs(x).toFixed(Number.isInteger(x) ? 0 : 2)}`;
 
 /** The offer's terms in reading order. `missing` marks what the picture didn't show. */
-export function termsText(b: BoostDraft): { text: string; missing?: true }[] {
+export function termsText(b: BoostDraft, zone: string): { text: string; missing?: true }[] {
   const parlay = b.kind !== "single";
   const words: { text: string; missing?: true }[] = [];
   const add = (value: string) => words.push({ text: value });
@@ -296,7 +306,7 @@ export function termsText(b: BoostDraft): { text: string; missing?: true }[] {
   if (b.teams.length) add(`On ${b.teams.join(", ")}`);
   if (b.players.length) add(`On ${b.players.join(", ")}`);
   if (b.gameDay) add(`Games on ${DAY.format(new Date(b.gameDay))}`);
-  if (b.expiresAt) add(`Use by ${formatTimestamp(b.expiresAt)}`);
+  if (b.expiresAt) add(`Use by ${formatTimestamp(b.expiresAt, zone)}`);
   else missing("Expiry not shown");
   return words;
 }

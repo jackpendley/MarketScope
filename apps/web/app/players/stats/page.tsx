@@ -18,6 +18,7 @@ import {
 } from "@/lib/advanced-stats-view";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
+import { viewerZone } from "@/lib/server/zone";
 import { formatTimestamp } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Player stats" };
@@ -25,6 +26,7 @@ export const metadata: Metadata = { title: "Player stats" };
 const FIELD = "rounded border border-line bg-canvas px-2 py-1";
 
 export default async function PlayerStatsPage(props: PageProps<"/players/stats">) {
+  const zone = await viewerZone();
   await connection();
   const sp = await props.searchParams;
   let rows: AdvancedStatsRow[] = [];
@@ -245,7 +247,7 @@ export default async function PlayerStatsPage(props: PageProps<"/players/stats">
       </details>
       <p className="max-w-3xl text-xs text-subtle">
         {ADVANCED_ATTRIBUTION}
-        {rows[0] && ` Updated ${formatTimestamp(rows[0].asOf)}.`}
+        {rows[0] && ` Updated ${formatTimestamp(rows[0].asOf, zone)}.`}
       </p>
     </div>
   );

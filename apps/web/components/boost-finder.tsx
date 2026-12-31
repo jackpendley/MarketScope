@@ -19,6 +19,7 @@ import { Notice } from "@/components/data-states";
 import { RefreshAt } from "@/components/refresh-at";
 import { dollars } from "@/lib/boosts-view";
 import { EVIDENCE_LEVELS } from "@/lib/evidence";
+import { viewerZone } from "@/lib/server/zone";
 import { formatKickoff } from "@/lib/time";
 
 const minutesOld = (b: BoostBet, now: Date) => (now.getTime() - Date.parse(b.pricedAt)) / 60_000;
@@ -213,7 +214,8 @@ function BetTable({
   );
 }
 
-function BetRow({ bet, now }: { bet: BoostBet; now: Date }) {
+async function BetRow({ bet, now }: { bet: BoostBet; now: Date }) {
+  const zone = await viewerZone();
   const old = tooOld(bet, now);
   const cell = "px-3 py-2 text-right tabular-nums";
   return (
@@ -224,7 +226,7 @@ function BetRow({ bet, now }: { bet: BoostBet; now: Date }) {
             <span className="font-medium">{legText(l)}</span>
             {bet.legs.length > 1 && ` ${formatAmericanOdds(l.price)}`}
             <span className="block text-xs text-muted">
-              {l.awayTeam} @ {l.homeTeam}, {formatKickoff(l.kickoff)}
+              {l.awayTeam} @ {l.homeTeam}, {formatKickoff(l.kickoff, zone)}
             </span>
           </span>
         ))}

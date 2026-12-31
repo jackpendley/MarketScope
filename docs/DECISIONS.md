@@ -4201,3 +4201,24 @@ The +4.4% was picked after seeing the results, so expect less. Actual results ar
 - **`live_quotes`** keeps each game's newest prices, replaced at every check. The board, best price, value finder, game and bonus pages use it when it is newer than the last snapshot. History, signals and every registered study still read `odds_observations`, where nothing changes.
 
 **Consequences.** Migration 0041. Pages are at most 5 minutes old while a game is within 3 days, and fall back to snapshots when the checker is off, as it will be if the paid plan ends. Alerts at the added books before Addendum BL's test are recorded but not read as evidence; BL's rule was locked first.
+
+## ADR-180 — Times in the reader's own zone (MS-172) (2026-12-31)
+
+**Context.** Every time on the site was Eastern, set in one line of `lib/time.ts`. Jack wants each time in the zone they are in: MST in Arizona, PST in California.
+
+**Decision**
+
+- **The browser says where it is.** A small script in the page's head keeps its zone in a cookie (`tz`), and the server formats every time with it. Formatting on the server keeps times in the first HTML, with no script needed to read them.
+- **No wrong time is ever drawn.** On a first visit the server guesses: Vercel's `x-vercel-ip-timezone` header, then Eastern. If the guess was wrong, or the reader has traveled, the script hides the page and loads it once more before anything is painted. That costs one extra load per move. The alternatives were worse: times that change after the page appears, or every time in its own browser component.
+- **An open app follows the phone.** When the page comes back into view in a new zone, it saves the zone and renders again.
+- **The cookie is not trusted.** Only a real IANA zone counts (`isTimeZone` in `packages/shared`), so a bad one falls back to the guess. Fixed offsets such as `-07:00` are refused: they ignore daylight saving.
+- **The zone is an argument everywhere.** `formatKickoff(iso, zone)` doesn't compile without it. On the server, `await viewerZone()`; in a client component, `useZone()`. A test fails if any other file names a zone.
+- **One reader's page never reaches another.** Reading the cookie makes a page render per request. No page was static, because the layout already reads the session.
+- **Day headings use the same zone,** so a Sunday night game is under Monday in London.
+- **Phone alerts use the owner's last saved zone** (`auth_users.time_zone`), for the time in the message and the quiet hours from midnight to 4 am. It is written after an owner's page is sent, only from the browser's own answer, never from a guess. Arizona until then.
+
+**Still Eastern, on purpose:** NFL game days (a boost's "games on", and ESPN's return date compared with a game's day) and rules defined in Eastern time, such as the systems' "7 pm Eastern or later".
+
+**Also in this migration.** `user_bets.max_stake`, an optional note of the most a book would take on a bet. Jack's limits differ by book and type of bet, and MS-174 needs them to say what a good price is worth in dollars.
+
+**Consequences.** Migration 0042 adds two nullable columns. It must run before this code is deployed: the bet log and the alert sender both read them.

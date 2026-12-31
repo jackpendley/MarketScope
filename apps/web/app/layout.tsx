@@ -5,9 +5,12 @@ import { PhoneIcon } from "@/components/nav-icons";
 import { PhoneApp } from "@/components/phone-app";
 import { SignOutButton } from "@/components/sign-out-button";
 import { PrimaryNav, SectionTabs } from "@/components/site-nav";
+import { ZoneProvider } from "@/components/time-zone";
 import { FOOTER_LINKS, HOME } from "@/lib/navigation";
 import { currentOwnerId } from "@/lib/server/owner";
 import { currentSession } from "@/lib/server/session";
+import { rememberZone, viewerZone } from "@/lib/server/zone";
+import { zoneScript } from "@/lib/time-zone-script";
 import "./globals.css";
 import "./phone.css";
 
@@ -37,17 +40,21 @@ export const viewport: Viewport = {
 async function OwnerSectionTabs() {
   // If the database is down the page says so itself; the bar just stays as it was.
   const owner = await currentOwnerId().catch(() => null);
+  if (owner) await rememberZone(owner);
   return <SectionTabs owner={owner !== null} />;
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // The proxy already requires a session for every page except /login; here it only decides
   // whether to show the navigation and who is signed in.
-  const session = await currentSession();
+  const [session, zone] = await Promise.all([currentSession(), viewerZone()]);
   const user = session?.user as
     { username?: string; displayUsername?: string; email: string } | undefined;
   return (
     <html lang="en">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: zoneScript(zone) }} />
+      </head>
       <body className="min-h-screen antialiased">
         <a
           href="#main"
@@ -96,7 +103,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           tabIndex={-1}
           className="mx-auto max-w-7xl px-4 py-6 outline-none max-sm:px-3 max-sm:py-4"
         >
-          {children}
+          <ZoneProvider zone={zone}>{children}</ZoneProvider>
         </main>
         <footer
           className={`mx-auto max-w-7xl space-y-1 px-4 pb-8 pt-4 text-xs text-subtle max-sm:px-3 ${user ? "max-sm:pb-[calc(var(--phone-tabs)+1.5rem+env(safe-area-inset-bottom))]" : ""}`}

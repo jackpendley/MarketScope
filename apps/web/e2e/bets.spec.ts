@@ -28,11 +28,13 @@ test("portfolio at another price, then log and remove a real bet", async ({ page
   await page.getByLabel(/^Line/).fill("+3.5");
   await page.getByLabel("Odds").fill("-110");
   await page.getByLabel("Stake ($)").fill("25");
+  await page.getByLabel(/^Most the book allowed/).fill("40");
   await page.getByRole("button", { name: "Save bet" }).click();
   await expect(page.getByText("✓ Saved")).toBeVisible();
   const bets = page.getByRole("table", { name: /Every logged bet/ });
   await expect(bets).toContainText("+3.5");
   await expect(bets).toContainText("$25.00");
+  await expect(bets).toContainText("$40.00");
 
   await bets.locator("summary").click();
   await bets.getByRole("button", { name: "Remove for good" }).click();

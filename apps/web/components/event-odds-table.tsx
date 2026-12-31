@@ -2,6 +2,7 @@ import { AppLink as Link } from "@/components/app-link";
 import { BookName, PhoneShort } from "@/components/phone-short";
 import { MARKET_LABELS, formatAmericanOdds, formatPoint, type Market } from "@marketscope/shared";
 import type { BoardCell, EventBoard } from "@/lib/odds-board";
+import { viewerZone } from "@/lib/server/zone";
 import { formatKickoff, formatTimestamp } from "@/lib/time";
 
 export interface EventOddsTableProps {
@@ -14,12 +15,13 @@ export interface EventOddsTableProps {
   linkToDetail?: boolean;
 }
 
-export function EventOddsTable({
+export async function EventOddsTable({
   board,
   visibleBookIds,
   market,
   linkToDetail,
 }: EventOddsTableProps) {
+  const zone = await viewerZone();
   const columns = board.columns.filter((c) => !visibleBookIds || visibleBookIds.has(c.book.id));
   const rows = board.rows.filter((r) => !market || r.market === market);
   const titleId = `evt-${board.providerEventId}`;
@@ -56,7 +58,7 @@ export function EventOddsTable({
               Started: in-play prices, not compared
             </span>
           )}
-          <time dateTime={board.commenceTime}>{formatKickoff(board.commenceTime)}</time>
+          <time dateTime={board.commenceTime}>{formatKickoff(board.commenceTime, zone)}</time>
         </div>
       </header>
 
@@ -91,7 +93,7 @@ export function EventOddsTable({
                       : col.stale
                         ? "not in latest snapshot"
                         : col.latestUpdate
-                          ? `upd ${formatTimestamp(col.latestUpdate)}`
+                          ? `upd ${formatTimestamp(col.latestUpdate, zone)}`
                           : "update time unknown"}
                   </div>
                 </th>
@@ -114,7 +116,7 @@ export function EventOddsTable({
                   </th>
                   {columns.map((col) => (
                     <td key={col.book.id} className="px-3 py-2 text-right font-mono tabular-nums">
-                      <Cell cell={row.cells[col.book.id]!} market={row.market} />
+                      <Cell cell={row.cells[col.book.id]!} market={row.market} zone={zone} />
                     </td>
                   ))}
                 </tr>
@@ -169,7 +171,7 @@ export function ConsensusBadge({ board }: { board: EventBoard }) {
   );
 }
 
-function Cell({ cell, market }: { cell: BoardCell; market: Market }) {
+function Cell({ cell, market, zone }: { cell: BoardCell; market: Market; zone: string }) {
   switch (cell.kind) {
     case "quote": {
       const point = formatPoint(cell.point, market);
@@ -183,7 +185,7 @@ function Cell({ cell, market }: { cell: BoardCell; market: Market }) {
           className={tone}
           title={
             cell.stale
-              ? `Last seen ${formatTimestamp(cell.observedAt)}; not in the latest snapshot`
+              ? `Last seen ${formatTimestamp(cell.observedAt, zone)}; not in the latest snapshot`
               : undefined
           }
         >

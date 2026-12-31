@@ -6,6 +6,7 @@ import { DataUnavailable, Notice } from "@/components/data-states";
 import { PhoneIntro } from "@/components/phone-intro";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
+import { viewerZone } from "@/lib/server/zone";
 import { formatDateHeading, formatKickoff, formatTimestamp } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Market Replay" };
@@ -13,6 +14,7 @@ export const metadata: Metadata = { title: "Market Replay" };
 const DAY = 24 * 3_600_000;
 
 export default async function ReplayIndexPage() {
+  const zone = await viewerZone();
   await connection();
   const now = new Date();
   let rows;
@@ -81,8 +83,8 @@ export default async function ReplayIndexPage() {
                     {game.awayTeam} <span className="text-muted">@</span> {game.homeTeam}
                   </td>
                   <td data-label="Kickoff" className="whitespace-nowrap px-3 py-2 text-muted">
-                    {formatDateHeading(game.commenceTime).split(",")[0]},{" "}
-                    {formatKickoff(game.commenceTime)}
+                    {formatDateHeading(game.commenceTime, zone).split(",")[0]},{" "}
+                    {formatKickoff(game.commenceTime, zone)}
                   </td>
                   <td data-label="Snapshots" className="px-3 py-2 text-right tabular-nums">
                     {stats!.snapshots}
@@ -91,13 +93,13 @@ export default async function ReplayIndexPage() {
                     data-label="First observed"
                     className="whitespace-nowrap px-3 py-2 text-xs text-muted"
                   >
-                    {stats!.firstObservedAt && formatTimestamp(stats!.firstObservedAt)}
+                    {stats!.firstObservedAt && formatTimestamp(stats!.firstObservedAt, zone)}
                   </td>
                   <td
                     data-label="Last observed"
                     className="whitespace-nowrap px-3 py-2 text-xs text-muted"
                   >
-                    {stats!.lastObservedAt && formatTimestamp(stats!.lastObservedAt)}
+                    {stats!.lastObservedAt && formatTimestamp(stats!.lastObservedAt, zone)}
                   </td>
                   <td className="px-3 py-2 text-right phone-wide">
                     <Link

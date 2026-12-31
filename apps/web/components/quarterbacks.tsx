@@ -3,11 +3,12 @@
 import type { Matchup } from "@marketscope/db";
 import { qbNote, resultText, type GameQbs, type TeamQb } from "@/lib/quarterbacks";
 import { percent } from "@/lib/model-view";
+import { viewerZone } from "@/lib/server/zone";
 
 type Game = Pick<Matchup, "homeTeam" | "awayTeam" | "homeFinal" | "estimate">;
 
 /** One team's line: the quarterback, his status and evidence, and the result with each possible starter. */
-export function QbLine({ t, other, m }: { t: TeamQb; other: TeamQb; m: Game }) {
+export async function QbLine({ t, other, m }: { t: TeamQb; other: TeamQb; m: Game }) {
   if (m.homeFinal !== null)
     return (
       <p>
@@ -17,7 +18,7 @@ export function QbLine({ t, other, m }: { t: TeamQb; other: TeamQb; m: Game }) {
         )}
       </p>
     );
-  const note = qbNote(t);
+  const note = qbNote(t, await viewerZone());
   const options = t.state === "out" ? t.next : t.state === "doubt" ? [t.used, ...t.next] : [];
   const assumes =
     other.state === "out" && other.next.length === 1

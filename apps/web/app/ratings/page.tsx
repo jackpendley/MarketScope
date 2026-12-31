@@ -33,6 +33,7 @@ import {
 } from "@/lib/ratings-view";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
+import { viewerZone } from "@/lib/server/zone";
 
 export const metadata: Metadata = { title: "Ratings" };
 
@@ -71,6 +72,7 @@ function Ranked({ value, rank, n }: { value: string; rank: number | null; n: num
 }
 
 export default async function RatingsPage(props: PageProps<"/ratings">) {
+  const zone = await viewerZone();
   await connection();
   const q = parseRatingsQuery(await props.searchParams);
 
@@ -172,8 +174,8 @@ export default async function RatingsPage(props: PageProps<"/ratings">) {
         </button>
         <span className="text-xs text-subtle max-sm:col-span-3">
           {at.season} · {weekLabel(at.season, at.week)} · model {version}
-          {freshnessText(fresh.ratingsAt, fresh.through) && (
-            <> · {freshnessText(fresh.ratingsAt, fresh.through)}</>
+          {freshnessText(fresh.ratingsAt, fresh.through, zone) && (
+            <> · {freshnessText(fresh.ratingsAt, fresh.through, zone)}</>
           )}
         </span>
       </FilterForm>

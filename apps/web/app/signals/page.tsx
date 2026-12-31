@@ -11,6 +11,7 @@ import { SIGNAL_WINDOWS, type SignalWindow } from "@/lib/params";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
 import { describeSignal, signalTitle } from "@/lib/signal-format";
+import { viewerZone } from "@/lib/server/zone";
 import { formatTimestamp } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Signal Lab" };
@@ -33,6 +34,7 @@ const WINDOW_LABELS: Record<SignalWindow, string> = {
 };
 
 export default async function SignalLabPage(props: PageProps<"/signals">) {
+  const zone = await viewerZone();
   await connection();
   const sp = await props.searchParams;
   const typeParam = first(sp.type) ?? "";
@@ -199,13 +201,13 @@ export default async function SignalLabPage(props: PageProps<"/signals">) {
               {rows.map((s) => (
                 <tr key={s.id} className="border-t border-line/60 align-top">
                   <td className="whitespace-nowrap px-4 py-2 text-xs text-muted">
-                    {formatTimestamp(s.detectedAt)}
+                    {formatTimestamp(s.detectedAt, zone)}
                     {s.windowStart !== s.windowEnd && (
                       <div
                         className="text-subtle"
                         title="The change happened somewhere in this interval"
                       >
-                        since {formatTimestamp(s.windowStart)}
+                        since {formatTimestamp(s.windowStart, zone)}
                       </div>
                     )}
                   </td>

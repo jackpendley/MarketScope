@@ -25,11 +25,13 @@ import {
 } from "@marketscope/db";
 import { ModelPanel } from "@/components/model-panel";
 import { loadGamePeople, type GamePeople } from "@/lib/server/quarterbacks";
+import { viewerZone } from "@/lib/server/zone";
 import { formatKickoff, formatTimestamp } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Game odds" };
 
 export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
+  const zone = await viewerZone();
   await connection();
   const { id } = await props.params;
   if (!gameIdSchema.safeParse(id).success) notFound();
@@ -53,7 +55,7 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
       if (matchup) {
         const { gameId, season, awayTeam, homeTeam, homeFinal } = matchup;
         [people, advanced] = await Promise.all([
-          loadGamePeople(db, [matchup], now).then((all) => all.get(gameId)),
+          loadGamePeople(db, [matchup], now, zone).then((all) => all.get(gameId)),
           // Season stats include every game since, so a finished game doesn't show them.
           homeFinal === null
             ? gameAdvancedStats(db, { season, teams: [awayTeam, homeTeam] })
@@ -84,7 +86,7 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
           {game.awayTeam} <span className="text-muted">@</span> {game.homeTeam}
         </h1>
         <p className="text-sm text-muted">
-          Kickoff <time dateTime={game.commenceTime}>{formatKickoff(game.commenceTime)}</time>
+          Kickoff <time dateTime={game.commenceTime}>{formatKickoff(game.commenceTime, zone)}</time>
           {" · "}Season {game.season}
           {game.week !== null && ` · Week ${game.week}`}
           {board.latestObservedAt && (
@@ -182,13 +184,13 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
                     data-label="Last observed by us"
                     className="px-3 py-2 font-mono text-xs tabular-nums text-muted"
                   >
-                    {f.lastObservedAt ? formatTimestamp(f.lastObservedAt) : "—"}
+                    {f.lastObservedAt ? formatTimestamp(f.lastObservedAt, zone) : "—"}
                   </td>
                   <td
                     data-label="Last book update"
                     className="px-3 py-2 font-mono text-xs tabular-nums text-muted"
                   >
-                    {f.lastBookUpdateAt ? formatTimestamp(f.lastBookUpdateAt) : "—"}
+                    {f.lastBookUpdateAt ? formatTimestamp(f.lastBookUpdateAt, zone) : "—"}
                   </td>
                 </tr>
               ))}
@@ -225,7 +227,9 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
                   {signalTitle(s.type)}
                 </span>
                 <span>{describeSignal(s)}</span>
-                <span className="ml-auto text-xs text-subtle">{formatTimestamp(s.detectedAt)}</span>
+                <span className="ml-auto text-xs text-subtle">
+                  {formatTimestamp(s.detectedAt, zone)}
+                </span>
               </li>
             ))}
           </ul>
@@ -239,8 +243,9 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
             {stats.observations > 0 && stats.firstObservedAt ? (
               <>
                 {stats.observations.toLocaleString()} observations across {stats.snapshots} snapshot
-                {stats.snapshots === 1 ? "" : "s"} since {formatTimestamp(stats.firstObservedAt)}{" "}
-                (first observed by MarketScope, not necessarily the opening line).
+                {stats.snapshots === 1 ? "" : "s"} since{" "}
+                {formatTimestamp(stats.firstObservedAt, zone)} (first observed by MarketScope, not
+                necessarily the opening line).
               </>
             ) : (
               "No observations stored yet."

@@ -29,6 +29,7 @@ import {
 } from "@/lib/ratings-view";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
+import { viewerZone } from "@/lib/server/zone";
 
 export const metadata: Metadata = { title: "Season projections" };
 
@@ -53,6 +54,7 @@ const ODDS: {
 ];
 
 export default async function ProjectionsPage(props: PageProps<"/projections">) {
+  const zone = await viewerZone();
   await connection();
   const q = parseRatingsQuery(await props.searchParams);
 
@@ -156,8 +158,8 @@ export default async function ProjectionsPage(props: PageProps<"/projections">) 
         <span className="text-xs text-subtle max-sm:col-span-3">
           {at.season} · {weekLabel(at.season, at.week)} · {rows[0]?.gamesPlayed ?? 0} games final ·
           model {version}
-          {freshnessText(fresh.projectionsAt, fresh.through) && (
-            <> · {freshnessText(fresh.projectionsAt, fresh.through)}</>
+          {freshnessText(fresh.projectionsAt, fresh.through, zone) && (
+            <> · {freshnessText(fresh.projectionsAt, fresh.through, zone)}</>
           )}
         </span>
       </FilterForm>

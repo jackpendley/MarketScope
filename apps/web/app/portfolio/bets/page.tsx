@@ -27,6 +27,7 @@ import { signed, STRATEGIES, strategyInfo } from "@/lib/portfolio-view";
 import { isConnectionError } from "@/lib/server/api";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
 import { currentOwnerId } from "@/lib/server/owner";
+import { viewerZone } from "@/lib/server/zone";
 import { formatKickoff } from "@/lib/time";
 import { addBet, removeBet, savePropResult } from "./actions";
 import { bettingWindow } from "./window";
@@ -53,6 +54,7 @@ function describe(b: GradedBet): string {
 }
 
 export default async function BetsPage() {
+  const zone = await viewerZone();
   await connection();
   let owner: string | null;
   let bets: GradedBet[] = [];
@@ -130,7 +132,7 @@ export default async function BetsPage() {
                       <optgroup key={label} label={label}>
                         {list.map((g) => (
                           <option key={g.gameId} value={g.gameId}>
-                            {g.awayTeam} @ {g.homeTeam}, {formatKickoff(g.kickoffUtc)}
+                            {g.awayTeam} @ {g.homeTeam}, {formatKickoff(g.kickoffUtc, zone)}
                           </option>
                         ))}
                       </optgroup>
@@ -197,6 +199,16 @@ export default async function BetsPage() {
                   </option>
                 ))}
               </select>
+            </label>
+            <label className="max-sm:col-span-2">
+              Most the book allowed ($, optional)
+              <input
+                name="maxStake"
+                inputMode="decimal"
+                placeholder="250"
+                autoComplete="off"
+                className={FIELD}
+              />
             </label>
             <label className="max-sm:col-span-2 sm:col-span-2">
               Strategy followed (optional)
@@ -349,7 +361,8 @@ function PropResultForm({ bet }: { bet: GradedBet }) {
   );
 }
 
-function BetTable({ bets, now }: { bets: readonly GradedBet[]; now: number }) {
+async function BetTable({ bets, now }: { bets: readonly GradedBet[]; now: number }) {
+  const zone = await viewerZone();
   return (
     <section className="space-y-2">
       <h2 id="bets" className={HEADING}>
@@ -367,6 +380,7 @@ function BetTable({ bets, now }: { bets: readonly GradedBet[]; now: number }) {
                 "Odds",
                 "Book",
                 "Stake",
+                "Most allowed",
                 "Result",
                 "Profit",
                 "Closing value",
@@ -385,7 +399,7 @@ function BetTable({ bets, now }: { bets: readonly GradedBet[]; now: number }) {
             {bets.map((b) => (
               <tr key={b.id} className="border-t border-line/60 tabular-nums">
                 <td className="whitespace-nowrap px-3 py-2 text-xs text-muted">
-                  {formatKickoff(b.kickoffUtc)}
+                  {formatKickoff(b.kickoffUtc, zone)}
                 </td>
                 <td data-label="Game" className="whitespace-nowrap px-3 py-2">
                   {b.awayTeam} <span className="text-muted">@</span> {b.homeTeam}
@@ -402,6 +416,9 @@ function BetTable({ bets, now }: { bets: readonly GradedBet[]; now: number }) {
                 <td data-label="Stake" className="whitespace-nowrap px-3 py-2">
                   {dollars(b.stake)}
                   {b.bonusBet && <span className="text-xs text-muted"> bonus</span>}
+                </td>
+                <td data-label="Most allowed" className="whitespace-nowrap px-3 py-2">
+                  {b.maxStake === null ? "–" : dollars(b.maxStake)}
                 </td>
                 <td data-label="Result" className="px-3 py-2">
                   {b.market === "prop" && Date.parse(b.kickoffUtc) <= now ? (

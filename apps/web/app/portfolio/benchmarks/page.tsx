@@ -61,6 +61,7 @@ import {
 } from "@/lib/portfolio-risk";
 import { systemGuide } from "@/lib/systems-guide";
 import { DEFAULT_TEASER_PRICE, parseTeaserPrice } from "@/lib/teasers";
+import { viewerZone } from "@/lib/server/zone";
 import { formatTimestamp } from "@/lib/time";
 import { positionText } from "@/lib/game-brief";
 
@@ -115,7 +116,7 @@ export default async function PortfolioPage(props: PageProps<"/portfolio/benchma
   const teaserPrice = parseTeaserPrice(first(sp.teaser));
   const book: PaperBook = { rows: rows.filter(evaluable), teasers, teaserPrice };
   const summaries = summarize(book);
-  const { points, strategies } = equityByDay(book);
+  const { points, strategies } = equityByDay(book, await viewerZone());
   const risks = strategyRisks(book);
   const guide = strategy ? systemGuide(strategy) : undefined;
   const labels = Object.fromEntries(STRATEGIES.map((s) => [s.id, s.label]));
@@ -449,7 +450,8 @@ export default async function PortfolioPage(props: PageProps<"/portfolio/benchma
   );
 }
 
-function PositionTable({ title, rows }: { title: string; rows: PaperPositionRow[] }) {
+async function PositionTable({ title, rows }: { title: string; rows: PaperPositionRow[] }) {
+  const zone = await viewerZone();
   return (
     <div className="space-y-1">
       <h3 className="text-sm font-medium">{title}</h3>
@@ -496,7 +498,7 @@ function PositionTable({ title, rows }: { title: string; rows: PaperPositionRow[
               {rows.map((p) => (
                 <tr key={p.id} className="border-t border-line/60">
                   <td className="whitespace-nowrap px-4 py-1.5 text-xs text-muted">
-                    {formatTimestamp(p.kickoffUtc)}
+                    {formatTimestamp(p.kickoffUtc, zone)}
                   </td>
                   <td data-label="Game" className="whitespace-nowrap px-3 py-1.5">
                     {p.awayTeam} <span className="text-muted">@</span> {p.homeTeam}
@@ -518,7 +520,7 @@ function PositionTable({ title, rows }: { title: string; rows: PaperPositionRow[
                     className="whitespace-nowrap px-3 py-1.5 text-xs text-muted phone-2"
                   >
                     {getBookmakerInfo(p.bookmakerKey)?.displayName ?? p.bookmakerKey} (
-                    {formatTimestamp(p.quoteObservedAt)})
+                    {formatTimestamp(p.quoteObservedAt, zone)})
                   </td>
                   <td data-label="Result" className="px-3 py-1.5">
                     {p.result ?? <span className="text-muted">open</span>}

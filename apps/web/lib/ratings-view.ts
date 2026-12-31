@@ -209,8 +209,12 @@ export function playcallerTag(basis: string | null, side: "offense" | "defense")
 
 /** "Updated Dec 20, 6:05 PM EST · through SF at LA": when the ratings were rebuilt and the latest final
  *  game in them (ADR-084: refreshed after each game window). */
-export function freshnessText(at: string | null, through: Freshness["through"]): string | null {
+export function freshnessText(
+  at: string | null,
+  through: Freshness["through"],
+  zone: string,
+): string | null {
   if (!at) return null;
   const last = through ? ` · through ${through.awayTeam} at ${through.homeTeam}` : "";
-  return `Updated ${formatTimestamp(at)}${last}`;
+  return `Updated ${formatTimestamp(at, zone)}${last}`;
 }

@@ -483,13 +483,13 @@ Written by the daily job (`ingest projections`), replaced per model version: eve
 
 Better Auth's tables (ADR-049), written by the web app and the account CLI (`pnpm --filter @marketscope/web users`). RLS is on, as on every table.
 
-| Table                | Contents                                                                                                                                                                                               |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `auth_users`         | One row per invited person: `email` (unique, lower-cased), `username` (unique, lower-cased) and `display_username` (as typed), `name`, `email_verified` (true for invited accounts). No password here. |
-| `auth_accounts`      | How a user signs in. `provider_id = 'credential'` rows hold the salted scrypt `password` hash. OAuth columns are unused.                                                                               |
-| `auth_sessions`      | One row per signed-in browser: random `token` (in an httpOnly cookie), `expires_at` (30 days, sliding daily), `ip_address`, `user_agent`. Deleted on sign-out, password reset or `users sign-out`.     |
-| `auth_verifications` | Short-lived tokens for flows such as email verification (unused until email is added).                                                                                                                 |
-| `auth_rate_limits`   | Request counters per key (IP + path) and window, shared by every serverless instance. Sign-in allows 5 a minute.                                                                                       |
+| Table                | Contents                                                                                                                                                                                                                                                                           |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auth_users`         | One row per invited person: `email` (unique, lower-cased), `username` (unique, lower-cased) and `display_username` (as typed), `name`, `email_verified` (true for invited accounts), and `time_zone` (the owner's last browser zone, for phone alerts, ADR-180). No password here. |
+| `auth_accounts`      | How a user signs in. `provider_id = 'credential'` rows hold the salted scrypt `password` hash. OAuth columns are unused.                                                                                                                                                           |
+| `auth_sessions`      | One row per signed-in browser: random `token` (in an httpOnly cookie), `expires_at` (30 days, sliding daily), `ip_address`, `user_agent`. Deleted on sign-out, password reset or `users sign-out`.                                                                                 |
+| `auth_verifications` | Short-lived tokens for flows such as email verification (unused until email is added).                                                                                                                                                                                             |
+| `auth_rate_limits`   | Request counters per key (IP + path) and window, shared by every serverless instance. Sign-in allows 5 a minute.                                                                                                                                                                   |
 
 ### `nfl_ingest_runs`
 

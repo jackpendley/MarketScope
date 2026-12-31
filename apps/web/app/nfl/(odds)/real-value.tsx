@@ -23,6 +23,7 @@ import {
   recordText,
   type SideItem,
 } from "@/lib/live-prices";
+import { viewerZone } from "@/lib/server/zone";
 import { formatKickoff } from "@/lib/time";
 import { markAlert } from "./live-actions";
 
@@ -144,7 +145,7 @@ export function RealValue({
   );
 }
 
-function ValueTable({
+async function ValueTable({
   caption,
   items,
   mine,
@@ -156,6 +157,7 @@ function ValueTable({
   /** Null shows no bet sizes: none is set, or the prices are gone. */
   bankroll: number | null;
 }) {
+  const zone = await viewerZone();
   // An unproven price, or one found gone in the app, takes no share of the stake and gets none.
   const open = items.filter((x) => x.proven && x.row.appCheck !== "gone").map((x) => x.row);
   const sizes =
@@ -212,7 +214,7 @@ function ValueTable({
                     href={`/nfl/games/${row.eventId}`}
                     className="block text-xs text-muted hover:text-accent max-sm:py-1"
                   >
-                    {row.awayTeam} @ {row.homeTeam}, {formatKickoff(row.kickoff)}
+                    {row.awayTeam} @ {row.homeTeam}, {formatKickoff(row.kickoff, zone)}
                   </Link>
                 </th>
                 <td data-label="Price" className="px-3 py-2 phone-2">

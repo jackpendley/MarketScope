@@ -27,6 +27,7 @@ import {
 import { isConnectionError } from "@/lib/server/api";
 import { loadCoverage, MAX_GAMES } from "@/lib/server/coverage";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
+import { viewerZone } from "@/lib/server/zone";
 import { formatTimestamp } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Data Coverage" };
@@ -50,6 +51,7 @@ const ARIZONA_LABELS: Record<ArizonaStatus, string> = {
 const pct = (share: number) => `${Math.round(share * 100)}%`;
 
 export default async function DataCoveragePage(props: PageProps<"/data">) {
+  const zone = await viewerZone();
   await connection();
   const { market: marketParam } = await props.searchParams;
   const market: Market =
@@ -116,7 +118,7 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
             <div>
               <div className="text-xs text-muted">Last successful run</div>
               <div className="mt-0.5">
-                <time dateTime={latest.startedAt}>{formatTimestamp(latest.startedAt)}</time>{" "}
+                <time dateTime={latest.startedAt}>{formatTimestamp(latest.startedAt, zone)}</time>{" "}
                 <span className="text-muted">· {formatAge(health.ageMinutes ?? 0)} ago</span>
               </div>
             </div>
@@ -132,7 +134,7 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
                 {runs.map((r) => (
                   <li
                     key={r.id}
-                    title={`${formatTimestamp(r.startedAt)} · ${r.status}${r.errorCode ? ` (${r.errorCode})` : ""}`}
+                    title={`${formatTimestamp(r.startedAt, zone)} · ${r.status}${r.errorCode ? ` (${r.errorCode})` : ""}`}
                     className={`rounded px-1.5 py-0.5 text-xs ${
                       r.status === "completed"
                         ? "bg-best/15 text-best"
@@ -325,7 +327,7 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
               {football.latestRun && (
                 <Stat label="Last football ingest" value={football.latestRun.status}>
                   <time dateTime={football.latestRun.startedAt}>
-                    {formatTimestamp(football.latestRun.startedAt)}
+                    {formatTimestamp(football.latestRun.startedAt, zone)}
                   </time>
                   {football.latestRun.sourceVersion && (
                     <div className="truncate" title={football.latestRun.sourceVersion}>
@@ -343,7 +345,7 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
                 <ul className="mt-1 space-y-0.5">
                   {football.unlinked.map((u) => (
                     <li key={u.eventId}>
-                      {u.awayTeam} @ {u.homeTeam} · {formatTimestamp(u.commenceTime)}
+                      {u.awayTeam} @ {u.homeTeam} · {formatTimestamp(u.commenceTime, zone)}
                     </li>
                   ))}
                 </ul>
@@ -419,14 +421,14 @@ export default async function DataCoveragePage(props: PageProps<"/data">) {
                       {r.homeTeam.split(" ").at(-1)}
                     </th>
                     <td className="whitespace-nowrap px-3 py-1.5 text-muted">
-                      {formatTimestamp(r.commenceTime)}
+                      {formatTimestamp(r.commenceTime, zone)}
                     </td>
                     <td className="whitespace-nowrap px-3 py-1.5 text-xs text-muted">
                       {r.sources.map((s) => SOURCE_LABELS[s] ?? s).join(", ")}
                     </td>
                     <td
                       className="px-3 py-1.5 text-right tabular-nums"
-                      title={`${formatTimestamp(r.firstObservedAt)} → ${formatTimestamp(r.lastObservedAt)}`}
+                      title={`${formatTimestamp(r.firstObservedAt, zone)} → ${formatTimestamp(r.lastObservedAt, zone)}`}
                     >
                       {r.snapshots}
                     </td>

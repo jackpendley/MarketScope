@@ -21,6 +21,7 @@ import { qbNote, resultText, shownEstimate } from "@/lib/quarterbacks";
 import { getDb } from "@/lib/server/db";
 import { currentOwnerId } from "@/lib/server/owner";
 import type { GamePeople } from "@/lib/server/quarterbacks";
+import { viewerZone } from "@/lib/server/zone";
 import { formatTimestamp } from "@/lib/time";
 import { findValue, RECHECK_MINUTES, type ValueRow } from "@/lib/value-finder";
 
@@ -46,6 +47,7 @@ export async function GameBrief({
   people: GamePeople | undefined;
   now: Date;
 }) {
+  const zone = await viewerZone();
   const owner = await currentOwnerId();
   if (!owner) return null;
   const db = getDb();
@@ -134,8 +136,8 @@ export async function GameBrief({
           )}
           {spread && (
             <p className="text-xs text-subtle">
-              Median of the board books, since {formatTimestamp(spread.firstAt)}. Not the opening
-              line.
+              Median of the board books, since {formatTimestamp(spread.firstAt, zone)}. Not the
+              opening line.
             </p>
           )}
         </Item>
@@ -168,7 +170,7 @@ export async function GameBrief({
                 .filter((t) => t.state !== "set")
                 .map((t) => (
                   <p key={`qb-${t.team}`}>
-                    <strong>{t.team}</strong> {t.used.name} {qbNote(t)}
+                    <strong>{t.team}</strong> {t.used.name} {qbNote(t, zone)}
                     {t.next.map(
                       (q) =>
                         q.result && (

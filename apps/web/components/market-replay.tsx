@@ -5,18 +5,9 @@ import { useMemo, useState } from "react";
 import { BOARD_BOOKS, formatAmericanOdds, formatPoint, type Market } from "@marketscope/shared";
 import { HistoryCharts, type ChartSeries } from "@/components/history-charts";
 import { buildReplayView, snapshotTimes, type ReplayCell } from "@/lib/replay-view";
+import { useZone } from "@/components/time-zone";
+import { formatTime } from "@/lib/time";
 import type { NamedMovement, ReplaySelectionData } from "@/lib/server/replay";
-
-const timeFormat = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
-  weekday: "short",
-  month: "short",
-  day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-  timeZoneName: "short",
-});
-const fmt = (iso: string) => timeFormat.format(new Date(iso));
 
 function formatAge(minutes: number): string {
   if (minutes < 60) return `${Math.round(minutes)}m`;
@@ -50,6 +41,7 @@ export function MarketReplay({
   freshnessMinutes,
   initialAt,
 }: MarketReplayProps) {
+  const zone = useZone();
   const times = useMemo(() => snapshotTimes(selections), [selections]);
   const [index, setIndex] = useState(() => {
     if (!initialAt) return times.length - 1;
@@ -81,7 +73,7 @@ export function MarketReplay({
           <div>
             <div className="text-xs uppercase tracking-wide text-muted">Market as observed at</div>
             <div className="text-lg font-medium tabular-nums" data-testid="replay-time">
-              {fmt(at)}
+              {formatTime("moment", at, zone)}
             </div>
           </div>
           <div className="text-sm text-muted">
@@ -111,7 +103,7 @@ export function MarketReplay({
             value={index}
             onChange={(e) => setIndex(Number(e.target.value))}
             aria-label="Replay time"
-            aria-valuetext={fmt(at)}
+            aria-valuetext={formatTime("moment", at, zone)}
             className="h-2 flex-1 cursor-pointer accent-accent max-sm:h-11 max-sm:min-w-0"
           />
           <button
@@ -267,7 +259,8 @@ export function MarketReplay({
                       </span>
                     )}
                     <span className="ml-auto text-xs text-subtle max-sm:ml-0">
-                      between {fmt(m.intervalStart)} and {fmt(m.intervalEnd)}
+                      between {formatTime("moment", m.intervalStart, zone)} and{" "}
+                      {formatTime("moment", m.intervalEnd, zone)}
                     </span>
                   </button>
                 </li>
@@ -301,6 +294,7 @@ function directionLabel(m: NamedMovement, homeShort: string, awayShort: string):
 }
 
 function ReplayCellView({ cell, market }: { cell: ReplayCell; market: Market }) {
+  const zone = useZone();
   if (cell.status === "none" || cell.americanPrice === null) {
     return (
       <span className="font-sans text-xs text-subtle max-sm:text-[0.625rem]">no data yet</span>
@@ -318,7 +312,9 @@ function ReplayCellView({ cell, market }: { cell: ReplayCell; market: Market }) 
     return (
       <span
         className="italic text-subtle"
-        title={cell.observedAt ? `Last seen ${fmt(cell.observedAt)}` : undefined}
+        title={
+          cell.observedAt ? `Last seen ${formatTime("moment", cell.observedAt, zone)}` : undefined
+        }
       >
         {value}
         <span className="ml-1.5 font-sans text-xs not-italic phone-line max-sm:text-[0.625rem]">

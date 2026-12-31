@@ -35,6 +35,7 @@ import {
   selectionLabel,
   type MarketReplayData,
 } from "@/lib/server/replay";
+import { viewerZone } from "@/lib/server/zone";
 import { formatKickoff, formatTimestamp } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Market replay" };
@@ -85,6 +86,7 @@ function lineMoveBooks(rows: readonly LineMoveRow[]): LineMoveBook[] {
 }
 
 export default async function MarketReplayPage(props: PageProps<"/nfl/games/[id]/history">) {
+  const zone = await viewerZone();
   await connection();
   const { id } = await props.params;
   if (!gameIdSchema.safeParse(id).success) notFound();
@@ -148,7 +150,7 @@ export default async function MarketReplayPage(props: PageProps<"/nfl/games/[id]
           Market replay: {game.awayTeam} <span className="text-muted">@</span> {game.homeTeam}
         </h1>
         <p className="text-sm text-muted">
-          Kickoff <time dateTime={game.commenceTime}>{formatKickoff(game.commenceTime)}</time>
+          Kickoff <time dateTime={game.commenceTime}>{formatKickoff(game.commenceTime, zone)}</time>
           {started && " (started)"} · Pregame observations only · changes are detected between
           snapshots, so each one happened somewhere in the interval shown
           {moves.length > 0 && (
@@ -302,7 +304,7 @@ export default async function MarketReplayPage(props: PageProps<"/nfl/games/[id]
                         >
                           {firstPt && quote(firstPt.point, firstPt.americanPrice, market)}
                           <span className="ml-2 font-sans text-xs text-subtle">
-                            {s.firstObservedAt && formatTimestamp(s.firstObservedAt)}
+                            {s.firstObservedAt && formatTimestamp(s.firstObservedAt, zone)}
                           </span>
                         </td>
                         <td
@@ -311,7 +313,7 @@ export default async function MarketReplayPage(props: PageProps<"/nfl/games/[id]
                         >
                           {lastPt && quote(lastPt.point, lastPt.americanPrice, market)}
                           <span className="ml-2 font-sans text-xs text-subtle">
-                            {s.lastObservedAt && formatTimestamp(s.lastObservedAt)}
+                            {s.lastObservedAt && formatTimestamp(s.lastObservedAt, zone)}
                           </span>
                         </td>
                         <td data-label="Snapshots" className="px-3 py-2 text-right tabular-nums">
@@ -343,7 +345,7 @@ export default async function MarketReplayPage(props: PageProps<"/nfl/games/[id]
                 {gaps.map((g, i) => (
                   <li key={i}>
                     {g.displayName}: not observed for {Math.round(g.minutes / 60)} h (
-                    {formatTimestamp(g.from)} – {formatTimestamp(g.to)})
+                    {formatTimestamp(g.from, zone)} – {formatTimestamp(g.to, zone)})
                   </li>
                 ))}
               </ul>
