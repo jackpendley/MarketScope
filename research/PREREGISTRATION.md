@@ -3046,17 +3046,19 @@ It runs once, with BL. **Beside them, never claimed:** units a season each way; 
 
 **What a pass allows.** BQ-1 alone changes nothing: it could pass simply because the rule works. BQ-2 as well: alerts may be limited to sides moved toward, if that also earned more units. Otherwise the move stays what it is now, context on the game page. No change to BL's claims, and no rerun on 2026.
 
+_(Note added 2026-12-31, before 2026's prices were bought: the seven-book tables here and in Addendum BL came from an exploration whose first step learned from all seven books. The frozen rule learned from the five, and so does the runner. Its rehearsal, `reports/every-book-rehearsal.md`, gives +1.95% on 792 new alerts, +1.78% on all 1,260, +1.99% on 922 while moved toward, and a gap of +0.19 (−0.79 to +1.24). No rule or claim changes.)_
+
 ## Addendum BR (2026-12-31): MS-180 do PrizePicks' lines lag far enough behind Pinnacle's? 2024
 
 Committed before any PrizePicks price was bought and before the test's code. Jack approved up to 23,000 credits. Whether the source has PrizePicks at all was checked on two 2024 dates (Addendum BP); no line was read.
 
 **Why.** PrizePicks pays a fixed table, whatever the pick. Five or six flexible picks break even when each wins 54.3% or 54.2%, and three all-must-win picks at 55.0% (`reports/fantasy-apps.md`). A pick is only worth making if its line has fallen behind.
 
-**The data.** PrizePicks' main lines from The Odds API for receptions, receiving yards, rushing yards and passing yards, 6 and 1.5 hours before each 2024 game, playoffs included. History starts at some unknown date in 2024; games before it are counted as missing. Its "demon" and "goblin" lines are separate markets and aren't bought. Pinnacle's prices at the same two looks, and results, are already ours.
+**The data.** PrizePicks' main lines from The Odds API for receptions, receiving yards, rushing yards and passing yards, 6 and 1.5 hours before each 2024 game, playoffs included. History starts at some unknown date in 2024; games before it are counted as missing. Its "demon" and "goblin" lines are separate markets and aren't bought. The same request returns Underdog's lines at no extra cost; they are shown beside, because its payouts in Arizona aren't confirmed. Pinnacle's prices at the same two looks, and results, are already ours.
 
 **The rule.** For each player and stat, each side, at each look:
 
-- Pinnacle's no-vig chance (Shin's method, as in Addendum AL) at **its own line** when that line is the same as PrizePicks' or harder for that side (at or above it for more, at or below it for less). So the chance is never overstated by a conversion, only understated.
+- Pinnacle's no-vig chance (two-sided, as in Addendum AL) at **its own line** when that line is the same as PrizePicks' or harder for that side (at or above it for more, at or below it for less). So the chance is never overstated by a conversion, only understated.
 - Both prices updated in the last 20 minutes.
 - **A pick counts when that chance is 55% or more.** The first such look, once per player and stat. If both sides qualify it is an error and neither counts.
 

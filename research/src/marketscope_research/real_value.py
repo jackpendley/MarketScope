@@ -58,8 +58,11 @@ def pinnacle_rows(q: pd.DataFrame, market: str, conv: gp.Converter, kickoff: pd.
     return pin
 
 
-def known(q: pd.DataFrame, conv: gp.Converter, kickoff: pd.Series | None = None, days: float = DAYS) -> pd.DataFrame:
-    """One row per snapshot, game, market and bettable book: everybody's opinion at Pinnacle's line. Nothing later than the snapshot, except `target`."""
+def known(q: pd.DataFrame, conv: gp.Converter, kickoff: pd.Series | None = None, days: float = DAYS, books: tuple[str, ...] = MINE,
+          feeds: tuple[str, ...] | None = None) -> pd.DataFrame:
+    """One row per snapshot, game, market and bettable book: everybody's opinion at Pinnacle's line. Nothing later than the snapshot, except `target`.
+
+    `books` can be bet. Only `feeds` count as other opinions; None means every book in `q`."""
     q = q.assign(p=gp.fair(q["d1"], q["d2"])).dropna(subset=["p"])
     out = []
     for market in gp.FIRST_SIDE:
@@ -77,9 +80,13 @@ def known(q: pd.DataFrame, conv: gp.Converter, kickoff: pd.Series | None = None,
         after = by[["at", "point", "d1", "d2"]].shift(-1)
         near = (after["at"] - o["at"] <= gp.NEXT) & (after["point"] == o["point"])
         o["stays1"], o["stays2"] = near & (after["d1"] == o["d1"]), near & (after["d2"] == o["d2"])  # used only to describe results
-        soft = o[~o["book"].isin(SECOND)].groupby(ON)["own"].agg(["sum", "size"])
-        o = o[o["book"].isin(MINE)].merge(o[o["book"].isin(SECOND)].groupby(ON)["own"].mean().rename("second"), on=ON, how="left").merge(soft, on=ON, how="left")
-        o["others"] = np.where(o["size"] > 1, (o["sum"] - o["own"]) / np.maximum(o["size"] - 1, 1), np.nan)
+        voice = o["book"].isin(feeds) if feeds is not None else pd.Series(True, o.index)
+        soft = o[voice & ~o["book"].isin(SECOND)].groupby(ON)["own"].agg(["sum", "size"])
+        second = o[voice & o["book"].isin(SECOND)].groupby(ON)["own"].mean().rename("second")
+        o = o[o["book"].isin(books)].merge(second, on=ON, how="left").merge(soft, on=ON, how="left")
+        itself = o["book"].isin(feeds).to_numpy() if feeds is not None else np.full(len(o), True)  # a book is never one of its own "others"
+        rest = o["size"] - itself
+        o["others"] = np.where(rest > 0, (o["sum"] - np.where(itself, o["own"], 0.0)) / np.maximum(rest, 1), np.nan)
         out.append(o.drop(columns=["sum", "size", "updated", "updated_pin", "p"]))
     if not out:
         return pd.DataFrame()
@@ -161,9 +168,10 @@ def alerts(s: pd.DataFrame, least: float = ALERT) -> pd.DataFrame:
 
 # --- one season of files ------------------------------------------------------------------------------------------------------
 
-def rows_for(year: int, ids: list[str], kickoff: pd.Series, history: pd.DataFrame, final: bool, days: float = DAYS) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def rows_for(year: int, ids: list[str], kickoff: pd.Series, history: pd.DataFrame, final: bool, days: float = DAYS, books: tuple[str, ...] = MINE,
+             feeds: tuple[str, ...] | None = None, pulls: tuple[str, ...] = ("main",)) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """`known` rows, all two-sided Pinnacle quotes of the last 3 hours, and its quotes 15 minutes before kickoff, for some of a season's games."""
-    d = api.load("main", [year], final_test=final, columns=READ)
+    d = pd.concat([api.load(p, [year], final_test=final, columns=READ) for p in pulls], ignore_index=True)
     d = d[d["game_id"].astype(str).isin(ids) & (d["commence"] - d["at"] <= pd.Timedelta(days=days + 1.5))]
     x = api.load("extra", [year], final_test=final, columns=READ)
     if len(x):
@@ -175,4 +183,4 @@ def rows_for(year: int, ids: list[str], kickoff: pd.Series, history: pd.DataFram
     pin = q[q["book"] == "pinnacle"]
     main = pin[(pin["game_id"].map(kickoff) - pin["at"]).between(pd.Timedelta(minutes=15), pd.Timedelta(minutes=35))]
     e = pd.concat([e, main.sort_values("at").drop_duplicates(["game_id", "market"], keep="last")], ignore_index=True)
-    return known(q, conv, kickoff, days), pin[pin["game_id"].map(kickoff) - pin["at"] <= pd.Timedelta(hours=3)], e
+    return known(q, conv, kickoff, days, books, feeds), pin[pin["game_id"].map(kickoff) - pin["at"] <= pd.Timedelta(hours=3)], e
