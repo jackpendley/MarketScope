@@ -3011,3 +3011,65 @@ It runs once. **Beside them, never claimed:** BJ's own alerts on 2026, which are
 **What it can't see.** As in BJ and BK. Fanatics and Bally Bet can only be checked by their feeds, and a quote in the feed may not be the price in Arizona.
 
 **Order.** It opens 2026 game lines before the final test (Addendum AR). Those rules are frozen, they are about player props and Monday totals, and none reads a number from this one. **It runs only after Jack approves opening 2026.**
+
+## Addendum BP (2026-12-31): MS-177 boosted parlays: does the finder's estimate hold, and how do bets in one game move together?
+
+Committed before the code and before any parlay or any pair of bets in one game was measured. Checks of a tool on opened seasons, not claims. **It reads no 2025 or 2026 price or result.**
+
+**Why.** Jack asked which 1 to 4 bets a profit boost is worth the most on, and whether a same-game parlay's price is fair. Two things can be wrong. The finder picks the best-looking of about 90 prices, so its estimate may be too high, and a parlay multiplies that mistake. And bets in one game aren't independent, so their chances can't simply be multiplied.
+
+**What was seen.** For the first question: the corrected value itself (Addenda BJ, BK, BL) was built and tried many times on 2020–24, always for prices worth 1% or more, never for the ordinary prices a boost can also go on, and never in a parlay. For the second: the projections and the touchdown model were chosen and scored on 2016–24 (Addenda AG, AT), one player at a time. How two results in one game move together was never measured here. That a quarterback's yards rise with his receivers' is common knowledge.
+
+### BP-1. The finder across games, 2020–2024
+
+**A leg** is a moneyline, spread or total at one book, as in BJ: 1 hour to 3 days before kickoff, odds −200 to +200, within 3 points of Pinnacle's line, both quotes updated in the last 20 minutes, no value above 10%. Its value is **the lower of** BJ's step 1 (the corrected fair price) and step 2 (what such prices were worth). Step 2 was fitted only on prices at least 0.5% good, so for the rest it can lower a value and never raise it. The chance follows from the value and the price.
+
+**The choice.** On every Eastern day with at least three games, at the last snapshot 90 minutes or more before that day's first kickoff, at each of DraftKings, FanDuel, BetMGM, Caesars and Hard Rock apart: the 1, 2, 3 and 4 legs, one per game, with the highest average profit at a **25% boost** on winnings, no limit on winnings and no minimum odds. Both steps are fitted on the other four seasons.
+
+**The measure.** For each number of legs: the predicted average profit per dollar, and the same bet's average profit with every leg's chance taken from Pinnacle's price 15 minutes before kickoff (its own price at that line, or its last main line converted). Beside it: actual results. 95% intervals, resampling days (5,000 draws, seed 2026).
+
+**The correction, fixed now.** Take the legs of the 3-leg choices. If their mean predicted value is above their mean value at the close, every leg's value in the finder is lowered by the difference, rounded up to 0.1 points, whether or not the interval includes zero. Otherwise nothing changes: the finder never raises a value.
+
+**Beside it, never claimed:** each season and book; boosts of 0% and 50%; legs valued by step 1 alone and by the plain gap to Pinnacle; the share of days on which fewer legs had the higher average, as predicted and at the close.
+
+### BP-2. Bets in one game, 2018–2024
+
+**Each leg's own chance** has to come from what was known before the game. No free source has past player prices, so this test makes its own, and says so:
+
+- **Winner, spread, total:** nflverse's closing prices, without the margin. **Team points:** the points those lines imply, rounded to a half, with the chance from earlier seasons' misses.
+- **Passing, rushing and receiving yards:** Addendum AG's projections with its settings, each season trained on the seasons before it, and the chance over a line from earlier games with a similar projection. Each player gets one line: 0.6, 0.9 or 1.25 times his projection, drawn at random (seed 2026) and rounded to a half. Players meet AG's minimum recent use.
+- **Anytime touchdown:** Addendum AT's model, each season trained on the seasons before it. Only chances of 10% or more.
+- Every kind of leg then gets one shift, so that its last 17 weeks of legs were right on average. It uses earlier weeks only.
+
+A player who doesn't play voids the leg, as at a book: his legs are left out.
+
+**How legs move together** is a normal copula: one correlation for each pair of kinds. The kinds are margin, total, team points, passing yards, receiving yards (projected 50 or more, or fewer), rushing yards, and a touchdown by a runner, a receiver or tight end, or a quarterback; for the same player, the same team or opponents; and margin with total is taken from the favorite's side. **They are fitted on 2018–2021 only** (touchdowns from 2019) and need at least 300 pairs. **They are checked on 2022–2024 and those same numbers go on the site. Nothing is refitted.**
+
+**The check.** Every pair in each 2022–24 game, with every combination of sides (a touchdown only as "yes"). Pairs come in eight families:
+
+1. the game's result, total and team points
+2. a quarterback and his own receivers
+3. a scorer and his team's result, points or the total
+4. a runner and the same
+5. a quarterback or receiver and the same
+6. a scorer and yards by himself or a teammate
+7. two scorers, teammates or opponents
+8. any other two players' yards, and anything paired with an opponent's yards
+
+**A family passes only if all three hold,** resampling games (5,000 draws, seed 2026):
+
+- its log loss is better than multiplying the chances: the 95% interval of the difference is below zero
+- **pairs that help each other** (the estimate is above the product): hits divided by expected hits is 0.95 to 1.05, and its 95% interval lies inside 0.90 to 1.10
+- pairs that hurt each other: the same
+
+**Three and four legs.** From kinds whose families passed, 30 slips of each size are drawn at random per game (seed 2026). Each size passes by the same three rules.
+
+**What the site may do.** The slip check gives a fair price only when every pair on the slip is in a family that passed and its number of legs passed. Otherwise it says it can't judge that slip. Beside the fair price it shows a cautious one: the chance multiplied by the lower limit of its helping pairs' hits over expected, the lowest among the families on the slip, never above 1. **A slip counts as good value only at the cautious price.**
+
+**Proof that it isn't fooling itself.** With each second leg taken from another game, the correlations must lose to multiplying, in every family that passed. A test shows that no chance uses a game from the same week or later.
+
+**Beside it, never claimed:** each pair of kinds; the share of hits by fifths of the estimate; each season; the same check without the 17-week shift, and with a shift that makes each season right on average, which separates mistakes in the legs' own chances from mistakes in how they move together.
+
+**Power.** About 850 games. Pairs in one game repeat the same players, so the error on hits over expected should be 2 to 4%. A family with few hits, such as two scorers, may miss the bar on noise alone; it then stays unjudged.
+
+**What it can't see.** The closing line is a benchmark with no time stamp. Our own chances know less than a sportsbook's. When a player is simply better than our projection, his and his quarterback's yards both beat it, so correlations fitted here may be **a little too high** for use with market prices, which would make same-game slips look better than they are. No past same-game price is free, so what books charge for them isn't tested.
