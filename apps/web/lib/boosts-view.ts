@@ -7,6 +7,7 @@ import {
   BOOST_RULE,
   boostSchema,
   EASTERN,
+  formatAge,
   formatAmericanOdds,
   isExpired,
   isTimeZone,
@@ -282,6 +283,10 @@ const DAY = new Intl.DateTimeFormat("en-US", {
 });
 export const dollars = (x: number) =>
   `${x < 0 ? "−" : ""}$${Math.abs(x).toFixed(Number.isInteger(x) ? 0 : 2)}`;
+
+/** "Price 4m old", for one or several prices. */
+export const priceAge = (minutes: number, noun = "Price") =>
+  minutes < 1 ? `${noun} under 1m old` : `${noun} ${formatAge(minutes)} old`;
 
 /** The offer's terms in reading order. `missing` marks what the picture didn't show. */
 export function termsText(b: BoostDraft, zone: string): { text: string; missing?: true }[] {

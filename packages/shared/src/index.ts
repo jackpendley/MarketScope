@@ -10,6 +10,11 @@ export * from "./boosts";
 export * from "./good-prices";
 export * from "./live-prices";
 export * from "./real-value";
+export * from "./pinnacle-move";
+
+export * from "./leg-chances";
+export * from "./parlay-finder";
+export * from "./same-game";
 export * from "./format";
 export * from "./compare";
 export * from "./season";

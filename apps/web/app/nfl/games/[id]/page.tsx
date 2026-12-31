@@ -24,6 +24,8 @@ import {
   type SignalRow,
 } from "@marketscope/db";
 import { ModelPanel } from "@/components/model-panel";
+import { PinnacleMovePanel } from "@/components/pinnacle-move";
+import { loadPinnacleMoves, type GameMoves } from "@/lib/server/pinnacle-move";
 import { loadGamePeople, type GamePeople } from "@/lib/server/quarterbacks";
 import { viewerZone } from "@/lib/server/zone";
 import { formatKickoff, formatTimestamp } from "@/lib/time";
@@ -42,14 +44,16 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
   let modelVersion: string | null = null;
   let advanced: AdvancedStatsRow[] = [];
   let people: GamePeople | undefined;
+  let moves: GameMoves | null = null;
   const now = new Date();
   try {
     const db = getDb();
     detail = await loadGameDetail(db, id);
     if (detail) {
-      [signals, modelVersion] = await Promise.all([
+      [signals, modelVersion, moves] = await Promise.all([
         listSignals(db, { eventId: id, limit: 8 }),
         ratingVersion(db),
+        loadPinnacleMoves(db, detail, now),
       ]);
       if (modelVersion) matchup = await matchupForEvent(db, { version: modelVersion, eventId: id });
       if (matchup) {
@@ -118,6 +122,8 @@ export default async function GamePage(props: PageProps<"/nfl/games/[id]">) {
       ) : (
         <EventOddsTable board={board} />
       )}
+
+      {moves && <PinnacleMovePanel moves={moves} game={game} />}
 
       {matchup && modelVersion && (
         <ModelPanel

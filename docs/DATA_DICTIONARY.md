@@ -230,7 +230,7 @@ Written nightly by `system-factory.yml`. `factory_runs` keeps one row per run an
 - `book_updated_at`, `pinnacle_updated_at`: provider times when first seen.
 - `notified_at`; `app_check`: whether the owner still found the price in the book's app.
 
-`live_quotes` has one row per game: every book's prices at the newest check (`quotes`, JSON), replaced each time. For display only (ADR-179).
+`live_quotes` has one row per game: every book's prices at the newest check (`quotes`, JSON), replaced each time. For display only (ADR-179). A price that can be valued also has `value` (average profit per dollar without a boost), `win` and `push` (chances), for the owner's parlay finder; `currentQuotesForEvents` leaves them out (ADR-185).
 
 `live_snapshots` holds 30 hours of what the checker saw, about every 5 minutes: `games` (JSON) maps each event to each market's Pinnacle line and fair chance (`line`, `p`: home or over) and the other books' chances at that line (`own`). Older rows are deleted.
 

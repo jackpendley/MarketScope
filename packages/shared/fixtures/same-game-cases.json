@@ -1,0 +1,6963 @@
+{
+  "note": "Invented slips. Written by research export_same_game.py.",
+  "tolerance": 1e-9,
+  "cases": [
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.442
+        },
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.3709
+        }
+      ],
+      "want": [0.160959653149, 0.159189096964]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5543
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3989
+        }
+      ],
+      "want": [0.0991281021, 0.097641180568]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.3905
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home wr2",
+          "position": "WR",
+          "chance": 0.5653,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.5539,
+          "mainLine": 70.5
+        }
+      ],
+      "want": [0.122941864406, 0.121589503898]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.3838
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.4573,
+          "mainLine": 70.5
+        }
+      ],
+      "want": [0.165227267345, 0.163409767404]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.2118
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away te2",
+          "position": "TE",
+          "chance": 0.5745,
+          "mainLine": 20.5
+        }
+      ],
+      "want": [0.118953546689, 0.117645057676]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.3756,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4806
+        }
+      ],
+      "want": [0.163281435967, 0.161322058736]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.4297
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.6993,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.2143
+        }
+      ],
+      "want": [0.063113201866, 0.062040277434]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.3235
+        },
+        {
+          "bet": "spread",
+          "team": "home",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4433
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4257
+        }
+      ],
+      "want": [0.081521603217, 0.080298779169]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.5484,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6359
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.2042
+        }
+      ],
+      "want": [0.053425705617, 0.052677745738]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.3051
+        },
+        {
+          "bet": "spread",
+          "team": "home",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4966
+        }
+      ],
+      "want": [0.185403274871, 0.185403274871]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away te2",
+          "position": "TE",
+          "chance": 0.6247,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away te2",
+          "position": "TE",
+          "chance": 0.4444,
+          "mainLine": 20.5
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.385
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.3154
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.3681
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.5715
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home te2",
+          "position": "TE",
+          "chance": 0.5674,
+          "mainLine": 20.5
+        }
+      ],
+      "want": [0.323036425511, 0.31948302483]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.4781
+        },
+        {
+          "bet": "spread",
+          "team": "away",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4936
+        }
+      ],
+      "want": [0.243292012794, 0.24037250864]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr2",
+          "position": "WR",
+          "chance": 0.1412
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.3869
+        },
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.4767
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home te2",
+          "position": "TE",
+          "chance": 0.5601,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.2203
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.4637,
+          "mainLine": 70.5
+        }
+      ],
+      "want": [0.059426381753, 0.058416133263]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.3455
+        },
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.3404
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.3955
+        },
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.6159
+        }
+      ],
+      "want": [0.266875203101, 0.263939575866]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5217
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.3875
+        }
+      ],
+      "want": [0.197129326381, 0.197129326381]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "spread",
+          "team": "home",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3122
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home te2",
+          "position": "TE",
+          "chance": 0.6169,
+          "mainLine": 20.5
+        }
+      ],
+      "want": [0.19501992865, 0.192679689506]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away te2",
+          "position": "TE",
+          "chance": 0.3296,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.6246
+        }
+      ],
+      "want": [0.206963969783, 0.204687366115]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "total",
+          "team": null,
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3598
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.3199
+        }
+      ],
+      "want": [0.085310530941, 0.084116183507]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "spread",
+          "team": "home",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4286
+        },
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5152
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.4995
+        }
+      ],
+      "want": [0.13625607551, 0.134212234377]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4425
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.1722
+        },
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6086
+        }
+      ],
+      "want": [0.095281687883, 0.093852462565]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.6178,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4665
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.1947
+        }
+      ],
+      "want": [0.069690809059, 0.068715137733]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.5028,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away te2",
+          "position": "TE",
+          "chance": 0.4684,
+          "mainLine": 20.5
+        }
+      ],
+      "want": [0.233451855441, 0.230883885031]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away te1",
+          "position": "TE",
+          "chance": 0.3061,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3812
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.2706
+        }
+      ],
+      "want": [0.039135047206, 0.038469751404]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home wr2",
+          "position": "WR",
+          "chance": 0.4741,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6975
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.1087
+        }
+      ],
+      "want": [0.037013530762, 0.036384300739]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.3939
+        },
+        {
+          "bet": "spread",
+          "team": "home",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3649
+        }
+      ],
+      "want": [0.150394397576, 0.148589664805]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.2242
+        },
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6904
+        }
+      ],
+      "want": [0.175455557879, 0.172999180069]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.3749
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.1702
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "spread",
+          "team": "home",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.517
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.4498
+        }
+      ],
+      "want": [0.255935331562, 0.25235223692]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3041
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home wr2",
+          "position": "WR",
+          "chance": 0.5355,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away te2",
+          "position": "TE",
+          "chance": 0.6536,
+          "mainLine": 20.5
+        }
+      ],
+      "want": [0.082652020239, 0.081660195996]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.4442
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.3711
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.5986
+        },
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.6551
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away te1",
+          "position": "TE",
+          "chance": 0.6963,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.212
+        }
+      ],
+      "want": [0.149328176765, 0.14678959776]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home te1",
+          "position": "TE",
+          "chance": 0.6268,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.4952
+        }
+      ],
+      "want": [0.315819376729, 0.312345363585]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "total",
+          "team": null,
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4897
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.661
+        },
+        {
+          "bet": "spread",
+          "team": "away",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3634
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.5991
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.2659
+        }
+      ],
+      "want": [0.170371487122, 0.168497400764]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.2396
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.4607,
+          "mainLine": 70.5
+        }
+      ],
+      "want": [0.112725058907, 0.110808732906]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.6633,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.3594
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.2852
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home te2",
+          "position": "TE",
+          "chance": 0.4087,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5351
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.4172
+        }
+      ],
+      "want": [0.098814035411, 0.097628266986]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3668
+        },
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.387
+        }
+      ],
+      "want": [0.101332515983, 0.100116525791]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away te1",
+          "position": "TE",
+          "chance": 0.3849,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.3923
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.3578,
+          "mainLine": 70.5
+        }
+      ],
+      "want": [0.083964395571, 0.082537000846]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.6879
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.117
+        }
+      ],
+      "want": [0.067952089191, 0.066796903675]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.5393,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.3971
+        }
+      ],
+      "want": [0.155164655158, 0.153923337916]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.3387
+        },
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.6324
+        }
+      ],
+      "want": [0.226236248954, 0.223747650216]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.1119
+        },
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4349
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.6701
+        }
+      ],
+      "want": [0.017041655649, 0.01680307247]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.4577
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr2",
+          "position": "WR",
+          "chance": 0.297
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3329
+        }
+      ],
+      "want": [0.083925719702, 0.082750759626]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "spread",
+          "team": "away",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4547
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6211
+        }
+      ],
+      "want": [0.286175651731, 0.281883016955]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home te1",
+          "position": "TE",
+          "chance": 0.6523,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.6702
+        }
+      ],
+      "want": [0.432379631114, 0.427623455172]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home wr2",
+          "position": "WR",
+          "chance": 0.4206,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5354
+        }
+      ],
+      "want": [0.194052741396, 0.191724108499]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away te1",
+          "position": "TE",
+          "chance": 0.5838,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.3878,
+          "mainLine": 70.5
+        }
+      ],
+      "want": [0.224457377414, 0.221988346263]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.617
+        },
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.3514
+        }
+      ],
+      "want": [0.228917661781, 0.226399567501]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.2995
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away te2",
+          "position": "TE",
+          "chance": 0.4931,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5328
+        }
+      ],
+      "want": [0.056300184355, 0.055511981774]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "spread",
+          "team": "away",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5385
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.378
+        },
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.43
+        }
+      ],
+      "want": [0.120830063383, 0.119017612433]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.1807
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.1622
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr2",
+          "position": "WR",
+          "chance": 0.4349
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.647
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.603,
+          "mainLine": 70.5
+        }
+      ],
+      "want": [0.365096849116, 0.360715686927]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "spread",
+          "team": "home",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.44
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.4049
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.6576
+        }
+      ],
+      "want": [0.184860917658, 0.181718282058]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.2504
+        },
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5345
+        }
+      ],
+      "want": [0.138126070971, 0.136192305978]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.4457
+        },
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4634
+        }
+      ],
+      "want": [0.210301761502, 0.207357536841]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6648
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.441,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.4423
+        }
+      ],
+      "want": [0.15612326861, 0.153469173043]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.1586
+        },
+        {
+          "bet": "spread",
+          "team": "away",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3095
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.289
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.3965
+        },
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.3367
+        }
+      ],
+      "want": [0.140549941634, 0.138160592626]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "total",
+          "team": null,
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4963
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3565
+        },
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4769
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.3892
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.4129
+        }
+      ],
+      "want": [0.170570149254, 0.167670456717]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home te2",
+          "position": "TE",
+          "chance": 0.5063,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5687
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.6819,
+          "mainLine": 70.5
+        }
+      ],
+      "want": [0.199611509986, 0.197216171866]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home te1",
+          "position": "TE",
+          "chance": 0.3236,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.5716
+        },
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6347
+        }
+      ],
+      "want": [0.099708998018, 0.098512490041]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "spread",
+          "team": "away",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.355
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home te1",
+          "position": "TE",
+          "chance": 0.5203,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.1733
+        }
+      ],
+      "want": [0.037435061144, 0.036910970288]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr2",
+          "position": "WR",
+          "chance": 0.4244
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3266
+        },
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5028
+        }
+      ],
+      "want": [0.145893255375, 0.143704856544]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.1835
+        },
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4462
+        }
+      ],
+      "want": [0.051532833469, 0.0508113738]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.4565
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.1995
+        },
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.6
+        }
+      ],
+      "want": [0.061139765735, 0.060100389717]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.4154
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.4408,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.6511
+        }
+      ],
+      "want": [0.15585516091, 0.15414075414]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.3474
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home wr2",
+          "position": "WR",
+          "chance": 0.5636,
+          "mainLine": 70.5
+        }
+      ],
+      "want": [0.196375592128, 0.194215460614]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.4692
+        },
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4566
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.388
+        }
+      ],
+      "want": [0.06413855538, 0.063048199938]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away te1",
+          "position": "TE",
+          "chance": 0.3911,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.4351
+        }
+      ],
+      "want": [0.168809105889, 0.165939351089]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away te1",
+          "position": "TE",
+          "chance": 0.3037,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home wr2",
+          "position": "WR",
+          "chance": 0.3285,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.3001
+        }
+      ],
+      "want": [0.028301804919, 0.027990485065]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.1032
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4462
+        }
+      ],
+      "want": [0.062286888343, 0.061414871906]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.273
+        },
+        {
+          "bet": "spread",
+          "team": "home",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6096
+        }
+      ],
+      "want": [0.186690705342, 0.184077035467]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.3125
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.3131
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.5291,
+          "mainLine": 70.5
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5837
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.4324
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.2045
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.4529
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.1055
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away te1",
+          "position": "TE",
+          "chance": 0.4978,
+          "mainLine": 20.5
+        }
+      ],
+      "want": [0.022408215781, 0.022027276112]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.6456
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.4483
+        }
+      ],
+      "want": [0.285305827932, 0.282167463824]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.2844
+        },
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.556
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.1005
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.4063,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "spread",
+          "team": "away",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3757
+        },
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6645
+        }
+      ],
+      "want": [0.048092538294, 0.04737115022]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home te1",
+          "position": "TE",
+          "chance": 0.6453,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3643
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr2",
+          "position": "WR",
+          "chance": 0.1258
+        }
+      ],
+      "want": [0.034817383134, 0.034225487621]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.4129
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.5149,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.28
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.4253
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away te1",
+          "position": "TE",
+          "chance": 0.5422,
+          "mainLine": 20.5
+        }
+      ],
+      "want": [0.226870464501, 0.223013666604]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.6066,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away te2",
+          "position": "TE",
+          "chance": 0.5832,
+          "mainLine": 20.5
+        }
+      ],
+      "want": [0.352570769724, 0.348692491257]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away te1",
+          "position": "TE",
+          "chance": 0.6919,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.1214
+        },
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.491
+        }
+      ],
+      "want": [0.060513289007, 0.05966610296]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.3782
+        },
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.5862
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.3747
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "total",
+          "team": null,
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4037
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.4474
+        }
+      ],
+      "want": [0.145888799129, 0.143846355941]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home te2",
+          "position": "TE",
+          "chance": 0.698,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.3814
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4039
+        }
+      ],
+      "want": [0.127889191122, 0.126098742446]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "total",
+          "team": null,
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3971
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.2221
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.6547
+        }
+      ],
+      "want": [0.038023087671, 0.037490764444]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.6182
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.3599,
+          "mainLine": 70.5
+        }
+      ],
+      "want": [0.275726361955, 0.27352055106]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away te2",
+          "position": "TE",
+          "chance": 0.6744,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.6564
+        }
+      ],
+      "want": [0.441619085318, 0.43676127538]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.5394
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.5793
+        }
+      ],
+      "want": [0.315574936341, 0.312103612042]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away te1",
+          "position": "TE",
+          "chance": 0.547,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.1399
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.3615
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.3733
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.3124
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6631
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "spread",
+          "team": "home",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3879
+        },
+        {
+          "bet": "spread",
+          "team": "away",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5146
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.3551
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.3516
+        },
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5198
+        },
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6432
+        }
+      ],
+      "want": [0.129369387909, 0.12742884709]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.3282
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.4343
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away te1",
+          "position": "TE",
+          "chance": 0.6672,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.6966
+        },
+        {
+          "bet": "spread",
+          "team": "home",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3525
+        }
+      ],
+      "want": [0.164506148265, 0.162532074486]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home te2",
+          "position": "TE",
+          "chance": 0.6375,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.5367
+        }
+      ],
+      "want": [0.336795503405, 0.333090752868]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.3085
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.5624,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.577,
+          "mainLine": 70.5
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5872
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.2419
+        }
+      ],
+      "want": [0.184026021812, 0.181449657507]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5754
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.6147
+        },
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3638
+        }
+      ],
+      "want": [0.174955485685, 0.172331153399]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "total",
+          "team": null,
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.578
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.6645,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away te2",
+          "position": "TE",
+          "chance": 0.3942,
+          "mainLine": 20.5
+        }
+      ],
+      "want": [0.15393328377, 0.152086084365]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.1168
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.3532
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4501
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.3864
+        }
+      ],
+      "want": [0.208518645394, 0.205599384358]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "total",
+          "team": null,
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3119
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home te2",
+          "position": "TE",
+          "chance": 0.4366,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.5239
+        }
+      ],
+      "want": [0.075801361173, 0.074891744839]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6761
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.3237
+        }
+      ],
+      "want": [0.215752333624, 0.212731800953]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.1496
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.3861
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3386
+        },
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.5837
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.3622,
+          "mainLine": 70.5
+        }
+      ],
+      "want": [0.099327507606, 0.098135577515]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "spread",
+          "team": "home",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4219
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.4574
+        }
+      ],
+      "want": [0.230787229235, 0.230787229235]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.6795
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.6083
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6959
+        },
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4076
+        },
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.5659
+        }
+      ],
+      "want": [0.200613493776, 0.197604291369]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.1998
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.2998
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5254
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.1272
+        },
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.6578
+        }
+      ],
+      "want": [0.096249952678, 0.094613703483]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4279
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.3412
+        }
+      ],
+      "want": [0.189272668749, 0.186622851386]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.5795,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.3927
+        }
+      ],
+      "want": [0.228619872708, 0.224733334872]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "spread",
+          "team": "home",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5374
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3636
+        },
+        {
+          "bet": "spread",
+          "team": "home",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3759
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.1703
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6415
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.2921
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4351
+        },
+        {
+          "bet": "spread",
+          "team": "home",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4187
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.4297
+        }
+      ],
+      "want": [0.075791383425, 0.074654512674]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.5742
+        },
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6279
+        },
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4849
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.4439
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.1714
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.4077
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.1537
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.5014
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.3222,
+          "mainLine": 70.5
+        }
+      ],
+      "want": [0.026417868768, 0.025968764999]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.4235
+        },
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4965
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.2964
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.341
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.5931
+        },
+        {
+          "bet": "spread",
+          "team": "away",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3459
+        }
+      ],
+      "want": [0.066746806084, 0.06561211038]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.2391
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.3511
+        },
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.4289
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.3061
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.5776
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.6933
+        }
+      ],
+      "want": [0.123783086929, 0.121678774451]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.1344
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.2851
+        },
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.639
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5138
+        },
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6461
+        }
+      ],
+      "want": [0.329154648018, 0.324217328298]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.4491,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6012
+        }
+      ],
+      "want": [0.300430647787, 0.296825480013]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "total",
+          "team": null,
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5483
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.149
+        }
+      ],
+      "want": [0.056959652636, 0.056162217499]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.1296
+        },
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.516
+        }
+      ],
+      "want": [0.062667183935, 0.061601841808]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.4022
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.3378
+        },
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3044
+        }
+      ],
+      "want": [0.053575214834, 0.052825161827]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5849
+        },
+        {
+          "bet": "spread",
+          "team": "away",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3458
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.3909
+        }
+      ],
+      "want": [0.079579984288, 0.078386284523]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.4108
+        },
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6612
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away te2",
+          "position": "TE",
+          "chance": 0.3686,
+          "mainLine": 20.5
+        }
+      ],
+      "want": [0.089523753423, 0.088449468382]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.3762
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away te1",
+          "position": "TE",
+          "chance": 0.3917,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4945
+        }
+      ],
+      "want": [0.069412626331, 0.068579674815]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.361
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.1655
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.3514,
+          "mainLine": 70.5
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away te2",
+          "position": "TE",
+          "chance": 0.6912,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.5332
+        },
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.442
+        }
+      ],
+      "want": [0.1703447132, 0.168470921355]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "total",
+          "team": null,
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4508
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.2431
+        },
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.4152
+        }
+      ],
+      "want": [0.039072926069, 0.038525905104]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3211
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.2329
+        }
+      ],
+      "want": [0.038335910651, 0.037799207902]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home wr2",
+          "position": "WR",
+          "chance": 0.4181,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.4138,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.4583
+        }
+      ],
+      "want": [0.078983775561, 0.07811495403]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6833
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.4313
+        }
+      ],
+      "want": [0.323096697955, 0.318573344183]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.2248
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.4251
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.4484
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6319
+        },
+        {
+          "bet": "spread",
+          "team": "home",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5875
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.3359
+        }
+      ],
+      "want": [0.197363661977, 0.194403207048]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.4365
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.1964
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.3893
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.5031
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.1943
+        },
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5485
+        }
+      ],
+      "want": [0.035488425439, 0.034991587483]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.3585
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.152
+        }
+      ],
+      "want": [0.048768992119, 0.047939919253]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.3865,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "spread",
+          "team": "away",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.547
+        }
+      ],
+      "want": [0.218224002765, 0.215605314732]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.1221
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away te1",
+          "position": "TE",
+          "chance": 0.6761,
+          "mainLine": 20.5
+        }
+      ],
+      "want": [0.081311393938, 0.079929100241]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4261
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6025
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.3193
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.2002
+        },
+        {
+          "bet": "spread",
+          "team": "away",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6912
+        }
+      ],
+      "want": [0.152492070224, 0.150357181241]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.4836
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.3384
+        }
+      ],
+      "want": [0.165834439934, 0.163015254455]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "total",
+          "team": null,
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4391
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.3463
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.1753
+        }
+      ],
+      "want": [0.024529927328, 0.024186508345]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away te1",
+          "position": "TE",
+          "chance": 0.5919,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.2659
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr2",
+          "position": "WR",
+          "chance": 0.1983
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.3217
+        },
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.5576
+        }
+      ],
+      "want": [0.167181982402, 0.165342980596]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.6798
+        },
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.4168
+        }
+      ],
+      "want": [0.305381873898, 0.302022673285]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away te2",
+          "position": "TE",
+          "chance": 0.6811,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away te2",
+          "position": "TE",
+          "chance": 0.6877,
+          "mainLine": 20.5
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home te1",
+          "position": "TE",
+          "chance": 0.4957,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5333
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.1155
+        }
+      ],
+      "want": [0.022827961028, 0.02243988569]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "spread",
+          "team": "home",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5635
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.5234,
+          "mainLine": 70.5
+        }
+      ],
+      "want": [0.287887414471, 0.284432765498]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.4727
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6779
+        }
+      ],
+      "want": [0.315740114703, 0.315740114703]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.3268
+        },
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5904
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.1362
+        }
+      ],
+      "want": [0.048957281329, 0.048125007546]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4098
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4645
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.1557
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.3721,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "spread",
+          "team": "away",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5194
+        }
+      ],
+      "want": [0.18649102641, 0.184253134093]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr2",
+          "position": "WR",
+          "chance": 0.1308
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.4734,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5043
+        }
+      ],
+      "want": [0.029514696296, 0.029101490548]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr2",
+          "position": "WR",
+          "chance": 0.2354
+        },
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.3805
+        },
+        {
+          "bet": "spread",
+          "team": "home",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3917
+        }
+      ],
+      "want": [0.031718132868, 0.031178924609]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.6191
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr2",
+          "position": "WR",
+          "chance": 0.1233
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home te2",
+          "position": "TE",
+          "chance": 0.3251,
+          "mainLine": 20.5
+        }
+      ],
+      "want": [0.025993201499, 0.025551317074]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "total",
+          "team": null,
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5838
+        },
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3274
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.1192
+        }
+      ],
+      "want": [0.014469999769, 0.014252949772]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.426
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.4243
+        }
+      ],
+      "want": [0.24732061567, 0.243116165203]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr2",
+          "position": "WR",
+          "chance": 0.2972
+        },
+        {
+          "bet": "spread",
+          "team": "home",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4127
+        }
+      ],
+      "want": [0.142803925204, 0.140804670251]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.5453,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.3901
+        }
+      ],
+      "want": [0.220159106902, 0.217737356726]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr2",
+          "position": "WR",
+          "chance": 0.1795
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr2",
+          "position": "WR",
+          "chance": 0.1985
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.6192
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.3524,
+          "mainLine": 70.5
+        }
+      ],
+      "want": [0.208558592797, 0.206264448276]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.3213
+        },
+        {
+          "bet": "spread",
+          "team": "away",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5608
+        }
+      ],
+      "want": [0.200999528041, 0.198185534649]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.6614
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home te1",
+          "position": "TE",
+          "chance": 0.5878,
+          "mainLine": 20.5
+        }
+      ],
+      "want": [0.389908264069, 0.385619273164]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4175
+        },
+        {
+          "bet": "spread",
+          "team": "home",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5499
+        }
+      ],
+      "want": [0.347053826517, 0.34184801912]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr2",
+          "position": "WR",
+          "chance": 0.219
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.3893
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.2551
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.3524
+        },
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5735
+        }
+      ],
+      "want": [0.20703882792, 0.204140284329]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3829
+        },
+        {
+          "bet": "spread",
+          "team": "home",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3572
+        }
+      ],
+      "want": [0.133220546212, 0.131222238019]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.68,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.3132
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.1937
+        }
+      ],
+      "want": [0.043695861327, 0.042953031685]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home wr2",
+          "position": "WR",
+          "chance": 0.3079,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.4367
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away te1",
+          "position": "TE",
+          "chance": 0.3391,
+          "mainLine": 20.5
+        }
+      ],
+      "want": [0.04808682561, 0.047269349574]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "spread",
+          "team": "away",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6003
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.1764
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6225
+        }
+      ],
+      "want": [0.047790808516, 0.047073946389]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.4743
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home te2",
+          "position": "TE",
+          "chance": 0.3214,
+          "mainLine": 20.5
+        }
+      ],
+      "want": [0.146317061533, 0.144707573856]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.256
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away te1",
+          "position": "TE",
+          "chance": 0.306,
+          "mainLine": 20.5
+        }
+      ],
+      "want": [0.080258445149, 0.078894051581]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.1413
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away te2",
+          "position": "TE",
+          "chance": 0.6008,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5174
+        }
+      ],
+      "want": [0.047907855933, 0.04723714595]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5091
+        },
+        {
+          "bet": "spread",
+          "team": "away",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6146
+        },
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6956
+        }
+      ],
+      "want": [0.197435564565, 0.194474031096]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.2391
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.3716,
+          "mainLine": 70.5
+        }
+      ],
+      "want": [0.095217498825, 0.094170106338]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.1832
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.3834
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.6216,
+          "mainLine": 70.5
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.5967,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.2868
+        }
+      ],
+      "want": [0.170606963215, 0.16873028662]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.5255
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.1984
+        }
+      ],
+      "want": [0.111556285161, 0.109659828313]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.628
+        },
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6584
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away te2",
+          "position": "TE",
+          "chance": 0.6228,
+          "mainLine": 20.5
+        }
+      ],
+      "want": [0.273477242775, 0.270195515862]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4047
+        },
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.5128
+        }
+      ],
+      "want": [0.251714070811, 0.248693501961]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home wr2",
+          "position": "WR",
+          "chance": 0.4405,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home te2",
+          "position": "TE",
+          "chance": 0.6102,
+          "mainLine": 20.5
+        }
+      ],
+      "want": [0.267584305084, 0.264640877728]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.4713
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home wr2",
+          "position": "WR",
+          "chance": 0.3006,
+          "mainLine": 70.5
+        }
+      ],
+      "want": [0.089257136971, 0.088543079876]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.6179
+        },
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.3342
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.4225
+        }
+      ],
+      "want": [0.078325134321, 0.076993607038]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.3823
+        },
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6287
+        }
+      ],
+      "want": [0.210507132445, 0.207560032591]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3502
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.6906,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.4258
+        }
+      ],
+      "want": [0.090888023665, 0.089615591333]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.3544
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3806
+        }
+      ],
+      "want": [0.185874907494, 0.183644408604]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.1574
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.2682
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.3836
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.2459
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.398
+        },
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.6135
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away te2",
+          "position": "TE",
+          "chance": 0.3578,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.2307
+        },
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4639
+        }
+      ],
+      "want": [0.043964924311, 0.043217520598]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4316
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.2137
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6204
+        }
+      ],
+      "want": [0.019583151196, 0.019289403928]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "spread",
+          "team": "away",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5334
+        },
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.4779
+        }
+      ],
+      "want": [0.247634994185, 0.244663374255]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "spread",
+          "team": "home",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5303
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.1133
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home te2",
+          "position": "TE",
+          "chance": 0.4964,
+          "mainLine": 20.5
+        }
+      ],
+      "want": [0.034653837622, 0.034064722382]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "total",
+          "team": null,
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5112
+        },
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.536
+        }
+      ],
+      "want": [0.148571061249, 0.14634249533]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.4185
+        },
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.5537
+        }
+      ],
+      "want": [0.218432339766, 0.216029584028]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.4713
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.446
+        }
+      ],
+      "want": [0.195576325965, 0.193424986379]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.2708
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.6715
+        },
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.6397
+        }
+      ],
+      "want": [0.126706280738, 0.124552273966]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.6022
+        },
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6203
+        }
+      ],
+      "want": [0.405561670302, 0.400694930258]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "spread",
+          "team": "home",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6622
+        },
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5235
+        }
+      ],
+      "want": [0.458514442863, 0.45163672622]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.5744
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3989
+        }
+      ],
+      "want": [0.234110649047, 0.234110649047]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr2",
+          "position": "WR",
+          "chance": 0.3739
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.4001
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.5654
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.3507,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4538
+        }
+      ],
+      "want": [0.079384461897, 0.078431848354]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.5463,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away te1",
+          "position": "TE",
+          "chance": 0.6572,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.6012
+        }
+      ],
+      "want": [0.216959788318, 0.214573230646]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "spread",
+          "team": "away",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3642
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home wr2",
+          "position": "WR",
+          "chance": 0.6157,
+          "mainLine": 70.5
+        }
+      ],
+      "want": [0.230670221834, 0.227902179172]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.4279
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.5368
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.2594
+        }
+      ],
+      "want": [0.05642609091, 0.055466847365]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4779
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.3975,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.5793
+        }
+      ],
+      "want": [0.086721836054, 0.085681174021]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.3585
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr2",
+          "position": "WR",
+          "chance": 0.2934
+        }
+      ],
+      "want": [0.12772082386, 0.125549569855]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6186
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.3551
+        },
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.4013
+        }
+      ],
+      "want": [0.071626596901, 0.070623824545]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home te1",
+          "position": "TE",
+          "chance": 0.4439,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.3427
+        },
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6714
+        }
+      ],
+      "want": [0.108929326012, 0.1076221741]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home te2",
+          "position": "TE",
+          "chance": 0.3007,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home wr1",
+          "position": "WR",
+          "chance": 0.429
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.4285
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.5755
+        },
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5247
+        }
+      ],
+      "want": [0.268267087889, 0.265047882834]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.1747
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.4438
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4694
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.2701
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.1923
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.4708
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.3503
+        },
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3654
+        }
+      ],
+      "want": [0.031733356636, 0.031257356286]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.1065
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.353
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.5996
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.4453
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.1757
+        }
+      ],
+      "want": [0.082021914673, 0.081119673612]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home rb1",
+          "position": "RB",
+          "chance": 0.288
+        },
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.5743,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "team_points",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.6381
+        }
+      ],
+      "want": [0.113799857312, 0.11220665931]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home te2",
+          "position": "TE",
+          "chance": 0.4101,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "spread",
+          "team": "away",
+          "side": null,
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.3991
+        }
+      ],
+      "want": [0.166371262875, 0.16437480772]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away te2",
+          "position": "TE",
+          "chance": 0.6335,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "passing_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away qb",
+          "position": "QB",
+          "chance": 0.6128
+        }
+      ],
+      "want": [0.3562768891, 0.353426673987]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.2211
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home rb2",
+          "position": "RB",
+          "chance": 0.6961
+        }
+      ],
+      "want": [0.146975930832, 0.144477340008]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5437
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.4299
+        }
+      ],
+      "want": [0.275315989476, 0.271461565623]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home wr2",
+          "position": "WR",
+          "chance": 0.4784,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5276
+        },
+        {
+          "bet": "total",
+          "team": null,
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.5955
+        }
+      ],
+      "want": null
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away te1",
+          "position": "TE",
+          "chance": 0.5028,
+          "mainLine": 20.5
+        },
+        {
+          "bet": "team_points",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": null,
+          "position": null,
+          "chance": 0.694
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.3003
+        }
+      ],
+      "want": [0.121982403978, 0.120274650322]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.4104
+        },
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "under",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.4706
+        }
+      ],
+      "want": [0.176120463382, 0.174183138285]
+    },
+    {
+      "homeFavored": false,
+      "legs": [
+        {
+          "bet": "receiving_yards",
+          "team": "away",
+          "side": "over",
+          "line": 0.5,
+          "player": "away wr1",
+          "position": "WR",
+          "chance": 0.5355,
+          "mainLine": 70.5
+        },
+        {
+          "bet": "rushing_yards",
+          "team": "away",
+          "side": "under",
+          "line": 0.5,
+          "player": "away rb1",
+          "position": "RB",
+          "chance": 0.3483
+        },
+        {
+          "bet": "anytime_td",
+          "team": "home",
+          "side": null,
+          "line": null,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.1173
+        }
+      ],
+      "want": [0.02436196297, 0.024093981377]
+    },
+    {
+      "homeFavored": true,
+      "legs": [
+        {
+          "bet": "passing_yards",
+          "team": "home",
+          "side": "over",
+          "line": 0.5,
+          "player": "home qb",
+          "position": "QB",
+          "chance": 0.4376
+        },
+        {
+          "bet": "anytime_td",
+          "team": "away",
+          "side": null,
+          "line": null,
+          "player": "away rb2",
+          "position": "RB",
+          "chance": 0.2614
+        }
+      ],
+      "want": [0.119134266188, 0.11782378926]
+    }
+  ]
+}

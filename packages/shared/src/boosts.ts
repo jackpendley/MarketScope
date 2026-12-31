@@ -313,7 +313,11 @@ export const sameTeam = (written: string, team: string) => lastWord(written) ===
 const easternDay = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" });
 
 /** Whether a boost may be used on a game that hasn't started. */
-export function gameQualifies(boost: Boost, game: BoostGame, now: Date): boolean {
+export function gameQualifies(
+  boost: Pick<Boost, "games" | "teams" | "gameDay">,
+  game: BoostGame,
+  now: Date,
+): boolean {
   const has = (names: readonly string[]) =>
     names.length === 0 ||
     names.some((n) => sameTeam(n, game.homeTeam) || sameTeam(n, game.awayTeam));
@@ -325,7 +329,7 @@ export function gameQualifies(boost: Boost, game: BoostGame, now: Date): boolean
   );
 }
 
-export const isExpired = (boost: Boost, now: Date) =>
+export const isExpired = (boost: Pick<Boost, "expiresAt">, now: Date) =>
   boost.expiresAt !== null && Date.parse(boost.expiresAt) <= now.getTime();
 
 /** The markets to price for a boost, or none when nothing it allows can be valued. */
@@ -371,10 +375,11 @@ export function legText(l: BoostLeg): string {
  * game's total each count once.
  */
 export const slotOf = (l: BoostLeg) =>
-  [
+  resultOf(
     l.eventId,
     l.player ? `${l.market}:${playerKey(l.player)}` : l.market === "total" ? "total" : "winner",
-  ].join("|");
+  );
+export const resultOf = (eventId: string, result: string) => `${eventId}|${result}`;
 
 function singles(boost: Boost, legs: readonly BoostLeg[]): BoostBet[] {
   const best = new Map<string, BoostBet>();
@@ -466,7 +471,7 @@ export function rankBoosts(
       finish(
         boost,
         "unvalued",
-        "A same-game parlay can't be valued: its legs affect each other, and no fair price covers them together.",
+        "Build the parlay in the app with this boost on, then check its price under “Same-game slip check”.",
       );
     else if (marketsFor(boost, true).length === 0)
       finish(

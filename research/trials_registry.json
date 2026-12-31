@@ -56,6 +56,10 @@
     {
       "addendum": "BI",
       "reason": "MS-163: checks whether the boost finder's touchdown choices score as often as it estimates, on opened seasons. A correction to a tool, no claim rule."
+    },
+    {
+      "addendum": "BP",
+      "reason": "MS-177: checks whether the boosted-parlay finder's estimate holds on opened 2020–24 prices, and how bets in one game move together on 2018–24 games. Checks of a tool, no claim rule."
     }
   ],
   "tests": [
@@ -1547,6 +1551,102 @@
       "claim": false,
       "confirmation": "none",
       "note": "Claimed only if BL-1 passes."
+    },
+    {
+      "id": "BQ-1",
+      "addendum": "BQ",
+      "milestone": "MS-179",
+      "name": "The value rule, alerting only while Pinnacle has moved toward the side, 2026",
+      "kind": "primary",
+      "phase": "confirmation",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Runs once, with BL. A pass alone changes nothing: it could pass because the rule works."
+    },
+    {
+      "id": "BQ-2",
+      "addendum": "BQ",
+      "milestone": "MS-179",
+      "name": "The value rule's alerts Pinnacle has moved toward, less those it hasn't, 2026",
+      "kind": "secondary",
+      "phase": "confirmation",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Claimed only if BQ-1 passes. Expected to miss: power is about 1 in 15 at the size seen in 2020–24."
+    },
+    {
+      "id": "BR-1",
+      "addendum": "BR",
+      "milestone": "MS-180",
+      "name": "PrizePicks lines worth 55% or more at Pinnacle's price, 2024: wins less the 54.3% break-even",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Registered before any PrizePicks line was bought."
+    },
+    {
+      "id": "BN-1",
+      "addendum": "BN",
+      "milestone": "MS-175",
+      "name": "The side Pinnacle has moved toward by noon on game day, never flipped, 2020–24",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "none",
+      "note": "−3.19% (−3.40 to −2.99) on 1,328 prices: fails. The other side was worth −3.09%. A public account's rule, not tuned; Circa agreeing could not be tested."
+    },
+    {
+      "id": "BO-1",
+      "addendum": "BO",
+      "milestone": "MS-176",
+      "name": "In-play prices 2%+ better than Pinnacle's after 30 seconds, five books, 2026 weeks 1-9",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "none",
+      "note": "+3.6% (+1.8 to +5.4) on 4,534 gaps by Pinnacle's later price, but not accepted: the registered check with other games' results showed +4.8% where it must show no profit. Weeks 10-17 stay closed."
+    },
+    {
+      "id": "BO-2",
+      "addendum": "BO",
+      "milestone": "MS-176",
+      "name": "The same at halftime only, 2026 weeks 1-9",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "none",
+      "note": "+1.6% (-2.2 to +5.1) on 189 gaps: not proven."
+    },
+    {
+      "id": "BO-3",
+      "addendum": "BO",
+      "milestone": "MS-176",
+      "name": "Pinnacle, Novig and Kalshi averaged against Pinnacle alone, 3 hours before kickoff, 2026 weeks 1-9",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Closer to nine other books' last price by 0.13 squared points (+0.06 to +0.21) on 258 lines. One half-season, so no claim; no difference seen against results."
+    },
+    {
+      "id": "BM-1",
+      "addendum": "BM",
+      "milestone": "MS-174",
+      "name": "Prices crossed against Pinnacle's opposite side at Jack's five books, 2025–26",
+      "kind": "primary",
+      "phase": "confirmation",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Registered 2026-12-31. Runs once, after the final test and the tests behind it. The rule came from 2023–24."
     }
   ],
   "best_of": [

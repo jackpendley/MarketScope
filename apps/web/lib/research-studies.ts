@@ -1247,6 +1247,84 @@ export const MARKET_STUDIES: Study[] = [
     report: `${REPO}/research/reports/wider-value.md`,
   },
   {
+    id: "BN-1",
+    title: "Following Pinnacle's move by noon",
+    question:
+      "Is the side Pinnacle has moved toward since our first stored price worth taking at noon Eastern on game day, if the move never flipped?",
+    window: "2020–24, spreads, totals and moneylines, best price at five sportsbooks",
+    status: "no claim",
+    primary: {
+      label: "Mean value at Pinnacle's last pregame price (% per unit)",
+      estimate: "−3.19",
+      interval: "−3.40 to −2.99",
+    },
+    finding:
+      "No. The side Pinnacle moved toward was worth no more than the other side (−3.09%), or than moves dealt to the wrong games (−3.26%). By noon the move is already in the price.",
+    exploratory: [
+      "With 4 or more other books having moved the same way: −3.14% (−3.35% to −2.93%, 1,174 prices).",
+      "When the best price also beat Pinnacle's fair price: −0.10% (−0.94% to +0.67%), on only 79 prices. A larger check of the move beside our value rule runs on 2026 (MS-179).",
+    ],
+    sample: { n: 1328, unit: "prices" },
+    report: `${REPO}/research/reports/pinnacle-leans.md`,
+  },
+  {
+    id: "BO-1",
+    title: "Live prices during games",
+    question:
+      "During a game, is a sportsbook price 2% or more better than Pinnacle's, still there 30 seconds later, really worth more than it costs?",
+    window: "2026 weeks 1–9, 136 games, game lines at five sportsbooks",
+    status: "no claim",
+    primary: {
+      label: "Mean value at Pinnacle's price five minutes later (% per unit)",
+      estimate: "+3.6",
+      interval: "+1.8 to +5.4",
+    },
+    finding:
+      "Not accepted. The number looks good, but the same prices did as well with other games' final scores (+4.8%), where they should earn nothing. Other sportsbooks valued them at +0.1% when they appeared, so Pinnacle was mostly grading itself. No live value is shown on the site.",
+    exploratory: [
+      "At halftime only: +1.6% (−2.2% to +5.1%, 189 prices).",
+      "Half of these prices lasted 9 seconds or less, and 4% lasted a minute.",
+      "Before kickoff, the average of Pinnacle, Novig and Kalshi was a little closer than Pinnacle alone to where nine other books ended: a typical miss of 0.87 points against 0.95.",
+    ],
+    sample: { n: 4534, unit: "prices" },
+    report: `${REPO}/research/reports/live-betting.md`,
+  },
+  {
+    id: "MS-177",
+    title: "What is a boosted parlay worth?",
+    question:
+      "When a sportsbook adds 25% to a parlay's winnings, does our estimate of the best combination hold up at the closing price?",
+    window: "104 days, 2020–24; same-game links fitted on 2018–21 and checked on 2022–24",
+    status: "no claim",
+    primary: {
+      label:
+        "Average per dollar of the best three legs with a 25% boost, at Pinnacle's closing price (%)",
+      estimate: "+17.3",
+      interval: "+15.9 to +18.6",
+    },
+    finding:
+      "The estimate matched the close, and nearly all of the value is the boost: without one, three legs averaged −3.3%. Hypothetical results.",
+    exploratory: [
+      "One, two and four legs averaged +12.1%, +16.0% and +16.9% with the same boost.",
+      "Results in one game move together, and one number per pair of kinds described that well for seven of eight kinds. Two touchdown scorers did not fit.",
+    ],
+    sample: { n: 438, unit: "parlays" },
+    report: `${REPO}/research/reports/boosted-parlays.md`,
+  },
+  {
+    id: "BM-1",
+    title: "Prices crossed against Pinnacle",
+    question:
+      "When a sportsbook's price and Pinnacle's price on the other side would together return more than they cost, is the sportsbook's price a good one?",
+    window: "Player props and side markets, 2025–26, five sportsbooks",
+    status: "waiting for data",
+    primary: null,
+    finding:
+      "Registered on December 31, 2026; it runs once, after the final test. The rule was chosen on 2023–24, where 877 prices were worth +2.9% (+2.3% to +3.4%) at Pinnacle's last price, so that result flatters it. Not proven yet.",
+    exploratory: [],
+    report: null,
+  },
+  {
     id: "BB-1",
     title: "Situations on player props",
     question:

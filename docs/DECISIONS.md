@@ -4292,6 +4292,90 @@ Smaller changes that don't touch our numbers: a failed download is tried three t
 
 **Consequences.** A new page goes in `e2e/pages.ts`, and its tables are checked from then on. A new table gets a phone pattern as before, which also gives it the tablet rules. Use `wide-scroll` only when a table truly can't fit.
 
+## ADR-187 — Two follow-up tests, registered before their data (MS-179, MS-180) (2026-12-31)
+
+**Context.** Following Pinnacle's move by itself failed (Addendum BN), but Jack asked whether it helps when the price is already good, and whether PrizePicks' lines can be beaten.
+
+**Decision**
+
+- **Pinnacle's move joins the 2026 run as its own test (Addendum BQ).** Addendum BL and the live rule don't change. A first look on 2020–24 suggested a large gain. A fuller one, with every season priced from the other four, cut it to +0.3 points, and alerting only on those sides would have earned fewer units. It is registered as it stands, with the low chance of passing written down.
+- **PrizePicks is tested on 2024 (Addendum BR)** against Pinnacle's chance at its own line, only where that line is the same or harder. Nothing is converted, so the chance can only be understated.
+
+**Consequences.** No code reads the move to choose an alert. A PrizePicks result on 2024 would be a lead that needs unopened seasons.
+
+## ADR-183 — Pinnacle's move is shown as context, because following it was worth nothing (MS-175) (2026-12-31)
+
+**Context.** A public account lists, around noon Eastern, the sides Pinnacle has moved toward since opening. Jack asked what to use from it. We tested its rule once, as it describes it (Addendum BN), on 2020–24.
+
+**What we found** (`research/reports/pinnacle-leans.md`; expected profit per unit at Pinnacle's last pregame price, best price at Jack's five books)
+
+| Steady leans at noon                           | Prices | Value (95% range)    | Actual profit (95% range) |
+| ---------------------------------------------- | ------ | -------------------- | ------------------------- |
+| All (the test)                                 | 1,328  | −3.2% (−3.4 to −3.0) | −2.5% (−8.4 to +3.3)      |
+| 4 or more other books followed                 | 1,174  | −3.1% (−3.4 to −2.9) | −2.2% (−8.4 to +4.3)      |
+| The best price also beat Pinnacle's fair price | 79     | −0.1% (−0.9 to +0.7) | +0.4% (−20.5 to +22.1)    |
+| The other side of the same games               | 1,328  | −3.1% (−3.3 to −2.9) | −3.5% (−9.8 to +3.1)      |
+
+- The leaned side was worth no more than the other side, or than leans dealt to the wrong games (−3.3%). By noon the move is already in the price.
+- Circa agreeing couldn't be tested: there is no Circa price for those seasons. Neither could the account's public-betting labels or its strength labels.
+
+**Decision**
+
+- **No alert, filter, order or stake uses the move.** The live rule already reads Pinnacle's last 24 hours, together with the price, and that is unchanged (ADR-176).
+- **The game page gets a "Why this price" panel** that shows the move and says what the test found. It explains a price; it doesn't recommend a side.
+- **One calculation, `pinnacleMove`** (`packages/shared/src/pinnacle-move.ts`), measures it as the study did: every price becomes a no-vig chance at Pinnacle's line now, so a line move and a price move are in the same unit.
+
+**The panel**
+
+- **For each market:** the side Pinnacle moved toward and by how many points of chance; its first line we saw and its line now; the biggest step and the two looks it lies between; whether the side ever switched; and how many of the other books followed, naming those that haven't, moved the other way or have no price at Pinnacle's latest look. A book first seen after the move is named as that, not as one that stayed put.
+- **Under 0.05 points of chance is no move.** It would print as 0.0, and the live checker's memory is rounded.
+- **Books are measured from Pinnacle's first price we saw**, not from their own earlier ones. Exchanges aren't compared, and no book here enters the consensus or a signal (ADR-107).
+- **Data the site already stores, no new table.** Upcoming games: `odds_observations` (Pinnacle since 2026-12-22, a few looks a day), `live_snapshots` (every few minutes for the last 30 hours) and the prices on the page. A price its book hadn't updated for 20 minutes is left out. Finished games: `line_moves`, to the minute, once imported; until then the same looks as before kickoff.
+- **Circa only on finished games.** Its moves are imported after the game, and we have no live source for it: the paid feed returned no Circa price when we asked for 2023–24. Upcoming games say so.
+- **Words:** "the first price we saw", never "opening line"; "at all 18 looks" beside "yes, it held", since looks a few hours apart can miss a switch.
+- **The synthetic data has one finished game**, so the browser tests cover that version of the panel too.
+
+**Trade-offs.** The panel can make a move look like a reason to act, so it carries the test's result in one line. An early week game may have only a few looks, and then "never flipped" says little; the number of looks is shown.
+
+## ADR-184 — Live betting isn't pursued on game lines (MS-176) (2026-12-31)
+
+**Context.** Jack asked whether betting during games could add value. It had never been tested, because the research lake drops every price from kickoff on. OddsPapi's free history has them.
+
+**Decision.** No live betting alerts, page or paper record for game lines, and weeks 10–17 of the in-play history stay unopened. Study: Addendum BO, `research/reports/live-betting.md`.
+
+- **The headline passed and isn't accepted.** Prices 2% or more better than Pinnacle's that lasted 30 seconds were worth +3.6% (+1.8 to +5.4) by Pinnacle's price five minutes later. But the same bets "won" as much with other games' final scores, which the registered check forbids.
+- **Judge a price by a source that didn't create the gap.** The other sportsbooks valued the same prices at +0.1% when they appeared, and at +1.8% five minutes later against Pinnacle's own +4.4%. A gap measured by Pinnacle and graded by Pinnacle flatters itself.
+- **The feed can't tell a slow book from a late feed.** Its times are when the collector heard a price. Some prices stay marked open long after the book has moved.
+
+**What was built.** `lake/in_play.py` keeps the in-play part of the history in `fixtures/oddspapi/local/inplay/` (gitignored), apart from the lake, so the lake's dataset ID doesn't change. It costs no billable request for weeks 1–9 and about 47 seconds a game. `in_play.py` holds the rules for suspended lines, silent feeds, counting once and judging.
+
+**Also found.** Before kickoff, the average of Pinnacle, Novig and Kalshi was slightly closer than Pinnacle alone to where nine other books ended (a typical miss of 0.87 points against 0.95). One half-season, so no rule changes.
+
+**What would reopen it.** Our own record of in-play prices from a paid feed, with our receipt times, checked against what an app shows. That needs credits and Jack's yes.
+
+## ADR-185 — Boosted parlays: what a set of bets is worth, and which same-game slips we can judge (MS-177) (2026-12-31)
+
+**Context.** Jack asked which 1 to 4 bets a profit boost is worth the most on, and whether a same-game parlay's price is fair. The bonuses page valued parlays with Pinnacle's plain price at the exact number of legs the offer needs, and couldn't value same-game slips.
+
+**What we found** (Addendum BP, registered first; 2018–24 only)
+
+- **The finder's estimate holds.** On 104 days of 2020–24, at five books with a 25% boost, the best three bets in different games were predicted to average +17.2% and averaged **+17.3% (+15.9 to +18.6)** at Pinnacle's close. The bets themselves were worth −1.2% each, so nearly all of it is the boost. Without a boost, the best three averaged −3.3% (−4.3 to −2.3).
+- **More legs help less than they seem to.** One, two, three and four legs averaged +12.1%, +16.0%, +17.3% and +16.9%, and won about 43%, 23%, 13% and 7% of the time.
+- **Bets in one game move together in ways we can measure.** One number per pair of kinds, fitted on 2018–21, was checked on 2022–24. Seven of eight families passed, and so did slips of three. **Two touchdown scorers together, and slips of four, didn't.**
+
+**Decision**
+
+- **`leg-chances.ts` values every live game-line price** with the frozen rule's two steps and keeps the lower answer. The rule itself (`real-value.ts`) isn't touched, and a fixture test fails if the two ever differ. No correction is taken off: the check found none to make.
+- **`parlay-finder.ts` tries every combination** of 1 to 4 bets, one a game, at one book. It shows the best set for each number of legs with its chance, average and swing, and says when fewer legs would be better. It handles minimum odds and legs, a limit on extra winnings, pushes and prices older than 30 minutes. It works at any book with live prices, but only the five tested books count as checked.
+- **Outside 1 hour to 3 days before kickoff it says nothing,** instead of falling back to the plain gap.
+- **`same-game.ts` gives a slip a fair price and a cautious one,** or says why it can't. A slip is good value only at the cautious price. Quarterback runs, whole-number lines, two scorers and slips of four or more are "can't judge".
+- **The bonuses page shows both, to the owner only.** Each saved boost, and the offer typed by hand, gets its best parlay from prices the live checker already stored, so it costs no credits. The checker adds each price's value and chances to `live_quotes`; the query behind members' pages and the API leaves them out. Two parlay boosts never use the same result, and neither do a parlay boost and another boost's best single bet.
+- **The slip check reads a screenshot or typed bets.** The reader has a second closed schema, shares the monthly limit of 60 pictures, and stores nothing. The owner corrects the bets first. Game bets use stored prices. Player bets ask for Pinnacle's price of that one game, 1 credit for each kind of bet, inside the page's 400 a month, and only after everything free has passed. A player line must be exactly Pinnacle's. Team points can't be judged, because we have no fair price for them.
+- **No stake outlives its prices.** Both answers go away once their oldest price is 30 minutes old.
+- **Fantasy apps: research only** (`research/reports/fantasy-apps.md`). Fliff and ReBet exclude Arizona.
+
+**Trade-offs.** The links were measured with our own estimates of each player, which know less than a sportsbook, so they may be a little too high: a same-game slip could look slightly better than it is. No past same-game price is free, so what books charge for them is untested. Actual parlay results are too noisy to confirm anything (+11%, −22 to +49, for three legs); the close is the evidence.
+
 ## ADR-182 — Crossed prices against Pinnacle: registered, rebuilt twice on 2023–24, tested once on 2025–26 (MS-174) (2026-12-31)
 
 **Context.** A price is _crossed_ when betting it and Pinnacle's opposite side would lock in a profit. A public teacher of this kind of betting bets the softer side of such prices. A scratch exploration on 2023–24 found it the strongest lead on player props so far. Addendum BM fixes the rule and the one test; this records what the proper code found first.

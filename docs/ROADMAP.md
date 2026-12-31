@@ -713,12 +713,18 @@ The one list of what is due and when. Commands are in CLAUDE.md. Week 17 ends Ja
 - [ ] **September 2027, before week 1:** `play_stats` (the route file for 2027), then `ingest advanced-stats --seasons 2026` to replace 2026's snap-count routes with lineups. Both need nflverse's current season to be 2027.
 - [ ] `pick_log report`; the champion lens with 2026 added (MS-077); archive the season's odds snapshots, since the database is over 60% full.
 
-## Phase 28 — Crossed prices, live betting, parlays and local times (MS-172–178, ADR-180–186)
+## Phase 28 — Crossed prices, live betting, parlays and local times (MS-172–180, ADR-180–187)
 
 - [x] **MS-178 nflverse upkeep** (ADR-186): `nflreadpy` 0.2.1. 177 of 183 table loads are the same as before and the other six are explained; published ratings don't move. One snap-count loader takes both today's file and the NFL game-book file nflverse switches to in the offseason, and the daily job fails if counts stop arriving.
 
 - [x] **MS-172 Times in the reader's own zone** (ADR-180): every time follows the browser's zone, and phone alerts and their quiet hours follow the last one saved. The bet log can note the most a book allowed.
 - [x] **MS-173 Projections in one column, and tables that fit** (ADR-181): columns line up through the whole page, no row wraps, and the conferences sit side by side only where both fit. A browser test checks every table page for cut-off or wrapped values.
+- [x] **MS-175 Pinnacle leans** (Addendum BN, ADR-183): a public account's rule, tested once. The side Pinnacle had moved toward by noon on game day was worth −3.2%, no better than the other side. The game page shows the move as context.
+- [x] **MS-176 Live betting on game lines** (Addendum BO, ADR-184): not pursued. In weeks 1–9 of 2026, prices 2% or more better than Pinnacle's that lasted 30 seconds showed +3.6% by Pinnacle's later price, but the registered check with other games' results failed, and other books valued the same prices at about zero. Weeks 10–17 stay unopened.
+- [x] **MS-177 Boosted parlays** (Addendum BP, ADR-185): the bonuses page shows the best 1 to 4 bets in different games for a boost, from stored live prices, and checks a same-game slip's price from a screenshot. On 2020–24, three legs with a 25% boost averaged +17.3% (+15.9 to +18.6) at the close, nearly all from the boost. Two scorers together, and slips of four, can't be judged yet.
+- [ ] **MS-174 Crossed prices** (Addendum BM, ADR-182): registered, rebuilt and checked on 2023–24, where the rule was chosen (+2.9% value, +7.9% profit on 877 bets). The owner's value page has a "Not proven yet" list; its collection is off until Jack approves the credits. Left: one test on 2025–26, after the final test.
+- [ ] **MS-179 Pinnacle's move as a second look at the value rule** (Addendum BQ, ADR-187): registered before 2026's prices were bought; runs once with BL. On 2020–24 it added little (+1.97% an alert against +1.74%, but fewer units), so it stays context unless 2026 says otherwise.
+- [ ] **MS-180 PrizePicks against Pinnacle, 2024** (Addendum BR, ADR-187): registered; up to 23,000 credits approved, spent once January's credits arrive.
 
 ## Out of scope until the core works
 
