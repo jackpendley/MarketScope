@@ -1,0 +1,56 @@
+name: Crossed prices
+
+# Prices crossed against Pinnacle on player props and side markets (MS-174, ADR-182), for the owner's value page.
+# - It is OFF unless the repository variable CROSSED_PRICES is `on`. A look costs up to 16 credits a game, 30 looks
+#   a game: at most 33,600 credits in the busiest month. Its own cap is 40,000 a month, and it stops with under
+#   5,000 credits left. The live checker's cap and schedule are separate.
+# - Tick `trial` to check one game once (at most 16 credits) while it is off.
+# - One run loops for 5 hours 20 minutes, then starts a fresh one. The hourly schedule starts it when a game comes
+#   within reach, or if a run dies.
+# - Logs are public: counts only, never prices or keys.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+    inputs:
+      trial:
+        description: "Check one game once (at most 16 credits)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: write # to hand over to the next run
+
+concurrency:
+  group: crossed-prices
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    if: vars.CROSSED_PRICES == 'on' || inputs.trial
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      ODDS_API_KEY: ${{ secrets.ODDS_API_KEY_PAID }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter @marketscope/collector...
+      - name: Trial
+        if: inputs.trial
+        run: pnpm --filter @marketscope/collector watch:crossed --once
+      - name: Watch
+        id: watch
+        if: ${{ !inputs.trial }}
+        run: pnpm --filter @marketscope/collector watch:crossed --minutes 320
+      - name: Hand over to a fresh run
+        if: steps.watch.outputs.handover == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run crossed-prices.yml --ref main

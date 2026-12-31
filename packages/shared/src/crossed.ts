@@ -4,7 +4,7 @@
 
 import { z } from "zod";
 import { LIVE_BOOKS } from "./bookmakers";
-import { americanToDecimal, isValidAmericanOdds } from "./odds";
+import { americanToDecimal } from "./odds";
 import { lockedReturn } from "./pricing";
 import {
   eventPrices,
@@ -127,7 +127,7 @@ function offers(payload: unknown, now: string): Offer[] {
   return eventPrices(payload).flatMap((p) => {
     const kind = KINDS.get(p.market);
     const first = sides.get(p.outcome);
-    if (!kind || first === undefined || !isValidAmericanOdds(p.americanPrice)) return [];
+    if (!kind || first === undefined) return [];
     if (kind !== "game" && kind !== "spread" && p.who === null) return [];
     if (p.updatedAt === null) return [];
     if (Date.parse(now) - Date.parse(p.updatedAt) > CROSSED.freshMinutes * 60_000) return [];
@@ -221,26 +221,40 @@ export function crossedPrices(payload: unknown, now: string): CrossedPrice[] {
 
 const homeLine = (o: Offer) => Number(o.bet.slice(o.bet.lastIndexOf("|") + 1));
 
-export interface SeenCross {
-  key: string;
-  firstSeenAt: string;
-  lastSeenAt: string;
+/**
+ * When to check a game, in minutes before kickoff: every 4 hours from 48 hours out, every 2 from 24, every 30
+ * minutes from 6 hours and every 15 from 90 minutes. Includes the six looks of the study. Newest last.
+ */
+export const CROSSED_LOOKS: readonly number[] = [
+  ...every(48 * 60, 24 * 60, 240),
+  ...every(24 * 60, 6 * 60, 120),
+  ...every(6 * 60, 90, 30),
+  ...every(90, 0, 15),
+];
+
+/** From `from` down to just above `above`. */
+function every(from: number, above: number, step: number): number[] {
+  return Array.from({ length: (from - above) / step }, (_, i) => from - i * step);
 }
 
-/**
- * When each crossed price now standing was first seen. A price that was gone at a check, or not watched for longer
- * than `gapMinutes`, starts again: nobody knows whether it stood in between.
- */
-export function firstSeen(
-  before: readonly SeenCross[],
-  keys: readonly string[],
-  now: string,
-  gapMinutes: number,
-): SeenCross[] {
-  const old = new Map(before.map((b) => [b.key, b]));
-  return keys.map((key) => {
-    const b = old.get(key);
-    const watched = b && Date.parse(now) - Date.parse(b.lastSeenAt) <= gapMinutes * 60_000;
-    return { key, firstSeenAt: watched ? b.firstSeenAt : now, lastSeenAt: now };
+/** The look a game is due now, or null when it starts more than 48 hours from now or has started. */
+export function dueLook(kickoff: string, now: number): number | null {
+  const lead = (Date.parse(kickoff) - now) / 60_000;
+  return lead <= 0 ? null : (CROSSED_LOOKS.findLast((look) => look >= lead) ?? null);
+}
+
+/** Minutes until any of these games is due its next look, or null when none has one left. */
+export function minutesToNextLook(kickoffs: readonly string[], now: number): number | null {
+  const waits = kickoffs.flatMap((k) => {
+    const lead = (Date.parse(k) - now) / 60_000;
+    const next = CROSSED_LOOKS.find((look) => look < lead);
+    return next === undefined ? [] : [lead - next];
   });
+  return waits.length === 0 ? null : Math.min(...waits);
+}
+
+/** Longer than this since the last look and nobody knows whether a price stood: one and a half planned waits. */
+export function crossedGapMinutes(look: number): number {
+  const before = CROSSED_LOOKS[CROSSED_LOOKS.indexOf(look) - 1] ?? look;
+  return 1.5 * (before - look);
 }

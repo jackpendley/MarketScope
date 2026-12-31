@@ -1,17 +1,27 @@
 import {
   alertRecord,
   getBankroll,
+  lastCrossedCheck,
   lastLiveCheck,
+  listCrossedPrices,
   listPriceAlerts,
+  listUserBets,
   listUserBooks,
   type GameRow,
 } from "@marketscope/db";
-import { decimalToAmerican, formatAge, formatAmericanOdds, formatPoint } from "@marketscope/shared";
+import {
+  CROSSED,
+  decimalToAmerican,
+  formatAge,
+  formatAmericanOdds,
+  formatPoint,
+} from "@marketscope/shared";
 import { notFound } from "next/navigation";
 import { AppLink as Link } from "@/components/app-link";
 import { GameAndTime } from "@/components/phone-short";
 import { DataUnavailable, Notice } from "@/components/data-states";
 import { OddsFilters } from "@/components/odds-filters";
+import { usualLimits } from "@/lib/crossed-view";
 import { toNormalizedQuote } from "@/lib/game-data";
 import { myBookIds } from "@/lib/my-books";
 import { matchesTeamSearch, parseOddsFilters, type SearchParams } from "@/lib/odds-filters";
@@ -29,6 +39,7 @@ import {
   RECHECK_MINUTES,
   type ValueRow,
 } from "@/lib/value-finder";
+import { CrossedPrices } from "./crossed-prices";
 import { RealValue } from "./real-value";
 
 const HOUR = 3_600_000;
@@ -59,18 +70,37 @@ export async function ValueView({ params }: { params: SearchParams }) {
     if (owner) {
       const mine = myBookIds(await listUserBooks(db, owner));
       const filters = parseOddsFilters(params, mine);
-      const [games, live, lastCheck, record, bankroll] = await Promise.all([
-        loadGamesWithQuotes(db, {
-          from: now.toISOString(),
-          to: new Date(now.getTime() + filters.days * 24 * HOUR).toISOString(),
-          limit: MAX_GAMES,
-        }),
-        listPriceAlerts(db, new Date(now.getTime() - 24 * HOUR).toISOString()),
-        lastLiveCheck(db),
-        alertRecord(db),
-        getBankroll(db, owner),
-      ]);
-      data = { filters, games, live, lastCheck, record, bankroll, mine: new Set(mine) };
+      const [games, live, lastCheck, record, bankroll, crossed, crossedCheck, bets] =
+        await Promise.all([
+          loadGamesWithQuotes(db, {
+            from: now.toISOString(),
+            to: new Date(now.getTime() + filters.days * 24 * HOUR).toISOString(),
+            limit: MAX_GAMES,
+          }),
+          listPriceAlerts(db, new Date(now.getTime() - 24 * HOUR).toISOString()),
+          lastLiveCheck(db),
+          alertRecord(db),
+          getBankroll(db, owner),
+          listCrossedPrices(
+            db,
+            now.toISOString(),
+            new Date(now.getTime() - CROSSED.freshMinutes * 60_000).toISOString(),
+          ),
+          lastCrossedCheck(db),
+          listUserBets(db, owner),
+        ]);
+      data = {
+        filters,
+        games,
+        live,
+        lastCheck,
+        record,
+        bankroll,
+        mine: new Set(mine),
+        crossed,
+        crossedCheck,
+        limits: usualLimits(bets),
+      };
     }
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
@@ -79,6 +109,7 @@ export async function ValueView({ params }: { params: SearchParams }) {
   }
   if (!data) notFound();
   const { filters, games, live, lastCheck, record, bankroll, mine } = data;
+  const { crossed, crossedCheck, limits } = data;
   const matching = games.filter(({ game }) => matchesTeamSearch(game, filters.q));
   const rows: Row[] = matching
     .flatMap(({ game, quotes }) => {
@@ -120,6 +151,14 @@ export async function ValueView({ params }: { params: SearchParams }) {
         record={record}
         lastCheck={lastCheck}
         bankroll={bankroll}
+        now={now}
+      />
+
+      <CrossedPrices
+        rows={crossed}
+        mine={mine}
+        limits={limits}
+        lastCheck={crossedCheck}
         now={now}
       />
 

@@ -1499,6 +1499,78 @@ export interface LiveQuote {
   bookmakerUpdatedAt: string | null;
 }
 
+/**
+ * Prices crossed against Pinnacle's other side, for the owner's page only (MS-174, ADR-182). Not proven: no size,
+ * no alert. One row for each spell of one price; it stands while `last_seen_at` is its game's newest check.
+ */
+export const crossedPrices = pgTable(
+  "crossed_prices",
+  {
+    id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    eventId: uuid()
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    /** crossedKey() in packages/shared: market, player or team, side, line and book. */
+    betKey: text().notNull(),
+    /** A LIVE_BOOKS id (packages/shared). */
+    bookId: text().notNull(),
+    /** The provider's market, one of CROSSED_MARKETS. */
+    market: text().notNull(),
+    /** The player or team, as the book spells it. Null for the game itself. */
+    who: text(),
+    /** "Over", "Under", "Yes", "No" or a team's full name. */
+    outcome: text().notNull(),
+    /** As the book posts it. Null for moneylines and touchdowns. */
+    line: numeric({ precision: 6, scale: 2, mode: "number" }),
+    americanPrice: integer().notNull(),
+    /** Pinnacle's price on the other side, when last seen. */
+    oppositePrice: integer().notNull(),
+    /** What both bets together would return above their cost, per unit, when last seen. */
+    locked: doublePrecision().notNull(),
+    /** The best other side at another of the study's five books, if both would return 1% or more. */
+    otherBookId: text(),
+    otherPrice: integer(),
+    otherLocked: doublePrecision(),
+    /** When the provider last read the older of the two prices, when last seen. */
+    quotesUpdatedAt: tstz().notNull(),
+    firstSeenAt: tstz().notNull(),
+    lastSeenAt: tstz().notNull(),
+    /** Checks that saw it. */
+    checks: integer().notNull().default(1),
+  },
+  (t) => [
+    uniqueIndex("crossed_prices_spell_uq").on(t.eventId, t.betKey, t.firstSeenAt),
+    check("crossed_prices_seen_order", sql`${t.lastSeenAt} >= ${t.firstSeenAt}`),
+    check(
+      "crossed_prices_other",
+      sql`(${t.otherBookId} IS NULL) = (${t.otherPrice} IS NULL) AND (${t.otherBookId} IS NULL) = (${t.otherLocked} IS NULL)`,
+    ),
+  ],
+).enableRLS();
+
+/**
+ * Every paid look for crossed prices. The row is written at full price before the request, so a look is never paid
+ * for twice and the monthly cap holds after a crash. Apart from the live checker's credits, which have their own cap.
+ */
+export const crossedChecks = pgTable(
+  "crossed_checks",
+  {
+    eventId: uuid()
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    /** Which of CROSSED_LOOKS (packages/shared): planned minutes before kickoff. */
+    look: integer().notNull(),
+    checkedAt: tstz().notNull(),
+    creditsUsed: integer().notNull(),
+    /** Crossed prices found. Null when the check failed. */
+    found: integer(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.eventId, t.look] }),
+    index("crossed_checks_at_idx").on(t.checkedAt),
+  ],
+).enableRLS();
+
 /** The live checker's work and credits, one row per UTC day. Its cap is separate from the collector's (ADR-134). */
 export const liveCheckDays = pgTable("live_check_days", {
   day: date({ mode: "string" }).primaryKey(),

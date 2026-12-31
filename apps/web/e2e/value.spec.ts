@@ -59,6 +59,26 @@ test("the owner sees what prices are worth first, and says whether the app still
   await expect(page.getByRole("heading", { name: "Price alerts" })).toBeVisible();
 });
 
+test("the owner sees crossed prices, marked not proven, with no size", async ({ page }) => {
+  await page.goto("/nfl?view=value");
+  const crossed = page.getByRole("region", { name: /^Crossed with Pinnacle \(3\) Not proven yet/ });
+  const table = crossed.getByRole("table", { name: "Prices crossed with Pinnacle" });
+  await expect(table.getByRole("row")).toHaveCount(4);
+  const first = table.getByRole("row").nth(1);
+  await expect(first).toContainText("Synthetic ReceiverOver 4.5 receptions");
+  await expect(first).toContainText("+110 DraftKings");
+  await expect(first).toContainText(/Read (just now|\d+m ago)/);
+  await expect(first).toContainText(/1h( \d+m)? ago/);
+  await expect(first).toContainText("Under -102FanDuel, +1.9% on both");
+  await expect(table.getByRole("row").nth(2)).toContainText(/\+7\.5.*-150 Hard Rock Bet/);
+  await expect(table.getByRole("row").nth(3)).toContainText("Anytime touchdown");
+  // One was gone at the newest check, and the feed read the other over 20 minutes ago.
+  await expect(crossed.getByText(/Synthetic (Gone|Stale)/)).toHaveCount(0);
+  await expect(crossed.getByRole("columnheader", { name: /size/i })).toHaveCount(0);
+  await crossed.getByText(/What this is/).click();
+  await expect(crossed.getByText(/It gets one test/)).toBeVisible();
+});
+
 test("a bankroll adds a bet size to each price, and clearing it takes them away", async ({
   page,
 }, info) => {
@@ -157,6 +177,7 @@ test.describe("a member who isn't the owner", () => {
     await expect(page.getByText(/could not be found/)).toBeVisible();
     await expect(page.getByText("Better than Pinnacle")).toHaveCount(0);
     await expect(page.getByText("Worth more than they cost")).toHaveCount(0);
+    await expect(page.getByText("Crossed with Pinnacle")).toHaveCount(0);
     await expect(page.getByText("of bankroll")).toHaveCount(0);
 
     await page.goto("/nfl");

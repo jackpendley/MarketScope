@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { CROSSED_MARKETS, crossedKey, crossedPrices, firstSeen } from "./crossed";
+import {
+  CROSSED_LOOKS,
+  CROSSED_MARKETS,
+  crossedGapMinutes,
+  crossedKey,
+  crossedPrices,
+  dueLook,
+  minutesToNextLook,
+} from "./crossed";
 
 // Synthetic teams, players and prices.
 const NOW = "2027-01-02T18:00:00Z";
@@ -170,30 +178,68 @@ describe("crossedPrices", () => {
     expect(yes[0]!.value).toBeCloseTo((1 / 3 - 0.6098 * margin) * 3.5 - 1, 9);
   });
 
+  it("reads the rest of an answer when one price is unusable", () => {
+    const bad = [
+      ["Over", 0, 3.5, "Synthetic Player"],
+      ["Over", null, 2.5, "Synthetic Player"],
+    ] as unknown as Row[];
+    const e = event({ pinnacle: [PIN], draftkings: [market(REC, [...bad, over(110)])] });
+    expect(crossedPrices(e, NOW)).toMatchObject([{ line: 4.5, americanPrice: 110 }]);
+  });
+
   it("covers the study's 16 markets", () => {
     expect(CROSSED_MARKETS).toHaveLength(16);
   });
 });
 
-describe("firstSeen", () => {
+it("keeps a key for one bet at one book, whatever the spelling", () => {
   const [c] = crossedPrices(
     event({ pinnacle: [PIN], draftkings: [market(REC, [over(110)])] }),
     NOW,
   );
   const key = crossedKey(c!);
-  const at = (t: string) => `2027-01-02T${t}:00Z`;
+  expect(crossedKey({ ...c!, who: "Synthetic Player (HOM)" })).toBe(key);
+  expect(crossedKey({ ...c!, line: 5.5 })).not.toBe(key);
+  expect(crossedKey({ ...c!, bookId: "fanduel" })).not.toBe(key);
+});
 
-  it("keeps the time while the price stands, and starts again after a gap or an absence", () => {
-    const one = firstSeen([], [key], at("18:00"), 20);
-    const two = firstSeen(one, [key], at("18:15"), 20);
-    expect(two).toEqual([{ key, firstSeenAt: at("18:00"), lastSeenAt: at("18:15") }]);
-    expect(firstSeen(two, [key], at("18:40"), 20)[0]!.firstSeenAt).toBe(at("18:40"));
-    expect(
-      firstSeen(firstSeen(two, [], at("18:20"), 20), [key], at("18:25"), 20)[0]!.firstSeenAt,
-    ).toBe(at("18:25"));
+describe("when to look", () => {
+  const KICKOFF = "2027-01-03T18:00:00Z";
+  const before = (minutes: number) => Date.parse(KICKOFF) - minutes * 60_000;
+
+  it("looks 30 times a game, the study's six among them", () => {
+    expect(CROSSED_LOOKS).toHaveLength(30);
+    expect([...CROSSED_LOOKS].sort((a, b) => b - a)).toEqual(CROSSED_LOOKS);
+    for (const hours of [48, 24, 12, 6, 1.5, 0.25]) expect(CROSSED_LOOKS).toContain(hours * 60);
   });
 
-  it("treats a new line as a new price", () => {
-    expect(crossedKey({ ...c!, line: 5.5 })).not.toBe(key);
+  it.each([
+    [2881, null],
+    [2880, 2880],
+    [2641, 2880],
+    [2640, 2640],
+    [361, 480],
+    [360, 360],
+    [16, 30],
+    [15, 15],
+    [1, 15],
+    [0, null],
+    [-10, null],
+  ])("%i minutes before kickoff, look %s is due", (minutes, look) => {
+    expect(dueLook(KICKOFF, before(minutes))).toBe(look);
+  });
+
+  it("waits for the nearest next look of any game", () => {
+    expect(minutesToNextLook([KICKOFF], before(3000))).toBe(120);
+    expect(minutesToNextLook([KICKOFF], before(2880))).toBe(240);
+    expect(minutesToNextLook([KICKOFF, "2027-01-03T18:10:00Z"], before(90))).toBe(10);
+    expect(minutesToNextLook([KICKOFF], before(15))).toBeNull();
+    expect(minutesToNextLook([], before(15))).toBeNull();
+  });
+
+  it("allows one and a half planned waits before a price counts as unwatched", () => {
+    expect([2640, 1440, 480, 330, 60, 15].map(crossedGapMinutes)).toEqual([
+      360, 360, 180, 45, 22.5, 22.5,
+    ]);
   });
 });

@@ -2,7 +2,7 @@
 // chance for one player's prop in a per-event answer. Pure, no I/O.
 
 import { z } from "zod";
-import { americanToImpliedProbability } from "./odds";
+import { americanToImpliedProbability, isValidAmericanOdds } from "./odds";
 
 /**
  * `yesShare` is how much of Pinnacle's margin sits on "yes" for touchdowns, fitted on 2023–24 (ADR-143,
@@ -51,18 +51,18 @@ const answer = z.object({
         z.object({
           key: z.string(),
           last_update: z.string().optional(),
-          outcomes: z.array(
-            z.object({
-              name: z.string(),
-              description: z.string().optional(),
-              price: z.number(),
-              point: z.number().optional(),
-            }),
-          ),
+          outcomes: z.array(z.unknown()), // read one at a time, so a bad one can't sink the rest
         }),
       ),
     }),
   ),
+});
+
+const outcome = z.object({
+  name: z.string(),
+  description: z.string().nullish(),
+  price: z.number().refine(isValidAmericanOdds),
+  point: z.number().nullish(),
 });
 
 /** One price in a per-event answer, any market. */
@@ -82,21 +82,30 @@ export interface PropPrice extends Omit<EventPrice, "who"> {
   player: string;
 }
 
-/** Every price in a per-event answer, in the order listed. Empty when the answer has another shape. */
+/**
+ * Every price in a per-event answer, in the order listed. An outcome without a usable price is left out: books
+ * now and then post decimal 1.00, which has no American price. Empty when the answer has another shape.
+ */
 export function eventPrices(payload: unknown): EventPrice[] {
   const parsed = answer.safeParse(payload);
   if (!parsed.success) return [];
   return parsed.data.bookmakers.flatMap((b) =>
     b.markets.flatMap((m) =>
-      m.outcomes.map((o) => ({
-        book: b.key,
-        market: m.key,
-        who: o.description ?? null,
-        outcome: o.name,
-        line: o.point ?? null,
-        americanPrice: o.price,
-        updatedAt: m.last_update ?? null,
-      })),
+      m.outcomes.flatMap((x) => {
+        const { success, data: o } = outcome.safeParse(x);
+        if (!success) return [];
+        return [
+          {
+            book: b.key,
+            market: m.key,
+            who: o.description ?? null,
+            outcome: o.name,
+            line: o.point ?? null,
+            americanPrice: o.price,
+            updatedAt: m.last_update ?? null,
+          },
+        ];
+      }),
     ),
   );
 }

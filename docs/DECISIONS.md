@@ -4320,4 +4320,12 @@ Smaller changes that don't touch our numbers: a failed download is tried three t
 - **The live rule is the tested rule.** `crossedPrices` in `packages/shared/src/crossed.ts` finds exactly the same crossed prices as the research code on 1,140 stored answers. It reuses the bet log's `pinnaclePropIn` for Pinnacle's chance.
 - **`small_markets.quotes` takes its markets as arguments** instead of a copy being made. Its defaults are unchanged, and the frozen final test and its anytime-touchdown follow-up give identical output before and after.
 
+**The live list, switched off.** Each game gets 30 looks from 48 hours out, the study's six among them: every 4 hours, then every 2, every 30 minutes from 6 hours and every 15 from 90 minutes. That is one request for the 16 markets at Pinnacle and the five books, at most 16 credits. `crossed-prices.yml` runs only when the repository variable `CROSSED_PRICES` is `on`, with its own cap of 40,000 credits a month.
+
+- **Its own ledger,** `crossed_checks`, written before each request. Sharing the live checker's would have let either use up the other's cap, and a restart could have paid twice.
+- **Shown only on the owner's value page:** the price's age, when we first saw it, and the other side at another of the owner's books when both together return 1% or more. A price leaves 20 minutes after the feed last read it, so the list is mostly empty between the early looks. That is better than showing prices nobody has checked.
+- **Pinnacle's chance now isn't shown as a value.** The study measured value at Pinnacle's last price, and the two would be confused.
+- **The usual limit** is the middle of at least five limits noted in the bet log at that book, for player props and touchdowns apart. The log has no type for alternate lines, halves or team totals, and a main spread's limit would mislead, so those show none.
+- **One unusable price no longer empties an answer.** Books now and then post decimal 1.00, which has no American price. `eventPrices` skips that outcome and keeps the rest.
+
 **Trade-offs.** The last look makes a third of the bets and can't be judged by a later price, so it counts in the profit only. Crossed prices overlap the final test's own props rule, so a pass of both isn't two pieces of evidence.

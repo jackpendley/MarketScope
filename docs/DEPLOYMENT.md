@@ -8,6 +8,7 @@
 | Line moves           | GitHub Actions `line-moves.yml` (needs repo secrets `DATABASE_URL` and `ODDSPAPI_API_KEY`; skips with a warning without the key)                                   | Daily 11:00 UTC plus manual dispatch                                                        |
 | Paper portfolio      | GitHub Actions `paper-portfolio.yml` (repo secret `DATABASE_URL`)                                                                                                  | After each `collect-odds` run (place) and daily 11:30 UTC (grade); manual dispatch          |
 | Live prices          | GitHub Actions `live-prices.yml`, off unless repository variable `LIVE_CHECKER` is `on` (see Live checker below)                                                   | Every 5 minutes while on; hands over every 5 h 20 min                                       |
+| Crossed prices       | GitHub Actions `crossed-prices.yml`, off unless repository variable `CROSSED_PRICES` is `on` (see Crossed prices below)                                            | 30 looks a game while on; hands over every 5 h 20 min                                       |
 | System factory       | GitHub Actions `system-factory.yml`, 11:45 UTC (repo secret `DATABASE_URL`)                                                                                        |
 
 ## Web app environment (Vercel → Project → Settings → Environment Variables)
@@ -86,3 +87,10 @@ Needs a paid Odds API plan: 6 credits every 5 minutes, and every minute in a gam
 4. **Phone:** on an iPhone, open the site in Safari, tap Share, Add to Home Screen, and open it from there. Then Account, Price alerts, Turn on.
 5. **Test, no credits:** run the Live prices workflow with `test_push` ticked.
 6. **Start:** set variable `LIVE_CHECKER` to `on` and run the workflow. Set it to anything else to stop; also cancel the run in progress. It stops by itself with under 5,000 credits left, so on the free plan it does nothing.
+
+## Crossed prices (MS-174, ADR-182)
+
+Off until the owner approves its credits. A look costs up to 16 credits a game and there are 30 looks a game: at most 7,680 in a full week and 33,600 in the busiest month. Its cap is 40,000 a month (`CROSSED_CREDIT_CAP`), apart from the live checker's, and it stops with under 5,000 credits left. It uses the live checker's secrets, `DATABASE_URL` and `ODDS_API_KEY_PAID`.
+
+1. **Trial:** run the Crossed prices workflow with `trial` ticked, within 48 hours of a kickoff. It checks one game once, for at most 16 credits, and the log shows the real cost and the count found.
+2. **Start:** set variable `CROSSED_PRICES` to `on` and run the workflow. Set it to anything else to stop; also cancel the run in progress.
