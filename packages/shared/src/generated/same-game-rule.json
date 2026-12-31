@@ -1,0 +1,159 @@
+{
+  "addendum": "BP",
+  "fitted": [
+    2018,
+    2019,
+    2020,
+    2021
+  ],
+  "checked": [
+    2022,
+    2023,
+    2024
+  ],
+  "mainReceiver": 50.0,
+  "links": {
+    "margin|pass|own": 0.046,
+    "margin|points|own": 0.701,
+    "margin|rec1|own": 0.045,
+    "margin|rec2|own": -0.018,
+    "margin|rush|own": 0.241,
+    "margin|td_catch|own": 0.148,
+    "margin|td_qb|own": 0.161,
+    "margin|td_run|own": 0.27,
+    "margin|total|favorite": 0.025,
+    "pass|pass|opponent": 0.159,
+    "pass|rec1|opponent": 0.068,
+    "pass|rec1|team": 0.375,
+    "pass|rec2|opponent": 0.036,
+    "pass|rec2|team": 0.223,
+    "pass|rush|opponent": -0.02,
+    "pass|rush|team": -0.086,
+    "pass|td_catch|opponent": 0.11,
+    "pass|td_catch|team": 0.172,
+    "pass|td_qb|opponent": 0.088,
+    "pass|td_qb|self": 0.015,
+    "pass|td_run|opponent": 0.037,
+    "pass|td_run|team": 0.05,
+    "points|pass|opponent": 0.215,
+    "points|pass|team": 0.283,
+    "points|points|opponent": 0.019,
+    "points|rec1|opponent": 0.114,
+    "points|rec1|team": 0.176,
+    "points|rec2|opponent": 0.079,
+    "points|rec2|team": 0.058,
+    "points|rush|opponent": -0.145,
+    "points|rush|team": 0.191,
+    "points|td_catch|opponent": 0.08,
+    "points|td_catch|team": 0.294,
+    "points|td_qb|opponent": -0.024,
+    "points|td_qb|team": 0.204,
+    "points|td_run|opponent": -0.034,
+    "points|td_run|team": 0.353,
+    "rec1|rec1|opponent": 0.044,
+    "rec1|rec1|team": -0.01,
+    "rec1|rec2|opponent": 0.013,
+    "rec1|rec2|team": -0.008,
+    "rec1|rush|opponent": -0.011,
+    "rec1|rush|team": -0.049,
+    "rec1|td_catch|opponent": 0.054,
+    "rec1|td_catch|self": 0.46,
+    "rec1|td_catch|team": 0.019,
+    "rec1|td_qb|opponent": -0.004,
+    "rec1|td_qb|team": -0.049,
+    "rec1|td_run|opponent": 0.038,
+    "rec1|td_run|team": 0.007,
+    "rec2|rec2|opponent": 0.013,
+    "rec2|rec2|team": 0.0,
+    "rec2|rush|opponent": 0.008,
+    "rec2|rush|self": 0.111,
+    "rec2|rush|team": -0.043,
+    "rec2|td_catch|opponent": 0.039,
+    "rec2|td_catch|self": 0.478,
+    "rec2|td_catch|team": -0.009,
+    "rec2|td_qb|opponent": 0.021,
+    "rec2|td_qb|team": -0.024,
+    "rec2|td_run|opponent": 0.024,
+    "rec2|td_run|self": 0.25,
+    "rec2|td_run|team": -0.017,
+    "rush|rush|opponent": -0.093,
+    "rush|rush|team": -0.003,
+    "rush|td_catch|opponent": -0.028,
+    "rush|td_catch|team": -0.008,
+    "rush|td_qb|opponent": -0.044,
+    "rush|td_qb|team": 0.066,
+    "rush|td_run|opponent": -0.058,
+    "rush|td_run|self": 0.418,
+    "rush|td_run|team": -0.066,
+    "td_catch|td_catch|opponent": 0.04,
+    "td_catch|td_catch|team": -0.06,
+    "td_catch|td_qb|opponent": -0.026,
+    "td_catch|td_qb|team": -0.103,
+    "td_run|td_catch|opponent": 0.017,
+    "td_run|td_catch|team": -0.082,
+    "td_run|td_qb|opponent": 0.025,
+    "td_run|td_qb|team": -0.103,
+    "td_run|td_run|opponent": -0.023,
+    "td_run|td_run|team": -0.067,
+    "total|pass|game": 0.347,
+    "total|points|game": 0.713,
+    "total|rec1|game": 0.199,
+    "total|rec2|game": 0.095,
+    "total|rush|game": 0.033,
+    "total|td_catch|game": 0.265,
+    "total|td_qb|game": 0.132,
+    "total|td_run|game": 0.226
+  },
+  "families": {
+    "1": {
+      "name": "Result, total and team points",
+      "passes": true,
+      "low": 0.985
+    },
+    "2": {
+      "name": "Quarterback and his receivers",
+      "passes": true,
+      "low": 0.992
+    },
+    "3": {
+      "name": "Scorer and the result, points or total",
+      "passes": true,
+      "low": 0.986
+    },
+    "4": {
+      "name": "Runner and the result, points or total",
+      "passes": true,
+      "low": 1.0
+    },
+    "5": {
+      "name": "Quarterback or receiver and the result, points or total",
+      "passes": true,
+      "low": 0.988
+    },
+    "6": {
+      "name": "Scorer and yards on his team",
+      "passes": true,
+      "low": 0.983
+    },
+    "7": {
+      "name": "Two scorers",
+      "passes": false,
+      "low": 0.981
+    },
+    "8": {
+      "name": "Other yards, and opponents",
+      "passes": true,
+      "low": 0.989
+    }
+  },
+  "sizes": {
+    "3": {
+      "passes": true,
+      "low": 0.98
+    },
+    "4": {
+      "passes": false,
+      "low": 0.984
+    }
+  }
+}

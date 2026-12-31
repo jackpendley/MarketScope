@@ -2,7 +2,7 @@
 
     python -m marketscope_research.run_same_game --out reports/same-game.md
 
-Fits on 2018-21, checks on 2022-24, and writes `same_game_rule.json` and the site's copy once. Analysis, not betting advice.
+Fits on 2018-21, checks on 2022-24, and writes `same_game_rule.json` and the site's copy once. A rerun must give the same rule. Analysis, not betting advice.
 """
 
 from __future__ import annotations
@@ -45,7 +45,8 @@ def week_number(season, week) -> np.ndarray:
 
 def implied(o) -> np.ndarray:
     o = np.asarray(o, float)
-    return np.where(o > 0, 100 / (o + 100), -o / (100 - o))
+    with np.errstate(divide="ignore"):  # the branch that isn't used
+        return np.where(o > 0, 100 / (o + 100), -o / (100 - o))
 
 
 def fair(a, b) -> np.ndarray:
@@ -124,6 +125,7 @@ def all_legs() -> pd.DataFrame:
     g = mos.schedule()
     stats, snaps, injuries = (data.read(k, SEASONS) for k in ("stats", "snaps", "injuries"))
     snaps["player"] = snaps["player"].map(player_key)
+    injuries = injuries.rename(columns={"gsis_id": "player_id"})
     use = g[g["season"].isin(SEASONS)].assign(neutral_site=lambda x: x["location"] == "Neutral", spread=lambda x: -x["spread_line"], total=lambda x: x["total_line"])
     d = pf.build(pf.played(stats, snaps), use[["game_id", "home_team", "neutral_site", "roof", "spread", "total"]], injuries)
     with ProcessPoolExecutor(4, mp_context=mp.get_context("spawn")) as pool:
@@ -172,7 +174,12 @@ def study(legs: pd.DataFrame) -> dict:
         beside[name] = {f: sg.judge(v) for f, v in sg.sides(x, fits).groupby("family")}
     for y in sg.CHECK:
         beside[str(y)] = {f: sg.judge(v) for f, v in s[s["season"] == y].groupby("family")}
-    return {"fits": fits, "families": families, "sizes": sizes, "wrong": wrong, "beside": beside, "sides": s, "legs": legs[held & legs["p"].notna()], "drawn": drawn}
+    return {"fits": fits, "families": families, "sizes": sizes, "wrong": wrong, "beside": beside, "sides": s, "kinds": {k: by_kind(x) for k, x in s.groupby("key")}, "legs": legs[held & legs["p"].notna()], "drawn": drawn}
+
+
+def by_kind(x: pd.DataFrame) -> list[str]:
+    """Hits over expected for one pair of kinds: pairs that help, then pairs that hurt."""
+    return [span(sg.ratio(v, "hit", "est", 1000, SEED)) if len(v) else "–" for v in (x[x["est"] > x["flat"]], x[x["est"] < x["flat"]])]
 
 
 def rule(s: dict) -> dict:
@@ -210,8 +217,8 @@ def report(s: dict, commit: str) -> str:
          table(["Way", *(names[f] for f in s["families"])], [[n, *(span(x["helps"]) for x in v.values())] for n, v in s["beside"].items()]), "",
          "## 5. Each kind of bet on its own, 2022–24", "",
          table(["Kind", "Bets", "Expected", "Happened"], [[k, f"{len(x):,}", f"{100 * x['p'].mean():.1f}%", f"{100 * x['y'].mean():.1f}%"] for k, x in legs.groupby("leg")]), "",
-         "## 6. The links", "", "0 is no link, 1 is moving in lockstep. Margins are from the player's team's side, or the favorite's with a total. `rec1` is a receiver projected for 50 yards or more, `rec2` for fewer.", "",
-         table(["First", "Second", "Who", "Link", "Pairs"], [[*k.split("|"), f"{v['r']:+.2f}", f"{v['n']:,}"] for k, v in s["fits"].items()]), "",
+         "## 6. The links", "", "0 is no link, 1 is moving in lockstep. The last two columns are hits ÷ expected in the check, each kind apart, never claimed. Margins are from the player's team's side, or the favorite's with a total. `rec1` is a receiver projected for 50 yards or more, `rec2` for fewer.", "",
+         table(["First", "Second", "Who", "Link", "Pairs, 2018–21", "2022–24, pairs that help", "Pairs that hurt"], [[*k.split("|"), f"{v['r']:+.2f}", f"{v['n']:,}", *s["kinds"].get(k, ["–", "–"])] for k, v in s["fits"].items()]), "",
          "## What this can't see", "",
          "What sportsbooks charge for these slips: no past price is free. Our own estimates of each player know less than a sportsbook's, so links between two players' yards may be a little too high for use with market prices. The closing line has no time stamp.", "",
          "_Schedules, closing lines, plays and player stats: nflverse (CC-BY 4.0); snap counts: PFR via nflverse._", ""]
@@ -222,14 +229,15 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
-    if RULE.exists():
-        ap.error(f"{RULE.name} is frozen (Addendum BP)")
     legs = all_legs()
     s = study(legs)
+    if RULE.exists() and json.loads(RULE.read_text()) != rule(s):
+        ap.error(f"{RULE.name} is frozen (Addendum BP), and this run gives another rule")
     commit, _ = provenance.git_state(REPO)
     args.out.write_text(report(s, commit))
-    for f in (RULE, SITE):
-        f.write_text(json.dumps(rule(s), indent=2) + "\n")
+    if not RULE.exists():
+        for f in (RULE, SITE):
+            f.write_text(json.dumps(rule(s), indent=2) + "\n")
     provenance.write_run_record(args.out, provenance.run_record("ms177-same-game", inputs=[{"table": "nflverse legs", "rows": len(legs)}], params=[RULE]))
     print(args.out.read_text())
 
