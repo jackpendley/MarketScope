@@ -3084,3 +3084,11 @@ A bet's profit has a standard deviation near 1.0, so its average has a standard 
 
 **A separate question on 2026 weeks 1–9 only,** exploratory, with no claim: among prices crossed against Pinnacle, does an exchange price with real money behind it say more about Pinnacle's last price than Pinnacle's price alone? "With real money" means at least $250 at the top on the exchange's opposite side, at the bet's exact line, after fees.
 The measure is the difference in value at Pinnacle's last price between crossed prices the exchange confirms (it also locks a profit) and those it doesn't, with $100 and $1,000 beside it. Week 10 on stays closed. Any rule from this needs its own addendum and its own unseen data.
+
+### Amendment 1 to Addendum BM (2026-12-31, before any sealed price was opened)
+
+The code and the first rehearsal on 2023–24 showed two gaps. Neither changes a bet that matters: 2 of 881 bets are touched by the first.
+
+- **Doubled lines.** Pinnacle's feed sometimes lists one line twice at two prices in the same answer (about 0.2% of its lines). The first one listed counts, as the paid-history reader already does.
+- **The exchange question needs other data.** The research lake has exchange sizes for game lines only: 65 crossed prices in weeks 1–9, 34 with a value, too few on one side to compare. The same free feed has exchange prices and sizes for player stats. They may be downloaded for weeks 1–9 and read at 24, 12, 6, 1.5 and 0.25 hours
+  for the four stats we hold from that feed (receptions; receiving, rushing and passing yards). The measure and the $250 stay as registered. Week 10 on isn't downloaded.
