@@ -1,6 +1,6 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-30, after MS-171 (every Arizona book valued live). **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-179; 113–119 are free; ADR-104 was never used)._
+_Rewrite this file at the end of every session. Last updated: 2026-12-31, during Phase 28. **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-186; 113–119 are free; ADR-104 was never used)._
 
 ## Sessions and ownership (2026-12-21)
 
@@ -16,7 +16,12 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 ## Current milestone
 
-**Phase 27: real value alerts, boosts and quarterbacks (MS-163–171, ADR-171–179), 2026-12-30.** Next free: Phase 28, MS-172, ADR-180, Addendum BM, migration 0042.
+**Phase 28: crossed prices, live betting, parlays and local times (MS-172–178, ADR-180–186), started 2026-12-31.** Next free: MS-179, ADR-187, Addendum BQ, migration 0043. Each part has its own worktree and branch, and merges when it is ready.
+
+- **Local times and projections** (MS-172, MS-173): migration 0042 adds `auth_users.time_zone` and `user_bets.max_stake`. **Sign-in reads every column of `auth_users`, so a new column there must reach production before the web app that knows it.**
+- **In progress, each on its own branch:** crossed prices (MS-174), the "why this price" panel (MS-175), the live betting study (MS-176), boosted parlays (MS-177) and nflverse upkeep (MS-178).
+
+**Phase 27: real value alerts, boosts and quarterbacks (MS-163–171, ADR-171–179), 2026-12-30.**
 
 - **Real value alerts passed their sealed test** (MS-168, ADR-176, Addendum BJ): prices predicted to be worth 1% or more in the last 3 days were worth +1.58% per unit at Pinnacle's close in 2025 (+0.49 to +2.66, 128 prices). The live checker, the alerts and the value finder use exactly that rule. **2025's game-line prices are now opened; its props and touchdown prices stay sealed for MS-132.**
 - **The live checker is on** (since 2026-12-29), and a test notification reached Jack's phone. Alerts are quiet from midnight to 4 am Arizona time. To stop it, see `docs/DEPLOYMENT.md`.
