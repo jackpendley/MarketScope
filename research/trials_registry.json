@@ -1595,6 +1595,42 @@
       "claim": false,
       "confirmation": "none",
       "note": "−3.19% (−3.40 to −2.99) on 1,328 prices: fails. The other side was worth −3.09%. A public account's rule, not tuned; Circa agreeing could not be tested."
+    },
+    {
+      "id": "BO-1",
+      "addendum": "BO",
+      "milestone": "MS-176",
+      "name": "In-play prices 2%+ better than Pinnacle's after 30 seconds, five books, 2026 weeks 1-9",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "none",
+      "note": "+3.6% (+1.8 to +5.4) on 4,534 gaps by Pinnacle's later price, but not accepted: the registered check with other games' results showed +4.8% where it must show no profit. Weeks 10-17 stay closed."
+    },
+    {
+      "id": "BO-2",
+      "addendum": "BO",
+      "milestone": "MS-176",
+      "name": "The same at halftime only, 2026 weeks 1-9",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "none",
+      "note": "+1.6% (-2.2 to +5.1) on 189 gaps: not proven."
+    },
+    {
+      "id": "BO-3",
+      "addendum": "BO",
+      "milestone": "MS-176",
+      "name": "Pinnacle, Novig and Kalshi averaged against Pinnacle alone, 3 hours before kickoff, 2026 weeks 1-9",
+      "kind": "primary",
+      "phase": "discovery",
+      "run": true,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Closer to nine other books' last price by 0.13 squared points (+0.06 to +0.21) on 258 lines. One half-season, so no claim; no difference seen against results."
     }
   ],
   "best_of": [

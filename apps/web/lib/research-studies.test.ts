@@ -68,6 +68,7 @@ describe("research studies", () => {
       "BJ-1",
       "BK-1",
       "BN-1",
+      "BO-1",
       "BB-1",
       "BC-1",
       "BD-2",

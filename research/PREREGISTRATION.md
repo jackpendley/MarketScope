@@ -3124,3 +3124,65 @@ One bet at most per game and market.
 **What it can't see.** Stake limits, refused bets, how late an app is, moves before the first stored price, and public betting.
 
 **Result (2026-12-31).** BN-1 failed: −3.19% per unit (−3.40 to −2.99) on 1,328 steady leans in 810 games (`reports/pinnacle-leans.md`). Actual profit was −2.5% (−8.4 to +3.3). The other side of the same games was worth −3.09% (−3.32 to −2.86), and leans dealt to the wrong games −3.26%, so the direction of Pinnacle's move carried no measurable value by noon. With 4 or more books following it was −3.14% (−3.35 to −2.93).
+
+## Addendum BO (2026-12-31): MS-176 live betting on game lines, and an averaged sharp price on game day, 2026
+
+Committed before the code, before any in-play price was downloaded for this study, and before any gap was valued except in the one game named below. Jack asked whether live betting can add value. Addendum BL and the final test don't change.
+
+**What was seen.**
+
+- **One game's in-play moneyline** (Green Bay at Chicago, week 5, from a saved response). Prices 2% or more better than Pinnacle's lasted 5 to 12 seconds typically; 14 lasted 30 seconds across Jack's five books; Pinnacle was closed 45% of the time. That look shaped the 30-second wait.
+- **The same game's timestamps**, prices not compared. A feed sends many lines at one instant, and Novig's sends only about every 200 seconds. **So a time is when the provider's collector heard a price, not when the book posted it.** Feeds spoke within the last 60 seconds this share of the game: Kalshi 100%, Caesars and ProphetX 94%, DraftKings 88%, FanDuel 83%, BetMGM 77%, Pinnacle 75%, Hard Rock 74%, Bookmaker.eu 34%, Novig 30%, Circa never.
+- **2026 before kickoff** has been used by many studies (Addenda K, L, P, BA, BC and others), and Polymarket was seen to sit within 0.5 points of Pinnacle. No in-play price of any other game has been looked at. That game stays in weeks 1–9.
+
+**Data.** OddsPapi's free history for finished 2026 games, main markets only: spread, total and moneyline for the whole game. Play times and halftime come from nflverse play-by-play (`time_of_day`). Weeks 1–9 explore. **Weeks 10–17 in play stay closed** until the one confirmation run; they aren't downloaded before it.
+
+### Question 1: live betting (BO-1 and BO-2)
+
+**In play** runs from 60 seconds after the opening kickoff to the last play. A line counts only if it has had an entry since that kickoff, so a price left over from before the game never does.
+
+**Open and closed.** A price is open while both sides of that line are active at that book. When either side is switched off or missing, the line is closed: nothing is carried across, and what comes back is a new price. A feed that has said nothing about the game for 60 seconds is treated as closed until it speaks again. Pinnacle is held to the same rules.
+
+**A gap** is a sportsbook price at odds from −200 to +200 worth **2% to 10%** at Pinnacle's no-vig chance (Shin) at exactly the same line, both open. The book's own two sides must add to 100% or more, and the line must agree in order with the book's other lines (the lake's coherence rule). Gaps above 10% are counted apart: they are mostly mistakes and leftovers.
+
+**The wait.** The gap must stay a gap without a break for **30 seconds**, and the book's feed must have spoken in that time, so silence isn't read as a standing price. The bet is made at the end of the wait, at the price shown then.
+
+**Counted once.** Per game, market and side, at the best-valued of the five books that qualify at that moment. The next can count no sooner than five minutes later.
+
+**Its value** is the price times Pinnacle's no-vig chance at the same line **five minutes after the bet**, less one. If Pinnacle is closed then, the first moment it is open in the next five minutes is used. If there is none, the game's own result stands in, because that is unbiased while dropping the gap would not be. The share judged each way is reported. **Actual profit is reported beside the value**; a push is zero.
+
+**Books.** Jack's five decide: DraftKings, FanDuel, BetMGM, Caesars and Hard Rock. Every other book is shown beside them. Exchanges are shown after fees as in Addendum K (Novig none, ProphetX 2% of winnings, Kalshi 7% × p(1 − p)), with the size shown, and never join the claim.
+
+**BO-1, any time in play, and BO-2, halftime only** (from 30 seconds after the last play of the second quarter begins to the third-quarter kickoff, by the time of the bet), are judged apart. Each passes in weeks 10–17 if all of these hold:
+
+1. the lower limit of the mean value's 95% interval is above zero, resampling games (5,000 draws, seed 2026)
+2. mean actual profit is above zero
+3. the lower limit is still above zero when **the book's clock is moved** by 10 seconds, or by that book's own measured lag if longer: the bet is made at the price its feed shows that much later, and is refused if the line has closed or the price is worse
+4. at least 50 gaps in at least 25 games
+
+**The clock check decides whether anything means anything.** A book's feed that runs behind Pinnacle's shows prices that were already gone, and makes profits that never existed. Each feed's lag is measured in weeks 1–9 two ways: how long after a scoring play it first moves or closes, against Pinnacle; and the shift at which its price changes line up best with Pinnacle's. The value is then shown with the book's clock moved from 60 seconds one way to 60 the other. If the value is gone within the size of the measured lag, the answer is that this feed can't show live value, whatever row 1 says.
+
+**What a person could catch,** beside the claim and never part of it. The paid feed refreshes in-play prices about every 40 seconds. The same gaps are looked at only every 40 seconds; the person needs 15 seconds; the book holds the bet 8 seconds and refuses it if the price got worse or closed. Averaged over eight starting points.
+
+**Also reported:** how many gaps last 10, 30, 60 and 120 seconds and their value at each; each book; each market; halftime and other breaks; the share of time Pinnacle and each book are closed; odds beyond ±200; gaps over 10%; the silence rule at 30 and 120 seconds; without BetMGM, whose feed misses many updates; exchanges.
+
+**Checks.** The same bets with results from other games must show no profit, and the opposite side at the same moment must lose. A test cuts the data at the moment of the bet and must find the same bets.
+
+**Going on.** Weeks 10–17 are worth opening only if weeks 1–9 meet rows 1 and 3. If weeks 1–9 point to a different rule, it is written as an amendment before those weeks are opened. Weeks 1–9 alone prove nothing.
+
+**What it can't see.** Whether a book would have taken the bet, limits, the exact delay in the app, voided bets, and how late the provider's own collector was on a given day. So a pass would lead to a paper check on a live feed, not to alerts with stakes.
+
+### Question 2: Pinnacle alone, or averaged with the exchanges, before kickoff (BO-3, weeks 1–9 only)
+
+**The question.** On game day, is the average of Pinnacle's, Novig's and Kalshi's no-vig chances closer to the final market than Pinnacle's alone? **Main look: 3 hours before kickoff;** 6 and 1 hours beside it.
+
+**The line** is Pinnacle's main line at that moment, for each game and market, when all three are open there. An exchange's chance is the middle of its two sides, before fees, and it counts only if they are within 10 points of each other.
+
+**The target** leaves out every candidate. It is the average no-vig chance, at that same line, of the **other** books: DraftKings, FanDuel, Caesars, Hard Rock, Circa, Bookmaker.eu, BetRivers, bet365 and ProphetX, each at its last open price in the 15 minutes before kickoff, at least three of them. So neither side is favored by being its own target. Pinnacle's own last price and the three-way average's own last price are shown beside it, to show how much that would favor each.
+
+**The measure** is the squared error in points, averaged over games and markets, Pinnacle's less the average's, with a 95% interval resampling games. The average is better if the interval is above zero. By market, by exchange, by hour, and log loss against actual results beside it. **Polymarket** (moneylines only) is compared the same way, for research on this computer and never on the site (ADR-102).
+
+**What it allows.** Nothing changes from this alone: it is one half-season. A clear result would be written up as a rule to test on later games.
+
+**Results, weeks 1–9 (2026-12-31).** BO-1: +3.6% (+1.8 to +5.4) on 4,534 gaps, +3.6% (+1.6 to +5.7) with the clocks moved. BO-2: +1.6% (−2.2 to +5.1) on 189. BO-1 meets rows 1 and 3, but **the registered check on other games' results failed** (+4.8%, where it must show no profit), so the result isn't accepted and weeks 10–17 stay closed.
+Checks written afterward found that Pinnacle, not the book, usually stood apart from the market, and that some prices were leftovers in the feed (`reports/live-betting.md`). BO-3: the average was closer than Pinnacle alone by 0.13 squared points (+0.06 to +0.21) on 258 lines (`reports/sharp-average.md`).
