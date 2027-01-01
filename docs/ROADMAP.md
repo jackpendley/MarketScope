@@ -725,6 +725,8 @@ The one list of what is due and when. Commands are in CLAUDE.md. Week 17 ends Ja
 - [ ] **MS-174 Crossed prices** (Addendum BM, ADR-182): registered, rebuilt and checked on 2023–24, where the rule was chosen (+2.9% value, +7.9% profit on 877 bets). The owner's value page has a "Not proven yet" list; its collection is off until Jack approves the credits. Left: one test on 2025–26, after the final test.
 - [ ] **MS-179 Pinnacle's move as a second look at the value rule** (Addendum BQ, ADR-187): registered before 2026's prices were bought; runs once with BL. On 2020–24 it added little (+1.97% an alert against +1.74%, but fewer units), so it stays context unless 2026 says otherwise.
 - [ ] **MS-180 PrizePicks against Pinnacle, 2024** (Addendum BR, ADR-187): registered; up to 23,000 credits approved, spent once January's credits arrive.
+- [x] **MS-181 Boosts answered in chat:** `parlays` turns boosts read from a screenshot into the best bet or 2- to 4-leg parlay each, from stored live prices, with no API charge.
+- [ ] **MS-182 Jobs without an open session** (ADR-188): posted touchdown picks are read through X's API, priced and alerted by `posted-picks.yml`; the January 5 test runs through launchd. Built; waits for the X key and Jack's yes.
 
 ## Out of scope until the core works
 

@@ -101,3 +101,10 @@ def test_without_pinnacle_the_other_books_are_used_and_a_short_list_is_not(tmp_p
     assert np.isnan(short["books"]) and short["best"] == 12.0
     empty = pl.fair({"timestamp": AT.isoformat(), "data": {**EVENTS[0], "bookmakers": []}}, "synthetic star")
     assert np.isnan(empty["books"]) and np.isnan(empty["pinnacle"])
+
+
+def test_each_account_has_its_own_log(tmp_path):
+    assert pl.log_folder(tmp_path, None) == tmp_path / "picks"
+    assert pl.log_folder(tmp_path, "second") == tmp_path / "picks-second"
+    with pytest.raises(ValueError):
+        pl.log_folder(tmp_path, "../other")

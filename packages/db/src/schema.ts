@@ -1804,3 +1804,59 @@ export const nflAdvancedStats = pgTable(
     check("nfl_advanced_stats_role", sql`${t.role} IN ('passing', 'rushing', 'receiving')`),
   ],
 ).enableRLS();
+
+/**
+ * Touchdown picks two public accounts posted, with the fair price at the time (MS-182, ADR-188). Owner only.
+ * Written by research/…/pick_watch.py. The accounts are numbered: the repo is public and doesn't name them.
+ */
+export const postedPicks = pgTable(
+  "posted_picks",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    account: integer().notNull(),
+    postId: text().notNull(),
+    postedAt: tstz().notNull(),
+    eventId: uuid()
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    player: text().notNull(),
+    playerKey: text().notNull(),
+    /** The game's first touchdown, or the player's own team's. */
+    market: text().notNull(),
+    /** As posted. Prices are decimal odds. */
+    book: text(),
+    price: doublePrecision().notNull(),
+    units: doublePrecision().notNull(),
+    /** The estimated chance when first priced, at the latest look, and about 15 minutes before kickoff. */
+    fair: doublePrecision(),
+    fairNow: doublePrecision(),
+    closeFair: doublePrecision(),
+    /** The latest look. The prices below are from it. */
+    checkedAt: tstz().notNull(),
+    /** The best price at the owner's books. Null for a team's first touchdown, which no feed carries. */
+    bestPrice: doublePrecision(),
+    bestBook: text(),
+    /** The lowest price still worth an alert. */
+    lowestPrice: doublePrecision(),
+    worthAlert: boolean().notNull().default(false),
+    notifiedAt: tstz(),
+    result: text(),
+  },
+  (t) => [
+    uniqueIndex("posted_picks_uq").on(t.account, t.postId, t.playerKey, t.market),
+    index("posted_picks_event_idx").on(t.eventId),
+    check("posted_picks_market", sql`${t.market} IN ('first', 'team_first')`),
+    check("posted_picks_result", sql`${t.result} IN ('won', 'lost', 'void')`),
+    check("posted_picks_price", sql`${t.price} > 1`),
+  ],
+).enableRLS();
+
+/** Where reading each account stopped, so no post is paid for twice, and the odds credits spent this month. */
+export const pickWatchState = pgTable("pick_watch_state", {
+  account: integer().primaryKey(),
+  lastPostId: text(),
+  checkedAt: tstz().notNull(),
+  /** The month the credits belong to, such as 2027-01 (UTC). */
+  month: text().notNull(),
+  credits: integer().notNull().default(0),
+}).enableRLS();

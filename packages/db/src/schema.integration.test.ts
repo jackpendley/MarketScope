@@ -187,6 +187,8 @@ describe("Data API lock-down (ADR-018)", () => {
       "odds_observations",
       "paper_positions",
       "paper_teasers",
+      "pick_watch_state",
+      "posted_picks",
       "price_alerts",
       "push_subscriptions",
       "rating_snapshots",
