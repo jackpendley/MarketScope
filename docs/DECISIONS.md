@@ -4292,6 +4292,24 @@ Smaller changes that don't touch our numbers: a failed download is tried three t
 
 **Consequences.** A new page goes in `e2e/pages.ts`, and its tables are checked from then on. A new table gets a phone pattern as before, which also gives it the tablet rules. Use `wide-scroll` only when a table truly can't fit.
 
+## ADR-188 — Jobs leave the chat session: posted picks move to GitHub Actions (MS-181, MS-182) (2027-01-01)
+
+**Context.** Jack asked that no automation depend on an open Claude session, and whether Docker would help. Everything that collects, checks and alerts already ran in GitHub Actions. What didn't: reading two public accounts' touchdown picks (Jack's signed-in browser), two price lists for checking by hand, and the one-time test on January 5.
+
+**Decision**
+
+- **Posted picks: `posted-picks.yml`.** X's official API replaces the browser. It costs $0.005 a post and nothing when there is nothing new, so looking every 5 minutes costs a few dollars a month, and a pick is seen within minutes instead of 40 minutes before kickoff. A server signed in as Jack would have been fragile and against X's rules.
+- **No AI reads the posts.** Both accounts write picks in a steady form. The parser finds 90 of one account's 94 graded picks of 2026 (three of the others are team defenses) and 36 of the other's 38 team bets. What it can't place is counted, never guessed.
+- **The fair price is the one already tested:** `pick_log.fair` for a game's first touchdown, `team_first.fair` for a team's. A pick is priced again until kickoff, every 2 hours and then every 15 minutes, because Pinnacle posts late.
+- **An alert needs a price 5% better than fair** at the owner's books, after cutting the chance by 17% for prices longer than +1000. For a team's first touchdown no feed has prices, so the posted price is used and the alert says so. It always says "not proven yet" and gives no stake.
+- **Stored in `posted_picks`** with the closing chance and the result, so the accounts can be judged later. The accounts are numbers there, and their names are a repository secret, because the repo is public.
+- **The January 5 test runs on Jack's Mac through launchd** (`scripts/mac`). The paid history may not leave private storage, and one run doesn't justify moving it. The script buys the rest of week 17 inside the approved cap, needs the rehearsal to match, and can't run the test twice.
+- **Boost questions stay in chat** (MS-181): `parlays` answers from stored prices, free.
+
+**Docker: not for the scheduled jobs.** Each GitHub Actions run already starts in a clean, throwaway machine with pinned versions. Docker earns its place when something must run without stopping on a server we choose, which is what a trading program would need: a container with a fixed version, one command to start or stop it, and the same image tested first with pretend money. That is when it will be added.
+
+**Trade-offs.** GitHub can start a scheduled run late, so runs hand over to each other while games are near. The watcher needs a paid odds plan: after January 22 it must be switched off or given fewer looks.
+
 ## ADR-187 — Two follow-up tests, registered before their data (MS-179, MS-180) (2026-12-31)
 
 **Context.** Following Pinnacle's move by itself failed (Addendum BN), but Jack asked whether it helps when the price is already good, and whether PrizePicks' lines can be beaten.
