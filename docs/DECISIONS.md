@@ -4304,7 +4304,7 @@ Smaller changes that don't touch our numbers: a failed download is tried three t
 - **It waits for the final test,** which needs the same Pinnacle prices to stay unread.
 - **Longest receptions were planned and dropped:** Pinnacle has none in 2025–26. Rush attempts take their place.
 
-**"No touchdown" picks aren't in it.** They have no history in our source. On PrizePicks they now pay less than a standard pick, and the three seen on 2027-01-01 cost 7% to 9% more than Pinnacle's and Circa's fair prices.
+**"No touchdown" picks aren't in it.** They have no history in our source. On PrizePicks they now pay less than a standard pick, and the three seen on 2027-01-01 would lose about 8% a pick at Pinnacle's and Circa's fair prices.
 
 ## ADR-188 — Jobs leave the chat session: posted picks move to GitHub Actions (MS-181, MS-182) (2027-01-01)
 
