@@ -1,5 +1,5 @@
 {
-  "registered": 136,
+  "registered": 137,
   "run": 114,
   "claims": 23,
   "claim_ids": [
@@ -87,6 +87,7 @@
     "BO",
     "BQ",
     "BR",
+    "BS",
     "C",
     "D",
     "E",

@@ -4292,6 +4292,20 @@ Smaller changes that don't touch our numbers: a failed download is tried three t
 
 **Consequences.** A new page goes in `e2e/pages.ts`, and its tables are checked from then on. A new table gets a phone pattern as before, which also gives it the tablet rules. Use `wide-scroll` only when a table truly can't fit.
 
+## ADR-189 — Fantasy apps get one fuller test, on sealed seasons (MS-183) (2027-01-01)
+
+**Context.** Jack asked whether a public account's claim that fantasy apps are the easiest to beat had been explored properly. It hadn't: Addendum BR left out lines that differ from Pinnacle's, which is most of that method. Counting them on 2024 gave 56.5% on 329 picks, a lead with a wide range.
+
+**Decision**
+
+- **One registered test on 2025–26 (Addendum BS),** in all eight stats Pinnacle prices. 2024 was looked at first, so it only helps build the rule.
+- **Every app the source has is bought,** because up to ten cost the same as one.
+- **Sides with a payout other than standard are dropped** when the files are built, and counted.
+- **It waits for the final test,** which needs the same Pinnacle prices to stay unread.
+- **Longest receptions were planned and dropped:** Pinnacle has none in 2025–26. Rush attempts take their place.
+
+**"No touchdown" picks aren't in it.** They have no history in our source. On PrizePicks they now pay less than a standard pick, and the three seen on 2027-01-01 cost 7% to 9% more than Pinnacle's and Circa's fair prices.
+
 ## ADR-188 — Jobs leave the chat session: posted picks move to GitHub Actions (MS-181, MS-182) (2027-01-01)
 
 **Context.** Jack asked that no automation depend on an open Claude session, and whether Docker would help. Everything that collects, checks and alerts already ran in GitHub Actions. What didn't: reading two public accounts' touchdown picks (Jack's signed-in browser), two price lists for checking by hand, and the one-time test on January 5.

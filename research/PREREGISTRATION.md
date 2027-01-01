@@ -3048,6 +3048,39 @@ It runs once, with BL. **Beside them, never claimed:** units a season each way; 
 
 _(Note added 2026-12-31, before 2026's prices were bought: the seven-book tables here and in Addendum BL came from an exploration whose first step learned from all seven books. The frozen rule learned from the five, and so does the runner. Its rehearsal, `reports/every-book-rehearsal.md`, gives +1.95% on 792 new alerts, +1.78% on all 1,260, +1.99% on 922 while moved toward, and a gap of +0.19 (−0.79 to +1.24). No rule or claim changes.)_
 
+## Addendum BS (2027-01-01): MS-183 fantasy apps' lines that differ from Pinnacle's, 2025–26
+
+Committed before any line this test uses was bought, and before its code. Jack approved up to 115,000 credits.
+
+**Why.** Addendum BR only counted a pick when Pinnacle's own line was the same or harder, which left 76 picks. A public account that says it has made money on these apps looks for lines that **differ** from the sportsbooks'. BR couldn't judge that.
+
+**What was seen.** BR's 2024 lines, scored after its run with the gap between the two lines counted (a normal spread around Pinnacle's line, fitted on 2023 results):
+
+- PrizePicks, worth 55% or more: 56.5% won (51.6 to 61.5) on 329 picks; 47.8% in weeks 1–9, 62.7% after. Receptions alone won 48.4% of 111.
+- Underdog: 53.7% (46.4 to 61.0) on 162.
+
+So 2024 can't confirm this, and isn't asked to. No 2025 or 2026 fantasy line has been read. One game of 2026 week 5, already open, was asked only whether lines carry a payout multiplier: Underdog's and Pick6's do, all standard; PrizePicks' don't say.
+
+**The data.** PrizePicks, Underdog, Pick6, Dabble and ParlayPlay, 6 and 1.5 hours before kickoff, in the eight stats Pinnacle prices: receptions, receiving yards, rushing yards, rush attempts, passing yards, pass attempts, completions and passing touchdowns. 2025 with its playoffs, and 2026 through week 18. For 2024, the three passing stats BR didn't buy. Sides marked with a payout other than standard are dropped and counted.
+
+**Part 1, development on 2023 and 2024 (no claim).**
+
+- **The conversion.** For each stat, a normal spread or a count distribution around Pinnacle's line, whichever gives the lower log loss on 2023, moving Pinnacle's last price to its own earlier, different lines and scoring against results. Fitted on 2023 only.
+- 2024 is a check that the chances are honest. A stat is dropped only if its 2024 picks won less than 50% **and** its conversion is off by more than 3 points.
+- The result is written to `fantasy_rule.json`, committed, and never changed after.
+
+**Part 2, the rule.** For each player and stat, each side, at each look: Pinnacle's no-vig chance, moved to the app's line. Both prices updated in the last 20 minutes. Gaps worth more than 10 points are treated as errors, counted and left out. **A pick counts at 55% or more,** the first such look, once per player and stat.
+
+**BS-1 (the only claim), PrizePicks.** The share of picks that win, leaving out pushes and players who didn't play, less the 54.3% that five flexible picks need. It passes if the lower 95% limit is above zero, resampling games (5,000 draws, seed 2026).
+
+**Beside it, never claimed:** the other four apps; each season; each stat and look; picks whose line is the same as Pinnacle's against those that differ; 54.3% to 55% and 57% or more; Pinnacle's chance at its last look; the return of five flexible and three all-must-win entries, as a range over weeks.
+
+**When.** Once, after `run_final_test --final`, `run_follow_ups --final` and the other runs that use the same sealed player prices (ROADMAP MS-132). The code refuses earlier.
+
+**Power.** At 2024's rate, with twice the stats, perhaps 1,000 picks over two seasons: a standard error of about 1.6 points. If the true rate is 56.5%, it passes only about 3 times in 10. A miss would not show there is no value.
+
+**What it can't show.** The source calls these prices "indicative only". Whether an app takes the entry, changes the payout for picks that go together, or limits a winner isn't in the data. Touchdown picks have no history here. On 2027-01-01 PrizePicks' "no touchdown" picks carried their own lower payouts, so they don't follow this rule's table. A pass leads to a list on the owner's page only with Jack's yes.
+
 ## Addendum BR (2026-12-31): MS-180 do PrizePicks' lines lag far enough behind Pinnacle's? 2024
 
 Committed before any PrizePicks price was bought and before the test's code. Jack approved up to 23,000 credits. Whether the source has PrizePicks at all was checked on two 2024 dates (Addendum BP); no line was read.
