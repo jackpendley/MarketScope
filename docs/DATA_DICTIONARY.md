@@ -236,6 +236,10 @@ Written nightly by `system-factory.yml`. `factory_runs` keeps one row per run an
 
 `live_check_days` counts checks, failures and credits per UTC day. `push_subscriptions` holds the owner's devices; its endpoint and keys can reach that device, so they are never logged.
 
+### `fantasy_looks`: fantasy-app picks worth more than they cost, at each look (MS-185, ADR-191)
+
+One row per game and `look` (planned minutes before kickoff: hourly from 48 hours, every 10 minutes from 6). Written at the full price of 24 credits before the request, then set to the real cost. `sides` is how many app sides two or more sharp books priced; `sides` and `picks` are empty when the look failed. `picks` holds every pick at the bar (chance times multiplier of 54.2% or more) and every pick kept at an earlier look, with `offered` false once the app has dropped or moved it. `chance` is the middle of the sharp books' chances, a model estimate. **Not read before Addendum BS has run** (Addendum BT).
+
 ### `posted_picks`, `pick_watch_state`: touchdown picks two public accounts posted (MS-182, ADR-188)
 
 Written only by `research/src/marketscope_research/pick_watch.py`; `send:pick-alerts` sets `notified_at`. Owner only.

@@ -4292,6 +4292,18 @@ Smaller changes that don't touch our numbers: a failed download is tried three t
 
 **Consequences.** A new page goes in `e2e/pages.ts`, and its tables are checked from then on. A new table gets a phone pattern as before, which also gives it the tablet rules. Use `wide-scroll` only when a table truly can't fit.
 
+## ADR-191 — Fantasy picks are judged as whole entries, and recorded in the cloud (MS-185) (2027-01-01)
+
+**Context.** The apps sell entries of two or more picks, never one. Jack asked to hear about picks only when the entry is worth more than it costs.
+
+**Decision**
+
+- **The entry decides, not the count of good picks.** Two picks need 57.7% each, three need 55.0%, and five or six flexible ones about 54.2%. So two picks at 56% lose, and six at 55% gain. `fantasy_live` now prints the best entry at each app, or says there is none.
+- **One pick per game,** so picks are close to independent and the app doesn't change the payout for picks that go together. Never across apps.
+- **`fantasy-picks.yml` records good picks** hourly from 48 hours before kickoff and every 10 minutes from 6, in one table, `fantasy_looks`. Lasting time, entries and results are worked out from that log later, so nothing else is stored.
+- **At most 75,000 credits, January 2027 only.** Each look is written at full price before it is paid for.
+- **No alerts, and nothing is read before Addendum BS has run.** Choosing the best of hundreds of estimates overstates them: on 2024 results, PrizePicks picks that several books put at 54% or more won 52.6% of 430.
+
 ## ADR-190 — A finder for fantasy-app picks, valued against several sharp books (MS-184) (2027-01-01)
 
 **Context.** Jack wants the fantasy apps searched for value, the way a public account does it: compare each line with every sharp source, and act when the app lags.

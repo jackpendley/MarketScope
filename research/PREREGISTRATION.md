@@ -3048,6 +3048,26 @@ It runs once, with BL. **Beside them, never claimed:** units a season each way; 
 
 _(Note added 2026-12-31, before 2026's prices were bought: the seven-book tables here and in Addendum BL came from an exploration whose first step learned from all seven books. The frozen rule learned from the five, and so does the runner. Its rehearsal, `reports/every-book-rehearsal.md`, gives +1.95% on 792 new alerts, +1.78% on all 1,260, +1.99% on 922 while moved toward, and a gap of +0.19 (−0.79 to +1.24). No rule or claim changes.)_
 
+## Addendum BT (2027-01-01): MS-185 a live record of fantasy picks and entries, January 2027
+
+Committed before its code and before any look was stored. Jack approved it, one new table and at most 75,000 credits in January.
+
+**Why.** Addendum BS looks twice a game, at Pinnacle alone. Apps should be easiest to beat when news breaks and they are slow to move, which needs frequent looks at several sharp books. No history can show that.
+
+**The record.** PrizePicks, Underdog and Pick6, every hour from 48 to 6 hours before kickoff, then every 10 minutes, from week 17 until the credits or the paid plan end (January 22). Chances come from `fantasy_live` as it stood when this was committed (ADR-190): at least two sharp books, the middle chance, the app's multiplier, no chance under 30%.
+
+- **A pick is kept** when its chance times its multiplier is at least 54.2%, what each pick of a six-pick flexible entry needs. From then on it is priced at every look, offered or not, so how long it lasted and its last chance before kickoff are known.
+- **An entry** is two to six picks at one app, **one per game**, in the PrizePicks table of December 10, 2026: whichever size returns the most on average. It counts when that average is above zero. Picks in one game can move together, and the apps change the payout for them, so they are never combined. Flexible entries use standard-payout picks only. Arizona's tables for the other two apps aren't confirmed, so their entries are marked that way.
+
+**What will be reported, once, after BS-1 has run.** Nothing here is opened before then.
+
+1. Picks found a game, how long they lasted, and when before kickoff they appeared, by app and stat.
+2. The chance when found against the chance at the last look before kickoff.
+3. The share that won against the chance given, resampling games.
+4. Entries: on how many looks one was worth more than it cost, and what one entry per app and day, the first found, returned.
+
+**No claim.** About 40 games can't settle whether entries make money. This says whether the idea deserves a registered test next season, and whether alerts could arrive in time to be used. Alerts wait for evidence and Jack's yes.
+
 ## Addendum BS (2027-01-01): MS-183 fantasy apps' lines that differ from Pinnacle's, 2025–26
 
 Committed before any line this test uses was bought, and before its code. Jack approved up to 115,000 credits.

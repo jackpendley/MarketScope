@@ -30,6 +30,10 @@
       "reason": "MS-077 is descriptive: about 265 playoff games and 23 champions cannot detect the ratings' all-games edge over Elo (−0.08 to −0.13 margin MAE needs ≈ 2,000–5,300 games), so it is registered without a claim rule."
     },
     {
+      "addendum": "BT",
+      "reason": "MS-185 is descriptive: a live record over about 40 games in January 2027, too few to settle whether fantasy entries make money, so it is registered without a claim rule."
+    },
+    {
       "addendum": "AF",
       "reason": "Data check, not a strategy test: do our own live snapshots show the history feed's prop prices?"
     },
