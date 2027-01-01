@@ -724,7 +724,7 @@ The one list of what is due and when. Commands are in CLAUDE.md. Week 17 ends Ja
 - [x] **MS-177 Boosted parlays** (Addendum BP, ADR-185): the bonuses page shows the best 1 to 4 bets in different games for a boost, from stored live prices, and checks a same-game slip's price from a screenshot. On 2020–24, three legs with a 25% boost averaged +17.3% (+15.9 to +18.6) at the close, nearly all from the boost. Two scorers together, and slips of four, can't be judged yet.
 - [ ] **MS-174 Crossed prices** (Addendum BM, ADR-182): registered, rebuilt and checked on 2023–24, where the rule was chosen (+2.9% value, +7.9% profit on 877 bets). The owner's value page has a "Not proven yet" list; its collection is off until Jack approves the credits. Left: one test on 2025–26, after the final test.
 - [ ] **MS-179 Pinnacle's move as a second look at the value rule** (Addendum BQ, ADR-187): registered before 2026's prices were bought; runs once with BL. On 2020–24 it added little (+1.97% an alert against +1.74%, but fewer units), so it stays context unless 2026 says otherwise.
-- [ ] **MS-180 PrizePicks against Pinnacle, 2024** (Addendum BR, ADR-187): registered; up to 23,000 credits approved, spent once January's credits arrive.
+- [x] **MS-180 PrizePicks against Pinnacle, 2024** (Addendum BR, ADR-187): not proven. Only 76 sides in the season reached 55% at Pinnacle's price, and they won 53.9% (42.9 to 64.9) against the 54.3% needed. Used 22,700 credits. Too rare to pursue on sportsbook-style lines; 2025–26 stay sealed.
 
 ## Out of scope until the core works
 

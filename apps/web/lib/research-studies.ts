@@ -1268,6 +1268,27 @@ export const MARKET_STUDIES: Study[] = [
     report: `${REPO}/research/reports/pinnacle-leans.md`,
   },
   {
+    id: "BR-1",
+    title: "PrizePicks' lines against Pinnacle's",
+    question:
+      "When Pinnacle gives one side of a PrizePicks player line at least a 55% chance, does that side win more than the 54.3% that five flexible choices need?",
+    window: "2024 season, four player stats, 6 and 1.5 hours before kickoff",
+    status: "no claim",
+    primary: {
+      label: "Wins less the 54.3% needed to break even (percentage points)",
+      estimate: "−0.4",
+      interval: "−11.4 to +10.6",
+    },
+    finding:
+      "Not proven, and the sample is small. PrizePicks and Pinnacle posted 11,492 lines on the same players, and only 76 sides reached 55%. They won 53.9% of the time.",
+    exploratory: [
+      "Sides at 54.3% to 55% won 57.9% (49.2% to 66.1%, 121 lines), which fits both luck and a small advantage.",
+      "Underdog's lines under the same rule won 54.1% (44.0% to 64.0%, 98 lines).",
+    ],
+    sample: { n: 76, unit: "lines" },
+    report: `${REPO}/research/reports/prizepicks-2024.md`,
+  },
+  {
     id: "BO-1",
     title: "Live prices during games",
     question:

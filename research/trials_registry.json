@@ -1583,10 +1583,10 @@
       "name": "PrizePicks lines worth 55% or more at Pinnacle's price, 2024: wins less the 54.3% break-even",
       "kind": "primary",
       "phase": "discovery",
-      "run": false,
+      "run": true,
       "claim": false,
       "confirmation": "none",
-      "note": "Registered before any PrizePicks line was bought."
+      "note": "−0.4 points (−11.4 to +10.6) on 76 picks. Too few lines lag far enough to say."
     },
     {
       "id": "BN-1",
