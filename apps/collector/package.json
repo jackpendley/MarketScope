@@ -10,6 +10,8 @@
     "watch:prices": "node --env-file-if-exists=.env.local --import tsx src/scripts/watch-prices.ts",
     "watch:crossed": "node --env-file-if-exists=.env.local --import tsx src/scripts/watch-crossed.ts",
     "boosts": "node --env-file-if-exists=.env.local --import tsx src/scripts/boosts.ts",
+    "send:pick-alerts": "node --env-file-if-exists=.env.local --import tsx src/scripts/send-pick-alerts.ts",
+    "parlays": "node --env-file-if-exists=.env.local --import tsx src/scripts/parlays.ts",
     "signals:compute": "node --env-file-if-exists=.env.local --import tsx src/scripts/compute-signals.ts",
     "import:oddspapi": "node --env-file-if-exists=.env.local --import tsx src/scripts/import-oddspapi.ts",
     "import:line-moves": "node --max-old-space-size=6144 --env-file-if-exists=.env.local --import tsx src/scripts/import-line-moves.ts",

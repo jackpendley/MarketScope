@@ -16,6 +16,7 @@ import {
   type BoostBook,
   type BoostGame,
 } from "./boosts";
+import { LIVE_BOOKS } from "./bookmakers";
 import { decimalAfterFees } from "./fees";
 import type { LegChance } from "./leg-chances";
 import { americanToDecimal, decimalToAmerican } from "./odds";
@@ -275,4 +276,53 @@ export function findParlays(
     stale,
     reason,
   };
+}
+
+/** A game's stored live prices (`live_quotes`), with the chances the live checker added to them. */
+export interface LiveGamePrices {
+  providerEventId: string;
+  homeTeam: string;
+  awayTeam: string;
+  kickoff: string;
+  quotes: readonly (Pick<ParlayLeg, "market" | "selection" | "point" | "americanPrice"> & {
+    bookmakerKey: string;
+    bookmakerUpdatedAt: string | null;
+    value?: number;
+    win?: number;
+    push?: number;
+  })[];
+}
+const BY_FEED = new Map(LIVE_BOOKS.map((b) => [b.feed, b.id]));
+
+/** Every live price that has been valued, as a leg for the parlay finder. */
+export function liveLegs(games: readonly LiveGamePrices[]): ParlayLeg[] {
+  return games.flatMap(({ quotes, ...g }) => {
+    const game = {
+      eventId: g.providerEventId,
+      homeTeam: g.homeTeam,
+      awayTeam: g.awayTeam,
+      kickoff: g.kickoff,
+    };
+    return quotes.flatMap((q): ParlayLeg[] => {
+      const bookId = BY_FEED.get(q.bookmakerKey);
+      const { value, win, push, bookmakerUpdatedAt } = q;
+      const sharp = quotes.find((x) => x.bookmakerKey === "pinnacle" && x.market === q.market);
+      if (!bookId || value === undefined || win === undefined || push === undefined) return [];
+      if (!bookmakerUpdatedAt || !sharp?.bookmakerUpdatedAt) return [];
+      return [
+        {
+          ...game,
+          bookId,
+          market: q.market,
+          selection: q.selection,
+          point: q.point,
+          americanPrice: q.americanPrice,
+          value,
+          win,
+          push,
+          pricedAt: older(bookmakerUpdatedAt, sharp.bookmakerUpdatedAt),
+        },
+      ];
+    });
+  });
 }

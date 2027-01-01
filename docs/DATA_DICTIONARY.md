@@ -236,6 +236,14 @@ Written nightly by `system-factory.yml`. `factory_runs` keeps one row per run an
 
 `live_check_days` counts checks, failures and credits per UTC day. `push_subscriptions` holds the owner's devices; its endpoint and keys can reach that device, so they are never logged.
 
+### `posted_picks`, `pick_watch_state`: touchdown picks two public accounts posted (MS-182, ADR-188)
+
+Written only by `research/src/marketscope_research/pick_watch.py`; `send:pick-alerts` sets `notified_at`. Owner only.
+
+`posted_picks` has one row per account, post, player and `market` (`first`: the game's first touchdown; `team_first`: the player's own team's). Prices are decimal odds. `price`, `units` and `book` are as posted. `fair` is the estimated chance when first priced, `fair_now` at the latest look (`checked_at`) and `close_fair` within 20 minutes of kickoff; empty means it couldn't be estimated. `best_price` is the best at the owner's five books and `lowest_price` the lowest worth an alert, both from the latest look. `result` is `won`, `lost` or `void` (the player didn't play), from nflverse play-by-play.
+
+`pick_watch_state` has one row per account: the last post read, and the odds credits spent in `month` (UTC), which hold the 6,000 monthly limit.
+
 ### `crossed_prices`, `crossed_checks`: prices crossed against Pinnacle (MS-174, ADR-182)
 
 Written by `crossed-prices.yml`, which is off unless `CROSSED_PRICES` is `on`. Only the owner's value page reads them. Not proven: no size and no alert.

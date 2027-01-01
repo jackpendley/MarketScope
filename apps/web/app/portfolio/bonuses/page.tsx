@@ -4,6 +4,7 @@ import {
   formatAge,
   formatAmericanOdds,
   formatPoint,
+  liveLegs,
   meetsMinimum,
 } from "@marketscope/shared";
 import type { Metadata } from "next";
@@ -40,7 +41,6 @@ import { currentOwnerId } from "@/lib/server/owner";
 import { toGame } from "@/lib/server/slips";
 import { SHOP_BOOKS, type ShopSide } from "@/lib/shop";
 import { viewerZone } from "@/lib/server/zone";
-import { liveLegs } from "@/lib/slip";
 import { formatKickoff } from "@/lib/time";
 import { RECHECK_MINUTES } from "@/lib/value-finder";
 

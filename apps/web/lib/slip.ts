@@ -7,10 +7,8 @@ import {
   sameTeam,
   SLIP_BETS,
   type BoostGame,
-  type ParlayLeg,
   type SlipBet,
 } from "@marketscope/shared";
-import type { LiveGameRow } from "@marketscope/db";
 import { z } from "zod";
 
 const BET_IDS = SLIP_BETS.map((b) => b.id) as [SlipBet, ...SlipBet[]];
@@ -187,42 +185,6 @@ export function parseSlip(d: SlipDraft): { slip: Slip } | { error: string } {
 }
 
 // --- live prices ---------------------------------------------------------------------------------
-
-const older = (a: string, b: string) => (Date.parse(a) < Date.parse(b) ? a : b);
-const BY_FEED = new Map(LIVE_BOOKS.map((b) => [b.feed, b.id]));
-
-/** Every live price that has been valued, as a leg for the parlay finder. */
-export function liveLegs(games: readonly LiveGameRow[]): ParlayLeg[] {
-  return games.flatMap(({ quotes, ...g }) => {
-    const game = {
-      eventId: g.providerEventId,
-      homeTeam: g.homeTeam,
-      awayTeam: g.awayTeam,
-      kickoff: g.kickoff,
-    };
-    return quotes.flatMap((q): ParlayLeg[] => {
-      const bookId = BY_FEED.get(q.bookmakerKey);
-      const { value, win, push, bookmakerUpdatedAt } = q;
-      const sharp = quotes.find((x) => x.bookmakerKey === "pinnacle" && x.market === q.market);
-      if (!bookId || value === undefined || win === undefined || push === undefined) return [];
-      if (!bookmakerUpdatedAt || !sharp?.bookmakerUpdatedAt) return [];
-      return [
-        {
-          ...game,
-          bookId,
-          market: q.market,
-          selection: q.selection,
-          point: q.point,
-          americanPrice: q.americanPrice,
-          value,
-          win,
-          push,
-          pricedAt: older(bookmakerUpdatedAt, sharp.bookmakerUpdatedAt),
-        },
-      ];
-    });
-  });
-}
 
 /** The players with this name. More than one can't be told apart. */
 export const namedPlayers = <T extends { name: string }>(players: readonly T[], name: string) =>

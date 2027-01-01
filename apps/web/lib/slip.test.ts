@@ -1,7 +1,7 @@
 import type { LiveGameRow } from "@marketscope/db";
+import { liveLegs } from "@marketscope/shared";
 import { describe, expect, it } from "vitest";
 import {
-  liveLegs,
   MOST_LEGS,
   namedPlayers,
   NEW_LEG,

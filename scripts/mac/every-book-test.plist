@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Install: copy to ~/Library/LaunchAgents and `launchctl bootstrap gui/$(id -u) <that file>`. Remove: `launchctl bootout`
+     and delete it. A start missed while the Mac slept happens when it wakes. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.marketscope.every-book-test</string>
+  <key>ProgramArguments</key>
+  <array><string>/usr/bin/caffeinate</string><string>-i</string><string>/bin/bash</string><string>/Users/jackpendley/Projects/MarketScope-28e/scripts/mac/every-book-test.sh</string></array>
+  <key>EnvironmentVariables</key><dict><key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string></dict>
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Month</key><integer>1</integer><key>Day</key><integer>5</integer><key>Hour</key><integer>9</integer><key>Minute</key><integer>11</integer></dict>
+    <dict><key>Month</key><integer>1</integer><key>Day</key><integer>5</integer><key>Hour</key><integer>12</integer><key>Minute</key><integer>11</integer></dict>
+    <dict><key>Month</key><integer>1</integer><key>Day</key><integer>5</integer><key>Hour</key><integer>16</integer><key>Minute</key><integer>11</integer></dict>
+    <dict><key>Month</key><integer>1</integer><key>Day</key><integer>6</integer><key>Hour</key><integer>9</integer><key>Minute</key><integer>11</integer></dict>
+  </array>
+</dict>
+</plist>

@@ -309,6 +309,13 @@
       "when": 1798759307415,
       "tag": "0043_crossed_prices",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1798813720692,
+      "tag": "0044_posted_picks",
+      "breakpoints": true
     }
   ]
 }
