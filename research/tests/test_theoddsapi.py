@@ -232,3 +232,16 @@ def test_the_quarter_hours_and_other_books_of_2026_never_repeat_main():
     assert {j.season for j in api.jobs_for("quarter", g, now=now) + api.jobs_for("arizona", g, now=now)} == {2026}
     assert len(set(api.BOOKS_ARIZONA)) == 10 and not set(api.BOOKS_ARIZONA) & set(api.BOOKS)
     assert dict(arizona[0].params)["bookmakers"] == ",".join(api.BOOKS_ARIZONA)
+
+
+def test_the_apps_pull_asks_for_what_each_season_lacks_and_drops_odd_payouts():
+    games = pd.DataFrame([(f"{y}_06_AAA_BBB", y, 6, "REG", pd.Timestamp(f"{y}-10-12T17:00Z")) for y in (2023, 2024, 2025, 2026)], columns=["game_id", "season", "week", "game_type", "kickoff"])
+    ids = pd.DataFrame({"game_id": games["game_id"], "event_id": games["game_id"], "at": games["kickoff"] - pd.Timedelta(days=5)})
+    jobs = api.jobs_for("apps", games, ids=ids, now=pd.Timestamp("2026-12-01T00:00Z"))
+    assert {(j.season, j.most) for j in jobs} == {(2024, 30), (2025, 80), (2026, 80)} and len(jobs) == 6
+    assert all(("includeMultipliers", "true") in j.params and "prizepicks" in dict(j.params)["bookmakers"] for j in jobs)
+    sides = [{"name": "Over", "description": "Al Synthetic", "price": 1.73, "point": 4.5, **m} for m in ({}, {"multiplier": 1.0}, {"multiplier": 1.39})]
+    data = {"id": "e", "home_team": "B", "away_team": "A", "commence_time": "2026-10-12T17:00:00Z", "bookmakers": [{"key": "pick6", "last_update": "2026-10-12T10:00:00Z", "markets": [{"key": "player_receptions", "outcomes": sides}]}]}
+    misses = api.Counter()
+    assert len(api.parse({"timestamp": "2026-10-12T11:00:00Z", "data": data}, lambda *_: "g", misses)) == 2
+    assert misses["not the standard payout"] == 1

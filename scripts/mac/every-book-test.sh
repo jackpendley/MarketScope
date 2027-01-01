@@ -9,7 +9,7 @@ repo="$(cd "$(dirname "$0")/../.." && pwd)"
 main=/Users/jackpendley/Projects/MarketScope
 . "$main/fixtures/the-odds-api/local/history/live/env.sh"
 unset PGOPTIONS # the database's pooler refuses it; every query here only reads
-CAP=5697000     # 4,981,980 spent before January, plus the 715,000 approved on 2026-12-30
+CAP=5812000     # 4,981,980 spent before January, plus the 715,000 approved on 2026-12-30 and the 115,000 for Addendum BS
 out="$ODDS_HISTORY_DIR/live/every-book"
 mkdir -p "$out"
 exec >>"$out/log.txt" 2>&1

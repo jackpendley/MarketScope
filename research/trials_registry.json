@@ -1577,6 +1577,18 @@
       "note": "Claimed only if BQ-1 passes. Expected to miss: power is about 1 in 15 at the size seen in 2020–24."
     },
     {
+      "id": "BS-1",
+      "addendum": "BS",
+      "milestone": "MS-183",
+      "name": "PrizePicks lines worth 55% or more once the gap to Pinnacle's line is counted, 2025–26: wins less the 54.3% break-even",
+      "kind": "primary",
+      "phase": "confirmation",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Registered before its lines were bought. Runs once, after the final test. Power about 3 in 10 at the rate seen in 2024."
+    },
+    {
       "id": "BR-1",
       "addendum": "BR",
       "milestone": "MS-180",

@@ -68,6 +68,10 @@ PROP_HOURS = (48, 24, 12, 6, 1.5, 0.25)
 FANTASY_BOOKS = ("prizepicks", "underdog")
 FANTASY, FANTASY_HOURS, FANTASY_SEASON = ("player_receptions", "player_reception_yds", "player_rush_yds", "player_pass_yds"), (6, 1.5), 2024
 HOURLY = PROPS[:8]  # the stats Addendum AL-3 used
+# Addendum BS: every fantasy app the source has, in all eight stats; 2024 only needs the three it lacks.
+APPS = ("prizepicks", "underdog", "pick6", "dabble_us_dfs", "parlayplay")
+APPS_2024 = ("player_pass_attempts", "player_pass_completions", "player_pass_tds")
+MULTIPLIERS = (("includeMultipliers", "true"),)
 HOURLY_HOURS = tuple(float(h) for h in range(23, 0, -1) if h not in PROP_HOURS)
 # Prop types not bought yet. The probe asks for them in a few games to see whether Pinnacle prices them.
 NEW_PROPS = ("player_rush_reception_yds", "player_pass_rush_yds", "player_pass_interceptions", "player_rush_longest",
@@ -156,7 +160,7 @@ def quarter_jobs(games: pd.DataFrame) -> list[Job]:
 
 
 def event_jobs(games: pd.DataFrame, ids: pd.DataFrame, pull: str, markets: tuple[str, ...], hours: tuple[float, ...],
-               books: tuple[str, ...] | None = None) -> list[Job]:
+               books: tuple[str, ...] | None = None, also: tuple[tuple[str, str], ...] = ()) -> list[Job]:
     """`ids`: game_id, event_id, at, as seen in the main pull. The ID used is the last one seen by the request time."""
     seen = {k: v.sort_values("at") for k, v in ids.groupby("game_id")}
     out = []
@@ -171,7 +175,7 @@ def event_jobs(games: pd.DataFrame, ids: pd.DataFrame, pull: str, markets: tuple
                 continue
             out.append(Job(pull, int(r.season), f"{r.game_id}_{h:g}h", f"/events/{known['event_id'].iloc[-1]}/odds", (
                 ("bookmakers", ",".join(books or books_for(r.season))), ("markets", ",".join(markets)), ("oddsFormat", "decimal"),
-                ("date", iso(t))), PER_MARKET * len(markets)))
+                ("date", iso(t)), *also), PER_MARKET * len(markets)))
     return out
 
 
@@ -382,6 +386,9 @@ def parse(response: dict, find: Callable[[str, str, str], str | None], misses: C
                     if side is None or o.get("price") is None:
                         misses[f"outcome: {m['key']}"] += 1
                         continue
+                    if o.get("multiplier") not in (None, 1):  # a fantasy pick that doesn't pay the standard table
+                        misses["not the standard payout"] += 1
+                        continue
                     out.append((game, e["id"], at, start, b["key"], m["key"], side, player, o.get("point"), o["price"],
                                 m.get("last_update") or b.get("last_update")))
     return out
@@ -513,10 +520,13 @@ def jobs_for(pull: str, games: pd.DataFrame, root: Path | None = None, step: int
         return event_jobs(probe_games(past, MINUTE_GAMES), ids, "minutes", HOURLY, MINUTE_HOURS)
     if pull == "fantasy":
         return event_jobs(past[past["season"] == FANTASY_SEASON], ids, "fantasy", FANTASY, FANTASY_HOURS, FANTASY_BOOKS)
+    if pull == "apps":
+        old, new = past[past["season"] == FANTASY_SEASON], past[past["season"] >= SEALED_SEASON]
+        return [j for g, m in ((old, APPS_2024), (new, HOURLY)) for j in event_jobs(g, ids, "apps", m, FANTASY_HOURS, APPS, MULTIPLIERS)]
     raise ValueError(f"unknown pull: {pull}")
 
 
-PULLS = ("pilot", "main", "props", "hourly", "extra", "probe", "tdprobe", "touchdowns", "minutes", "quarter", "arizona", "fantasy")
+PULLS = ("pilot", "main", "props", "hourly", "extra", "probe", "tdprobe", "touchdowns", "minutes", "quarter", "arizona", "fantasy", "apps")
 
 
 def planned(games: pd.DataFrame, step: int = STEP_MINUTES, done: set[str] = frozenset(), now: pd.Timestamp | None = None) -> list[dict]:
