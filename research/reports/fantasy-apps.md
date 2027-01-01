@@ -71,6 +71,26 @@ So we asked, for one game on each date and only for which books and markets exis
 - **Yardage picks could be tested on part of 2024.** Pick6 and Dabble had nothing on that date. Where PrizePicks and Underdog begin isn't known.
 - **"No touchdown" picks can't be tested from this source** as far as these games show. The other touchdown markets we asked for were rushing plus receiving, receiving, and "2 or more".
 
+## 3b. Update, 2027-01-01: Underdog and Pick6 in Arizona, and are the chances honest?
+
+**Payouts.** The companies' own pages refuse automated reading, so these come from other sites.
+
+- **Underdog:** two sites put Arizona in the group with only "Champions", played against other people ([states, October 2026](https://www.flow94.com/underdog-legal-states/), [guide](https://rotogrinders.com/sports-betting/underdog-fantasy/champions)). A winner gets a share of a pool that depends on everyone else's winning points ([how it pays](https://propellerpicks.com/guides/underdog-streaks-champions-payouts/)). **No fixed payout, so no break-even.** The fixed table elsewhere (3.5× for two, 6.5× for three, 12× for four, 20× for five, 35× for six) isn't what an Arizonan gets.
+- **Pick6:** a guaranteed minimum plus a share of the pool. 3× for two ([guide](https://upside.tools/research/draftkings-pick6-strategy)), 6× for three and 10× for four ([DraftKings' examples](https://www.pickfinder.app/compare/prizepicks-vs-draftkings)), the same as PrizePicks. Five and six weren't found, and [one site](https://propellerpicks.com/tools/pick6-payout-calculator/) says the minimum can't be told from the number of picks alone. Nothing says whether Arizona differs.
+
+**Are the finder's chances honest?** Exploratory, on seasons already used. Each line is priced from the other books, never its own, then scored against results.
+
+| Lines                                      | Picks at 54–58% | Said  | Won (95% range)      |
+| ------------------------------------------ | --------------- | ----- | -------------------- |
+| Six sportsbooks' own lines, 2023           | 6,680           | 55.8% | 56.5% (54.2 to 58.9) |
+| Six sportsbooks' own lines, 2024           | 8,430           | 55.8% | 55.8% (53.4 to 58.2) |
+| PrizePicks and Underdog, 2024, 54% or more | 459             | 54.8% | 53.8% (49.3 to 58.2) |
+
+- **The method is honest on sportsbooks' lines.** On the apps' own lines there are too few picks to say.
+- **Most are receptions**, and the spreads used to move a line were fitted on 2023.
+- **Whole entries are far less certain.** Six flexible picks at 54.5% to 56%, from six games in one week of 2024 and paid by PrizePicks' table, should have returned +9% and returned −4% (−25 to +21, 19 weeks).
+- **"Less" did better than "more"** at the same stated chance, in both seasons.
+
 ## 4. If Jack wants more
 
 Each needs a separate yes:

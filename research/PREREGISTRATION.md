@@ -3068,6 +3068,8 @@ Committed before its code and before any look was stored. Jack approved it, one 
 
 **No claim.** About 40 games can't settle whether entries make money. This says whether the idea deserves a registered test next season, and whether alerts could arrive in time to be used. Alerts wait for evidence and Jack's yes.
 
+**Amendment A (2027-01-01, before any stored look was read).** In Arizona, two sources say Underdog offers only entries that share a pool, so what one returns can't be worked out: its picks are still reported, its entries aren't. Pick6 entries are valued at two to four picks, the only sizes whose guaranteed payout was found. Every figure is also split into "more" and "less": on sportsbooks' lines in 2023 and 2024, "less" won about 2 points more often than "more" at the same stated chance.
+
 ## Addendum BS (2027-01-01): MS-183 fantasy apps' lines that differ from Pinnacle's, 2025–26
 
 Committed before any line this test uses was bought, and before its code. Jack approved up to 115,000 credits.

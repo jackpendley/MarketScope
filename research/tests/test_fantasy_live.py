@@ -94,3 +94,11 @@ def test_a_multiplier_counts_in_an_entry_and_keeps_a_pick_out_of_flexible_ones()
     e = f.entry(pool(("a", "x", 0.70, 0.8), ("b", "y", 0.62, None)))
     assert e is not None and e["value"] == pytest.approx(3 * 0.7 * 0.8 * 0.62 - 1)
     assert f.entry(pool(("a", "x", 0.70, 0.7), ("b", "y", 0.62, None))) is None
+
+
+def test_pick6_is_valued_only_at_the_sizes_it_guarantees():
+    six = pool(*[(str(i), str(i), 0.55, None) for i in range(6)])
+    assert f.entry(six) is not None and f.entry(six, "pick6") is None
+    good = f.entry(pool(*[(str(i), str(i), 0.58, None) for i in range(6)]), "pick6")
+    assert good["kind"] == "all must win" and len(good["picks"]) <= 4
+    assert "underdog" not in f.SIZES
