@@ -8,6 +8,7 @@
     "check:health": "node --env-file-if-exists=.env.local --import tsx src/scripts/check-health.ts",
     "collect:props": "node --env-file-if-exists=.env.local --import tsx src/scripts/collect-props.ts",
     "watch:prices": "node --env-file-if-exists=.env.local --import tsx src/scripts/watch-prices.ts",
+    "watch:crossed": "node --env-file-if-exists=.env.local --import tsx src/scripts/watch-crossed.ts",
     "boosts": "node --env-file-if-exists=.env.local --import tsx src/scripts/boosts.ts",
     "signals:compute": "node --env-file-if-exists=.env.local --import tsx src/scripts/compute-signals.ts",
     "import:oddspapi": "node --env-file-if-exists=.env.local --import tsx src/scripts/import-oddspapi.ts",

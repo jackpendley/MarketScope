@@ -236,6 +236,21 @@ Written nightly by `system-factory.yml`. `factory_runs` keeps one row per run an
 
 `live_check_days` counts checks, failures and credits per UTC day. `push_subscriptions` holds the owner's devices; its endpoint and keys can reach that device, so they are never logged.
 
+### `crossed_prices`, `crossed_checks`: prices crossed against Pinnacle (MS-174, ADR-182)
+
+Written by `crossed-prices.yml`, which is off unless `CROSSED_PRICES` is `on`. Only the owner's value page reads them. Not proven: no size and no alert.
+
+`crossed_prices` has one row for each spell of one price at one book.
+
+- It stands while `last_seen_at` equals the newest good check of its game. The page also hides it once `quotes_updated_at` is over 20 minutes old.
+- `first_seen_at`: when we first saw it, which can be up to one planned wait after it appeared. A new price, a check without it, or a wait over one and a half times the plan starts a new row.
+- `bet_key`: market, player or team, side, line and book, spelled the same way whatever the book writes.
+- `opposite_price`, `locked`: Pinnacle's other side, and what both together would return above their cost, when last seen.
+- `other_*`: the best other side at another of the five books, if both would return 1% or more.
+- `quotes_updated_at`: when the provider last read the older of the two prices.
+
+`crossed_checks` has one row per game and `look` (planned minutes before kickoff, 30 a game). It is written at the full price of 16 credits before the request, then set to the real cost, so a look is never paid for twice and the monthly cap holds after a crash. `found` is empty when the check failed. These credits are not in `ingestion_runs` or `live_check_days`.
+
 ### `user_boosts`, `boost_price_checks`: the boost finder (MS-163, ADR-171)
 
 `user_boosts` holds one row per profit boost read from the owner's screenshots, unique on `(user_id, match_key)`. No picture is stored. `as_read` is the last reading and `terms` is what is used (the reading plus corrections by hand); both follow `boostSchema` in `packages/shared/src/boosts.ts`.

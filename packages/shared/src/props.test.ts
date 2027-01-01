@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isScorerProp, pinnacleProp, playerKey } from "./props";
+import { eventPrices, isScorerProp, pinnacleProp, playerKey } from "./props";
 
 type Outcome = { name: string; description: string; price: number; point?: number };
 const payload = (key: string, outcomes: Outcome[], book = "pinnacle") => ({
@@ -48,5 +48,38 @@ describe("Pinnacle's price for a logged prop", () => {
     expect(pinnacleProp(payload("player_rush_yds", both), bet)).toBeNull();
     expect(pinnacleProp(payload("player_receptions", both, "fanduel"), bet)).toBeNull();
     expect(pinnacleProp({ message: "no such event" }, bet)).toBeNull();
+  });
+
+  it("leaves out only the prices it can't use", () => {
+    const answer = {
+      bookmakers: [
+        {
+          key: "fanduel",
+          markets: [
+            {
+              key: "player_receptions",
+              // Decimal 1.00 has no American price, and arrives as 0, nothing or a word.
+              outcomes: [
+                { name: "Over", description: "Synthetic Player", price: 0, point: 1.5 },
+                { name: "Over", description: "Synthetic Player", price: null, point: 2.5 },
+                { name: "Over", description: "Synthetic Player", price: "-Infinity", point: 3.5 },
+                { name: "Over", description: "Synthetic Player", price: 99, point: 3.5 },
+                { name: "Over", description: "Synthetic Player", point: 3.5 },
+                null,
+                { name: "Under", description: "Synthetic Player", price: -110, point: 4.5 },
+              ],
+            },
+          ],
+        },
+        payload("player_receptions", pair(4.5, -110, -110)).bookmakers[0],
+      ],
+    };
+    expect(eventPrices(answer).map((p) => [p.book, p.outcome, p.line, p.americanPrice])).toEqual([
+      ["fanduel", "Under", 4.5, -110],
+      ["pinnacle", "Over", 4.5, -110],
+      ["pinnacle", "Under", 4.5, -110],
+    ]);
+    expect(pinnacleProp(answer, bet)).toEqual({ line: 4.5, chance: 0.5 });
+    expect(eventPrices({ message: "no such event" })).toEqual([]);
   });
 });

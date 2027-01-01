@@ -3248,3 +3248,84 @@ A player who doesn't play voids the leg, as at a book: his legs are left out.
 **Power.** About 850 games. Pairs in one game repeat the same players, so the error on hits over expected should be 2 to 4%. A family with few hits, such as two scorers, may miss the bar on noise alone; it then stays unjudged.
 
 **What it can't see.** The closing line is a benchmark with no time stamp. Our own chances know less than a sportsbook's. When a player is simply better than our projection, his and his quarterback's yards both beat it, so correlations fitted here may be **a little too high** for use with market prices, which would make same-game slips look better than they are. No past same-game price is free, so what books charge for them isn't tested.
+
+## Addendum BM (2026-12-31): MS-174 crossed prices against Pinnacle, tested once on 2025–26
+
+Committed before the code, and before any 2025 price in these markets, or any 2026 price for them from the paid history, was compared with a result or a later price. **The final test (Addendum AR) and its follow-ups run first and don't change.** Jack approved the plan on 2026-12-31.
+
+**Why.** A public teacher of this kind of betting takes a softer book's price when betting it _and_ a sharp book's opposite side would lock in a profit. It is a stricter form of "better than Pinnacle's fair price": the price must beat Pinnacle's margin too.
+
+**The rule.** At one look, take a price on one side at one of Jack's books, and Pinnacle's own price on the **opposite** side: same game, market, player or team, and exact line, in the same snapshot.
+
+- **Locked profit** = 1 ÷ (1/price + 1/opposite) − 1, both prices decimal. It must be **above 0 and at most 6%**. Exactly break-even is not crossed: anything up to 0.0001% counts as zero, because stored prices are rounded. A price above 6% is skipped as a likely mistake and the next one is used.
+- **Books:** DraftKings, FanDuel, BetMGM, Caesars, Hard Rock (`small_markets.MINE`). Pinnacle is the only reference. It must post the opposite side; its own price on the same side isn't needed.
+- **Odds:** decimal 1.5 to 5 (−200 to +400).
+- **Quotes** at both books updated within 20 minutes of the snapshot, as in Addenda AL and AO.
+- **Looks:** 48, 24, 12, 6, 1.5 and 0.25 hours before kickoff. Alternate lines, halves and team totals were bought at 24, 6 and 0.25 only, so they have three.
+- **Markets, 16:** receptions; receiving, rushing and passing yards; rushing and passing attempts; completions; passing touchdowns; longest reception; anytime touchdown (yes or no); team totals; first-half spread, total and moneyline; alternate spreads and totals.
+  First-touchdown and 2+ touchdown prices aren't included: Pinnacle posts one side only.
+- **Once** per game, market, player or team, and side: the first look with a crossed price, then the largest locked profit, then the first book in alphabetical order, then the lower line. Nothing after that look is read.
+
+**How a bet is judged.** _Value_ is the chance Pinnacle's price at the last look (0.25 hours) gives the bet's side, without its margin (Shin, both sides posted, margin up to 15%), times the price, minus 1. It covers bets made at the five earlier looks only. A bet made at the last look would be judged by the same snapshot that chose it.
+
+1. **Same line still posted:** that line's price.
+2. **The line moved:** Pinnacle's evenest line in that market is moved to the bet's line, as in the final test (`prop_gaps.moved`): the 2023–24 distribution of result ÷ Pinnacle's last line, for that market. The final test does this for the eight player stats.
+   Here the same step also serves longest reception, team totals and the two totals markets. Spreads can't be divided, so they use result plus line, the distance from Pinnacle's last line, in the same way.
+3. **No line to move** (anytime touchdown, first-half moneyline) and that price is gone, or **the whole market vanished** at Pinnacle: no value. These bets are counted, left out of the value, and kept in the profit.
+
+_Actual profit_ covers every bet, the last look's included, as in Addenda AL and AO: a push returns the stake, and a player without an offensive snap is void. Void bets are left out of both measures.
+
+**BM-1, the only claim.** 2025, playoffs included, and 2026 through week 18. It passes if both hold:
+
+1. Mean value has a lower 95% limit above **+0.5%**.
+2. Mean actual profit over all bets is above zero.
+
+Intervals resample games, 5,000 draws, seed 2026. Anything else is **not proven**.
+
+**When.** `run_crossed --final` runs once. It refuses until the final test, its follow-ups, the next tests, the rain unders and the short first touchdowns have each written their record, and refuses again once its own record exists. Names are treated as in Addendum AR: tags removed, compared with rosters by
+name only (`--names`), and more than 1% unmatched stops the run. A season's looks that couldn't be bought are left out and counted.
+
+**What was seen first, all on 2023–24.** An exploration on 2026-12-30, in a script that isn't in the repository. It scored six of the eight player stats, and value only where the exact line was still posted.
+
+| 2023–24                         | Bets | Value (95%)                 | Actual profit (95%)          |
+| ------------------------------- | ---- | --------------------------- | ---------------------------- |
+| **Jack's five books**           | 878  | +3.1% (+2.5 to +3.7) on 424 | +7.6% (+0.6 to +14.8) on 812 |
+| 2023                            | 486  | +3.4% (+2.7 to +4.1)        | +7.3% (−2.7 to +16.8)        |
+| 2024                            | 392  | +2.8% (+1.8 to +3.7)        | +7.9% (−3.1 to +18.3)        |
+| Seven US books                  | 1277 | +3.1% (+2.6 to +3.6)        | +7.0% (+0.8 to +12.8)        |
+| 2%+ better than Pinnacle's fair | 8632 | +1.0% (+0.8 to +1.2)        | +2.7% (+0.3 to +5.0)         |
+
+**What else was tried on those seasons,** so the row above was chosen among these and should shrink:
+
+- **Do at least two other books agree the price is good?** Agreeing +3.2% value and −1.5% profit, not agreeing +2.2% and +10.5%. No filter is used.
+- **BetOnline as the reference** where Pinnacle didn't also cross: +2.1% value, −0.8% profit. **Two soft books crossing each other:** −0.5% value. Neither is used.
+- **Odds.** To +200: +2.6% value. +200 to +400: +7.1%. +400 to +1000: +20.1% value but −14.1% profit on 59 results. Over +1000: +121% value and −39.4% on 33. Longer odds are left out because their value and their results disagree.
+- **The look it was first seen.** Value +1.7% at 48 hours, then +2.6%, +3.8%, +3.2% and +3.5%. The last look has no value and returned +1.5% on 268. All six stay.
+- **Size of the locked profit, over against under, each book and each group.** Larger was better: +2.7% value up to 1%, +5.0% from 1 to 2%. Halves and team totals lost money on few bets. Nothing was dropped for that.
+- **How long crosses last,** in 20 games of 2024 with 5-minute snapshots: 53% lasted 5 minutes, 44% 10, 11% 30.
+
+Results and prices of these seasons were also read by Addenda AL, AO, AP, AQ, AR, AV and AZ. **BM-1's bets overlap AR-1's:** most crossed player stats are also at least 2% better than fair. If both pass, that is not two independent pieces of evidence.
+
+**Still to come on 2023–24, before the final run, and unable to change the rule:** the same table in proper code and in a second, separate calculation; whether the value comes from a stale Pinnacle price, rounding, misaligned or double lines, one player or a few games; and value and profit without the last look.
+If they show the exploration was wrong, that is reported here and in the results. The test still runs as written, or Jack withdraws it before it runs.
+
+**Reported beside BM-1, never claimed:** odds longer than +400 (to +1000, and beyond); each book; each group of markets; each look; the seven US books; season, weeks 1–9 and later in 2026, playoffs; size of the locked profit; value on the exact line and on moved lines apart; profit without the last look;
+bets whose price was still up at the next look; prices still crossed with exact American odds; how often the bets won against what Pinnacle's last price said; voids, vanished markets and unmatched names.
+
+**Power (ADR-092).** The effect worth finding is +2% value: below that, limits and lost time eat it. About 850 bets are expected, 500 or more with a value, and the exploration's standard error was 0.3 points. The first condition passes almost surely at a true +2% and about 4 times in 10 at +1%.
+A bet's profit has a standard deviation near 1.0, so its average has a standard error near 3.6 points: the second condition holds about 8 times in 10 if the true profit is +3%, and 9 in 10 at +5%. At a true profit of zero it still holds half the time, so **the first condition carries the test and the second is a check.**
+
+**What it can't see.** Stake limits, which are low in these markets and lower for accounts that win; refused bets; whether the app showed the price; and what happens between looks. Pinnacle's own limits on props are low too, so its last price is a good yardstick, not a perfect one.
+
+**What a pass allows.** Jack may decide on alerts and bet sizes for crossed prices. A miss keeps the live list marked "Not proven yet", and the rule isn't changed and rerun on these seasons.
+
+**A separate question on 2026 weeks 1–9 only,** exploratory, with no claim: among prices crossed against Pinnacle, does an exchange price with real money behind it say more about Pinnacle's last price than Pinnacle's price alone? "With real money" means at least $250 at the top on the exchange's opposite side, at the bet's exact line, after fees.
+The measure is the difference in value at Pinnacle's last price between crossed prices the exchange confirms (it also locks a profit) and those it doesn't, with $100 and $1,000 beside it. Week 10 on stays closed. Any rule from this needs its own addendum and its own unseen data.
+
+### Amendment 1 to Addendum BM (2026-12-31, before any sealed price was opened)
+
+The code and the first rehearsal on 2023–24 showed two gaps. Neither changes a bet that matters: 2 of 881 bets are touched by the first.
+
+- **Doubled lines.** Pinnacle's feed sometimes lists one line twice at two prices in the same answer (about 0.2% of its lines). The first one listed counts, as the paid-history reader already does.
+- **The exchange question needs other data.** The research lake has exchange sizes for game lines only: 65 crossed prices in weeks 1–9, 34 with a value, too few on one side to compare. The same free feed has exchange prices and sizes for player stats. They may be downloaded for weeks 1–9 and read at 24, 12, 6, 1.5 and 0.25 hours
+  for the four stats we hold from that feed (receptions; receiving, rushing and passing yards). The measure and the $250 stay as registered. Week 10 on isn't downloaded.

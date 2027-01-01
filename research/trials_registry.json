@@ -1635,6 +1635,18 @@
       "claim": false,
       "confirmation": "none",
       "note": "Closer to nine other books' last price by 0.13 squared points (+0.06 to +0.21) on 258 lines. One half-season, so no claim; no difference seen against results."
+    },
+    {
+      "id": "BM-1",
+      "addendum": "BM",
+      "milestone": "MS-174",
+      "name": "Prices crossed against Pinnacle's opposite side at Jack's five books, 2025–26",
+      "kind": "primary",
+      "phase": "confirmation",
+      "run": false,
+      "claim": false,
+      "confirmation": "none",
+      "note": "Registered 2026-12-31. Runs once, after the final test and the tests behind it. The rule came from 2023–24."
     }
   ],
   "best_of": [

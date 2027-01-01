@@ -28,24 +28,27 @@ ON = ["game_id", "h", "market", "who", "line"]
 ONCE = ["game_id", "market", "who", "side1"]
 
 
-def quotes(d: pd.DataFrame, kickoff: pd.Series) -> pd.DataFrame:
-    """One row per side, book and exact line. A lone side is kept: only Pinnacle needs both."""
-    d = d[d["market"].isin(list(GROUPS)) & (d["at"] - d["updated"] <= FRESH)]
+def quotes(d: pd.DataFrame, kickoff: pd.Series, groups: dict[str, str] = GROUPS, players: tuple[str, ...] = PLAYERS,
+           hours: dict[str, tuple[float, ...]] = HOURS, keep: tuple[str, ...] = ()) -> pd.DataFrame:
+    """One row per side, book and exact line. A lone side is kept: only Pinnacle needs both.
+
+    `groups`, `players`, `hours` and `keep` (extra columns) let another study read more markets; the defaults are Addendum AO's."""
+    d = d[d["market"].isin(list(groups)) & (d["at"] - d["updated"] <= FRESH)]
     d = d.astype({c: "str" for c in ("game_id", "book", "market", "side")}).assign(player=d["player"].astype(object).where(d["player"].notna(), ""))
     lead = ((d["game_id"].map(kickoff) - d["at"]) / pd.Timedelta(hours=1)).to_numpy(float)
-    d["group"], h = d["market"].map(GROUPS), np.full(len(d), np.nan)
-    for g, asked in HOURS.items():
+    d["group"], h = d["market"].map(groups), np.full(len(d), np.nan)
+    for g, asked in hours.items():
         here, asked = (d["group"] == g).to_numpy(), np.array(asked)
         near = np.abs(lead[here][:, None] - asked[None, :]).argmin(axis=1)
         h[here] = np.where(np.abs(lead[here] - asked[near]) <= 0.5, asked[near], np.nan)
     d = d.assign(h=h)[~np.isnan(h) & (lead > 0)]
     keys = {n: ALIASES.get(name_key(n), name_key(n)) for n in d["player"].unique()}
-    d["who"] = np.where(d["market"].isin(PLAYERS), d["player"].map(keys), d["player"])
+    d["who"] = np.where(d["market"].isin(players), d["player"].map(keys), d["player"])
     d["side1"] = d["side"].map(FIRST).astype(bool)
     flip = np.where(d["market"].isin(SPREADS) & ~d["side1"], -1.0, 1.0)
     d["line"] = d["point"].fillna(0.0).astype(float) * flip + 0.0  # + 0.0 turns -0.0 into 0.0
     d["price"] = d["price"].astype(float)
-    return d[["game_id", "group", "h", "market", "who", "line", "side1", "book", "price"]].drop_duplicates([*ON, "side1", "book"], keep="last")
+    return d[["game_id", "group", "h", "market", "who", "line", "side1", "book", "price", *keep]].drop_duplicates([*ON, "side1", "book"], keep="last")
 
 
 def sharp(q: pd.DataFrame) -> pd.DataFrame:

@@ -1,8 +1,16 @@
 // Synthetic live prices for the demo and browser tests (MS-117). Made up: never real quotes.
 
-import { events, liveCheckDays, liveQuotes, priceAlerts, type Database } from "@marketscope/db";
+import {
+  crossedChecks,
+  crossedPrices,
+  events,
+  liveCheckDays,
+  liveQuotes,
+  priceAlerts,
+  type Database,
+} from "@marketscope/db";
 import { americanToDecimal, LIVE_BOOKS } from "@marketscope/shared";
-import { asc, gt } from "drizzle-orm";
+import { asc, eq, gt } from "drizzle-orm";
 
 /** Made-up markets: Pinnacle's prices, a fair chance for side 1, and every sportsbook's prices. */
 const MARKETS = [
@@ -146,6 +154,7 @@ export async function seedSyntheticLivePrices(db: Database, now: Date): Promise<
       checks: 2,
     },
   ]);
+  await seedCrossed(db, game.id, ago);
   await db.insert(liveCheckDays).values({
     day: now.toISOString().slice(0, 10),
     checks: 36,
@@ -154,4 +163,56 @@ export async function seedSyntheticLivePrices(db: Database, now: Date): Promise<
     lastCheckAt: ago(0),
   });
   return 6;
+}
+
+/** Crossed prices (MS-174): three standing, one gone, and one read too long ago to show. */
+async function seedCrossed(db: Database, eventId: string, ago: (minutes: number) => string) {
+  const [event] = await db.select().from(events).where(eq(events.id, eventId));
+  const base = {
+    eventId,
+    market: "player_receptions",
+    who: "Synthetic Receiver",
+    outcome: "Over",
+    line: 4.5,
+    bookId: "draftkings",
+    americanPrice: 110,
+    oppositePrice: 100,
+    locked: 0.024,
+    quotesUpdatedAt: ago(0),
+    firstSeenAt: ago(60),
+    lastSeenAt: ago(0),
+  };
+  await db.insert(crossedPrices).values([
+    { ...base, betKey: "1", otherBookId: "caesars", otherPrice: -102, otherLocked: 0.019 },
+    {
+      ...base,
+      betKey: "2",
+      bookId: "hardrock",
+      market: "alternate_spreads",
+      who: null,
+      outcome: event!.awayTeam,
+      line: 7.5,
+      americanPrice: -150,
+      oppositePrice: 155,
+      locked: 0.008,
+      firstSeenAt: ago(0),
+    },
+    {
+      ...base,
+      betKey: "3",
+      bookId: "betmgm",
+      market: "player_anytime_td",
+      who: "Synthetic Runner With-Longname",
+      outcome: "Yes",
+      line: null,
+      americanPrice: 160,
+      oppositePrice: -155,
+      locked: 0.007,
+    },
+    { ...base, betKey: "4", who: "Synthetic Gone", lastSeenAt: ago(30) },
+    { ...base, betKey: "5", who: "Synthetic Stale", quotesUpdatedAt: ago(21) },
+  ]);
+  await db
+    .insert(crossedChecks)
+    .values({ eventId, look: 60, checkedAt: ago(0), creditsUsed: 16, found: 4 });
 }

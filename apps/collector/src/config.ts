@@ -24,7 +24,9 @@ const envSchema = z.object({
    * month, and 25,000 more for the last 6 hours before games. It never counts against the collector's budget.
    */
   LIVE_CREDIT_CAP: z.coerce.number().int().nonnegative().default(100_000),
-  /** Below this the live checker stops. The free plan never has this many, so it can't be drained. */
+  /** Crossed prices' own monthly cap (MS-174, ADR-182): up to 16 credits a look, 33,600 in the busiest month. */
+  CROSSED_CREDIT_CAP: z.coerce.number().int().nonnegative().default(40_000),
+  /** Below this the live checker and the crossed-price looks stop. The free plan never has this many, so it can't be drained. */
   LIVE_MIN_REMAINING: z.coerce.number().int().positive().default(5_000),
   /** Phone alerts (Web Push). Without all three, prices are recorded and nothing is sent. */
   VAPID_PUBLIC_KEY: optionalString,

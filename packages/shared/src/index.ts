@@ -5,6 +5,7 @@ export * from "./fees";
 export * from "./pricing";
 export * from "./bet-size";
 export * from "./props";
+export * from "./crossed";
 export * from "./boosts";
 export * from "./good-prices";
 export * from "./live-prices";

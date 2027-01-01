@@ -1312,6 +1312,19 @@ export const MARKET_STUDIES: Study[] = [
     report: `${REPO}/research/reports/boosted-parlays.md`,
   },
   {
+    id: "BM-1",
+    title: "Prices crossed against Pinnacle",
+    question:
+      "When a sportsbook's price and Pinnacle's price on the other side would together return more than they cost, is the sportsbook's price a good one?",
+    window: "Player props and side markets, 2025–26, five sportsbooks",
+    status: "waiting for data",
+    primary: null,
+    finding:
+      "Registered on December 31, 2026; it runs once, after the final test. The rule was chosen on 2023–24, where 877 prices were worth +2.9% (+2.3% to +3.4%) at Pinnacle's last price, so that result flatters it. Not proven yet.",
+    exploratory: [],
+    report: null,
+  },
+  {
     id: "BB-1",
     title: "Situations on player props",
     question:
