@@ -1,6 +1,6 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2026-12-31, during Phase 28. **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-186; 113–119 are free; ADR-104 was never used)._
+_Rewrite this file at the end of every session. Last updated: 2027-01-01, end of Phase 28. **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-188; 113–119 are free; ADR-104 was never used)._
 
 ## Sessions and ownership (2026-12-21)
 
@@ -16,17 +16,21 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 ## Current milestone
 
-**Phase 28: crossed prices, live betting, parlays and local times (MS-172–178, ADR-180–186), started 2026-12-31.** Next free: MS-179, ADR-187, Addendum BQ, migration 0043. Each part has its own worktree and branch, and merges when it is ready.
+**Phase 28: crossed prices, live betting, parlays and local times (MS-172–182, ADR-180–188), 2026-12-31 to 2027-01-01.** Next free: MS-183, ADR-189, Addendum BS, migration 0045.
 
-- **Local times and projections** (MS-172, MS-173): migration 0042 adds `auth_users.time_zone` and `user_bets.max_stake`. **Sign-in reads every column of `auth_users`, so a new column there must reach production before the web app that knows it.**
-- **In progress, each on its own branch:** crossed prices (MS-174), the "why this price" panel (MS-175), the live betting study (MS-176) and boosted parlays (MS-177). nflverse upkeep (MS-178) is merged.
+- **Merged and live:** local times and the projections page, nflverse upkeep, crossed prices (live list and collection on, 40,000 credits a month), the "why this price" panel, the live betting study (closed: nothing usable) and boosted parlays.
+- **PrizePicks (MS-180):** not proven, 76 sides in 2024. Closed.
+- **Jobs without an open chat session (MS-181, MS-182, ADR-188):** `posted-picks.yml` reads two public accounts through X's API. It is off until the secrets `X_BEARER_TOKEN` and `PICK_ACCOUNTS` exist and the variable `PICK_WATCH` is `on`. Never read X with a browser robot: its rules forbid it.
+- **2026's game lines are bought through week 16 and the start of week 17.** Addenda BL and BQ run once on January 5, from `scripts/mac/every-book-test.sh`.
+- **After January 5:** if prices at ProphetX or Kalshi hold up after fees, register a test, then run a pretend-money worker in a Docker container. Jack holds any account, key and switch.
+- **Then:** ROADMAP MS-132's final tests from January 11, and **cancel the paid odds plan before 2027-01-22**.
 
 **Phase 27: real value alerts, boosts and quarterbacks (MS-163–171, ADR-171–179), 2026-12-30.**
 
 - **Real value alerts passed their sealed test** (MS-168, ADR-176, Addendum BJ): prices predicted to be worth 1% or more in the last 3 days were worth +1.58% per unit at Pinnacle's close in 2025 (+0.49 to +2.66, 128 prices). The live checker, the alerts and the value finder use exactly that rule. **2025's game-line prices are now opened; its props and touchdown prices stay sealed for MS-132.**
 - **The live checker is on** (since 2026-12-29), and a test notification reached Jack's phone. Alerts are quiet from midnight to 4 am Arizona time. To stop it, see `docs/DEPLOYMENT.md`.
 - **Earlier prices and longer odds aren't proven** (MS-169, ADR-177, Addendum BK): −0.1% (−2.1 to +1.9) on 108 prices in 2025. Longer odds are out; early prices averaged +1.4% (−0.7 to +3.6). Don't search 2025's game lines again.
-- **Next: Addendum BL** (MS-170) tests both on 2026, with BetRivers, theScore Bet, Bally Bet and Fanatics. Buy its two pulls on January 1, rehearse, then run once after week 17.
+- **Next: Addendum BL** (MS-170) tests both on 2026, with BetRivers, theScore Bet, Bally Bet and Fanatics, once, after week 17.
 - **Every Arizona book with a feed is valued live** (MS-171, ADR-179): six credits a check, monthly cap 100,000. A side only an untested book has is marked "Not proven yet", with no size or alert, until Addendum BL. bet365 isn't worth a feed; Desert Diamond posts Bally Bet's odds; BetCris needs a login.
 - **Jack approved opening 2026's game lines for Addendum BL** (2026-12-30), once, after week 17's last game on January 4.
 - **Bet sizes** (MS-170, ADR-178): half Kelly on the bankroll Jack enters in Account, on the tested list and its alerts only.

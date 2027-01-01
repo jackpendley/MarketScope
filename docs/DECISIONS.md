@@ -4413,7 +4413,7 @@ Smaller changes that don't touch our numbers: a failed download is tried three t
 - **Not a few games or players.** At most nine bets in a game and 14 on a player. One bet per game is worth +2.7% (+2.0 to +3.4). Profit is fragile, though: without the ten most profitable players it is +2.4% (−4.6 to +9.1).
 - **Rounding matters.** The history keeps prices at two decimals. With the exact American odds behind them, about a quarter of the bets were not quite crossed. The others were worth +3.0%.
 - **Most last a while.** Of player stats crossed at 12 or 6 hours out, 80% were still up an hour later, and those were worth as much.
-- **Exchanges:** 2026 weeks 1–9 have too few crossed game lines to say whether money on an exchange helps (`crossed-exchanges.md`). For player stats the free feed has the prices and sizes; they aren't downloaded yet.
+- **Exchanges, 2026 weeks 1–9** (`crossed-exchanges.md`, exploratory): crossed player stats were worth more when an exchange with at least $100 waiting agreed (+8.4% on 19 prices, against +4.8% on 13 where it didn't; gap +3.6 points, +0.6 to +7.2). At $250 the gap is +3.0 (−0.8 to +7.4). That is too few prices, and more than one amount was tried, so it is a lead for its own later test. Addendum BM doesn't change. Game lines had too few to compare.
 
 **Decision**
 
