@@ -4292,6 +4292,19 @@ Smaller changes that don't touch our numbers: a failed download is tried three t
 
 **Consequences.** A new page goes in `e2e/pages.ts`, and its tables are checked from then on. A new table gets a phone pattern as before, which also gives it the tablet rules. Use `wide-scroll` only when a table truly can't fit.
 
+## ADR-190 — A finder for fantasy-app picks, valued against several sharp books (MS-184) (2027-01-01)
+
+**Context.** Jack wants the fantasy apps searched for value, the way a public account does it: compare each line with every sharp source, and act when the app lags.
+
+**Decision**
+
+- **`fantasy_live`** reads PrizePicks, Underdog and Pick6 in about 20 stats, touchdowns included, and compares each side with Pinnacle, Circa, Novig, ProphetX and BetOnline. It needs at least two of them and uses the middle one.
+- **Why several:** Pinnacle alone flagged four quarterback lines on 2027-01-01 that other books posted exactly as PrizePicks did. On 2024 results, Pinnacle and the other books were about equally accurate, and only 13 picks had them disagree, so neither side can be called right.
+- **Longshots are left out.** The first run listed 414 "good" sides, nearly all long shots priced by one exchange. With the margin taken out by the power method, two sources needed and a 30% floor, 8 of 3,480 were left, the best +4.5%.
+- **Multipliers count.** Underdog's and Pick6's are in the feed. PrizePicks' aren't, so a line it offers one way only is skipped.
+
+**Addendum BS doesn't change.** It tests Pinnacle alone, as registered. Nothing from this finder is claimed, sized or shown on the site.
+
 ## ADR-189 — Fantasy apps get one fuller test, on sealed seasons (MS-183) (2027-01-01)
 
 **Context.** Jack asked whether a public account's claim that fantasy apps are the easiest to beat had been explored properly. It hadn't: Addendum BR left out lines that differ from Pinnacle's, which is most of that method. Counting them on 2024 gave 56.5% on 329 picks, a lead with a wide range.

@@ -728,6 +728,7 @@ The one list of what is due and when. Commands are in CLAUDE.md. Week 17 ends Ja
 - [x] **MS-181 Boosts answered in chat:** `parlays` turns boosts read from a screenshot into the best bet or 2- to 4-leg parlay each, from stored live prices, with no API charge.
 - [ ] **MS-182 Jobs without an open session** (ADR-188): posted touchdown picks are read through X's API, priced and alerted by `posted-picks.yml`; the January 5 test runs through launchd. Built; waits for the X key and Jack's yes.
 - [ ] **MS-183 Fantasy apps' lines that differ from Pinnacle's, 2025–26** (Addendum BS, ADR-189): registered and bought through the start of week 17 (93,570 credits of the 115,000 approved). Fetch `apps` for the rest of weeks 17–18 after they are played and before January 22; freeze `fantasy_rule.json` on 2023–24; run once after the final test and its follow-ups.
+- [ ] **MS-184 Fantasy pick finder** (ADR-190): `fantasy_live` works by hand. Next, if Jack agrees: run it on a schedule before games, store what it finds, and see how often value appears and how long it lasts.
 
 ## Out of scope until the core works
 
