@@ -13,6 +13,7 @@ import {
 import {
   CLOSE_MINUTES,
   findRealValue,
+  legChances,
   LIVE_BOOKS,
   LIVE_FEED_KEYS,
   LIVE_GAP_MINUTES,
@@ -24,6 +25,7 @@ import {
   rememberGame,
   valueNow,
   type GameMemory,
+  type LegChance,
   type NormalizedQuote,
   type RealPrice,
 } from "@marketscope/shared";
@@ -196,6 +198,7 @@ export async function checkPrices(deps: LiveDeps): Promise<CheckResult> {
     const seen: Record<string, GameMemory> = {};
     const closing: string[] = [];
     const quotes = new Map<string, NormalizedQuote[]>();
+    const worth = new Map<string, LegChance[]>();
     let errors = 0;
     for (const g of games) {
       // The scheduled collector creates events; a game it hasn't seen yet waits for it. A game whose
@@ -208,6 +211,7 @@ export async function checkPrices(deps: LiveDeps): Promise<CheckResult> {
       );
       const found = findRealValue(g.quotes, g.event.commenceTime, past);
       errors += found.errors;
+      worth.set(event.id, legChances(g.quotes, g.event.commenceTime, past));
       good.push(...found.found.map((x) => ({ ...x, eventId: event.id })));
       const lead = (Date.parse(g.event.commenceTime) - Date.parse(now)) / MINUTE;
       if (lead > 0 && lead <= REAL_VALUE.maxLeadMinutes + MEMORY_MINUTES)
@@ -253,7 +257,7 @@ export async function checkPrices(deps: LiveDeps): Promise<CheckResult> {
         })),
       );
     if (closing.length > 0) await recordClose(tx, closing, quotes, now);
-    await showNow(tx, games, quotes, now);
+    await showNow(tx, games, quotes, worth, now);
     const last = deps.memory.at(-1);
     const due =
       Object.keys(seen).length > 0 &&
@@ -288,12 +292,16 @@ async function showNow(
   tx: Pick<Database, "insert">,
   games: readonly { event: { commenceTime: string }; quotes: NormalizedQuote[] }[],
   stored: ReadonlyMap<string, NormalizedQuote[]>,
+  worth: ReadonlyMap<string, readonly LegChance[]>,
   now: string,
 ) {
   const upcoming = new Set(
     games.filter((g) => Date.parse(g.event.commenceTime) > Date.parse(now)).map((g) => g.quotes),
   );
   const rows = [...stored].flatMap(([eventId, all]) => {
+    const legs = new Map(
+      worth.get(eventId)?.map((l) => [`${FEED.get(l.bookId)}|${l.market}|${l.selection}`, l]),
+    );
     const quotes = all
       .filter((q) => !q.isLive && q.bookmakerKey !== "betonlineag")
       .map(({ bookmakerKey, market, selection, point, americanPrice, bookmakerUpdatedAt }) => ({
@@ -303,6 +311,7 @@ async function showNow(
         point,
         americanPrice,
         bookmakerUpdatedAt,
+        ...judged(legs.get(`${bookmakerKey}|${market}|${selection}`)),
       }));
     return upcoming.has(all) && quotes.length > 0 ? [{ eventId, observedAt: now, quotes }] : [];
   });
@@ -316,10 +325,16 @@ async function showNow(
       });
 }
 
+const FEED = new Map(LIVE_BOOKS.map((b) => [b.id, b.feed]));
+/** For the owner's parlay finder (ADR-185). */
+const judged = (l: LegChance | undefined) =>
+  l && { value: six(l.value), win: six(l.win), push: six(l.push) };
+const six = (x: number) => Number(x.toFixed(6));
+
 /** Six decimals are plenty, and keep a stored check small. */
 function rounded(game: GameMemory): GameMemory {
   return JSON.parse(
-    JSON.stringify(game, (_, x: unknown) => (typeof x === "number" ? Number(x.toFixed(6)) : x)),
+    JSON.stringify(game, (_, x: unknown) => (typeof x === "number" ? six(x) : x)),
   ) as GameMemory;
 }
 

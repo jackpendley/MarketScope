@@ -16,7 +16,7 @@ import {
 } from "@marketscope/shared/odds-api";
 import { isOver, matchKey, mergeReading, toDrafts, type ReadBoost } from "@/lib/boosts-view";
 import { log } from "@/lib/log";
-import { readScreenshot, type ReadFailure } from "./boost-reader";
+import { readScreenshot, type ReadFailure, type ReadResult } from "./boost-reader";
 
 /**
  * What the boost page may spend, apart from the collector's budget (ADR-171). A full Sunday costs about 19
@@ -29,7 +29,7 @@ export const BOOST_LIMITS = {
   creditsKept: 25,
   readsPerMonth: 60,
 } as const;
-const MONTHLY = {
+export const MONTHLY = {
   monthlyCredits: BOOST_LIMITS.creditsPerMonth,
   monthlyReads: BOOST_LIMITS.readsPerMonth,
 };
@@ -81,6 +81,25 @@ const READ_FAILURES: Record<ReadFailure, string> = {
   network: "The reader didn't answer. Try again.",
 };
 
+/** Counts one picture against the month's limit, then reads it. */
+export async function countedRead<T>(
+  db: Database,
+  owner: string,
+  read: () => Promise<ReadResult<T>>,
+): Promise<{ ok: true; reading: T } | { ok: false; error: string }> {
+  const claim = await claimBoostCheck(db, owner, { kind: "screenshot", credits: 0, ...MONTHLY });
+  if (claim === null)
+    return {
+      ok: false,
+      error: `This month's ${BOOST_LIMITS.readsPerMonth} screenshots are used up. Send it in chat instead.`,
+    };
+  const result = await read();
+  await finishBoostCheck(db, owner, claim, { outcome: result.ok ? "ok" : result.failure });
+  if (result.ok) return result;
+  log("warn", "boosts.read_failed", { failure: result.failure });
+  return { ok: false, error: READ_FAILURES[result.failure] };
+}
+
 export type ScreenshotResult =
   | { ok: true; boosts: ReadBoost[]; skipped: { title: string; reason: string }[] }
   | { ok: false; error: string };
@@ -93,18 +112,10 @@ export async function readBoosts(
   options: { zone: string; now: Date; read?: typeof readScreenshot },
 ): Promise<ScreenshotResult> {
   const { zone, now, read = readScreenshot } = options;
-  const claim = await claimBoostCheck(db, owner, { kind: "screenshot", credits: 0, ...MONTHLY });
-  if (claim === null)
-    return {
-      ok: false,
-      error: `This month's ${BOOST_LIMITS.readsPerMonth} screenshots are used up. Send it in chat instead.`,
-    };
-  const result = await read(Buffer.from(jpeg).toString("base64"), { zone, now });
-  await finishBoostCheck(db, owner, claim, { outcome: result.ok ? "ok" : result.failure });
-  if (!result.ok) {
-    log("warn", "boosts.read_failed", { failure: result.failure });
-    return { ok: false, error: READ_FAILURES[result.failure] };
-  }
+  const result = await countedRead(db, owner, () =>
+    read(Buffer.from(jpeg).toString("base64"), { zone, now }),
+  );
+  if (!result.ok) return result;
   const { drafts, skipped } = toDrafts(result.reading, zone);
   const saved = new Map((await savedBoosts(db, owner)).map((b) => [b.matchKey, b]));
   return {

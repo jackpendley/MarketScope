@@ -88,11 +88,15 @@ export async function seedSyntheticRatings(db: Database, now: Date): Promise<num
         franchise: abbr,
         fullName,
         nickname: fullName.split(" ").at(-1)!,
+        oddsApiName: fullName,
         conference,
         division,
       })),
     )
-    .onConflictDoNothing();
+    .onConflictDoUpdate({
+      target: nflTeams.abbr,
+      set: { oddsApiName: sql`excluded.odds_api_name` },
+    });
 
   const DAY = 86_400_000;
   const games = PAIRS.flatMap((week, w) =>

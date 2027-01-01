@@ -1290,6 +1290,28 @@ export const MARKET_STUDIES: Study[] = [
     report: `${REPO}/research/reports/live-betting.md`,
   },
   {
+    id: "MS-177",
+    title: "What is a boosted parlay worth?",
+    question:
+      "When a sportsbook adds 25% to a parlay's winnings, does our estimate of the best combination hold up at the closing price?",
+    window: "104 days, 2020–24; same-game links fitted on 2018–21 and checked on 2022–24",
+    status: "no claim",
+    primary: {
+      label:
+        "Average per dollar of the best three legs with a 25% boost, at Pinnacle's closing price (%)",
+      estimate: "+17.3",
+      interval: "+15.9 to +18.6",
+    },
+    finding:
+      "The estimate matched the close, and nearly all of the value is the boost: without one, three legs averaged −3.3%. Hypothetical results.",
+    exploratory: [
+      "One, two and four legs averaged +12.1%, +16.0% and +16.9% with the same boost.",
+      "Results in one game move together, and one number per pair of kinds described that well for seven of eight kinds. Two touchdown scorers did not fit.",
+    ],
+    sample: { n: 438, unit: "parlays" },
+    report: `${REPO}/research/reports/boosted-parlays.md`,
+  },
+  {
     id: "BB-1",
     title: "Situations on player props",
     question:

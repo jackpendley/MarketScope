@@ -1,5 +1,11 @@
-import { listUserBooks, type GameRow } from "@marketscope/db";
-import { formatAge, formatAmericanOdds, formatPoint, meetsMinimum } from "@marketscope/shared";
+import { liveGames, listUserBooks, type GameRow } from "@marketscope/db";
+import {
+  findParlays,
+  formatAge,
+  formatAmericanOdds,
+  formatPoint,
+  meetsMinimum,
+} from "@marketscope/shared";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -7,6 +13,8 @@ import { AppLink as Link } from "@/components/app-link";
 import { BoostFinder } from "@/components/boost-finder";
 import { DataUnavailable, Notice } from "@/components/data-states";
 import { FilterForm } from "@/components/filter-form";
+import { ParlayChoices, ParlayNotes } from "@/components/parlay-finder";
+import { SlipCheck } from "@/components/slip-check";
 import {
   alonePlans,
   bonusForm,
@@ -29,8 +37,10 @@ import { BOOST_LIMITS, boostPage, pricesConfigured } from "@/lib/server/boosts";
 import { DatabaseNotConfiguredError, getDb } from "@/lib/server/db";
 import { hasSyntheticData, loadGamesWithQuotes } from "@/lib/server/games";
 import { currentOwnerId } from "@/lib/server/owner";
+import { toGame } from "@/lib/server/slips";
 import { SHOP_BOOKS, type ShopSide } from "@/lib/shop";
 import { viewerZone } from "@/lib/server/zone";
+import { liveLegs } from "@/lib/slip";
 import { formatKickoff } from "@/lib/time";
 import { RECHECK_MINUTES } from "@/lib/value-finder";
 
@@ -41,6 +51,13 @@ const SHOWN = 15;
 const SHOWN_ALONE = 10;
 const FIELD = "mt-1 block rounded border border-line bg-canvas px-2 py-1 text-fg";
 const dollars = (x: number) => `${x < 0 ? "−" : ""}$${Math.abs(x).toFixed(2)}`;
+
+/** What the form doesn't ask about a boost. */
+const NO_LIMITS = {
+  ...{ id: "typed", title: "", kind: "single" as const, maxExtra: null, minLegs: null },
+  ...{ minLegOdds: null, markets: [], games: [], teams: [], players: [] },
+  ...{ gameDay: null, expiresAt: null },
+};
 
 type InGame<T> = T & { game: GameRow; ageMinutes: number };
 type Plan = InGame<BonusPlan>;
@@ -65,7 +82,7 @@ export default async function BonusesPage(props: PageProps<"/portfolio/bonuses">
     const db = getDb();
     const owner = await currentOwnerId();
     if (owner) {
-      const [marked, games, boosts] = await Promise.all([
+      const [marked, games, boosts, live] = await Promise.all([
         listUserBooks(db, owner),
         loadGamesWithQuotes(db, {
           from: now.toISOString(),
@@ -73,8 +90,9 @@ export default async function BonusesPage(props: PageProps<"/portfolio/bonuses">
           limit: MAX_GAMES,
         }),
         boostPage(db, owner, now),
+        liveGames(db, now.toISOString()),
       ]);
-      data = { mine: new Set(myBookIds(marked)), games, boosts };
+      data = { mine: new Set(myBookIds(marked)), games, boosts, live };
     }
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError || isConnectionError(err))
@@ -82,7 +100,8 @@ export default async function BonusesPage(props: PageProps<"/portfolio/bonuses">
     throw err;
   }
   if (!data) notFound();
-  const { mine, games, boosts } = data;
+  const { mine, games, boosts, live } = data;
+  const legs = liveLegs(live);
 
   const offer = parseOffer(form);
   const minimum = parseMinimum(form);
@@ -127,6 +146,7 @@ export default async function BonusesPage(props: PageProps<"/portfolio/bonuses">
       <BoostFinder
         boosts={boosts.boosts}
         legs={boosts.legs}
+        live={legs}
         checkedAt={boosts.checkedAt}
         now={now}
         reads={{
@@ -137,6 +157,12 @@ export default async function BonusesPage(props: PageProps<"/portfolio/bonuses">
           ready: pricesConfigured(),
           left: Math.max(0, BOOST_LIMITS.creditsPerMonth - boosts.usage.credits),
         }}
+      />
+
+      <SlipCheck
+        games={live.map(toGame)}
+        reads={readerConfigured()}
+        creditsLeft={Math.max(0, BOOST_LIMITS.creditsPerMonth - boosts.usage.credits)}
       />
 
       <div>
@@ -207,6 +233,32 @@ export default async function BonusesPage(props: PageProps<"/portfolio/bonuses">
                   <AloneTable plans={alone.slice(0, SHOWN_ALONE)} />
                 )}
               </section>
+              {form.type === "boost" && offer.ok && minimum.ok && (
+                <section aria-labelledby="parlay" className="space-y-2">
+                  <h2 id="parlay" className="font-medium">
+                    As a parlay: the best 1 to 4 bets in different games
+                  </h2>
+                  <div className="rounded-lg border border-line bg-surface p-3">
+                    <ParlayChoices
+                      name="this offer"
+                      book={form.book}
+                      now={now}
+                      result={findParlays(
+                        {
+                          ...NO_LIMITS,
+                          book: form.book,
+                          percent: 100 * offer.value.boost,
+                          maxStake: offer.value.amount,
+                          minOdds: minimum.value,
+                        },
+                        legs,
+                        now,
+                      )}
+                    />
+                  </div>
+                  <ParlayNotes />
+                </section>
+              )}
             </>
           )}
         </>

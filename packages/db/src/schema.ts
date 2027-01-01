@@ -1497,6 +1497,13 @@ export interface LiveQuote {
   point: number | null;
   americanPrice: number;
   bookmakerUpdatedAt: string | null;
+  /**
+   * What the price is worth per dollar without a boost, and its chances to win and to push (`legChances`, ADR-185).
+   * For the owner's parlay finder only. Absent when the price can't be judged.
+   */
+  value?: number;
+  win?: number;
+  push?: number;
 }
 
 /** The live checker's work and credits, one row per UTC day. Its cap is separate from the collector's (ADR-134). */

@@ -56,6 +56,10 @@
     {
       "addendum": "BI",
       "reason": "MS-163: checks whether the boost finder's touchdown choices score as often as it estimates, on opened seasons. A correction to a tool, no claim rule."
+    },
+    {
+      "addendum": "BP",
+      "reason": "MS-177: checks whether the boosted-parlay finder's estimate holds on opened 2020–24 prices, and how bets in one game move together on 2018–24 games. Checks of a tool, no claim rule."
     }
   ],
   "tests": [

@@ -16,6 +16,13 @@ import {
 } from "@/lib/server/boosts";
 import { getDb } from "@/lib/server/db";
 import { currentOwnerId } from "@/lib/server/owner";
+import {
+  checkSlipPrice,
+  slipFromScreenshot,
+  type SlipAnswer,
+  type SlipReadResult,
+} from "@/lib/server/slips";
+import { slipSchema } from "@/lib/slip";
 import { MAX_JPEG_BYTES } from "@/lib/shrink-image";
 
 // Every action checks the owner itself: these are public addresses, whatever the page shows (ADR-108).
@@ -25,20 +32,44 @@ async function requireOwner(): Promise<string> {
   return owner;
 }
 
-/** Called by the browser component with one picture, so everything in it is untrusted. */
+/** The picture a browser component sent, so everything about it is untrusted. */
+async function pictureIn(form: FormData): Promise<{ jpeg: Uint8Array } | { error: string }> {
+  if (!readerConfigured()) return { error: "Reading screenshots isn't set up yet." };
+  const unusable = { error: "That picture can't be used." };
+  const image = form.get("image");
+  if (!(image instanceof File) || image.size > MAX_JPEG_BYTES) return unusable;
+  const jpeg = new Uint8Array(await image.arrayBuffer());
+  return jpeg[0] === 0xff && jpeg[1] === 0xd8 ? { jpeg } : unusable;
+}
+
 export async function readBoostScreenshot(form: FormData): Promise<ScreenshotResult> {
   const owner = await requireOwner();
-  if (!readerConfigured()) return { ok: false, error: "Reading screenshots isn't set up yet." };
-  const image = form.get("image");
+  const picture = await pictureIn(form);
+  if ("error" in picture) return { ok: false, error: picture.error };
   const zone = String(form.get("zone"));
-  if (!(image instanceof File) || image.size > MAX_JPEG_BYTES || !isTimeZone(zone))
-    return { ok: false, error: "That picture can't be used." };
-  const jpeg = new Uint8Array(await image.arrayBuffer());
-  if (jpeg[0] !== 0xff || jpeg[1] !== 0xd8)
-    return { ok: false, error: "That picture can't be used." };
-  const result = await readBoosts(getDb(), owner, jpeg, { zone, now: new Date() });
+  if (!isTimeZone(zone)) return { ok: false, error: "That picture can't be used." };
+  const result = await readBoosts(getDb(), owner, picture.jpeg, { zone, now: new Date() });
   revalidatePath("/portfolio/bonuses"); // the count of screenshots left
   return result;
+}
+
+export async function readSlipScreenshot(form: FormData): Promise<SlipReadResult> {
+  const owner = await requireOwner();
+  const picture = await pictureIn(form);
+  if ("error" in picture) return { ok: false, error: picture.error };
+  const result = await slipFromScreenshot(getDb(), owner, picture.jpeg, { now: new Date() });
+  revalidatePath("/portfolio/bonuses");
+  return result;
+}
+
+/** Called by the browser component with the slip as corrected. */
+export async function checkSlip(slip: unknown): Promise<SlipAnswer> {
+  const owner = await requireOwner();
+  const parsed = slipSchema.safeParse(slip);
+  if (!parsed.success) return { status: "failed", reason: "Check the slip's values." };
+  const answer = await checkSlipPrice(getDb(), owner, parsed.data, { now: new Date() });
+  revalidatePath("/portfolio/bonuses"); // the credits left
+  return answer;
 }
 
 const toSave = z

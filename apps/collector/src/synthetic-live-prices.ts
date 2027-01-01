@@ -1,7 +1,48 @@
 // Synthetic live prices for the demo and browser tests (MS-117). Made up: never real quotes.
 
-import { events, liveCheckDays, priceAlerts, type Database } from "@marketscope/db";
+import { events, liveCheckDays, liveQuotes, priceAlerts, type Database } from "@marketscope/db";
+import { americanToDecimal, LIVE_BOOKS } from "@marketscope/shared";
 import { asc, gt } from "drizzle-orm";
+
+/** Made-up markets: Pinnacle's prices, a fair chance for side 1, and every sportsbook's prices. */
+const MARKETS = [
+  { market: "h2h", sides: ["HOME", "AWAY"], line: null, fair: 0.58, pinnacle: [-145, 133] },
+  { market: "spreads", sides: ["HOME", "AWAY"], line: -2.5, fair: 0.51, pinnacle: [-108, -102] },
+  { market: "totals", sides: ["OVER", "UNDER"], line: 45.5, fair: 0.49, pinnacle: [-101, -109] },
+] as const;
+const BOOK_PRICES = { h2h: [-150, 130], spreads: [-112, -108], totals: [-105, -115] } as const;
+
+/**
+ * A live look at every coming game, valued as the live checker does (ADR-185). It is dated just before the newest
+ * snapshot, so the odds pages keep showing the snapshots.
+ */
+async function seedLiveQuotes(db: Database, now: Date) {
+  const games = await db
+    .select({ id: events.id })
+    .from(events)
+    .where(gt(events.commenceTimeUtc, now.toISOString()));
+  const updated = { bookmakerUpdatedAt: now.toISOString() };
+  const rows = games.map(({ id }, g) => ({
+    eventId: id,
+    observedAt: new Date(now.getTime() - 5 * 60_000).toISOString(),
+    quotes: MARKETS.flatMap(({ market, sides, line, fair, pinnacle }) =>
+      sides.flatMap((selection, i) => {
+        const point = line === null ? null : selection === "AWAY" ? -line : line;
+        const base = { market, selection, point, ...updated };
+        return [
+          { ...base, bookmakerKey: "pinnacle", americanPrice: pinnacle[i]! },
+          ...LIVE_BOOKS.map((b) => {
+            const americanPrice = BOOK_PRICES[market][i]!;
+            const win = (i === 0 ? fair : 1 - fair) - 0.002 * g;
+            const value = win * americanToDecimal(americanPrice) - 1;
+            return { ...base, bookmakerKey: b.feed, americanPrice, value, win, push: 0 };
+          }),
+        ];
+      }),
+    ),
+  }));
+  if (rows.length > 0) await db.insert(liveQuotes).values(rows);
+}
 
 export async function seedSyntheticLivePrices(db: Database, now: Date): Promise<number> {
   const ago = (minutes: number) => new Date(now.getTime() - minutes * 60_000).toISOString();
@@ -12,6 +53,7 @@ export async function seedSyntheticLivePrices(db: Database, now: Date): Promise<
     .orderBy(asc(events.commenceTimeUtc))
     .limit(1);
   if (!game) return 0;
+  await seedLiveQuotes(db, now);
   const base = {
     eventId: game.id,
     marketType: "spreads" as const,
