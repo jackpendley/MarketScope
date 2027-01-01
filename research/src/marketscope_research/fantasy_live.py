@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 
 import numpy as np
@@ -26,6 +27,9 @@ SHARP = ("pinnacle", "circasports", "novig", "prophetx", "betonlineag")
 OTHERS = ("draftkings", "fanduel")  # shown as agreement, never used for the chance
 APPS = ("prizepicks", "underdog", "pick6")
 NEED = 0.55  # each pick of three that must all win at 6x
+# PrizePicks' table of 2026-12-10, standard picks (research/reports/fantasy-apps.md): what an entry pays by how many picks win
+ALL_WIN = {2: 3.0, 3: 6.0, 4: 10.0, 5: 20.0, 6: 37.5}
+FLEXIBLE = {3: {3: 3.0, 2: 1.0}, 4: {4: 6.0, 3: 1.5}, 5: {5: 10.0, 4: 2.0, 3: 0.4}, 6: {6: 25.0, 5: 2.0, 4: 0.4}}
 STATS = (*api.HOURLY, "player_reception_longest", "player_rush_longest", "player_pass_longest_completion", "player_rush_reception_yds", "player_pass_rush_yds",
          "player_pass_interceptions", "player_kicking_points", "player_field_goals", "player_tackles_assists", "player_sacks")
 TOUCHDOWN, APP_TOUCHDOWN = "player_anytime_td", "player_rush_reception_tds_alternate"
@@ -85,6 +89,40 @@ def moved(p: float, at: float, to: float, market: str) -> float | None:
     return float(norm.cdf(norm.ppf(p) + step)) if abs(step) <= FARTHEST else None
 
 
+def at_line(got: pd.DataFrame, market: str, side: str, line: float) -> dict[str, tuple[float, float]]:
+    """Each book's chance of this side at this line, and the line it was read at: the book's nearest one."""
+    seen = {}
+    for q in got.assign(far=(got["line"] - line).abs()).sort_values("far").drop_duplicates("book").itertuples():
+        p = moved(q.p, q.line, line, market)
+        if p is not None:
+            seen[q.book] = (p if side == "more" else 1 - p, q.line)
+    return seen
+
+
+def returns(chances: list[float], pays: dict[int, float]) -> float:
+    """What an entry returns on average for each 1 paid, less that 1. Picks are taken to be independent."""
+    wins = np.array([1.0])
+    for p in chances:
+        wins = np.convolve(wins, [1 - p, p])
+    return float(sum(pays.get(k, 0.0) * q for k, q in enumerate(wins)) - 1)
+
+
+def entry(p: pd.DataFrame) -> dict | None:
+    """The best entry at one app: two to six picks, one per game, whichever size and kind returns the most. None when nothing is worth its cost."""
+    p = p.assign(times=p["multiplier"].fillna(1.0)).assign(worth=lambda x: x["chance"] * x["times"]).sort_values("worth", ascending=False)
+    best = None
+    for kind, table in (("all must win", ALL_WIN), ("flexible", FLEXIBLE)):
+        x = (p if kind == "all must win" else p[p["times"] == 1]).drop_duplicates("game")
+        for n, pays in table.items():
+            if len(x) < n:
+                continue
+            top = x.head(n)
+            value = pays * math.prod(top["worth"]) - 1 if kind == "all must win" else returns(list(top["chance"]), pays)
+            if value > 0 and (best is None or value > best["value"]):
+                best = {"kind": kind, "picks": top, "value": value}
+    return best
+
+
 def picks(d: pd.DataFrame, now: pd.Timestamp) -> pd.DataFrame:
     d = d[(now - d["updated"] <= FRESH) & (d["kickoff"] > now)]
     f = {k: v for k, v in fair(d).groupby(["game", "market", "key"])}
@@ -97,11 +135,7 @@ def picks(d: pd.DataFrame, now: pd.Timestamp) -> pd.DataFrame:
         got = f.get((r.game, r.market, r.key))
         if got is None:
             continue
-        seen = {}
-        for q in got.assign(far=(got["line"] - r.line).abs()).sort_values("far").drop_duplicates("book").itertuples():
-            p = moved(q.p, q.line, r.line, r.market)
-            if p is not None:
-                seen[q.book] = (p if r.side == "more" else 1 - p, q.line)
+        seen = at_line(got, r.market, r.side, r.line)
         sharp = {b: v for b, v in seen.items() if b in SHARP}
         if len(sharp) < SHARPS:
             continue
@@ -119,6 +153,15 @@ def show(d: pd.DataFrame, now: pd.Timestamp, least: float) -> None:
     print(f"{len(p):,} sides priced by {SHARPS} or more sharp books; {(p['value'] > 0).sum()} worth more than they cost. Estimates, not proven.")
     with pd.option_context("display.width", 250):
         print(p[p["value"] > least].drop(columns="kickoff").round(3).to_string(index=False))
+    for app in APPS:
+        e = entry(p[p["app"] == app])
+        note = "" if app == "prizepicks" else " if it pays PrizePicks' table, which isn't confirmed in Arizona"
+        if e is None:
+            print(f"\n{app}: no entry is worth more than it costs.")
+            continue
+        print(f"\n{app}: best entry {e['value']:+.1%} on average, {len(e['picks'])} picks, {e['kind']}{note}:")
+        for x in e["picks"].itertuples():
+            print(f"  {x.player} {x.side} than {x.line:g} {x.market.removeprefix('player_')} ({x.game}) {x.chance:.1%}{'' if x.multiplier in (None, 1) or pd.isna(x.multiplier) else f' at {x.multiplier}x'}")
 
 
 def main() -> None:

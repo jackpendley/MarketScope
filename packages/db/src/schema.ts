@@ -1578,6 +1578,46 @@ export const crossedChecks = pgTable(
   ],
 ).enableRLS();
 
+/** One pick as `fantasy_watch.py` stored it at one look. Short, because the table is a log. */
+export interface FantasyLookPick {
+  app: string;
+  market: string;
+  key: string;
+  side: "more" | "less";
+  line: number;
+  multiplier: number | null;
+  /** The middle of the sharp books' chances, a model estimate. Null when fewer than two priced it. */
+  chance: number | null;
+  lowest: number | null;
+  sharps: number;
+  same: number;
+  offered: boolean;
+}
+
+/**
+ * Every paid look for fantasy picks (MS-185, ADR-191, Addendum BT), written at full price before the request so a look
+ * is never paid for twice and the month's limit holds after a crash. Not read by the site. Unread until BS has run.
+ */
+export const fantasyLooks = pgTable(
+  "fantasy_looks",
+  {
+    eventId: uuid()
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    /** Planned minutes before kickoff. */
+    look: integer().notNull(),
+    checkedAt: tstz().notNull(),
+    creditsUsed: integer().notNull(),
+    /** Sides two or more sharp books priced. Null when the look failed. */
+    sides: integer(),
+    picks: jsonb().$type<FantasyLookPick[]>(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.eventId, t.look] }),
+    index("fantasy_looks_at_idx").on(t.checkedAt),
+  ],
+).enableRLS();
+
 /** The live checker's work and credits, one row per UTC day. Its cap is separate from the collector's (ADR-134). */
 export const liveCheckDays = pgTable("live_check_days", {
   day: date({ mode: "string" }).primaryKey(),

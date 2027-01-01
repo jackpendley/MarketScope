@@ -160,6 +160,7 @@ describe("Data API lock-down (ADR-018)", () => {
       "events",
       "factory_runs",
       "factory_systems",
+      "fantasy_looks",
       "ingestion_payloads",
       "ingestion_runs",
       "line_move_fixes",

@@ -64,3 +64,33 @@ def test_lines_move_only_as_far_as_can_be_trusted():
     assert f.moved(0.5, 50.5, 50.5, "player_sacks") == 0.5
     assert f.moved(0.5, 50.5, 48.5, YARDS) > 0.5 > f.moved(0.5, 50.5, 52.5, YARDS)
     assert f.moved(0.5, 50.5, 90.5, YARDS) is None and f.moved(0.5, 1.5, 0.5, "player_rush_yds") is None and f.moved(0.5, 1.5, 0.5, "player_sacks") is None
+
+
+def pool(*rows):
+    return pd.DataFrame([{"game": g, "player": n, "chance": c, "multiplier": m} for g, n, c, m in rows], columns=["game", "player", "chance", "multiplier"])
+
+
+def test_two_good_picks_are_not_always_a_good_entry():
+    assert f.entry(pool(("a", "x", 0.56, None), ("b", "y", 0.56, None))) is None  # 3 x 0.56 x 0.56 = 0.94
+    e = f.entry(pool(("a", "x", 0.60, None), ("b", "y", 0.58, None)))
+    assert (e["kind"], len(e["picks"])) == ("all must win", 2) and e["value"] == pytest.approx(3 * 0.6 * 0.58 - 1)
+
+
+def test_an_entry_takes_one_pick_a_game_and_the_size_that_returns_the_most():
+    same_game = pool(*[("a", str(i), 0.62, None) for i in range(6)])
+    assert f.entry(same_game) is None
+    e = f.entry(pool(*[(str(i), str(i), 0.55, None) for i in range(6)]))
+    assert e["value"] == max(37.5 * 0.55**6 - 1, f.returns([0.55] * 6, f.FLEXIBLE[6]), 20 * 0.55**5 - 1, f.returns([0.55] * 5, f.FLEXIBLE[5])) and len(e["picks"]) == 6
+
+
+def test_the_table_breaks_even_where_the_report_says():
+    for n, need in {2: 0.577, 3: 0.550, 4: 0.562, 5: 0.549, 6: 0.547}.items():
+        assert f.ALL_WIN[n] * need**n == pytest.approx(1, abs=0.01)
+    for n, need in {3: 0.577, 4: 0.550, 5: 0.543, 6: 0.542}.items():
+        assert f.returns([need] * n, f.FLEXIBLE[n]) == pytest.approx(0, abs=0.01)
+
+
+def test_a_multiplier_counts_in_an_entry_and_keeps_a_pick_out_of_flexible_ones():
+    e = f.entry(pool(("a", "x", 0.70, 0.8), ("b", "y", 0.62, None)))
+    assert e is not None and e["value"] == pytest.approx(3 * 0.7 * 0.8 * 0.62 - 1)
+    assert f.entry(pool(("a", "x", 0.70, 0.7), ("b", "y", 0.62, None))) is None
