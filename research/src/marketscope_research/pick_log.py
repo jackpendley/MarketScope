@@ -5,9 +5,11 @@
     python -m marketscope_research.pick_log result 3 won
     python -m marketscope_research.pick_log report
 
+A second account gets its own log, never mixed with the first: `pick_log --log second add ...`, and `--log second` before every other command.
+
 A post's number holds its exact time, so a pick can be logged days later: the paid history answers with prices as they stood then.
 A pick costs at most 31 credits when added and 30 at the close. Prices are for the owner's own screen: the log and the raw answers stay in
-<ODDS_HISTORY_DIR>/live/picks (gitignored). It looks up only the games picked, and nothing here changes the final test.
+<ODDS_HISTORY_DIR>/live/picks, or picks-second (gitignored). It looks up only the games picked, and nothing here changes the final test.
 
 How it will be read, set before the first pick (ADR-153): the average value of the posted prices at the fair price when posted, after the
 Super Bowl. Above zero with its whole 95% range, the prices are good; below zero, they are not; otherwise it isn't settled.
@@ -98,6 +100,13 @@ def ask(client, folder: Path, event: str, at: pd.Timestamp) -> tuple[dict, int]:
     return json.loads(body), COST if cost is None else cost
 
 
+def log_folder(live: Path, name: str | None) -> Path:
+    """Where an account's log is kept: `picks` for the first, `picks-<name>` for another."""
+    if name is not None and not re.fullmatch(r"[a-z0-9]{1,20}", name):
+        raise ValueError("a log's name is letters and numbers only")
+    return live / (f"picks-{name}" if name else "picks")
+
+
 def read(folder: Path) -> pd.DataFrame:
     f = folder / "log.csv"
     d = pd.read_csv(f, dtype={"post": str, "event": str, "result": str, "best_book": str}) if f.exists() else pd.DataFrame(columns=COLUMNS)
@@ -176,6 +185,7 @@ def report(d: pd.DataFrame) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--log", help="a name for another account's own log")
     do = ap.add_subparsers(dest="do", required=True)
     a = do.add_parser("add")
     for name, kind in (("player", str), ("price", int), ("stake", float), ("post", str)):
@@ -187,7 +197,7 @@ def main() -> None:
     r.add_argument("result", choices=("won", "lost", "void"))
     do.add_parser("report")
     args = ap.parse_args()
-    folder = api.root_dir() / "live" / "picks"
+    folder = log_folder(api.root_dir() / "live", args.log)
     folder.mkdir(parents=True, exist_ok=True)
     if args.do == "add":
         row, spent = add(folder, api.Client(os.environ["ODDS_API_KEY"]), args.player, args.price, args.stake, args.post, args.team)
