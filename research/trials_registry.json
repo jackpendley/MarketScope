@@ -72,6 +72,10 @@
     {
       "addendum": "BV",
       "reason": "MS-186: compares Pinnacle, FanDuel and the other books as yardsticks for player stats on opened 2023–24 prices. Exploration, no claim rule."
+    },
+    {
+      "addendum": "BW",
+      "reason": "MS-187: what losing a book costs, books moving against Pinnacle, the opening kickoff and player roles in touchdown prices, all on opened seasons. Exploration, no claim rule."
     }
   ],
   "tests": [
