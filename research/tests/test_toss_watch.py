@@ -41,7 +41,7 @@ class Feed:
 def run(tmp_path, cap=100, **kw):
     clock = Clock()
     feed = Feed(clock, **kw)
-    return tw.watch(feed, [GAME], tmp_path, cap, clock.now, clock.sleep), feed
+    return tw.watch(feed, [GAME], tmp_path, cap, clock.now, clock.sleep, lambda: None), feed
 
 
 def test_looks_speed_up_near_the_toss_and_stay_within_a_games_most(tmp_path):
@@ -69,3 +69,15 @@ def test_price_changes_are_split_by_who_received():
     assert x.loc["jayden daniels", "change"] == 0.25 and x.loc["travis etienne", "change"] == 0  # the price after kickoff isn't used
     text = tw.report(d, {"jayden daniels": "WAS", "travis etienne": "JAX"}, {"WAS", "ZZZ"})
     assert "Not in these games: ZZZ." in text and "+25.0%" in text
+
+
+def test_waiting_follows_the_clock_even_if_the_computer_slept():
+    clock, naps = Clock(), []
+
+    def nap(seconds):
+        naps.append(seconds)
+        clock.sleep(seconds + (600 if len(naps) == 2 else 0))  # asleep for ten minutes during the second nap
+
+    start = clock.t
+    tw.rest(620, clock.now, nap)
+    assert len(naps) == 2 and max(naps) <= 20 and clock.t - start == pd.Timedelta(seconds=640)

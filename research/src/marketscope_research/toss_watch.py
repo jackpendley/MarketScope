@@ -13,6 +13,8 @@ import argparse
 import gzip
 import json
 import os
+import shutil
+import subprocess
 import time
 from pathlib import Path
 
@@ -48,7 +50,20 @@ def read(body: bytes) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["book", "key", "price", "updated"])
 
 
-def watch(client, games: list[dict], folder: Path, cap: int, now=lambda: pd.Timestamp.now(tz="UTC"), sleep=time.sleep) -> tuple[int, dict[str, int]]:
+def rest(seconds: float, now=lambda: pd.Timestamp.now(tz="UTC"), nap=time.sleep) -> None:
+    """Waits by the clock in short naps, so a computer that slept carries on at the right time."""
+    until = now() + pd.Timedelta(seconds=seconds)
+    while (left := (until - now()) / pd.Timedelta(seconds=1)) > 0:
+        nap(min(left, 20))
+
+
+def stay_awake() -> None:
+    """Keeps a Mac from dozing off through a game's looks. Closing the lid still stops it."""
+    if shutil.which("caffeinate"):
+        subprocess.Popen(["caffeinate", "-i", "-t", str(round(60 * (START - END)))])
+
+
+def watch(client, games: list[dict], folder: Path, cap: int, now=lambda: pd.Timestamp.now(tz="UTC"), sleep=rest, awake=stay_awake) -> tuple[int, dict[str, int]]:
     """Looks at each game in turn. Returns the credits spent and the looks made. Stops a game once it has started and no book of Jack's posts the bet twice in a row."""
     folder.mkdir(parents=True, exist_ok=True)
     start = {e["id"]: pd.Timestamp(e["commence_time"]) for e in games}
@@ -67,6 +82,8 @@ def watch(client, games: list[dict], folder: Path, cap: int, now=lambda: pd.Time
         if spent + 1 > cap:
             break
         due[i] = at + pd.Timedelta(seconds=pause)
+        if looks[i] == 0:
+            awake()
         looks[i] += 1
         spent += 1  # counted before it is paid for
         try:
