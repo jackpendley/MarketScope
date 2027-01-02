@@ -733,6 +733,8 @@ The one list of what is due and when. Commands are in CLAUDE.md. Week 17 ends Ja
 
 - [x] **MS-186 Which book to trust on player stats** (Addendum BV, ADR-193): Pinnacle. On 2023–24 it was closer to the results than each of eight other books, and FanDuel added nothing to it. ProphetX's December 9 fee is in the price ranking.
 
+- [ ] **MS-187 Book limits and the coin toss** (Addendum BW, ADR-194): the team that receives the opening kickoff scores first more than first-touchdown prices expect, and that is known about three minutes before kickoff. `toss_watch` records whether books still take the bet then. Left: Jack's yes, then a few games of recordings. If prices hold, register a test. Opposite moves and player roles led nowhere new.
+
 **Ideas kept for later,** from posts Jack shared. None is started:
 
 - **A cheaper live feed after January 22.** One odds screen sells a pushed feed for about $22 a month with Pinnacle, four of Jack's five books (no Caesars), Circa and the exchanges, and with the money waiting at each exchange. It has no history, no named company and no uptime promise, so it needs a side-by-side check against our feed first. Buying it is Jack's call.
