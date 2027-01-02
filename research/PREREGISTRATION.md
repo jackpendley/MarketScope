@@ -3432,3 +3432,28 @@ If it holds for the NFL, our rules may be using the wrong yardstick.
 
 **What could follow.** Nothing changes in any registered test: AR, AX, BM, BS and the rest run as written. If FanDuel or the mix is clearly better, meaning question 1's or 4's interval leaves out zero **and** question 5's actual profit is higher than with Pinnacle in both seasons, a new rule may be registered for one run on sealed prices, with Jack's yes. Otherwise this is written down and closed.
 Five questions, several books and four yardsticks: some differences will look large by luck.
+
+## Addendum BW — Book limits, opposite moves, and who gets the ball first (MS-187, 2027-01-02)
+
+**Frozen on 2027-01-02, before any of the numbers below were computed. Exploratory, on seasons other tests have opened (2023–24 prices, 2016–24 results): nothing here is a claim.** Analysis, not betting advice. Three questions raised by posts Jack shared. No registered test changes.
+
+**A. What does losing a sportsbook cost?** Books limit accounts that keep beating the closing price, which is what the value rule does. On the live rule's 2023–24 alerts, each season priced from earlier ones (as in BJ's rehearsal), at Jack's five books:
+
+1. Alerts, and their total value at Pinnacle's close in units, with all five books; without each one; and with each one alone.
+2. How often another of the five also had the same side at a predicted 1% or more, or 0.5% or more, at the moment of the alert: the room to spread bets around.
+3. The share of alerts that beat Pinnacle's last price, by market. It is what a book's risk team would see.
+
+**B. Does a book moving against Pinnacle make a price better?** An odds tool sells this as its strongest signal. Prices the live rule's first step calls at least 0.5% good, 2020–24, each season's second step fitted on the other four, first look per game, market, side and group. Over the last 15 minutes, a move counts from 0.5 points of no-vig chance. Groups:
+Pinnacle moved toward our side and the book moved away from it; Pinnacle moved toward our side and the book didn't move; only the book moved, away from it; neither. The measure is value at Pinnacle's close **less the value the rule already predicts**. The rule already sees both moves, so zero means nothing is missing.
+
+**C. Can the opening kickoff be predicted, and do first-touchdown prices know?** A team that likes to receive gets the ball first almost every game, since most teams that win the toss defer.
+
+1. Chance that the home team receives, from each team's own share of its last 16 games (regular season and playoffs, earlier games only, four games of 50% added to each, the two teams' log odds subtracted), on 2018–24 regular seasons. Log loss against 50%, and how often the forecast's favorite side did receive when it was at 60% or more and 70% or more.
+2. How much more often the team that receives scores the first touchdown, among games of 2016–24 with one, adjusted for the closing spread by a logistic fit.
+3. Real prices, 2023–24 (MS-134's data and its fair estimate fitted on the other season, "first, from anytime"): first touchdowns ÷ expected for players on teams forecast to receive at 60% or more, at 40% or less, and between; then the same by who did receive, which is hindsight and only shows the most there is to gain.
+   Then profit at the best of the five books at the first look, for every listed player, and for MS-134's own bets worth 5% to 30%, in the same three groups.
+
+**D. Are second backs and third receivers underpriced to score?** Same prices. Within a team and position, players are ranked by Pinnacle's anytime chance at that look. Touchdowns ÷ expected, and profit on every listed player at the best of the five books at the first look, for first, second and third or lower backs; first, second and third or lower receivers; tight ends.
+
+**What could follow.** C could become a registered test on 2025–26 only if the forecast beats 50% clearly, and in 2023 and 2024 alike the teams forecast to receive scored more than expected and the others less, and the difference between them leaves out zero. D only if a role's touchdowns ÷ expected leaves out one on the high side and its bets made money in both seasons. B only if a group's extra value leaves out zero. All intervals resample games (5,000 draws, seed 2026).
+There are more than twenty comparisons here, so about one will look good by luck. Nothing is added to the sealed tests of January 5–6.
