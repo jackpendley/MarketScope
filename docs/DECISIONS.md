@@ -4292,6 +4292,21 @@ Smaller changes that don't touch our numbers: a failed download is tried three t
 
 **Consequences.** A new page goes in `e2e/pages.ts`, and its tables are checked from then on. A new table gets a phone pattern as before, which also gives it the tablet rules. Use `wide-scroll` only when a table truly can't fit.
 
+## ADR-194 — Book limits, opposite moves and the coin toss (MS-187) (2027-01-02)
+
+**Context.** Jack asked which of the posts they shared deserve a closer look, and whether anything delays being limited by a sportsbook. Addendum BW tested four ideas on opened seasons (`research/reports/limits-and-kickoff.md`). All of it is exploratory.
+
+**What we found**
+
+- **The coin toss is the best lead.** The team that received the opening kickoff scored the first touchdown 56.7% of the time in an even game (54.8 to 58.7, 2016–24). Against fair prices from 15 minutes before kickoff, its players scored first 1.17 times as often as expected and the other team's players 0.81 times. A team's past can't predict who receives: the forecast did worse than a coin toss.
+- **Whether it can be bet is unknown.** Our history stops 15 minutes before kickoff and the toss comes about three minutes before it. Books may close the bet or move the price. `toss_watch` records real prices through those minutes, for Jack to approve.
+- **Losing one book costs up to a quarter of the value rule's total.** On 2023–24, without BetMGM or DraftKings it fell 25 to 26%; without FanDuel, 2%. Prices found at FanDuel alone were worth +0.2% (−1.2 to +1.6). A second book had the same side only 7% of the time, so one alert can rarely be split between books.
+- **Beating the close is the value itself,** so it can't be hidden. 63% of alerts beat Pinnacle's last price.
+- **A book moving against Pinnacle** added +0.70 points beyond what the rule predicts (−0.01 to +1.42) on 316 prices. Pinnacle moving while the book stood still added +0.43 (+0.03 to +0.82), and a move by the book alone took away 0.40 (−0.75 to −0.04). Addendum BQ already tests nearly this on January 5, so nothing new is registered.
+- **Second backs and third receivers aren't underpriced to score.** Betting every one listed lost 25% and 22%.
+
+**Decision.** No rule, alert or sealed test changes. Accounts are protected only by honest means: one account per person, in that person's own name, at the book's posted limits. MarketScope won't suggest using another person's account or hiding a location.
+
 ## ADR-193 — Pinnacle stays the yardstick for player stats, and ProphetX's new fee (MS-186) (2027-01-02)
 
 **Context.** Jack shared fifteen posts and asked what they could add. Two touched something this project assumes: a chart that says FanDuel moves before Pinnacle on player props, and a table of exchange fees.

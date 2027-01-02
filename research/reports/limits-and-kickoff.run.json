@@ -1,0 +1,31 @@
+{
+  "corrections": [],
+  "generated_at": "2027-01-02T16:22:21+00:00",
+  "git_commit": "4d18209bb71a7626c30013b6f19be1828912bac4",
+  "git_dirty": false,
+  "inputs": [
+    {
+      "rows": 5947,
+      "table": "nfl_games"
+    },
+    {
+      "rows": 1030599,
+      "table": "the-odds-api props and touchdowns"
+    },
+    {
+      "rows": 2476,
+      "table": "nflverse games with an opening kickoff"
+    }
+  ],
+  "packages": {
+    "duckdb": "2.0.0",
+    "ijson": "3.6.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "scipy": "1.16.3"
+  },
+  "params": {},
+  "python": "3.11.6",
+  "study": "ms187-limits-and-kickoff"
+}
