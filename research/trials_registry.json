@@ -64,6 +64,10 @@
     {
       "addendum": "BP",
       "reason": "MS-177: checks whether the boosted-parlay finder's estimate holds on opened 2020–24 prices, and how bets in one game move together on 2018–24 games. Checks of a tool, no claim rule."
+    },
+    {
+      "addendum": "BU",
+      "reason": "Moves the last 2026 week of the sealed tests from 18 to 17, before any result was seen; no new rule."
     }
   ],
   "tests": [
@@ -1170,7 +1174,7 @@
       "run": false,
       "claim": false,
       "confirmation": "none",
-      "note": "Runs once, after the last 2026 regular-season game."
+      "note": "Runs once, after week 17 of 2026 (Addendum BU)."
     },
     {
       "id": "AR-2",
@@ -1182,7 +1186,7 @@
       "run": false,
       "claim": false,
       "confirmation": "none",
-      "note": "Runs once, after the last 2026 regular-season game."
+      "note": "Runs once, after week 17 of 2026 (Addendum BU)."
     },
     {
       "id": "AS-1",
