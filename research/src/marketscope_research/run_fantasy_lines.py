@@ -40,6 +40,7 @@ MOST_GAP = 0.10
 ENOUGH = 100  # fewer moved lines than this can't choose a shape
 OFF, POOR = 0.03, 0.50
 ALL3 = {3: 6.0}
+UNSHAPED = ("carries",)  # Pinnacle hardly priced rush attempts in 2023-24, so they count only on its own line
 
 
 # --- the shapes: a whole-number result around Pinnacle's line ----------------------------------------------------------------
@@ -74,6 +75,13 @@ def moved(shape: str, p, line, to, par) -> np.ndarray:
     p, line, to = (np.asarray(x, float) for x in (p, line, to))
     got = over(shape, to, centre(shape, p, line, par), line, par)
     return np.where(line == to, p, got)
+
+
+def at_line(stat: str, rule: dict[str, dict], p, line, to) -> np.ndarray:
+    """Pinnacle's chance at `to`; empty at another line when the stat has no shape."""
+    if stat in rule:
+        return moved(rule[stat]["shape"], p, line, to, rule[stat]["numbers"])
+    return np.where(np.asarray(line, float) == np.asarray(to, float), np.asarray(p, float), np.nan)
 
 
 def unlikely(x: np.ndarray, shape: str, d: pd.DataFrame) -> float:
@@ -150,9 +158,10 @@ def both_ways(d: pd.DataFrame) -> tuple[pd.DataFrame, int]:
 
 def priced(lines: pd.DataFrame, q: pd.DataFrame, rule: dict[str, dict]) -> tuple[pd.DataFrame, int]:
     """Every app line with Pinnacle's chance there, its likelier side, and how many differ by too much to be believed."""
-    m = lines[lines["stat"].isin(list(rule))].merge(pinnacle(q).rename(columns={"line": "pin_line"}), on=pv.KEY)
-    parts = [d.assign(there=moved(rule[s]["shape"], d["p"], d["pin_line"], d["line"], rule[s]["numbers"])) for s, d in m.groupby("stat")]
+    m = lines[lines["stat"].isin([*rule, *UNSHAPED])].merge(pinnacle(q).rename(columns={"line": "pin_line"}), on=pv.KEY)
+    parts = [d.assign(there=at_line(s, rule, d["p"], d["pin_line"], d["line"])) for s, d in m.groupby("stat")]
     m = pd.concat(parts, ignore_index=True) if parts else m.assign(there=[])
+    m = m[m["there"].notna()]
     far = (m["there"] - m["p"]).abs() > MOST_GAP
     m = m[~far].reset_index(drop=True)
     return m.assign(side=np.where(m["there"] >= 0.5, "over", "under"), chance=np.maximum(m["there"], 1 - m["there"])), int(far.sum())
@@ -175,7 +184,7 @@ def settle(p: pd.DataFrame, actual: pd.DataFrame, q: pd.DataFrame, rule: dict[st
     p = p.merge(last, on=ONCE, how="left").assign(close=np.nan)
     for s in p["stat"].unique():
         at = (p["stat"] == s) & p["last_p"].notna()
-        p.loc[at, "close"] = moved(rule[s]["shape"], p.loc[at, "last_p"], p.loc[at, "last_line"], p.loc[at, "line"], rule[s]["numbers"])
+        p.loc[at, "close"] = at_line(s, rule, p.loc[at, "last_p"], p.loc[at, "last_line"], p.loc[at, "line"])
     p["close"] = np.where(p["side"] == "over", p["close"], 1 - p["close"])
     return p
 
@@ -254,7 +263,7 @@ def fit_report(rule: dict, check: pd.DataFrame, apps: dict[str, pd.DataFrame], c
         "## Are the moved chances honest on 2024?", "", "Pinnacle's own moved lines, for the side it makes likelier.", "",
         table(["Stat", "Moved lines", "Chance given", "Won"], [[s, f"{int(r.moved):,}", pct(r.chance), pct(r.won)] for s, r in check.iterrows()]), "",
         "## The apps' lines on 2024", "", table(HEAD, [*(row(f"**{NAMES[a]}, 55% or more**", x) for a, x in apps.items()), *(row(f"Both, {s}", x) for s, x in both.groupby("stat"))]), "",
-        f"Dropped: {', '.join(rule['dropped']) or 'none'}. A stat is dropped only if its 2024 picks won less than half **and** its moved chances are off by more than 3 points. Rush attempts weren't bought for 2024, so they are kept unchecked.", "",
+        f"Dropped: {', '.join(rule['dropped']) or 'none'}. A stat is dropped only if its 2024 picks won less than half **and** its moved chances are off by more than 3 points. Pinnacle hardly priced rush attempts in these seasons, so they have no shape and count only where the app's line is Pinnacle's own.", "",
         "_Results: nflverse (CC-BY 4.0); snap counts: PFR via nflverse._", ""])
 
 

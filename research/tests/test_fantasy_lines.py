@@ -83,6 +83,14 @@ def test_pushes_missing_players_and_the_last_chance():
     assert got.loc["a", "close"] == pytest.approx(0.60) and got.loc["a", "above"] == pytest.approx(1 - run.BREAK_EVEN)
 
 
+def test_rush_attempts_count_only_on_pinnacles_own_line():
+    q = quotes(*((g, h, "a", "carries", line, 0.6) for g, h, line in (("g", 6.0, 14.5), ("g", 0.25, 15.5), ("j", 6.0, 14.5))))
+    m, far = run.priced(lines(("g", 6.0, "a", "carries", 14.5), ("j", 6.0, "a", "carries", 15.5)), q, RULE)
+    assert far == 0 and m[["game_id", "chance"]].values.tolist() == [["g", 0.6]]
+    got = run.settle(run.picks(m), pd.DataFrame({"game_id": ["g"], "key": ["a"], "stat": ["carries"], "actual": [20.0]}), q, RULE)
+    assert got["won"].tolist() == [1.0] and np.isnan(got["close"][0])
+
+
 def test_entries_pay_the_table_and_need_five_weeks():
     p = pd.DataFrame([{"game_id": f"2026_{w:02d}_{g}", "won": 1.0} for w in range(1, 6) for g in "ABC"])
     b, weeks = run.entries(p, 3, run.ALL3, draws=3)
