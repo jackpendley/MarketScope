@@ -90,6 +90,9 @@ def first_movers(w: pd.DataFrame) -> tuple[pd.DataFrame, int]:
         t = 0
         while t < len(m) - 1:
             later = (m >= m[t] - WINDOW) & (m < m[t])
+            if not later.any():  # the line was away for more than half an hour
+                t += 1
+                continue
             best = None
             for sign in (1, -1):
                 change = sign * (x[later] - x[t])

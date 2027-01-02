@@ -36,6 +36,7 @@ def test_first_movers_counts_who_had_moved_when_half_had():
 def test_a_line_that_never_moves_counts_nothing():
     still = dict.fromkeys(("pinnacle", "fanduel", "draftkings", "betmgm"), 0.50)
     assert py.first_movers(rows({10 / 60: still, 5 / 60: still, 0.0: still}))[1] == 0
+    assert py.first_movers(rows({2.0: still, 0.0: dict.fromkeys(still, 0.6)}))[1] == 0  # away for two hours: not a timed move
 
 
 def test_each_yardstick_buys_what_it_calls_good():
