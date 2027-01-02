@@ -1,0 +1,75 @@
+{
+  "stats": {
+    "attempts": {
+      "shape": "count",
+      "numbers": [23.90862],
+      "lines": 534,
+      "moved": 683,
+      "log_loss": {
+        "normal": 0.68387,
+        "count": 0.68263
+      }
+    },
+    "completions": {
+      "shape": "normal",
+      "numbers": [4.66145, 0.08064],
+      "lines": 501,
+      "moved": 479,
+      "log_loss": {
+        "normal": 0.67706,
+        "count": 0.67863
+      }
+    },
+    "passing_tds": {
+      "shape": "normal",
+      "numbers": [1.01609, -0.01206],
+      "lines": 551,
+      "moved": 87,
+      "log_loss": {
+        "normal": 0.58373,
+        "count": 0.59578
+      }
+    },
+    "passing_yards": {
+      "shape": "normal",
+      "numbers": [97.39798, -0.05307],
+      "lines": 551,
+      "moved": 2244,
+      "log_loss": {
+        "normal": 0.68891,
+        "count": 0.68941
+      }
+    },
+    "receiving_yards": {
+      "shape": "normal",
+      "numbers": [8.1095, 0.36564],
+      "lines": 3361,
+      "moved": 8434,
+      "log_loss": {
+        "normal": 0.69166,
+        "count": 0.69281
+      }
+    },
+    "receptions": {
+      "shape": "normal",
+      "numbers": [1.25304, 0.4121],
+      "lines": 2928,
+      "moved": 862,
+      "log_loss": {
+        "normal": 0.68125,
+        "count": 0.68367
+      }
+    },
+    "rushing_yards": {
+      "shape": "normal",
+      "numbers": [5.05757, 0.45454],
+      "lines": 1499,
+      "moved": 3835,
+      "log_loss": {
+        "normal": 0.69205,
+        "count": 0.69687
+      }
+    }
+  },
+  "dropped": []
+}

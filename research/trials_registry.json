@@ -1594,7 +1594,7 @@
       "run": false,
       "claim": false,
       "confirmation": "none",
-      "note": "Registered before its lines were bought. Runs once, after the final test. Power about 3 in 10 at the rate seen in 2024."
+      "note": "Registered before its lines were bought. Runs once, after the final test, through week 17 of 2026 (Addendum BU). Power about 3 in 10 at the rate seen in 2024."
     },
     {
       "id": "BR-1",
@@ -1666,7 +1666,7 @@
       "run": false,
       "claim": false,
       "confirmation": "none",
-      "note": "Registered 2026-12-31. Runs once, after the final test and the tests behind it. The rule came from 2023–24."
+      "note": "Registered 2026-12-31. Runs once, after the final test and the tests behind it, through week 17 of 2026 (Addendum BU). The rule came from 2023–24."
     }
   ],
   "best_of": [

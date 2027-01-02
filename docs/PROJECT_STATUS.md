@@ -1,6 +1,6 @@
 # Project Status
 
-_Rewrite this file at the end of every session. Last updated: 2027-01-01, end of Phase 28. **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-188; 113–119 are free; ADR-104 was never used)._
+_Rewrite this file at the end of every session. Last updated: 2027-01-02, end of Phase 28. **ADR numbering is sequential:** take the next free number when a PR merges (latest: ADR-192; 113–119 are free; ADR-104 was never used)._
 
 ## Sessions and ownership (2026-12-21)
 
@@ -16,14 +16,14 @@ Jack ran four sessions at once on 2026-12-21; they were consolidated so that eve
 
 ## Current milestone
 
-**Phase 28: crossed prices, live betting, parlays and local times (MS-172–182, ADR-180–188), 2026-12-31 to 2027-01-01.** Next free: MS-183, ADR-189, Addendum BS, migration 0045.
+**Phase 28: crossed prices, live betting, parlays and local times (MS-172–185, ADR-180–192), 2026-12-31 to 2027-01-02.** Next free: MS-186, ADR-193, Addendum BV, migration 0046.
 
 - **Merged and live:** local times and the projections page, nflverse upkeep, crossed prices (live list and collection on, 40,000 credits a month), the "why this price" panel, the live betting study (closed: nothing usable) and boosted parlays.
-- **PrizePicks (MS-180):** not proven, 76 sides in 2024. Closed.
+- **PrizePicks (MS-180):** not proven, 76 sides in 2024. **Fantasy apps, second try (MS-183–185):** a rule on lines that differ from Pinnacle's is registered and coded, with one run to come; `fantasy_live` finds entries by hand; `fantasy-picks.yml` records them in January while `FANTASY_WATCH` is `on`. No alerts.
 - **Jobs without an open chat session (MS-181, MS-182, ADR-188):** `posted-picks.yml` reads two public accounts through X's API. It is off until the secrets `X_BEARER_TOKEN` and `PICK_ACCOUNTS` exist and the variable `PICK_WATCH` is `on`. Never read X with a browser robot: its rules forbid it.
 - **2026's game lines are bought through week 16 and the start of week 17.** Addenda BL and BQ run once on January 5, from `scripts/mac/every-book-test.sh`.
 - **After January 5:** if prices at ProphetX or Kalshi hold up after fees, register a test, then run a pretend-money worker in a Docker container. Jack holds any account, key and switch.
-- **Then:** ROADMAP MS-132's final tests from January 11, and **cancel the paid odds plan before 2027-01-22**.
+- **Then, January 5–6:** ROADMAP MS-132's final tests, crossed prices and the fantasy test, each once and stopping at week 17 (Addendum BU, ADR-192), and **cancel the paid odds plan before 2027-01-22**.
 
 **Phase 27: real value alerts, boosts and quarterbacks (MS-163–171, ADR-171–179), 2026-12-30.**
 
