@@ -731,6 +731,16 @@ The one list of what is due and when. Commands are in CLAUDE.md. Week 17 ends Ja
 - [x] **MS-184 Fantasy pick finder** (ADR-190): `fantasy_live`, by hand.
 - [ ] **MS-185 Fantasy picks as whole entries, recorded in the cloud** (Addendum BT, ADR-191): built; on while `FANTASY_WATCH` is `on`. Report once, after BS-1. Turn it off when the paid plan ends (January 22).
 
+- [x] **MS-186 Which book to trust on player stats** (Addendum BV, ADR-193): Pinnacle. On 2023–24 it was closer to the results than each of eight other books, and FanDuel added nothing to it. ProphetX's December 9 fee is in the price ranking.
+
+**Ideas kept for later,** from posts Jack shared. None is started:
+
+- **A cheaper live feed after January 22.** One odds screen sells a pushed feed for about $22 a month with Pinnacle, four of Jack's five books (no Caesars), Circa and the exchanges, and with the money waiting at each exchange. It has no history, no named company and no uptime promise, so it needs a side-by-side check against our feed first. Buying it is Jack's call.
+- **Forecasts anyone can verify.** Publish a hash of each week's stored estimates before kickoff. The rows are already immutable; this would prove it to an outsider.
+- **The 2025 kickoff rule.** Touchbacks fell from about 64% of kickoffs to under 20%. Check whether totals and field position in the ratings caught up.
+- **Big home underdogs.** Home teams getting 7.5 to 14 points covered 57.9% (52.4 to 63.4) of 318 games in 1999–2024, and more than half in each of four eras. The range came from a post and the edge disappears at 7, so it is a lead, not a rule. About 12 games a season: register it before the 2027 season and track it on paper.
+- **Pinnacle mixed with several books,** not FanDuel alone, as the yardstick for player stats.
+
 ## Out of scope until the core works
 
 Props, alternate lines, live betting, bet placement, other leagues, betting splits, CLV tracking, and alerts. (Sharp-book references are done: Pinnacle is a reference book since MS-022.) See spec §5 "Future releases".

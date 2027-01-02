@@ -4292,6 +4292,17 @@ Smaller changes that don't touch our numbers: a failed download is tried three t
 
 **Consequences.** A new page goes in `e2e/pages.ts`, and its tables are checked from then on. A new table gets a phone pattern as before, which also gives it the tablet rules. Use `wide-scroll` only when a table truly can't fit.
 
+## ADR-193 — Pinnacle stays the yardstick for player stats, and ProphetX's new fee (MS-186) (2027-01-02)
+
+**Context.** Jack shared fifteen posts and asked what they could add. Two touched something this project assumes: a chart that says FanDuel moves before Pinnacle on player props, and a table of exchange fees.
+
+**Decision**
+
+- **Pinnacle stays the yardstick for player stats** (Addendum BV, `research/reports/prop-yardstick.md`). On 2023–24, at the same lines, its chances were closer to what happened than each of eight other books', FanDuel's included. The best mix of the two gave FanDuel 0 to 5% of the weight. By the addendum's own rule the question is closed, and no registered test changes.
+- **What that doesn't say.** The differences are small. The chart covers three days, mostly basketball and hockey, so it may be right about those. Over hours, Pinnacle moved toward DraftKings, FanDuel, Caesars and BetOnline more than they moved toward it, so they do carry news its earlier price lacks. Prices that Pinnacle and FanDuel both called good returned +6.9% (−4.2 to +18.3) on 362 bets, nearly all of it in 2023: too few to act on.
+- **ProphetX's fee is now 2.5% × price × (1 − price) for a taker,** as its schedule says for orders placed from 2026-12-09. The site used 2% of net winnings. An even-money price now costs 1.25% of the stake rather than about 1%. `fees.ts` has the new fee; `research/exchanges.py` keeps the old one, because the prices it studies came mostly before the change. **The January 5 run's ProphetX row therefore flatters prices after December 9 slightly.**
+- **Novig now charges takers before games too** (3% × price × (1 − price)). It isn't open in Arizona and the site doesn't rank it. Earlier studies call it free of fees, which was true of the prices they used as far as we know; a new one must check.
+
 ## ADR-192 — The sealed tests stop at week 17, and the fantasy test's conversion is frozen (MS-183, MS-132) (2027-01-02)
 
 **Context.** Every test on the sealed 2025–26 player prices waited for week 18, which ends January 10. Jack asked whether they could run sooner.

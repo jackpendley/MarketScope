@@ -3412,7 +3412,7 @@ The code and the first rehearsal on 2023–24 showed two gaps. Neither changes a
 - **The exchange question needs other data.** The research lake has exchange sizes for game lines only: 65 crossed prices in weeks 1–9, 34 with a value, too few on one side to compare. The same free feed has exchange prices and sizes for player stats. They may be downloaded for weeks 1–9 and read at 24, 12, 6, 1.5 and 0.25 hours
   for the four stats we hold from that feed (receptions; receiving, rushing and passing yards). The measure and the $250 stay as registered. Week 10 on isn't downloaded.
 
-## Addendum BV: which book to trust on player stats (MS-186, 2027-01-02)
+## Addendum BV — Which book to trust on player stats (MS-186, 2027-01-02)
 
 **Frozen on 2027-01-02, before any of the comparisons below were run. Exploratory, on 2023–24 only, which other tests have opened: nothing here is a claim.** Analysis, not betting advice.
 
