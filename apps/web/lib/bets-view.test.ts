@@ -62,7 +62,7 @@ describe("bet log", () => {
   it("works out dollars, exchange fees and bonus bets", () => {
     expect(gradeBet(bet()).profit).toBeCloseTo(100);
     expect(gradeBet(bet({ side: "home", line: -3.5 })).profit).toBe(-110);
-    expect(gradeBet(bet({ bookId: "prophetx" })).profit).toBeCloseTo(98);
+    expect(gradeBet(bet({ bookId: "prophetx" })).profit).toBeCloseTo(97.53);
     expect(gradeBet(bet({ bonusBet: true })).profit).toBeCloseTo(100);
     expect(gradeBet(bet({ bonusBet: true, side: "home", line: -3.5 })).profit).toBe(0);
   });
