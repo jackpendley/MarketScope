@@ -3411,3 +3411,24 @@ The code and the first rehearsal on 2023–24 showed two gaps. Neither changes a
 - **Doubled lines.** Pinnacle's feed sometimes lists one line twice at two prices in the same answer (about 0.2% of its lines). The first one listed counts, as the paid-history reader already does.
 - **The exchange question needs other data.** The research lake has exchange sizes for game lines only: 65 crossed prices in weeks 1–9, 34 with a value, too few on one side to compare. The same free feed has exchange prices and sizes for player stats. They may be downloaded for weeks 1–9 and read at 24, 12, 6, 1.5 and 0.25 hours
   for the four stats we hold from that feed (receptions; receiving, rushing and passing yards). The measure and the $250 stay as registered. Week 10 on isn't downloaded.
+
+## Addendum BV: which book to trust on player stats (MS-186, 2027-01-02)
+
+**Frozen on 2027-01-02, before any of the comparisons below were run. Exploratory, on 2023–24 only, which other tests have opened: nothing here is a claim.** Analysis, not betting advice.
+
+**Why.** Every player-stat rule in this project measures a price against Pinnacle. A public chart from an odds-screen company (2027-01-01) says FanDuel moves before Pinnacle on US player props: FanDuel had already moved 56% of the time when half the books had, Pinnacle 38%. It covers 1,710 moves in three days, mostly basketball and hockey, timed by when each price reached that company's feed.
+If it holds for the NFL, our rules may be using the wrong yardstick.
+
+**Data.** The paid 2023–24 `props` pull (eight stats, six looks from 48 hours to 15 minutes) and the `minutes` pull (20 games of 2024, every 5 minutes for three hours). Quotes are read by `props_v2.quotes`: fresh within 20 minutes, both sides posted, margin removed the same way for every book. Books: Pinnacle and the seven retail books.
+
+**Questions,** each at the exact same line, with 95% intervals that resample games (5,000 draws, seed 2026):
+
+1. **Closer to what happened?** Log loss of each book's no-vig chance of the over, less Pinnacle's, on the props both price. Pushes and players who didn't play are left out. All looks together, then each look, season and stat.
+2. **Who follows whom?** For Pinnacle and each other book, at consecutive looks with the line still posted at both: the share of the gap between them that each one closes by the next look (a slope through zero). The leader is the one that closes less.
+3. **Who moves first?** In the 20 games with 5-minute looks: the public chart's own measure. A move is a no-vig change of at least 1 point within 30 minutes, in the same direction, at four or more books; the measure is how often each book had already moved when half of them had.
+4. **Better together?** The weight on FanDuel, mixed with Pinnacle in log odds, that fits 2023 best, scored on 2024 and the other way round.
+5. **Does it pay?** Prices from −200 to +200 at the other books on Jack's list (DraftKings, BetMGM, Caesars, Hard Rock), worth 2% to 10% more than fair, first time per player, stat and side, by four yardsticks: Pinnacle, FanDuel, the average of the two, and both agreeing. Actual profit, and value at the last look by the average of the two.
+   For the same reason, FanDuel's own prices against Pinnacle, apart from the other four books'.
+
+**What could follow.** Nothing changes in any registered test: AR, AX, BM, BS and the rest run as written. If FanDuel or the mix is clearly better, meaning question 1's or 4's interval leaves out zero **and** question 5's actual profit is higher than with Pinnacle in both seasons, a new rule may be registered for one run on sealed prices, with Jack's yes. Otherwise this is written down and closed.
+Five questions, several books and four yardsticks: some differences will look large by luck.

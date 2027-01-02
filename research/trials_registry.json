@@ -68,6 +68,10 @@
     {
       "addendum": "BU",
       "reason": "Moves the last 2026 week of the sealed tests from 18 to 17, before any result was seen; no new rule."
+    },
+    {
+      "addendum": "BV",
+      "reason": "MS-186: compares Pinnacle, FanDuel and the other books as yardsticks for player stats on opened 2023–24 prices. Exploration, no claim rule."
     }
   ],
   "tests": [
