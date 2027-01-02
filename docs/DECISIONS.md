@@ -4292,6 +4292,20 @@ Smaller changes that don't touch our numbers: a failed download is tried three t
 
 **Consequences.** A new page goes in `e2e/pages.ts`, and its tables are checked from then on. A new table gets a phone pattern as before, which also gives it the tablet rules. Use `wide-scroll` only when a table truly can't fit.
 
+## ADR-192 — The sealed tests stop at week 17, and the fantasy test's conversion is frozen (MS-183, MS-132) (2027-01-02)
+
+**Context.** Every test on the sealed 2025–26 player prices waited for week 18, which ends January 10. Jack asked whether they could run sooner.
+
+**Decision**
+
+- **They stop at week 17** (Addendum BU, approved by Jack 2027-01-02) and may run from about January 5. Week 18 is 16 of 557 games. Skipping it widens the ranges by about 1.5% and gives the answers before that week's games and the playoffs. The date was moved before any sealed result was seen, no rule changed, and each test still runs once.
+- **One place sets it:** `run_final_test.LAST_WEEK`. The gate and the list of games both read it, so the other runners no longer filter for themselves.
+- **Not today:** running now would lose 15 more games for three days' gain, and running now and again later would give luck two chances.
+- **`fantasy_rule.json` is frozen** (Addendum BS, Amendment A). It moves Pinnacle's chance to an app's line with the shape that did best on 2023: a count for pass attempts, a normal spread for the other six stats. On 2024 none was dropped. Pinnacle hardly priced rush attempts in 2023–24, so they count only on its own line.
+- **PrizePicks lines offered one way only are left out.** They were about a third of its 2024 lines, and on January 1 such lines carried their own payouts, which the feed doesn't show.
+
+**On 2024,** PrizePicks picks at 55% or more won 56.9% (50.9 to 62.8) of 225, and Underdog's 54.6% (47.8 to 61.5) of 183. That season has been used before, so it proves nothing. Pinnacle's last look gave those picks about 54.6%, close to the 54.3% break-even: **expect a close result.**
+
 ## ADR-191 — Fantasy picks are judged as whole entries, and recorded in the cloud (MS-185) (2027-01-01)
 
 **Context.** The apps sell entries of two or more picks, never one. Jack asked to hear about picks only when the entry is worth more than it costs.

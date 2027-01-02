@@ -166,10 +166,8 @@ def main() -> None:
     sealed, seasons = not args.rehearse, ft.OPENED if args.rehearse else ft.SEALED
     with connect(os.environ["STUDY_DATABASE_URL"]) as conn:
         if sealed and not ft.season_over(conn):
-            ap.error("2026 regular-season games are still to be played (Addendum AR)")
+            ap.error("2026 games of weeks 1 to 17 are still to be played (Addendum BU)")
         f = ft.football(conn, seasons)
-        if sealed:  # week 18 is the last week tested in 2026
-            f.games = f.games[(f.games["season"] < ft.SEALED[1]) | (f.games["game_type"] == "REG")]
         keep = set(f.games["game_id"])
         q, t = (d[d["game_id"].isin(keep)] for d in ft.load(seasons, f.kickoff, sealed))
         a = anytime_quotes(seasons, f.kickoff, sealed)

@@ -99,6 +99,11 @@ def at_line(got: pd.DataFrame, market: str, side: str, line: float) -> dict[str,
     return seen
 
 
+# What can be valued in Arizona: PrizePicks pays at least its table, Pick6 guarantees at least 3x, 6x and 10x for two to four right, and
+# Underdog's entries there share a pool, so nothing says beforehand what one pays (research/reports/fantasy-apps.md)
+SIZES = {"prizepicks": (ALL_WIN, FLEXIBLE), "pick6": ({n: ALL_WIN[n] for n in (2, 3, 4)}, {})}
+
+
 def returns(chances: list[float], pays: dict[int, float]) -> float:
     """What an entry returns on average for each 1 paid, less that 1. Picks are taken to be independent."""
     wins = np.array([1.0])
@@ -107,11 +112,11 @@ def returns(chances: list[float], pays: dict[int, float]) -> float:
     return float(sum(pays.get(k, 0.0) * q for k, q in enumerate(wins)) - 1)
 
 
-def entry(p: pd.DataFrame) -> dict | None:
+def entry(p: pd.DataFrame, app: str = "prizepicks") -> dict | None:
     """The best entry at one app: two to six picks, one per game, whichever size and kind returns the most. None when nothing is worth its cost."""
     p = p.assign(times=p["multiplier"].fillna(1.0)).assign(worth=lambda x: x["chance"] * x["times"]).sort_values("worth", ascending=False)
     best = None
-    for kind, table in (("all must win", ALL_WIN), ("flexible", FLEXIBLE)):
+    for kind, table in zip(("all must win", "flexible"), SIZES[app]):
         x = (p if kind == "all must win" else p[p["times"] == 1]).drop_duplicates("game")
         for n, pays in table.items():
             if len(x) < n:
@@ -154,8 +159,11 @@ def show(d: pd.DataFrame, now: pd.Timestamp, least: float) -> None:
     with pd.option_context("display.width", 250):
         print(p[p["value"] > least].drop(columns="kickoff").round(3).to_string(index=False))
     for app in APPS:
-        e = entry(p[p["app"] == app])
-        note = "" if app == "prizepicks" else " if it pays PrizePicks' table, which isn't confirmed in Arizona"
+        if app not in SIZES:
+            print(f"\n{app}: entries share a pool in Arizona, so their value can't be worked out.")
+            continue
+        e = entry(p[p["app"] == app], app)
+        note = "" if app == "prizepicks" else ", at the least it guarantees"
         if e is None:
             print(f"\n{app}: no entry is worth more than it costs.")
             continue

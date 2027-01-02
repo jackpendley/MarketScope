@@ -143,8 +143,6 @@ def main() -> None:
         print(BLEND.read_text())
         return
     rule = json.loads(BLEND.read_text())
-    if args.final:
-        f.games = f.games[(f.games["season"] < ft.SEALED[1]) | (f.games["game_type"] == "REG")]
     q, t = ft.load(ft.SEALED, f.kickoff, True) if args.final else (old_q, old_t)
     q, t = (x[x["game_id"].isin(set(f.games["game_id"]))] for x in (q, t))
     s = study(f, q, t, pg.ratios(old.actual, pg.last_prices(old_q)), rule)

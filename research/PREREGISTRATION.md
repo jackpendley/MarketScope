@@ -3048,6 +3048,20 @@ It runs once, with BL. **Beside them, never claimed:** units a season each way; 
 
 _(Note added 2026-12-31, before 2026's prices were bought: the seven-book tables here and in Addendum BL came from an exploration whose first step learned from all seven books. The frozen rule learned from the five, and so does the runner. Its rehearsal, `reports/every-book-rehearsal.md`, gives +1.95% on 792 new alerts, +1.78% on all 1,260, +1.99% on 922 while moved toward, and a gap of +0.19 (−0.79 to +1.24). No rule or claim changes.)_
 
+## Addendum BU (2027-01-02): the sealed 2025–26 tests stop at week 17 instead of week 18
+
+Committed before its code, and before any 2025 or 2026 player price, touchdown price or fantasy line was compared with a result or a later price. Jack approved it on 2027-01-02.
+
+**What changes.** 2026 is tested through **week 17** (its last game is January 4, 2027) instead of week 18, in every test that shares the sealed player prices: AR-1, AR-2 and AZ-1; the follow-ups of Addenda AS, AU and AX; AV-1 and AV-3; BE-1; BG-1; BM-1; BS-1. Each may run once every game of weeks 1 to 17 is final and bought, from about January 5. 2025 stays whole, playoffs included.
+
+**Why.** Waiting for week 18 adds 16 of 557 games (3%) and puts the answers after that week's games. Some teams also rest starters then, which makes its player props less like the rest of the season.
+
+**What doesn't change.** Every rule, number, bar, order and interval. Each test still runs once. The stopping point is a date chosen before any result was seen, not a reply to one. **Week 18 and the playoffs of 2026 are never added to these tests afterward.** They stay unread, and could serve a later registered question.
+
+**What it costs.** About 3% fewer bets, so intervals about 1.5% wider.
+
+**Not affected:** Addenda BL and BQ (already weeks 1 to 17), AD-1, AE, AG and AH (after the Super Bowl), BT (its record goes on through January), and the free checks due after week 18.
+
 ## Addendum BT (2027-01-01): MS-185 a live record of fantasy picks and entries, January 2027
 
 Committed before its code and before any look was stored. Jack approved it, one new table and at most 75,000 credits in January.
@@ -3067,6 +3081,8 @@ Committed before its code and before any look was stored. Jack approved it, one 
 4. Entries: on how many looks one was worth more than it cost, and what one entry per app and day, the first found, returned.
 
 **No claim.** About 40 games can't settle whether entries make money. This says whether the idea deserves a registered test next season, and whether alerts could arrive in time to be used. Alerts wait for evidence and Jack's yes.
+
+**Amendment A (2027-01-01, before any stored look was read).** In Arizona, two sources say Underdog offers only entries that share a pool, so what one returns can't be worked out: its picks are still reported, its entries aren't. Pick6 entries are valued at two to four picks, the only sizes whose guaranteed payout was found. Every figure is also split into "more" and "less": on sportsbooks' lines in 2023 and 2024, "less" won about 2 points more often than "more" at the same stated chance.
 
 ## Addendum BS (2027-01-01): MS-183 fantasy apps' lines that differ from Pinnacle's, 2025–26
 
@@ -3100,6 +3116,19 @@ So 2024 can't confirm this, and isn't asked to. No 2025 or 2026 fantasy line has
 **Power.** At 2024's rate, with twice the stats, perhaps 1,000 picks over two seasons: a standard error of about 1.6 points. If the true rate is 56.5%, it passes only about 3 times in 10. A miss would not show there is no value.
 
 **What it can't show.** The source calls these prices "indicative only". Whether an app takes the entry, changes the payout for picks that go together, or limits a winner isn't in the data. Touchdown picks have no history here. On 2027-01-01 PrizePicks' "no touchdown" picks carried their own lower payouts, so they don't follow this rule's table. A pass leads to a list on the owner's page only with Jack's yes.
+
+**Amendment A (2027-01-02, before the code and before any 2025 or 2026 line was read).** It fills in what Part 1 and the rule left open.
+
+- **Weeks:** 2026 through week 17 (Addendum BU).
+- **The two shapes.** Around Pinnacle's last line and no-vig chance, a player's result is either normal, with a spread of a × line^b, or a negative binomial count, whose mean is set so that its chance above the line is Pinnacle's. Each stat's spread, or its count's dispersion, is the one that makes the 2023 results most likely. The shape is then the one with the lower log loss at Pinnacle's own earlier lines of 2023 that differ from its last. Ties, or fewer than 100 such lines, go to the normal. A whole-number line is a push when hit, so chances there leave pushes out.
+- **The chance at the app's line** is Pinnacle's own when the lines are the same. Pinnacle's line is its evenest one at that look.
+- **A gap worth more than 10 points** is a difference of more than 0.10 between Pinnacle's chance at its own line and the chance at the app's.
+- **PrizePicks' one-sided lines are left out and counted.** On 2027-01-01 the app's lines offered only one way carried their own payouts, which the feed doesn't show. So a PrizePicks line counts only when both "more" and "less" are posted. Two different lines for one player and stat at one look are ambiguous and left out, as in Addendum BR.
+- **The 2024 check** uses PrizePicks' and Underdog's lines: BR's four stats and the three bought since. Rush attempts weren't bought for 2024, so that stat is kept unchecked and shown apart.
+- **Rush attempts only on the same line (added 2027-01-02, after part 1 had run on 2023–24 and before any 2025 or 2026 line was read).** Pinnacle priced them 8 times in those two seasons, so no shape can be fitted. A rush-attempts line counts only where it equals Pinnacle's, and a last look at another line has no chance shown.
+- **"Off by more than 3 points"** is read on Pinnacle's own moved lines of 2024: the likelier side's average chance against the share it won.
+- **Names** are checked before the run, as in Addendum AR: more than 1% of picks on names that are on no roster stops it until they are fixed.
+- **Beside it, one more split:** "more" against "less". On sportsbooks' lines in 2023 and 2024, "less" won about 2 points more often at the same stated chance. It is shown, never claimed, and doesn't change the rule.
 
 ## Addendum BR (2026-12-31): MS-180 do PrizePicks' lines lag far enough behind Pinnacle's? 2024
 
