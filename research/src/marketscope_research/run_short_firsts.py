@@ -61,8 +61,6 @@ def main() -> None:
         once(RECORD, args.out, ap)
     with connect(os.environ["STUDY_DATABASE_URL"]) as conn:
         f = ft.football(conn, seasons)
-    if args.final:
-        f.games = f.games[(f.games["season"] < ft.SEALED[1]) | (f.games["game_type"] == "REG")]
     _, t = ft.load(seasons, f.kickoff, args.final)
     bets = ft.touchdown_bets(t, rt.totals(f.kickoff, seasons))
     lost = ft.unmatched(bets, "who", f.known)

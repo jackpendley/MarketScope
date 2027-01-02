@@ -178,3 +178,21 @@ def test_the_report_calls_the_last_price_wrong_only_outside_chance():
     for real, words in ((0.03, "within chance"), (0.20, "too low"), (-0.20, "too high")):  # the last price says +3%
         b = settled(0.03, real).sample(frac=1, random_state=1).assign(game_id=lambda d: [f"2025_01_{i // 10}" for i in range(len(d))])
         assert words in say(b, False)
+
+
+def test_the_sealed_tests_stop_at_week_17():
+    """Addendum BU: one place sets the last week, and the gate and the games both use it."""
+    class Conn:
+        def __init__(self, left):
+            self.left, self.asked = left, None
+
+        def execute(self, sql, args):
+            self.asked = (sql, args)
+            return self
+
+        def fetchone(self):
+            return (self.left,)
+
+    c = Conn(0)
+    assert ft.season_over(c) and c.asked[1] == (2026, 17) and "week <= %s" in c.asked[0]
+    assert not ft.season_over(Conn(1))

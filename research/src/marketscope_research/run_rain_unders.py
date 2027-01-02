@@ -3,7 +3,7 @@
     STUDY_DATABASE_URL=... python -m marketscope_research.run_rain_unders --rehearse                             # 2023-24, any time
     STUDY_DATABASE_URL=... python -m marketscope_research.run_rain_unders --final --out reports/rain-unders.md   # once, after the final test
 
-`--final` needs the forecasts through week 18 of 2026 (mos_forecasts) and refuses to run before the final test has. Analysis of historical prices, not betting advice.
+`--final` needs the forecasts through week 17 of 2026 (mos_forecasts) and refuses to run before the final test has. Analysis of historical prices, not betting advice.
 """
 
 from __future__ import annotations
@@ -79,8 +79,6 @@ def main() -> None:
             once(RECORD, args.out, ap)
         old = ft.football(conn, ft.OPENED)
         f = ft.football(conn, seasons) if args.final else old
-    if args.final:
-        f.games = f.games[(f.games["season"] < ft.SEALED[1]) | (f.games["game_type"] == "REG")]
     g = rt.flags(rt.forecast(rt.settled(mos.outdoor(mos.schedule())), rt.archive(), "day"))
     mine = g[g["game_id"].isin(set(f.games["game_id"]))]
     if args.final and mine["wet"].isna().mean() > 0.05:

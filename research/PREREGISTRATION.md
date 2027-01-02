@@ -3125,6 +3125,8 @@ So 2024 can't confirm this, and isn't asked to. No 2025 or 2026 fantasy line has
 - **A gap worth more than 10 points** is a difference of more than 0.10 between Pinnacle's chance at its own line and the chance at the app's.
 - **PrizePicks' one-sided lines are left out and counted.** On 2027-01-01 the app's lines offered only one way carried their own payouts, which the feed doesn't show. So a PrizePicks line counts only when both "more" and "less" are posted. Two different lines for one player and stat at one look are ambiguous and left out, as in Addendum BR.
 - **The 2024 check** uses PrizePicks' and Underdog's lines: BR's four stats and the three bought since. Rush attempts weren't bought for 2024, so that stat is kept unchecked and shown apart.
+- **"Off by more than 3 points"** is read on Pinnacle's own moved lines of 2024: the likelier side's average chance against the share it won.
+- **Names** are checked before the run, as in Addendum AR: more than 1% of picks on names that are on no roster stops it until they are fixed.
 - **Beside it, one more split:** "more" against "less". On sportsbooks' lines in 2023 and 2024, "less" won about 2 points more often at the same stated chance. It is shown, never claimed, and doesn't change the rule.
 
 ## Addendum BR (2026-12-31): MS-180 do PrizePicks' lines lag far enough behind Pinnacle's? 2024

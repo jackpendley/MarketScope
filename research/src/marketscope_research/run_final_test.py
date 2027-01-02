@@ -4,7 +4,7 @@
     STUDY_DATABASE_URL=... python -m marketscope_research.run_final_test --names               # sealed seasons: names only
     STUDY_DATABASE_URL=... python -m marketscope_research.run_final_test --final --out reports/final-test.md
 
-`--names` and `--final` refuse to run until every 2026 regular-season game is final, and `--final` runs once.
+`--names` and `--final` refuse to run until every 2026 game of weeks 1 to 17 is final (Addendum BU), and `--final` runs once.
 Analysis of historical prices, not betting advice; reports never carry prices.
 """
 
@@ -38,6 +38,7 @@ from .run_props_v2 import BOOKS
 REPO = Path(__file__).resolve().parents[3]
 RECORD = api.root_dir() / "studies" / "final-test.json"
 OPENED, SEALED = (2023, 2024), (2025, 2026)
+LAST_WEEK = 17  # the last 2026 week in every sealed test (Addendum BU)
 LOOKS = (12.0, 6.0, 1.5, 0.25)
 LEAST, WORTH = 0.02, 0.005
 LEVEL = 0.975
@@ -78,7 +79,7 @@ def complete(games: set[str], files: dict[str, pd.DataFrame]) -> None:
 
 def football(conn, seasons: tuple[int, ...]) -> Football:
     g = _frame(conn, """SELECT game_id, season, week, game_type, kickoff_utc AS kickoff, home_score::float, away_score::float FROM nfl_games
-                        WHERE season = ANY(%s) AND home_score IS NOT NULL""", (list(seasons),))
+                        WHERE season = ANY(%s) AND home_score IS NOT NULL AND (season < %s OR week <= %s)""", (list(seasons), SEALED[1], LAST_WEEK))
     g["kickoff"] = pd.to_datetime(g["kickoff"], utc=True)
     stats, snaps = data.read("stats", seasons), data.read("snaps", seasons)
     plays = data.plays(seasons)
@@ -289,7 +290,8 @@ def report(s: dict, title: str, commit: str, now: str) -> str:
 
 
 def season_over(conn) -> bool:
-    left = conn.execute("SELECT count(*) FROM nfl_games WHERE season = %s AND game_type = 'REG' AND home_score IS NULL", (SEALED[1],)).fetchone()[0]
+    """Every game the sealed tests use has been played: 2026 through week 17 (Addendum BU)."""
+    left = conn.execute("SELECT count(*) FROM nfl_games WHERE season = %s AND week <= %s AND home_score IS NULL", (SEALED[1], LAST_WEEK)).fetchone()[0]
     return left == 0
 
 
@@ -305,11 +307,9 @@ def main() -> None:
     seasons = OPENED if args.rehearse else SEALED
     with connect(os.environ["STUDY_DATABASE_URL"]) as conn:
         if not args.rehearse and not season_over(conn):
-            ap.error("2026 regular-season games are still to be played (Addendum AR)")
+            ap.error("2026 games of weeks 1 to 17 are still to be played (Addendum BU)")
         f = football(conn, seasons)
         old = f if args.rehearse else football(conn, OPENED)
-    if not args.rehearse:  # week 18 is the last week tested in 2026
-        f.games = f.games[(f.games["season"] < SEALED[1]) | (f.games["game_type"] == "REG")]
     q, t = load(seasons, f.kickoff, not args.rehearse)
     q, t = (d[d["game_id"].isin(set(f.games["game_id"]))] for d in (q, t))
     total = rt.totals(f.kickoff, seasons)
