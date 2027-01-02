@@ -178,6 +178,16 @@ def groups(d: pd.DataFrame) -> list[tuple[str, pd.Series]]:
             ("Forecast to kick (40% or less)", d["likely"] <= 1 - LIKELY)]
 
 
+def after_toss(last: pd.DataFrame) -> pd.DataFrame:
+    """Fair first-touchdown chances once the toss is known: each season's ratios come from the other one (Amendment 1)."""
+    out = []
+    for train, test in (SEASONS, SEASONS[::-1]):
+        old, new = (last[last["game_id"].str[:4] == str(y)] for y in (train, test))
+        r = {k: x["first"].sum() / x["p"].sum() for k, x in old.groupby("received")}
+        out.append(new.assign(p=new["p"] * new["received"].map(r).astype(float)))
+    return pd.concat(out, ignore_index=True)
+
+
 def by_season(d: pd.DataFrame, f) -> list[str]:
     return [f(d[d["game_id"].str[:4] == str(y)]) for y in SEASONS]
 
@@ -234,12 +244,21 @@ def kickoff_part(g: pd.DataFrame, q: pd.DataFrame, fair: dict[str, pd.DataFrame]
     for label, kw in (("Every listed player", {"least": -1.0, "most": 99.0, "max_price": 1e9}), ("Worth 5% to 30% (MS-134)", {})):
         b = sides(td.settle(td.bets(q, "first", fair["share"], **kw), actual, "first"), g, who)
         money += [[label, n, *by_season(b[m], lambda x: pct(boot(x, "real"))), pct(boot(b[m], "real")), int(b.loc[m, "real"].notna().sum())] for n, m in groups(b)]
+    at_last = {"15 minutes before, toss unknown": last, "Same prices, toss known": after_toss(last)}
+    toss = []
+    for label, f in at_last.items():
+        b = td.settle(td.bets(q, "first", f[td.KEY + ["p"]]), actual, "first").merge(last[["game_id", "who", "received"]], on=["game_id", "who"])
+        for n, m in (("All", b["received"].notna()), ("Team received", b["received"]), ("Team kicked off", ~b["received"])):
+            x = b[m].dropna(subset=["real"])
+            toss.append([label, n, len(x), f"{100 * x['claimed'].mean():+.1f}%" if len(x) else "–", *by_season(x, lambda z: pct(boot(z, "real"))), pct(boot(x, "real"))])
     return ["## C. Who gets the ball first", "", f"**Can it be predicted?** {len(t):,} regular-season games, 2018–24. Log loss gained over a coin toss: {gain.value:+.4f} ({gain.low:+.4f} to {gain.high:+.4f}).", "",
             table(["Forecast for the likelier team", "Games", "Share of games", "Said", "Happened"], sure), "",
             f"**Does it matter?** In an even game, the team that receives scores the first touchdown {100 * even:.1f}% of the time ({100 * low:.1f} to {100 * high:.1f}), 2016–24.", "",
             "**Do first-touchdown prices know?** First touchdowns ÷ what Pinnacle-based fair prices expected, 15 minutes before kickoff:", "",
             table(["Player's team", "Players", "Both seasons", "2023", "2024"], ratios), "", table(["Difference", "Both seasons"], gaps), "",
-            "**Profit** at the best of five books, first look:", "", table(["Players", "Team", "2023", "2024", "Both", "Bets"], money), ""]
+            "**Profit** at the best of five books, first look:", "", table(["Players", "Team", "2023", "2024", "Both", "Bets"], money), "",
+            "**If you could bet after the coin toss** (Amendment 1, added after seeing the tables above). Worth 5% to 30% at the best of five books. It assumes the price of 15 minutes before kickoff is still there, which this data can't show.", "",
+            table(["Prices", "Side", "Bets", "Value expected", "Profit, 2023", "Profit, 2024", "Both"], toss), ""]
 
 
 def role_part(q: pd.DataFrame, fair: pd.DataFrame, actual: pd.DataFrame, who: pd.DataFrame) -> list[str]:

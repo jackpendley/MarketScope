@@ -44,3 +44,9 @@ def test_room_counts_a_second_book_at_the_same_moment():
     base = {"game_id": "g", "market": "h2h", "side1": True}
     s = pd.DataFrame([{**base, "at": 1, "book": "x", "value": 0.02}, {**base, "at": 1, "book": "y", "value": 0.006}, {**base, "at": 2, "book": "z", "value": 0.02}])
     assert lk.room(s.iloc[:1], s, 0.01) == 0 and lk.room(s.iloc[:1], s, 0.005) == 1
+
+
+def test_after_the_toss_each_season_uses_the_other_ones_ratios():
+    d = pd.DataFrame({"game_id": ["2023_a", "2023_b", "2024_a", "2024_b"], "p": 0.1, "first": [0.2, 0.05, 0.1, 0.1], "received": [True, False, True, False]})
+    p = lk.after_toss(d).set_index("game_id")["p"]
+    assert np.allclose(p[["2024_a", "2024_b", "2023_a", "2023_b"]], [0.2, 0.05, 0.1, 0.1])

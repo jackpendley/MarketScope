@@ -3457,3 +3457,10 @@ Pinnacle moved toward our side and the book moved away from it; Pinnacle moved t
 
 **What could follow.** C could become a registered test on 2025–26 only if the forecast beats 50% clearly, and in 2023 and 2024 alike the teams forecast to receive scored more than expected and the others less, and the difference between them leaves out zero. D only if a role's touchdowns ÷ expected leaves out one on the high side and its bets made money in both seasons. B only if a group's extra value leaves out zero. All intervals resample games (5,000 draws, seed 2026).
 There are more than twenty comparisons here, so about one will look good by luck. Nothing is added to the sealed tests of January 5–6.
+
+### Amendment 1 to Addendum BW (2027-01-02, after the first run, before the numbers below)
+
+The first run showed that the opening kickoff can't be forecast from a team's past, but that it matters: players on the team that received scored first 1.17 times as often as expected, players on the other team 0.81 times. The coin toss settles it about three minutes before kickoff. So, **added after seeing those results and labeled so:**
+
+- **If you could bet after the toss.** Fair chances at the last look (15 minutes before kickoff) are multiplied by the ratio for the side that received or kicked off, fitted on the other season. Bets worth 5% to 30% at the best of the five books' prices at that same look, odds up to +2500 as in MS-134: count, expected value and actual profit, by season and by side. Beside it, the same look without the toss.
+- **What this assumes,** and can't show: that the books still take the bet after the toss, and at the price of 15 minutes before kickoff. Our history has no price in those last minutes. Only recording live prices can answer that, so no claim or alert follows from this table.
